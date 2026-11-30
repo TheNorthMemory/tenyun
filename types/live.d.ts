@@ -1010,6 +1010,34 @@ declare interface HlsSpecialParam {
   FlowContinueDuration?: number | null;
 }
 
+/** 字幕热词模板。 */
+declare interface HotWordsTemplate {
+  /** 模板 ID 。 CreateHotWordsTemplate 时，此参数不传。ModifyHotWordsTemplate 时，此参数必传。 */
+  TemplateId?: number;
+  /** 模板名称。 CreateHotWordsTemplate 必填。 */
+  Name?: string;
+  /** 描述 */
+  Description?: string;
+  /** 热词|权重， 逗号分隔。 */
+  WordList?: string;
+  /** 创建时间。 */
+  CreateTime?: string;
+  /** 更新时间。 */
+  UpdateTime?: string;
+  /** 词库类型. hotword:热词; term:术语词库。 */
+  Type?: string;
+  /** 术语库id,仅当type为term时有效。 */
+  TermBase?: string;
+  /** 术语时有效，源语言。 */
+  Source?: string;
+  /** 术语时有效，目标语言。 */
+  Target?: string;
+  /** 术语时有效，是否双向。 */
+  Reversible?: boolean;
+  /** 术语时有效，术语对。 */
+  TermPhrase?: TermPhrase[];
+}
+
 /** HTTP返回码和统计数据 */
 declare interface HttpCodeInfo {
   /** HTTP协议返回码。例："2xx", "3xx", "4xx", "5xx"。 */
@@ -2016,6 +2044,86 @@ declare interface StreamOnlineInfo {
   PushToDelay?: number;
 }
 
+/** 字幕模板。 */
+declare interface SubtitleTemplate {
+  /** 模板 ID 。 CreateSubtitleTemplate 时，此参数不传。ModifySubtitleTemplate 时，此参数必传。 */
+  TemplateId?: number;
+  /** 模板名称。 CreateSubtitleTemplate 必填。前缀必须为subtitle ，名称总长度为9-38字节。 */
+  TemplateName?: string;
+  /** 字幕描述信息。 */
+  Description?: string;
+  /** 字体。 */
+  Font?: string;
+  /** 字体颜色。 */
+  FontColor?: string;
+  /** 是否展示背景框。0：不展示；3：展示。 */
+  DisplayBackgroundBox?: number;
+  /** 水平距离。 */
+  XPositionPercent?: number;
+  /** 垂直距离。 */
+  YPositionPercent?: number;
+  /** 最大显示行数。 */
+  MaxLines?: number;
+  /** 每行最大字数。 */
+  MaxWordsPerLine?: number;
+  /** 预览内容。 */
+  PreviewContent?: string;
+  /** 预览窗口宽。 */
+  PreviewWindowWidth?: number;
+  /** 预览窗口高。 */
+  PreviewWindowHeight?: number;
+  /** 背景框颜色。 */
+  BackgroundBoxColor?: number;
+  /** 背景框不透明度：0表示完全透明，100表示完全不透明。 */
+  BackgroundBoxAlpha?: number;
+  /** 音视频源的语言类型。zh（中文）、en（英语）、ja（日语）、ko（韩语）。 */
+  SourceLanguage?: string;
+  /** 目标语言。 */
+  TargetLanguage?: string[];
+  /** int默认值：0模式：0.字幕、1.字幕+同声传译。 */
+  Type?: number | null;
+  /** 翻译字幕字体。 */
+  TranslateSubtitleFont?: string | null;
+  /** 翻译字体的颜色。 */
+  TranslateSubtitleFontColor?: number;
+  /** 字幕展示效果。1:延时稳态展示; 2.实时动态展示。 */
+  DisplayMode?: number | null;
+  /** 字幕延迟展示时间,单位毫秒,只当display_mode为1时生效。 */
+  DelayTimeMS?: number | null;
+  /** 热词 ID 。 */
+  HotWordsConfID?: number | null;
+  /** 术语库id。 */
+  TermBaseConfID?: number;
+  /** 字幕背景类型, 1:预置样式, 2:自定义上传。 */
+  BackgroundType?: number | null;
+  /** 文本框的宽度占视频总宽度的百分比，范围是0-100。 */
+  TextBoxWidthPercent?: number | null;
+  /** 背景图片的url，图片上传到cos后的地址。 */
+  BackgroudPicURL?: string | null;
+  /** 背景图片距 字幕内容最左侧的距离 占视频总宽度的百分比 范围是-10000-10000。 */
+  BackgroundPicXPositionPercent?: number | null;
+  /** 背景图片距 字幕内容最左上角的距离 占视频总高度的百分比 范围是-10000-10000。 */
+  BackgroundPicYPositionPercent?: number | null;
+  /** 背景图片的宽度占字幕总宽度的百分比，范围是0-10000。 */
+  BackgroundPicWidthPercent?: number | null;
+  /** 背景图片的高度占字幕总高度的百分比，范围是0-10000。 */
+  BackgroundPicHeightPercent?: number | null;
+  /** 文本框与左侧的距离占视频总宽度的百分比，范围是0-10000 */
+  TextBoxXPositionPercent?: number;
+  /** 文本框与底部的距离占视频总高度的百分比，范围是0-10000 */
+  TextBoxYPositionPercent?: number;
+  /** 实时声译音色id,具体值需要参考腾讯云语音合成(TTS)服务支持的音色id列表。1代表同声的音色。 */
+  AudioTranslationVoiceType?: number;
+  /** 绑定的审核模板id默认值：0默认为0，代表没有绑定审核模板 */
+  AuditConfId?: number;
+  /** 绑定的审核模板的biztype */
+  AudioTextBizType?: string;
+  /** 字幕模式枚举值：hardsub： 压制字幕（硬字幕，默认）softsub： 外挂字幕（HLS + WebVTT)默认值：hardsub */
+  Mode?: string;
+  /** 单语或双语选项枚举值：mono： 单语字幕dual： 双语字幕默认值：mono */
+  SubtitleLangType?: string;
+}
+
 /** 拉流转推任务的时长分布信息 */
 declare interface TaskDurationInfo {
   /** 拉流转推任务的时间点 */
@@ -2100,6 +2208,14 @@ declare interface TemplateInfo {
   AudienceDrivenTranscode?: number;
   /** 按需转码人数阈值。 */
   AudienceThreshold?: number;
+}
+
+/** 术语对 */
+declare interface TermPhrase {
+  /** 源语言。 */
+  Source?: string;
+  /** 目标语言。 */
+  Target?: string;
 }
 
 /** 时移计费明细数据。 */
@@ -2764,6 +2880,18 @@ declare interface CreateCommonMixStreamRequest {
 }
 
 declare interface CreateCommonMixStreamResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateCustomDictTemplateRequest {
+  /** 字幕热词模板。 */
+  CustomDictTemplate: HotWordsTemplate;
+}
+
+declare interface CreateCustomDictTemplateResponse {
+  /** 模板 ID 。 */
+  TemplateId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3466,6 +3594,18 @@ declare interface CreateScreenshotTaskRequest {
 declare interface CreateScreenshotTaskResponse {
   /** 任务ID，全局唯一标识截图任务。返回TaskId字段说明截图任务创建成功。 */
   TaskId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateSubtitleTemplateRequest {
+  /** 字幕模板。 */
+  SubtitleTemplate: SubtitleTemplate;
+}
+
+declare interface CreateSubtitleTemplateResponse {
+  /** 模板 ID 。 */
+  TemplateId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4374,6 +4514,32 @@ declare interface DescribeConcurrentRecordStreamNumRequest {
 declare interface DescribeConcurrentRecordStreamNumResponse {
   /** 统计信息列表。 */
   DataInfoList?: ConcurrentRecordStreamNum[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCustomDictTemplateRequest {
+  /** 模板 ID 。 */
+  TemplateId: number;
+}
+
+declare interface DescribeCustomDictTemplateResponse {
+  /** 字幕模板。 */
+  CustomDictTemplate?: HotWordsTemplate;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCustomDictTemplatesRequest {
+  /** 页码。 */
+  PageNum?: number;
+  /** 某页大小。 */
+  PageSize?: number;
+}
+
+declare interface DescribeCustomDictTemplatesResponse {
+  /** 字幕模板列表。 */
+  CustomDictTemplates?: HotWordsTemplate[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5994,6 +6160,28 @@ declare interface DescribeStreamPushInfoListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeSubtitleTemplateRequest {
+  /** 模板 ID 。 */
+  TemplateId: number;
+}
+
+declare interface DescribeSubtitleTemplateResponse {
+  /** 字幕模板。 */
+  SubtitleTemplate?: SubtitleTemplate;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeSubtitleTemplatesRequest {
+}
+
+declare interface DescribeSubtitleTemplatesResponse {
+  /** 字幕模板列表。 */
+  SubtitleTemplates?: SubtitleTemplate[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeTimeShiftRecordDetailRequest {
   /** 推流域名。 */
   Domain: string;
@@ -6384,6 +6572,18 @@ declare interface ModifyCasterRequest {
 }
 
 declare interface ModifyCasterResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyCustomDictTemplateRequest {
+  /** 直播字幕模板。 */
+  CustomDictTemplate: HotWordsTemplate;
+}
+
+declare interface ModifyCustomDictTemplateResponse {
+  /** 模板 ID 。 */
+  TemplateId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6954,6 +7154,18 @@ declare interface ModifyPullStreamStatusResponse {
   RequestId?: string;
 }
 
+declare interface ModifySubtitleTemplateRequest {
+  /** 直播字幕模板。 */
+  SubtitleTemplate: SubtitleTemplate;
+}
+
+declare interface ModifySubtitleTemplateResponse {
+  /** 模板 ID 。 */
+  TemplateId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ReleaseCasterRequest {
   /** 导播台ID。 */
   CasterId: number;
@@ -7371,6 +7583,8 @@ declare interface Live {
   CreateCasterPvw(data: CreateCasterPvwRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCasterPvwResponse>;
   /** 创建通用混流 {@link CreateCommonMixStreamRequest} {@link CreateCommonMixStreamResponse} */
   CreateCommonMixStream(data: CreateCommonMixStreamRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCommonMixStreamResponse>;
+  /** 创建自定义词库模板 {@link CreateCustomDictTemplateRequest} {@link CreateCustomDictTemplateResponse} */
+  CreateCustomDictTemplate(data: CreateCustomDictTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCustomDictTemplateResponse>;
   /** 创建数字人直播间克隆形象 {@link CreateLiveAvatarCloneFigureRequest} {@link CreateLiveAvatarCloneFigureResponse} */
   CreateLiveAvatarCloneFigure(data: CreateLiveAvatarCloneFigureRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLiveAvatarCloneFigureResponse>;
   /** 创建数字人直播间 {@link CreateLiveAvatarRoomRequest} {@link CreateLiveAvatarRoomResponse} */
@@ -7423,6 +7637,8 @@ declare interface Live {
   CreateSceneVideoTask(data?: CreateSceneVideoTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateSceneVideoTaskResponse>;
   /** 创建截图任务 {@link CreateScreenshotTaskRequest} {@link CreateScreenshotTaskResponse} */
   CreateScreenshotTask(data: CreateScreenshotTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateScreenshotTaskResponse>;
+  /** 创建字幕模板 {@link CreateSubtitleTemplateRequest} {@link CreateSubtitleTemplateResponse} */
+  CreateSubtitleTemplate(data: CreateSubtitleTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<CreateSubtitleTemplateResponse>;
   /** 创建AIGC视频转绘任务 {@link CreateVideoRedrawTaskRequest} {@link CreateVideoRedrawTaskResponse} */
   CreateVideoRedrawTask(data: CreateVideoRedrawTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateVideoRedrawTaskResponse>;
   /** 直播审核图库删除图片 {@link DeleteAuditImagesRequest} {@link DeleteAuditImagesResponse} */
@@ -7553,6 +7769,10 @@ declare interface Live {
   DescribeCasterUserStatus(data?: DescribeCasterUserStatusRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCasterUserStatusResponse>;
   /** 查询并发录制路数 {@link DescribeConcurrentRecordStreamNumRequest} {@link DescribeConcurrentRecordStreamNumResponse} */
   DescribeConcurrentRecordStreamNum(data: DescribeConcurrentRecordStreamNumRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeConcurrentRecordStreamNumResponse>;
+  /** 获取自定义词库模板 {@link DescribeCustomDictTemplateRequest} {@link DescribeCustomDictTemplateResponse} */
+  DescribeCustomDictTemplate(data: DescribeCustomDictTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCustomDictTemplateResponse>;
+  /** 获取自定义词库模板列表 {@link DescribeCustomDictTemplatesRequest} {@link DescribeCustomDictTemplatesResponse} */
+  DescribeCustomDictTemplates(data?: DescribeCustomDictTemplatesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCustomDictTemplatesResponse>;
   /** 查询直播转推计费带宽 {@link DescribeDeliverBandwidthListRequest} {@link DescribeDeliverBandwidthListResponse} */
   DescribeDeliverBandwidthList(data: DescribeDeliverBandwidthListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDeliverBandwidthListResponse>;
   /** 批量获取转推日志的URL {@link DescribeDeliverLogDownListRequest} {@link DescribeDeliverLogDownListResponse} */
@@ -7725,6 +7945,10 @@ declare interface Live {
   DescribeStreamPlayInfoList(data: DescribeStreamPlayInfoListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeStreamPlayInfoListResponse>;
   /** 查询某条流上行推流质量数据 {@link DescribeStreamPushInfoListRequest} {@link DescribeStreamPushInfoListResponse} */
   DescribeStreamPushInfoList(data: DescribeStreamPushInfoListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeStreamPushInfoListResponse>;
+  /** 获取字幕模板 {@link DescribeSubtitleTemplateRequest} {@link DescribeSubtitleTemplateResponse} */
+  DescribeSubtitleTemplate(data: DescribeSubtitleTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSubtitleTemplateResponse>;
+  /** 获取字幕模板列表 {@link DescribeSubtitleTemplatesRequest} {@link DescribeSubtitleTemplatesResponse} */
+  DescribeSubtitleTemplates(data?: DescribeSubtitleTemplatesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSubtitleTemplatesResponse>;
   /** 查询时移流录制详情 {@link DescribeTimeShiftRecordDetailRequest} {@link DescribeTimeShiftRecordDetailResponse} */
   DescribeTimeShiftRecordDetail(data: DescribeTimeShiftRecordDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeTimeShiftRecordDetailResponse>;
   /** 查询时移流列表 {@link DescribeTimeShiftStreamListRequest} {@link DescribeTimeShiftStreamListResponse} */
@@ -7767,6 +7991,8 @@ declare interface Live {
   ModifyCasterMarkWordInfo(data: ModifyCasterMarkWordInfoRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCasterMarkWordInfoResponse>;
   /** 修改导播台推流信息 {@link ModifyCasterOutputInfoRequest} {@link ModifyCasterOutputInfoResponse} */
   ModifyCasterOutputInfo(data: ModifyCasterOutputInfoRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCasterOutputInfoResponse>;
+  /** 修改自定义词库模板 {@link ModifyCustomDictTemplateRequest} {@link ModifyCustomDictTemplateResponse} */
+  ModifyCustomDictTemplate(data: ModifyCustomDictTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCustomDictTemplateResponse>;
   /** 修改数字人直播间配置 {@link ModifyLiveAvatarRoomRequest} {@link ModifyLiveAvatarRoomResponse} */
   ModifyLiveAvatarRoom(data: ModifyLiveAvatarRoomRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLiveAvatarRoomResponse>;
   /** 修改数字人直播间话术 {@link ModifyLiveAvatarScriptRequest} {@link ModifyLiveAvatarScriptResponse} */
@@ -7805,6 +8031,8 @@ declare interface Live {
   ModifyPullStreamConfig(data: ModifyPullStreamConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPullStreamConfigResponse>;
   /** 修改拉流配置状态(该接口已下线,请使用新接口 ModifyLivePullStreamTask) {@link ModifyPullStreamStatusRequest} {@link ModifyPullStreamStatusResponse} */
   ModifyPullStreamStatus(data: ModifyPullStreamStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPullStreamStatusResponse>;
+  /** 修改字幕模板 {@link ModifySubtitleTemplateRequest} {@link ModifySubtitleTemplateResponse} */
+  ModifySubtitleTemplate(data: ModifySubtitleTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySubtitleTemplateResponse>;
   /** 释放导播台 {@link ReleaseCasterRequest} {@link ReleaseCasterResponse} */
   ReleaseCaster(data: ReleaseCasterRequest, config?: AxiosRequestConfig): AxiosPromise<ReleaseCasterResponse>;
   /** 重启直播拉流任务 {@link RestartLivePullStreamTaskRequest} {@link RestartLivePullStreamTaskResponse} */

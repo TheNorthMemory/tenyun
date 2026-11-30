@@ -54,6 +54,98 @@ declare interface AlarmGroup {
   ChannelType?: number | null;
 }
 
+/** 分析空间列表项（精简视图；详情请调 GetAnalysisSpace） */
+declare interface AnalysisSpaceListItem {
+  /** 分析空间唯一标识。由 CreateAnalysisSpace 创建成功后返回；也可从 ListAnalysisSpaces 列表项或 GetAnalysisSpace 返回值获取。 */
+  AnalysisSpaceId?: string;
+  /** 分析空间名称 */
+  Name?: string;
+  /** 分析空间描述 */
+  Description?: string;
+  /** 创建人 UIN */
+  CreateUserUin?: string;
+  /** 创建时间，毫秒级 Unix 时间戳 */
+  CreateTime?: string;
+  /** 分析空间类型，枚举值：1=普通空间（默认），2=临时分析空间（DataBuddy 一次性会话等临时场景） */
+  SpaceType?: number;
+  /** 分析空间绑定计算资源id */
+  ComputeResourceId?: string | null;
+  /** 分析空间绑定计算资源类型标签 */
+  ClusterType?: string | null;
+  /** 负责人名称 */
+  OwnerName?: string | null;
+  /** 用户头像 */
+  Avatar?: string | null;
+  /** 最新更新人uin */
+  UpdateUserUin?: string | null;
+  /** 最新更新时间 */
+  ModifyTime?: string | null;
+}
+
+/** 分析空间权限信息（仅供 UI 展示，非鉴权依据）。由 ACL v2 实时计算并回填；权限服务异常时为 null，前端应按最小权限兜底。 */
+declare interface AnalysisSpacePermissionInfo {
+  /** 粗粒度权限，取值：USE=使用权限，EDIT=编辑权限，MANAGE=管理权限 */
+  Permission?: string;
+  /** 细粒度权限点列表（当前通常为空数组） */
+  AuthList?: string[];
+}
+
+/** 资源绑定入参项。仅需传入 ResourceType 和 ResourceId；支持 TABLE、 SEMANTIC_MODEL、ENTITY、LOGICAL_VIEW，后端会按类型校验格式并反查对应上游资源。 */
+declare interface AnalysisSpaceResourceItem {
+  /** 资源类型枚举：TABLE=数据表；SEMANTIC_MODEL=指标模型；ENTITY=本体实体；LOGICAL_VIEW=逻辑视图。其他值返回 InvalidParameter.InvalidParameter。 */
+  ResourceType: string;
+  /** 资源稳定唯一标识。TABLE 时为 catalog.schema.table 三段全名；SEMANTIC_MODEL 时为指标模型 ID 字符串；ENTITY 时为实体名称，例如 order_entity；LOGICAL_VIEW 时为逻辑视图 ID 的 int64 字符串形式。 */
+  ResourceId: string;
+  /** 直连TABLE类型数据的数据源id，非直连TABLE此字段为空 */
+  ConnectionId?: string;
+  /** 判断是否是外部数据（联邦型/直连型）-表专用 */
+  IsExternal?: boolean;
+  /** 数据目录来源。METALAKE（专业版tclake）/ CONNECTION（分析版Linked Catalog）/ SETATS（Setats元数据） */
+  CatalogSource?: string;
+}
+
+/** 字段级标签打标项 */
+declare interface AssetFieldTagInfo {
+  /** 标签ID；特殊值：-1表示清除标记，服务端清除该FieldName下所有字段标签 */
+  TagId?: number;
+  /** 标签名称 */
+  TagName?: string;
+  /** 标签类型；枚举值：1-治理标签，2-自定义标签，3-属性标签，4-脱敏标签 */
+  Type?: number;
+  /** 字段名称 */
+  FieldName?: string;
+  /** 字段类型，如string、int等 */
+  FieldType?: string;
+  /** 标签值ID；属性标签可为0 */
+  TagValueId?: number;
+  /** 标签值；非脱敏标签必填 */
+  TagValue?: string;
+}
+
+/** 资产标识项（公共结构，用于标识一个资产） */
+declare interface AssetItem {
+  /** 资产类型（必填，大小写不敏感，服务端自动转大写处理）；来源：SearchAsset 返回的 Items[].AssetType枚举值：CATALOG：目录SCHEMA：模式VOLUME：卷TABLE：表VIEW：视图FUNCTION：函数MODEL：模型MODEL_VERSION：模型版本NOTEBOOK_FILE：笔记本DASHBOARD：仪表板CHAT_BI：ChatBI空间FILE：文件FOLDER：文件夹GIT_FOLDER：Git文件夹SQL_FILE：SQL文件WORKFLOW：工作流SCIENCE_EXPERIENCE：实验SCIENCE_ML_SERVER：模型服务JOB：离线数据接入任务STREAM_TASK：实时数据接入任务AGENT：智能体METRIC：指标SEMANTIC_MODEL：语义模型 */
+  AssetType: string;
+  /** 资产全局ID（必填）；来源：SearchAsset 返回的 Items[].AssetGuid */
+  AssetGuid: string;
+}
+
+/** 资产级标签信息 */
+declare interface AssetTagInfo {
+  /** 标签ID */
+  TagId?: string;
+  /** 标签名称 */
+  TagName?: string;
+  /** 标签值ID，属性标签可为0；TagType=4时非必填 */
+  TagValueId?: string;
+  /** 标签值；TagType=4时非必填 */
+  TagValue?: string;
+  /** 标签是否已被删除（true=已删除，前端可据此置灰展示） */
+  IsDeleted?: boolean;
+  /** 标签类型；枚举值：1-治理标签，2-自定义标签，3-属性标签，4-脱敏标签 */
+  Type?: number;
+}
+
 /** 资产标签投票记录 */
 declare interface AssetTagVote {
   /** 主键ID */
@@ -86,6 +178,16 @@ declare interface AssetTagVote {
   Deleted?: boolean;
 }
 
+/** 资产标签查询结果（GetAssetTags 接口 Items 列表的元素） */
+declare interface AssetTagsResult {
+  /** 资产类型；对应 SearchAsset 返回的 Items[].AssetType */
+  AssetType?: string;
+  /** 资产全局ID；对应 SearchAsset 返回的 Items[].AssetGuid */
+  AssetGuid?: string;
+  /** 该资产上挂载的资产级标签列表 */
+  Tags?: AssetTagInfo[];
+}
+
 /** 批量异步操作的逐项结果 */
 declare interface AsyncActionRsp {
   /** 多个操作项的结果列表 */
@@ -102,6 +204,42 @@ declare interface AsyncOperation {
   OperationId: string | null;
   /** 异步作业状态：0-未指定，1-已受理，2-解压中，3-回调处理中，4-成功，5-部分失败，6-失败 */
   Status: number | null;
+}
+
+/** 单个资产打标项（BatchAttachAssetTag 接口 Items 列表的元素） */
+declare interface AttachAssetTagItem {
+  /** 资产类型（必填），如 TABLE、VIEW 等；来源：SearchAsset 返回的 Items[].AssetType */
+  AssetType: string;
+  /** 资产全局ID（必填）；来源：SearchAsset 返回的 Items[].AssetGuid */
+  AssetGuid: string;
+  /** 资产级标签列表（可选），单个资产上限50个 */
+  Tags?: AttachTagInfo[];
+  /** 字段级标签列表（可选），TagId=-1时视为清除标记 */
+  FieldTags?: AssetFieldTagInfo[];
+}
+
+/** 单个资产打标结果 */
+declare interface AttachAssetTagResult {
+  /** 该资产打标是否成功 */
+  Success?: boolean;
+  /** 失败时的错误信息，成功时为空 */
+  Message?: string;
+}
+
+/** 资产级标签打标项（BatchAttachAssetTag 接口 Tags 列表的元素） */
+declare interface AttachTagInfo {
+  /** 标签ID（必填）；来源：ListTags 返回的 Items[].TagId；Type=2（自定义标签）且 CreateCustomTag=true 时可传 0，服务端按 TagName 自动创建 */
+  TagId: number | null;
+  /** 标签名称；Type=2 且 CreateCustomTag=true 时必填，服务端按名称 findOrCreate；其他类型可选，仅用于日志/展示 */
+  TagName: string | null;
+  /** 标签值ID；来源：ListTags 返回的 Items[].TagValues[].TagValueId；Type=1 必须已存在；Type=2 可传 0（按 TagValue 自动创建，每次只创建一个）；Type=3 可为 0；Type=4 传 0 */
+  TagValueId: number | null;
+  /** 标签值内容；Type=1 必须已存在；Type=2 非空时自动创建对应标签值；Type=3 可为空；Type=4 留空 */
+  TagValue: string | null;
+  /** 标签类型（必填）；枚举值：1-治理标签（标签和标签值必须已存在），2-自定义标签（CreateCustomTag=true 时自动创建），3-属性标签（只校验标签存在），4-脱敏标签（只校验标签存在，无标签值） */
+  Type: number | null;
+  /** 是否自动创建自定义标签（仅 Type=2 有效）；true=TagName 不存在时自动创建，TagValue 非空时自动创建标签值；false=不自动创建，TagId 必须已存在 */
+  CreateCustomTag: boolean | null;
 }
 
 /** 审计信息 */
@@ -132,6 +270,16 @@ declare interface AutoMlConf {
   MaxRunCount?: number;
   /** 最大运行并发，默认1，最大100 */
   MaxConcurrency?: number;
+}
+
+/** 批量资产打标响应（仅出参） */
+declare interface BatchAttachAssetTagRsp {
+  /** 打标成功的资产数量 */
+  SuccessCount?: number;
+  /** 打标失败的资产数量 */
+  FailureCount?: number;
+  /** 各资产打标详细结果，与入参 Items 顺序一一对应 */
+  Results?: AttachAssetTagResult[];
 }
 
 /** 分桶分区策略 */
@@ -178,6 +326,14 @@ declare interface Catalog {
   CatalogSource?: string | null;
   /** 连接侧数据目录名或数据库名（仅分析版三段式数据源有值，二段式数据源为空字符串）。Doris/StarRocks/TChouse-D 等 MySQL 内核三段式数据源：external catalog 名称；PostgreSQL/Tencent PG/GaussDB/Hologres 等 PG 内核三段式数据源：databaseName；MySQL 等二段式数据源：空字符串。注意：此字段仅分析版（CatalogSource=CONNECTION）有效，专业版（METALAKE）不填充。 */
   ConnectionCatalogName?: string | null;
+}
+
+/** 直连目录创建后的自动元数据采集配置。 */
+declare interface CatalogAutoCollectConfig {
+  /** 计算资源ID，必填；目录落库后由采集编排校验，资源可用性及网络等由采集流程校验。 */
+  ResourceGroupId: string;
+  /** 采集调度配置，必填；复用现有 MetaCollectTriggerConfig，目录落库后由既有采集校验。 */
+  TriggerConfig: MetaCollectTriggerConfig;
 }
 
 /** 字段简要信息，用于批量修改表字段描述时传入 */
@@ -320,10 +476,18 @@ declare interface CosEventSubscription {
   Region: string;
 }
 
+/** 创建分析空间响应（仅返回 Key，详情请调 GetAnalysisSpace） */
+declare interface CreateAnalysisSpaceRsp {
+  /** 新建分析空间唯一标识。请保存该值，用于后续 GetAnalysisSpace、UpdateAnalysisSpace、DeleteAnalysisSpace 及资源绑定相关接口。 */
+  AnalysisSpaceId?: string;
+}
+
 /** 创建数据目录的响应 */
 declare interface CreateCatalogRsp {
   /** 新创建的数据目录的id */
   CatalogId?: string | null;
+  /** 采集任务是否正常配置：仅确认任务已持久化时为 true；未开启、创建失败或无法确认时为 false。不包含首次执行结果，目录创建结果不受该字段影响。 */
+  MetaCollectTaskConfigured?: boolean;
 }
 
 /** 创建控制台用户组响应 */
@@ -356,10 +520,92 @@ declare interface CreateModelVersionRsp {
   Created?: boolean;
 }
 
+/** 创建定时任务响应 */
+declare interface CreateScheduledTaskRsp {
+  /** 创建的任务详情 */
+  Task?: ScheduledTaskDetail;
+}
+
 /** 创建schema的响应 */
 declare interface CreateSchemaRsp {
   /** schema信息 */
   Schema?: Schema | null;
+}
+
+/** 创建标签入参（CreateTags 接口 Tags 列表的元素） */
+declare interface CreateTagInfo {
+  /** 标签名称（必填，最大长度255） */
+  Name: string;
+  /** 标签描述（可选，最大长度1000） */
+  Description?: string;
+  /** 管控状态（可选，默认为 1 未管控）枚举值：1：UNCONTROLLED：未管控2：SYSTEM_CONTROLLED：系统定义已管控3：CUSTOMER_CONTROLLED：用户自定义已管控 */
+  Control?: number;
+  /** 标签值列表（可选）；Type=4（脱敏标签）时非必填 */
+  TagValues?: CreateTagValueInfo[];
+  /** 标签类型枚举值：1：治理标签2：自定义标签3：属性标签4：脱敏标签 */
+  Type?: number;
+  /** 标签来源类型枚举值：1：系统标签2：自定义标签 */
+  SourceType?: number;
+  /** 安全规范类型列表，仅对脱敏标签（Type=4）有效枚举值：PII / GDPR / HIPAA / PCI-DSS / CCPA / PDPA */
+  SecurityTypes?: string[];
+  /** 关联的脱敏策略ID（仅当 Type=4 脱敏标签时有效，可空）。空字符串=不关联策略，仅创建标签 */
+  PolicyId?: string;
+  /** 关联调用方的工作空间ID（仅当 PolicyId 非空时有效） */
+  PolicyBindingWorkspaceId?: string;
+}
+
+/** 创建标签单条结果 */
+declare interface CreateTagResultItem {
+  /** 标签名称（回填请求入参 Tags[].Name） */
+  TagName?: string;
+  /** 标签 ID；Result=1 时非 0，Result=2 时为 0 */
+  TagId?: string;
+  /** 处理结果状态码；1-成功（含同名复用），2-失败 */
+  Result?: number;
+  /** 是否本次新增；true-本次新建，false-同名已存在复用 */
+  IsNewAdd?: boolean;
+  /** 失败错误码（Result=2 时非空） */
+  ErrorCode?: string;
+  /** 失败错误文案（Result=2 时非空） */
+  ErrorMessage?: string;
+  /** 该标签下的标签值创建结果（顺序与请求 Tags[i].TagValues[] 对应） */
+  TagValues?: CreateTagValueResultItem[];
+}
+
+/** 创建标签值入参（CreateTagValues 接口 TagValues 列表的元素） */
+declare interface CreateTagValueInfo {
+  /** 标签值内容（必填） */
+  TagValue: string;
+  /** 标签值权重（可选，正整数，默认为 1）；值越小排序越靠前；不传或传入小于等于 0 的值时自动取默认值 1 */
+  Weight?: number;
+}
+
+/** 创建标签值单条结果 */
+declare interface CreateTagValueResultItem {
+  /** 标签值内容（回填请求入参 TagValues[].TagValue） */
+  TagValue?: string;
+  /** 标签值 ID；Result=1 时非 0，Result=2 时为 0 */
+  TagValueId?: string;
+  /** 处理结果状态码；1-成功，2-失败 */
+  Result?: number;
+  /** 是否本次新增；true-本次新建，false-已存在复用 */
+  IsNewAdd?: boolean;
+  /** 失败错误码（Result=2 时非空） */
+  ErrorCode?: string;
+  /** 失败错误文案（Result=2 时非空） */
+  ErrorMessage?: string;
+}
+
+/** 创建标签响应 */
+declare interface CreateTagsRsp {
+  /** 响应消息 */
+  Message?: string;
+  /** 创建成功的标签ID列表 */
+  TagIds?: string[];
+  /** 标签与标签值的关联关系列表 */
+  Tags?: TagIdRelation[];
+  /** 每个标签的创建结果（顺序与请求 Tags[] 一一对应） */
+  Items?: CreateTagResultItem[] | null;
 }
 
 /** 创建模型返回数据 */
@@ -424,10 +670,26 @@ declare interface DataMaskStrategyInfo {
   Labels?: DataMaskLabelInfo[] | null;
 }
 
+/** 删除分析空间响应 */
+declare interface DeleteAnalysisSpaceRsp {
+  /** 已删除的分析空间唯一标识，与请求中的 AnalysisSpaceId 一致。 */
+  AnalysisSpaceId?: string;
+  /** 是否删除成功 */
+  Status?: boolean;
+}
+
 /** 删除数据目录描述的响应 */
 declare interface DeleteCatalogRsp {
   /** 操作结果 */
   Result?: boolean | null;
+}
+
+/** 删除计算资源返回结果 */
+declare interface DeleteComputeRsp {
+  /** 是否存在运行中的任务（强制删除场景下返回） */
+  HasRunningTasks?: boolean;
+  /** 操作是否成功 */
+  Status?: boolean;
 }
 
 /** 删除控制台用户组响应 */
@@ -462,6 +724,20 @@ declare interface DeleteModelRsp {
   Result?: boolean;
 }
 
+/** 删除SQL脚本响应 */
+declare interface DeleteQueryRsp {
+  /** SQL脚本ID */
+  QueryId?: string;
+  /** 操作状态：true(成功) 或 false(失败) */
+  Status?: boolean;
+}
+
+/** 删除定时任务响应 */
+declare interface DeleteScheduledTaskRsp {
+  /** 删除是否成功 */
+  Status?: boolean;
+}
+
 /** 删除Schema的响应 */
 declare interface DeleteSchemaRsp {
   /** 操作结果 */
@@ -472,6 +748,14 @@ declare interface DeleteSchemaRsp {
 declare interface DeleteTableRsp {
   /** 操作结果 */
   Result?: boolean | null;
+}
+
+/** 删除标签响应 */
+declare interface DeleteTagsRsp {
+  /** 响应消息 */
+  Message?: string;
+  /** 物理删除成功的标签ID列表（治理标签转换为自定义标签，不在此列表中） */
+  TagIds?: string[];
 }
 
 /** 删除view的响应 */
@@ -526,6 +810,14 @@ declare interface DictItem {
   Key?: string;
   /** 字典值 */
   Value?: string;
+}
+
+/** 实体类型元数据 */
+declare interface EntityTypeMeta {
+  /** 实体类型，参考 ListEntityTypeMetas 返回值为准 */
+  EntityType?: string;
+  /** 显示名称 */
+  DisplayName?: string;
 }
 
 /** 实验标签 */
@@ -856,6 +1148,54 @@ declare interface FunctionResource {
   Uri?: string;
 }
 
+/** 获取分析空间详情响应（仅基础信息，不含资源列表）。资源列表请调 ListAnalysisSpaceResources。 */
+declare interface GetAnalysisSpaceRsp {
+  /** 分析空间唯一标识。由 CreateAnalysisSpace 创建成功后返回；也可从 ListAnalysisSpaces 列表项或 GetAnalysisSpace 返回值获取。 */
+  AnalysisSpaceId?: string;
+  /** 分析空间名称 */
+  Name?: string;
+  /** 分析空间描述（可能为空串） */
+  Description?: string;
+  /** 创建人 UIN */
+  CreateUserUin?: string;
+  /** 创建时间，毫秒级 Unix 时间戳（如 1784616382163） */
+  CreateTime?: string;
+  /** 最近修改人 UIN */
+  UpdateUserUin?: string;
+  /** 最近修改时间，毫秒级 Unix 时间戳（如 1784616382163） */
+  ModifyTime?: string;
+  /** 示例问题列表（无示例问题时为空数组 []） */
+  ExampleQuestions?: string[];
+  /** 当前用户对该分析空间的权限信息（仅供 UI 展示，非鉴权依据）。权限服务异常时为 null，前端应按最小权限兜底 */
+  PermissionInfo?: AnalysisSpacePermissionInfo;
+  /** 绑定的私有知识库 ID（只要分析空间存在，此字段一定非空） */
+  KbId?: string;
+  /** 分析空间类型，枚举值：1=普通空间（默认），2=临时分析空间（DataBuddy 一次性会话等临时场景） */
+  SpaceType?: number;
+  /** 计算资源id */
+  ComputeResourceId?: string;
+  /** 计算资源id类型（SPARK/DORIS） */
+  ClusterType?: string;
+  /** 嵌出页首页图片 URL（华莱士嵌出界面优化需求）；空串表示未设置。DB 直读，展示在嵌出页首页中部品牌图区。 */
+  HomepageImage?: string | null;
+  /** 嵌出页首页欢迎语（华莱士嵌出界面优化需求）；空串表示未设置（首页不展示）。DB 直读，展示在嵌出页首页顶部标题下方；建议 ≤ 30 字。 */
+  WelcomeMessage?: string | null;
+  /** sql是否展示（1-展示，0-不展示），默认1 */
+  ShowSql?: number | null;
+  /** 负责人名称 */
+  OwnerName?: string | null;
+  /** 用户头像 */
+  Avatar?: string | null;
+}
+
+/** 根据资产查询标签响应 */
+declare interface GetAssetTagsRsp {
+  /** 资产标签查询结果列表 */
+  Items?: AssetTagsResult[];
+  /** 总数 */
+  TotalCount?: number;
+}
+
 /** 获取数据目录详情的响应 */
 declare interface GetCatalogRsp {
   /** catalog详情 */
@@ -906,6 +1246,26 @@ declare interface GetModelVersionRsp {
   ModelVersion?: ModelVersionInfo;
 }
 
+/** 获取SQL脚本运行记录结果返回 */
+declare interface GetQueryRunRsp {
+  /** 执行内容 */
+  Content?: string;
+  /** 执行耗时(毫秒) */
+  CostTime?: string;
+  /** 执行开始时间 */
+  CreateTime?: string;
+  /** Dashboard 配置 */
+  DashBoardConf?: string;
+  /** 结果数据 */
+  Data?: string;
+  /** 结果文件路径 */
+  ResultFilePath?: string;
+  /** 结果字段列表 */
+  ResultSchema?: QueryResultColumn[];
+  /** 结果总行数 */
+  TotalCount?: string;
+}
+
 /** 获取schema详情的响应 */
 declare interface GetSchemaRsp {
   /** schema详情 */
@@ -928,6 +1288,14 @@ declare interface GetTableRsp {
 declare interface GetTablesRsp {
   /** 表信息列表。注意：仅返回当前workspace有权限的catalog下的表，无权限的表会被静默跳过 */
   Items?: TableInfo[] | null;
+}
+
+/** 批量查询标签名称和值响应 */
+declare interface GetTagsRsp {
+  /** 响应消息 */
+  Message?: string;
+  /** 标签信息结果列表，与请求 QueryItems 保持顺序对应 */
+  Items?: TagInfoResult[];
 }
 
 /** 获取view详情的响应 */
@@ -1078,6 +1446,14 @@ declare interface GitRepoConfig {
   Branch?: string;
   /** 关联的 gitAuth 配置名称 */
   AuthConfigName?: string;
+}
+
+/** 授权实体权限响应 */
+declare interface GrantEntityPermissionRsp {
+  /** 授权是否全部成功 */
+  AllSuccess?: boolean;
+  /** 授权失败的项 */
+  FailedItems?: PermissionFailItem[];
 }
 
 /** 用户组用户信息 */
@@ -1254,6 +1630,20 @@ declare interface LabelBrief {
   LabelValueId?: string | null;
 }
 
+/** 查询分析空间列表响应。分页元数据在前。 */
+declare interface ListAnalysisSpacesRsp {
+  /** 当前页码 */
+  PageNumber?: number;
+  /** 当前页大小 */
+  PageSize?: number;
+  /** 满足条件的总条数 */
+  TotalCount?: number;
+  /** 总页数 */
+  TotalPageNumber?: number;
+  /** 分析空间列表 */
+  Items?: AnalysisSpaceListItem[];
+}
+
 /** 获取数据目录名称列表响应 */
 declare interface ListCatalogNamesRsp {
   /** 数据目录名列表 */
@@ -1324,6 +1714,32 @@ declare interface ListConsoleUsersRsp {
   TotalCount?: number;
   /** 总页数 */
   TotalPageNumber?: number;
+}
+
+/** 查询实体可授权权限范围响应 */
+declare interface ListEntityPermissionScopesRsp {
+  /** 可授权的权限类型列表 */
+  Permissions?: string[];
+}
+
+/** 查询实体已授权列表响应 */
+declare interface ListEntityPermissionsRsp {
+  /** 权限授予列表 */
+  Items?: PermissionGrant[];
+  /** 当前页码 */
+  PageNumber?: number;
+  /** 每页条数 */
+  PageSize?: number;
+  /** 总条数 */
+  TotalCount?: number;
+  /** 总页数 */
+  TotalPageNumber?: number;
+}
+
+/** 查询实体类型元数据列表响应 */
+declare interface ListEntityTypeMetasRsp {
+  /** 实体类型元数据列表 */
+  Items?: EntityTypeMeta[];
 }
 
 /** ListFeatureTableResp返回 */
@@ -1398,6 +1814,48 @@ declare interface ListPartitioning {
   Assignments: ListPartition[];
 }
 
+/** 获取SQL脚本列表返回结果 */
+declare interface ListQueriesRsp {
+  /** SQL脚本列表 */
+  Items?: QueryBrief[];
+  /** 分页页码 */
+  PageNumber?: number;
+  /** 分页大小 */
+  PageSize?: number;
+  /** 总个数 */
+  TotalCount?: string;
+  /** 总分页页码 */
+  TotalPageNumber?: string;
+}
+
+/** 获取SQL脚本运行记录列表返回结果 */
+declare interface ListQueryRunsRsp {
+  /** 运行记录列表 */
+  Items?: QueryRun[];
+  /** 分页页码 */
+  PageNumber?: number;
+  /** 分页大小 */
+  PageSize?: number;
+  /** 总个数 */
+  TotalCount?: string;
+  /** 总分页页码 */
+  TotalPageNumber?: string;
+}
+
+/** 获取已发布SQL脚本列表返回结果 */
+declare interface ListReleasedQueriesRsp {
+  /** 已发布SQL脚本列表 */
+  Items?: ReleasedQuery[];
+  /** 分页页码 */
+  PageNumber?: number;
+  /** 分页大小 */
+  PageSize?: number;
+  /** 总个数 */
+  TotalCount?: string;
+  /** 总分页页码 */
+  TotalPageNumber?: string;
+}
+
 /** 定时任务列表分页结果 */
 declare interface ListScheduledTasksRsp {
   /** 当前页任务列表 */
@@ -1440,6 +1898,22 @@ declare interface ListTablesRsp {
   Items?: TableInfo[] | null;
   /** 下页分页token */
   NextPageToken?: string | null;
+}
+
+/** 查询标签列表响应 */
+declare interface ListTagsRsp {
+  /** 响应消息 */
+  Message?: string;
+  /** 标签列表 */
+  Items?: TagItem[];
+  /** 满足查询条件的数据总条数 */
+  TotalCount?: number;
+  /** 当前请求的数据页数 */
+  PageNumber?: number;
+  /** 当前请求的数据页条数 */
+  PageSize?: number;
+  /** 满足查询条件的数据总页数 */
+  TotalPageNumber?: number;
 }
 
 /** 获取视图名称列表响应 */
@@ -1624,6 +2098,30 @@ declare interface LocationUpdate {
   NewName?: string;
 }
 
+/** 元数据采集调度配置 */
+declare interface MetaCollectTriggerConfig {
+  /** 周期类型，必填。取值：ONE_TIME_CYCLE：一次性（不周期触发，创建时立即运行一次，CrontabExpression 不填）HOUR_CYCLE：每小时，CrontabExpression 形如 0 30 * * * ?DAY_CYCLE：每天，CrontabExpression 形如 0 0 2 * * ?WEEK_CYCLE：每周，CrontabExpression 形如 0 0 2 ? * MON,THUMONTH_CYCLE：每月，CrontabExpression 形如 0 0 2 1,15,L * ?不支持分钟级、年级周期；最小触发间隔 1 小时 */
+  CycleType: string;
+  /** 配置方式，选填。仅支持 COMMON（常规，按 CycleType 配置周期），不填默认 COMMON */
+  ConfigMode?: string | null;
+  /** Cron 表达式（Quartz 6 段：秒 分 时 日 月 周），CycleType 非 ONE_TIME_CYCLE 时必填；须与 CycleType 及 Minute / Hour / WeekDays / MonthDays 明细一致 */
+  CrontabExpression?: string | null;
+  /** 调度时区（IANA 时区名），选填，如 Asia/Shanghai、UTC；不填默认 Asia/Shanghai */
+  SchedulerTimeZone?: string | null;
+  /** 调度生效起始时间（毫秒时间戳），选填，0 表示不限 */
+  StartTime?: string | null;
+  /** 调度生效截止时间（毫秒时间戳），选填，0 表示不限；非 0 时必须大于 StartTime */
+  EndTime?: string | null;
+  /** 周期明细-分钟（0~59），选填；HOUR_CYCLE 时用于前端回显，须与 CrontabExpression 分钟位一致 */
+  Minute?: number | null;
+  /** 周期明细-小时（0~23），选填；DAY_CYCLE / WEEK_CYCLE / MONTH_CYCLE 时用于前端回显，须与 CrontabExpression 小时位一致 */
+  Hour?: number | null;
+  /** 周期明细-星期，选填；WEEK_CYCLE 时用于前端回显。取值 1~7（1=周一 … 7=周日），须与 CrontabExpression 星期位一致 */
+  WeekDays?: number[] | null;
+  /** 周期明细-日期，选填；MONTH_CYCLE 时用于前端回显。取值 1~31，-1 表示月末（Cron 中的 L），须与 CrontabExpression 日期位一致 */
+  MonthDays?: number[] | null;
+}
+
 /** 元数据责任人信息数据结构 */
 declare interface MetaOwner {
   /** 元数据名称（全名）:catalog.schema.table */
@@ -1800,10 +2298,186 @@ declare interface PermissionDetail {
   DenyPrivilegeList?: string[];
 }
 
+/** 权限操作失败项（对齐 platform_business.FailItem{UserEntityPermission + FailReason}） */
+declare interface PermissionFailItem {
+  /** 失败的授权项 */
+  Grant?: PermissionGrantItem;
+  /** 失败原因 */
+  FailReason?: string;
+}
+
+/** PermissionGrant 权限授予（OpenAPI 规范字段），对齐 OpenAPI 权限 Grant 标准化格式 */
+declare interface PermissionGrant {
+  /** 用户UIN或用户组ID */
+  PrincipalUin?: string;
+  /** 参考 web_standard_enum.proto -> PrincipalType（User / Group / Owner） */
+  PrincipalType?: string;
+  /** 用户名或用户组名 */
+  PrincipalName?: string;
+  /** 参考 web_standard_enum.proto -> PermissionType（MANAGE / EDIT / RUN / VIEW / USE） */
+  Permission?: string;
+  /** 是否继承自父级 */
+  IsInherit?: boolean;
+  /** 是否是实体拥有者 */
+  IsOwner?: boolean;
+  /** 是否是系统管理员 */
+  IsAdmin?: boolean;
+}
+
+/** 权限授予项（对齐 platform_business.UserEntityPermission{Subject + Entity + Permission}） */
+declare interface PermissionGrantItem {
+  /** 必填，用户UIN或用户组ID，max_len=64 */
+  PrincipalUin?: string;
+  /** 必填，参考 web_standard_enum.proto -> PrincipalType（User / Group / Owner） */
+  PrincipalType?: string;
+  /** 必填，实体ID，max_len=128 */
+  EntityId?: string;
+  /** 必填，实体类型，参考 ListEntityTypeMetas 返回值为准 */
+  EntityType?: string;
+  /** 必填，参考 web_standard_enum.proto -> PermissionType（MANAGE / EDIT / RUN / VIEW / USE） */
+  Permission?: string;
+}
+
 /** 通用bool返回 */
 declare interface PlatformStatusRsp {
   /** 通用返回 */
   Status?: boolean | null;
+}
+
+/** 发布SQL脚本返回 */
+declare interface PublishQueryRsp {
+  /** 发布结果：true(成功) 或 false(失败) */
+  Status?: boolean;
+}
+
+/** SQL脚本简要信息 */
+declare interface QueryBrief {
+  /** SQL脚本ID */
+  QueryId?: string;
+  /** 更新时间戳(毫秒) */
+  UpdateTime?: string;
+}
+
+/** SQL脚本配置 */
+declare interface QueryConfig {
+  /** SQL脚本高级配置，base64 */
+  AdvanceConfig?: string | null;
+  /** SQL脚本默认catalog */
+  DefaultCatalog?: string | null;
+  /** SQL脚本默认schema */
+  DefaultSchema?: string | null;
+  /** SQL脚本额外参数，json字符串 */
+  ExtraParams?: string | null;
+  /** SQL脚本参数信息，json字符串 */
+  Params?: string | null;
+  /** SQL脚本绑定的资源组ID */
+  ResourceId?: string | null;
+  /** SQL脚本语法标记 */
+  SqlSyntax?: string | null;
+  /** 平台集群id */
+  ClusterId?: string | null;
+  /** 默认 Catalog 的来源类型，用于区分默认 Catalog 属于哪一套 Catalog 体系，可选。长度上限 32。取值：METALAKE - TC Catalog（元数据湖 Catalog）；SETATS - Setats Catalog。空值/非法值时后端读取兜底为 METALAKE。 */
+  DefaultCatalogSource?: string | null;
+}
+
+/** SQL脚本运行结果字段信息 */
+declare interface QueryResultColumn {
+  /** 字段名称 */
+  ColumnName?: string;
+  /** 字段类型 */
+  ColumnType?: string;
+  /** 字段注释（可选） */
+  Comment?: string;
+}
+
+/** SQL脚本详情返回 */
+declare interface QueryRsp {
+  /** 应用ID */
+  AppId?: string;
+  /** 创建时间戳(毫秒) */
+  CreateTime?: string;
+  /** SQL脚本创建人UIN */
+  CreateUserUin?: string;
+  /** SQL脚本负责人UIN */
+  InchargeUserUin?: string;
+  /** 父文件夹ID，根目录为空 */
+  ParentFolderId?: string;
+  /** 节点全路径，由各节点名称组成，如 /aaa/bbb/ccc.sql */
+  Path?: string;
+  /** 权限信息 */
+  Permissions?: string;
+  /** SQL脚本配置 */
+  QueryConfig?: QueryConfig | null;
+  /** SQL脚本ID */
+  QueryId?: string;
+  /** SQL脚本名称 */
+  QueryName?: string;
+  /** 是否已发布 */
+  ReleaseStatus?: boolean;
+  /** 状态：active(活跃) 或 deleted(已删除) */
+  Status?: string;
+  /** SQL脚本存储信息 */
+  Storage?: QueryStorage | null;
+  /** 更新时间戳(毫秒) */
+  UpdateTime?: string;
+  /** SQL脚本最近一次操作人UIN */
+  UpdateUserUin?: string;
+  /** 工作空间ID */
+  WorkspaceId?: string;
+}
+
+/** SQL脚本运行记录 */
+declare interface QueryRun {
+  /** 结束时间戳(毫秒) */
+  EndTime?: string;
+  /** 运行失败的错误信息 */
+  ErrorMessage?: string;
+  /** 子查询执行记录 */
+  Executions?: QueryRunExecution[];
+  /** SQL脚本ID */
+  QueryId?: string;
+  /** 运行记录ID */
+  RunId?: string;
+  /** 运行记录名称 */
+  RunName?: string;
+  /** 开始时间戳(毫秒) */
+  StartTime?: string;
+  /** 运行状态枚举值：FAILED： 运行失败RUNNING： 运行中 */
+  Status?: string;
+  /** 执行耗时(毫秒) */
+  TimeCost?: string;
+  /** SQL语法标记快照：SPARK_SQL-Spark SQL语法(默认)，DORIS_SQL-Doris SQL语法枚举值：SPARK_SQL： Spark SQL语法DORIS_SQL： Doris SQL语法 */
+  SqlSyntax?: string | null;
+}
+
+/** SQL脚本子查询执行记录 */
+declare interface QueryRunExecution {
+  /** 子查询执行内容 */
+  Content?: string;
+  /** 结束执行时间(秒) */
+  EndTime?: string;
+  /** 执行失败的错误信息 */
+  ErrorMessage?: string;
+  /** 子查询执行ID */
+  ExecutionId?: string;
+  /** 子查询名称 */
+  ExecutionName?: string;
+  /** 开始执行时间(秒) */
+  StartTime?: string;
+  /** 子查询状态 */
+  Status?: string;
+  /** 执行耗时(毫秒) */
+  TimeCost?: string;
+}
+
+/** SQL脚本存储信息 */
+declare interface QueryStorage {
+  /** SQL脚本内容，Content 必须改传 base64 */
+  Content?: string;
+  /** 存储path */
+  StoragePath?: string;
+  /** 存储类型，参考 platform_business.Workspace.StorageType枚举值：1： 读/写请求中携带文件内容2： 存储是cos */
+  StorageType?: number;
 }
 
 /** 范围分区 */
@@ -1840,6 +2514,20 @@ declare interface ReadProductJsonRsp {
   Message?: string | null;
 }
 
+/** 已发布SQL脚本信息 */
+declare interface ReleasedQuery {
+  /** 节点路径，用/分隔 */
+  NodePath?: string;
+  /** SQL脚本配置 */
+  QueryConfig?: QueryConfig | null;
+  /** SQL脚本ID */
+  QueryId?: string;
+  /** SQL脚本名称 */
+  QueryName?: string;
+  /** 发布版本ID */
+  VersionId?: string;
+}
+
 /** 批量移除控制台用户响应 */
 declare interface RemoveConsoleUsersRsp {
   /** 请求已完成处理；即使部分失败也为 true，逐个结果以 SuccessUins/FailItems 为准 */
@@ -1868,6 +2556,14 @@ declare interface ResourceGroupInfo {
   ResourceGroupName?: string | null;
   /** 资源组状态参数格式：0 // 未指定 1 // 待创建 2 // 创建中 3 // 运行中 4 // 已停止 5 // 停止中 6 // 启动中 7 // 更新中 8 // 删除中 9 // 已删除 10 // 用户主动启动 / 自动启动（有任务提交且自动启停开启） 11 // 可用: 仅存在于数据计算型 12 // 不可用: 仅存在于数据计算型 13 // 失败 */
   ResourceGroupStatus?: string | null;
+}
+
+/** 回收实体权限响应 */
+declare interface RevokeEntityPermissionRsp {
+  /** 是否全部成功回收 */
+  AllSuccess?: boolean;
+  /** 回收失败的项 */
+  FailedItems?: PermissionFailItem[];
 }
 
 /** 角色完整信息 */
@@ -1980,6 +2676,16 @@ declare interface ScheduledTaskDetail {
   UpdateUserUin?: string;
   /** mcpId列表（逗号分隔） */
   MCPIds?: string;
+}
+
+/** 定时任务提示词中引用的文件 */
+declare interface ScheduledTaskFile {
+  /** 文件标识，与 Prompt 中占位符 [file:FileId/Name] 的 FileId 一致；仅支持 [A-Za-z0-9._-] */
+  FileId?: string;
+  /** 文件名，与 Prompt 中占位符 [file:FileId/Name] 的 Name 一致 */
+  Name?: string;
+  /** 可下载的 COS 地址（允许携带签名），仅用于一次性写入沙箱 */
+  CosUrl?: string;
 }
 
 /** 计划调度时间配置 */
@@ -2180,6 +2886,14 @@ declare interface Tag {
   Type?: number | null;
 }
 
+/** 创建标签的单个结果（CreateTags 返回的 Tags[] 元素） */
+declare interface TagIdRelation {
+  /** 创建的标签ID */
+  TagId?: string;
+  /** 该标签下创建的标签值ID列表 */
+  TagValueIds?: string[];
+}
+
 /** 标签信息，入参时用于指定打标标签，出参时返回资产已打的标签（入参+出参共用） */
 declare interface TagInfo {
   /** 标签ID（入参必填） */
@@ -2198,6 +2912,58 @@ declare interface TagInfo {
   CreateCustomLabel?: boolean;
 }
 
+/** GetTags 出参中标签信息结果 */
+declare interface TagInfoResult {
+  /** 标签ID；对应 ListTags 返回的 Items[].TagId */
+  TagId?: string;
+  /** 标签名称；对应 ListTags 返回的 Items[].TagName */
+  TagName?: string;
+  /** 该标签下的标签值结果列表；请求时传了 TagValueIds 则仅返回对应值，未传则返回空列表 */
+  TagValues?: TagValueResultItem[];
+}
+
+/** ListTags出参中标签条目 */
+declare interface TagItem {
+  /** 标签主键ID */
+  TagId?: string;
+  /** 标签名称 */
+  TagName?: string;
+  /** 标签描述 */
+  Description?: string;
+  /** 工作空间：all-跨工作空间，其他值-工作空间隔离 */
+  WorkspaceId?: string;
+  /** 管控状态；枚举值：1-UNCONTROLLED:未管控，2-SYSTEM_CONTROLLED:系统定义已管控，3-CUSTOMER_CONTROLLED:用户自定义已管控 */
+  Control?: number;
+  /** 创建人腾讯云子账号UIN */
+  CreateUserUin?: string;
+  /** 最后修改人腾讯云子账号UIN */
+  UpdateUserUin?: string;
+  /** 创建时间（毫秒时间戳） */
+  CreateTime?: string;
+  /** 更新时间（毫秒时间戳） */
+  ModifyTime?: string;
+  /** 标签值列表；TagType=4（脱敏标签）时可为空 */
+  TagValues?: TagValueItem[];
+  /** 标签类型；枚举值：1-GOVERNANCE_LABEL:治理标签，2-CUSTOM_LABEL:自定义标签，3-PROPERTY_LABEL:属性标签，4-DESENSITIZATION_LABEL:脱敏标签 */
+  Type?: number;
+  /** 标签来源类型：1-系统，2-自定义 */
+  SourceType?: number;
+  /** 安全规范类型（仅Type=4有效）；枚举值：PII/GDPR/HIPAA/PCI-DSS/CCPA/PDPA */
+  SecurityTypes?: string[];
+  /** 关联的脱敏策略简要信息（仅Type=4时回填） */
+  MaskPolicy?: TagMaskPolicyBrief;
+}
+
+/** 标签关联的脱敏策略简要信息（ListTags 返回的 Items[].MaskPolicy） */
+declare interface TagMaskPolicyBrief {
+  /** 脱敏策略 ID（前端用于跳转脱敏策略详情页） */
+  PolicyId?: string;
+  /** 脱敏策略名称 */
+  PolicyName?: string;
+  /** 关联建立时间（13位时间戳） */
+  BindTime?: string;
+}
+
 /** 标签值信息 */
 declare interface TagValueInfo {
   /** 标签值ID。ID 模式写接口（UpdateWorkspaceUsersTags / UpdateWorkspaceGroupsTags）中必填，可通过 ListTags 接口出参 Items[].TagValues[].TagValueId 获取，也可通过 CreateTagValues 创建后获取；按名称模式接口（AttachWorkspaceUserTags / DetachWorkspaceUserTags）中无需传入；查询接口出参中回填。ID 不存在或已删除时接口报错 TagValueNotExist */
@@ -2208,6 +2974,42 @@ declare interface TagValueInfo {
   Source?: number;
   /** 继承来源的用户组名称列表（标签来源 Source=1 用户直绑时为空）。仅查询接口出参中返回；所有写接口均无需传入，服务端忽略 */
   GroupNames?: string[];
+}
+
+/** ListTags出参中标签值条目 */
+declare interface TagValueItem {
+  /** 标签值主键ID */
+  TagValueId?: string;
+  /** 所属标签ID */
+  TagId?: string;
+  /** 标签值内容 */
+  TagValue?: string;
+  /** 标签值权重，正整数；值越小排序越靠前，默认为1 */
+  Weight?: number;
+  /** 创建人腾讯云子账号UIN */
+  CreateUserUin?: string;
+  /** 最后修改人腾讯云子账号UIN */
+  UpdateUserUin?: string;
+  /** 创建时间（毫秒时间戳） */
+  CreateTime?: string;
+  /** 更新时间（毫秒时间戳） */
+  ModifyTime?: string;
+}
+
+/** 标签和值的查询项，GetTags 接口 QueryItems 列表的元素（仅入参） */
+declare interface TagValueQueryItem {
+  /** 标签ID（必填）；来源：ListTags 返回的 Items[].TagId */
+  TagId: string;
+  /** 该标签下要查询的标签值ID列表（可选，不传则返回 TagValues 为空列表）；来源：ListTags 返回的 Items[].TagValues[].TagValueId */
+  TagValueIds?: string[];
+}
+
+/** GetTags 出参中标签值结果项 */
+declare interface TagValueResultItem {
+  /** 标签值ID；对应 ListTags 返回的 Items[].TagValues[].TagValueId */
+  TagValueId?: string;
+  /** 标签值内容；对应 ListTags 返回的 Items[].TagValues[].TagValue */
+  TagValue?: string;
 }
 
 /** 任务重试策略 */
@@ -2318,6 +3120,12 @@ declare interface UnbindWorkflowBundleRsp {
   Status?: boolean | null;
 }
 
+/** 更新分析空间响应 */
+declare interface UpdateAnalysisSpaceRsp {
+  /** 已更新的分析空间唯一标识，与请求中的 AnalysisSpaceId 一致。 */
+  AnalysisSpaceId?: string;
+}
+
 /** 修改数据目录信息响应 */
 declare interface UpdateCatalogRsp {
   /** 是否成功 */
@@ -2334,6 +3142,14 @@ declare interface UpdateConsoleGroupRsp {
 declare interface UpdateConsoleUsersRsp {
   /** 操作是否成功 */
   Status?: boolean;
+}
+
+/** 更新实体权限响应 */
+declare interface UpdateEntityPermissionRsp {
+  /** 是否全部成功 */
+  AllSuccess?: boolean;
+  /** 失败的项 */
+  FailedItems?: PermissionFailItem[];
 }
 
 /** 更新文件夹回包 */
@@ -2368,10 +3184,30 @@ declare interface UpdateModelVersionRsp {
   ModelVersion?: ModelVersionInfo;
 }
 
+/** 修改脱敏策略关联的 wrapper（三态语义：不传=保持/PolicyId非空=关联或更换/PolicyId空字符串=解绑） */
+declare interface UpdatePolicyAttaching {
+  /** 目标策略 ID；非空=关联/更换，空字符串=解绑；来源：ListDataMaskPolicies 返回的 Items[].PolicyId；一个脱敏标签同一时刻只能关联 1 个脱敏策略 */
+  PolicyId?: string;
+  /** 关联调用方的工作空间 ID；关联/更换场景必填且禁止传 all；解绑场景可选 */
+  WorkspaceId?: string;
+}
+
+/** 更新定时任务响应 */
+declare interface UpdateScheduledTaskRsp {
+  /** 定时任务 */
+  Task?: ScheduledTaskDetail | null;
+}
+
 /** 修改 schema 信息响应 */
 declare interface UpdateSchemaRsp {
   /** 更新后的 schema 信息 */
   Schema?: Schema;
+}
+
+/** 修改安全规范的 wrapper（区分未传与显式清空）；不传该字段=保持原值；传空数组=显式清空；传非空=覆盖更新 */
+declare interface UpdateSecurityTypes {
+  /** 安全规范列表（覆盖更新；空数组 = 显式清空）；取值范围：PII / GDPR / HIPAA / PCI-DSS / CCPA / PDPA */
+  SecurityTypes?: string[];
 }
 
 /** 修改表字段描述响应 */
@@ -2386,6 +3222,44 @@ declare interface UpdateTableColumnRsp {
 declare interface UpdateTableRsp {
   /** 更新后的表信息 */
   Table?: TableInfo;
+}
+
+/** 修改标签入参 */
+declare interface UpdateTagInfo {
+  /** 标签ID（必填）；来源：ListTags 返回的 Items[].TagId 或 CreateTags 返回的 TagIds[] */
+  TagId: number;
+  /** 标签名称（可选；系统标签 SourceType=1 不可改） */
+  Name?: string;
+  /** 标签描述（可选） */
+  Description?: string;
+  /** 管控状态（可选，不传则保持原值不变）；枚举值：1-UNCONTROLLED，2-SYSTEM_CONTROLLED，3-CUSTOMER_CONTROLLED */
+  Control?: number;
+  /** 标签值列表（可选；系统标签 SourceType=1 不可改）；TagValues[].TagValueId 来源：ListTags 返回的 Items[].TagValues[].TagValueId（0 表示新增） */
+  TagValues?: UpdateTagValueInfo[];
+  /** 安全规范变更（仅 Type=4 脱敏标签有效）；不传=保持原值；传 SecurityTypes.Values=[]（空数组）=显式清空；传非空=覆盖更新；枚举值：PII/GDPR/HIPAA/PCI-DSS/CCPA/PDPA */
+  SecurityTypes?: UpdateSecurityTypes;
+  /** 脱敏策略关联变更（仅 Type=4 脱敏标签有效）；不传=保持原关联不动；PolicyId 非空=关联/更换；PolicyId 空字符串=解绑；⚠️ 一个脱敏标签同一时刻只能关联 1 个脱敏策略 */
+  Policy?: UpdatePolicyAttaching;
+}
+
+/** 修改标签值入参 */
+declare interface UpdateTagValueInfo {
+  /** 标签值ID（必填）；0 表示新增；来源：ListTags 返回的 Items[].TagValues[].TagValueId */
+  TagValueId: number;
+  /** 标签值内容（可选，不传则保持原值） */
+  TagValue?: string;
+  /** 标签值权重（可选，不传则保持原值） */
+  Weight?: number;
+  /** 删除标志：true-删除该标签值，false-保留 */
+  DeleteFlag?: boolean;
+}
+
+/** 修改标签响应 */
+declare interface UpdateTagsRsp {
+  /** 响应消息 */
+  Message?: string;
+  /** 受影响的标签ID列表 */
+  TagIds?: string[];
 }
 
 /** 修改视图信息响应 */
@@ -3024,6 +3898,52 @@ declare interface AddWorkspaceUsersResponse {
   RequestId?: string;
 }
 
+declare interface BatchAttachAssetTagRequest {
+  /** 工作空间ID（必填） */
+  WorkspaceId: string;
+  /** 批量打标请求列表；每项指定一个资产及其标签信息 */
+  Items?: AttachAssetTagItem[];
+}
+
+declare interface BatchAttachAssetTagResponse {
+  /** 返回结果 */
+  Data?: BatchAttachAssetTagRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateAnalysisSpaceRequest {
+  /** 工作空间 ID。可从当前 DataBuddy 工作空间上下文获取。 */
+  WorkspaceId: string;
+  /** 分析空间名称（必填；同企业同 workspace 下唯一；1.UTF-8 不超过255字节（大约85个汉字。2.不含含/或\。3.ASCII 控制字符范围（0-31和 127）。4.去掉首尾空格后不能是.或..） */
+  Name: string;
+  /** 分析空间描述（可选） */
+  Description?: string;
+  /** 创建时同时绑定的资源列表，可选且不超过 30 条。支持 TABLE=数据表、SEMANTIC_MODEL=指标模型、ENTITY=本体实体、LOGICAL_VIEW=逻辑视图；每项传 ResourceType 和 ResourceId。 */
+  Resources?: AnalysisSpaceResourceItem[];
+  /** 示例问题列表（可选；最多 20 条，单条长度不超过 500 字符） */
+  ExampleQuestions?: string[];
+  /** 分析空间类型，枚举值：1=普通空间（默认），2=临时分析空间（DataBuddy 一次性会话等临时场景） */
+  SpaceType?: number;
+  /** TC资源选择计算资源id（通过listComputeResources接口获取） */
+  ComputeResourceId?: string;
+  /** 计算资源类型标签（通过listComputeResources接口获取） */
+  ClusterType?: string;
+  /** 嵌出页首页图片 URL（可选；华莱士嵌出界面优化需求）。展示位置：嵌出页首页中部品牌图区。前端上传图片后拿到 URL 再传给后端，后端仅做持久化，不校验图片内容。空串=未设置首页图片。 */
+  HomepageImage?: string;
+  /** 嵌出页首页欢迎语（可选；华莱士嵌出界面优化需求）。展示位置：嵌出页首页顶部标题下方。建议 ≤ 30 字，空串=首页不展示欢迎语。 */
+  WelcomeMessage?: string;
+  /** 用户头像（只接受cos白名单cos.wedata3.hos以及随机头像CDN：cloudcache.tencent-cloud.com/qcloud/ui/static/We_Data/*.png） */
+  Avatar?: string;
+}
+
+declare interface CreateAnalysisSpaceResponse {
+  /** 返回结果 */
+  Data?: CreateAnalysisSpaceRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateCatalogRequest {
   /** catalog名称 */
   Name: string;
@@ -3039,6 +3959,8 @@ declare interface CreateCatalogRequest {
   CatalogSource?: string;
   /** 连接侧数据目录名或数据库名，三段式数据源必填，二段式数据源（如 MySQL）不填。Doris/StarRocks/TChouse-D 等 MySQL 内核三段式数据源填写 external catalog 名称；PostgreSQL/Tencent PG/GaussDB/Hologres 等 PG 内核三段式数据源填写 databaseName；MySQL 等二段式数据源不填。 */
   ConnectionCatalogName?: string;
+  /** 自动元数据采集配置，可选；仅适用于原接口创建 CONNECTION 直连目录，不参与目录创建逻辑。按外层 message presence 区分行为：未传时保持旧行为，仅创建目录，不创建采集任务；已传且配置合法时，目录创建成功后创建采集任务，并固定立即运行一次；显式传 {} 属于非法配置，但不阻塞目录创建、不回滚目录，目录保留且不创建采集任务。自动采集结果不扩展 CreateCatalogRsp；响应仍只返回 CatalogId。 */
+  AutoCollectConfig?: CatalogAutoCollectConfig;
 }
 
 declare interface CreateCatalogResponse {
@@ -3198,6 +4120,58 @@ declare interface CreateModelVersionResponse {
   RequestId?: string;
 }
 
+declare interface CreateQueryRequest {
+  /** SQL脚本名称，必填 */
+  QueryName: string;
+  /** 工作空间ID，必填 */
+  WorkspaceId: string;
+  /** 父文件夹ID，根目录为空字符串。来源：ListFiles 接口返回的 FileId */
+  ParentFolderId: string;
+}
+
+declare interface CreateQueryResponse {
+  /** SQL脚本详情返回 */
+  Data?: QueryRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateScheduledTaskRequest {
+  /** 工作空间 ID（通过listWorkSpaces接口获取） */
+  WorkspaceId: string;
+  /** 任务名称，最大 256 字符 */
+  Name: string;
+  /** 任务提示词 */
+  Prompt: string;
+  /** 六段 cron 表达式 */
+  Schedule: string;
+  /** 会话类型：1=数据分析，2=数据工程 */
+  SessionType: number;
+  /** 调度类型：1=每天，2=间隔，3=单次 */
+  ScheduleType: number;
+  /** 数据分析任务关联的分析空间 ID（通过listAnalysisSpaces接口获取） */
+  AnalysisSpaceId?: string;
+  /** 技能 ID 列表（通过listCustomSkills接口获取） */
+  SkillIds?: string;
+  /** 模型 ID（通过listAIModels接口获取） */
+  ModelId?: string;
+  /** 上海时区本地零点的毫秒时间戳字符串；0 表示不传 */
+  StartTime?: string;
+  /** 上海时区本地零点的毫秒时间戳字符串；0 表示不传 */
+  EndTime?: string;
+  /** mcpid列表（mcpconnectionid），通过listMcpConnectors接口获取 */
+  MCPIds?: string;
+  /** 本次新上传的文件列表，在 Prompt 中通过占位符 [file:FileId/Name] 引用；创建时一次性写入任务沙箱 /root/uploads/{FileId}/{Name}，不落库。 */
+  Files?: ScheduledTaskFile[];
+}
+
+declare interface CreateScheduledTaskResponse {
+  /** 返回结果 */
+  Data?: CreateScheduledTaskRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateSchemaRequest {
   /** catalog名称 */
   CatalogName: string;
@@ -3216,6 +4190,24 @@ declare interface CreateSchemaRequest {
 declare interface CreateSchemaResponse {
   /** schema信息 */
   Data?: CreateSchemaRsp | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateTagsRequest {
+  /** 工作空间ID（必填） */
+  WorkspaceId: string;
+  /** 要创建的标签列表（必填） */
+  Tags: CreateTagInfo[];
+  /** 请求来源（可选，内部标识，外部调用无需填写） */
+  Source?: string;
+  /** 是否为租户共享标签（可选，默认false）；true=跨工作空间共享，false=当前工作空间私有 */
+  Shared?: boolean;
+}
+
+declare interface CreateTagsResponse {
+  /** 返回结果 */
+  Data?: CreateTagsRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3314,6 +4306,20 @@ declare interface CreateWorkspaceRoleResponse {
   RequestId?: string;
 }
 
+declare interface DeleteAnalysisSpaceRequest {
+  /** 分析空间唯一标识。可通过 CreateAnalysisSpace 的返回值、ListAnalysisSpaces 列表项或 GetAnalysisSpace 返回值获取。 */
+  AnalysisSpaceId: string;
+  /** 工作空间 ID。可从当前 DataBuddy 工作空间上下文获取。 */
+  WorkspaceId: string;
+}
+
+declare interface DeleteAnalysisSpaceResponse {
+  /** 返回结果 */
+  Data?: DeleteAnalysisSpaceRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteCatalogRequest {
   /** 数据目录名 */
   CatalogName: string;
@@ -3328,6 +4334,24 @@ declare interface DeleteCatalogRequest {
 declare interface DeleteCatalogResponse {
   /** 操作结果 */
   Data?: DeleteCatalogRsp | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteComputeRequest {
+  /** 工作空间 ID */
+  WorkspaceId: string;
+  /** 计算资源 ID，可通过 ListComputes 接口获取（返回字段 Items[].BasicInfo.ResourceId）。替代已废弃的 ResourceId；过渡期 ComputeResourceId 与 ResourceId 至少传一个，同时传时必须一致 */
+  ComputeResourceId?: string;
+  /** [已废弃，请使用 ComputeResourceId] 计算资源 ID，可通过 ListComputes 接口获取（返回字段 Items[].BasicInfo.ResourceId） */
+  ResourceId?: string;
+  /** 是否强制删除 */
+  ForceDelete?: boolean;
+}
+
+declare interface DeleteComputeResponse {
+  /** 删除计算资源返回结果 */
+  Data?: DeleteComputeRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3408,6 +4432,34 @@ declare interface DeleteModelResponse {
   RequestId?: string;
 }
 
+declare interface DeleteQueryRequest {
+  /** SQL脚本ID，必填 来源CreateQuery / ListQueryRuns 接口返回的 QueryId */
+  QueryId: string;
+  /** 工作空间ID，必填 */
+  WorkspaceId: string;
+}
+
+declare interface DeleteQueryResponse {
+  /** 删除SQL脚本响应 */
+  Data?: DeleteQueryRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteScheduledTaskRequest {
+  /** 工作空间 ID */
+  WorkspaceId: string;
+  /** 定时任务唯一标识；由创建接口返回的 Task.ScheduledTaskId 获取 */
+  ScheduledTaskId: string;
+}
+
+declare interface DeleteScheduledTaskResponse {
+  /** 返回结果 */
+  Data?: DeleteScheduledTaskRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteSchemaRequest {
   /** 数据目录名 */
   CatalogName: string;
@@ -3446,6 +4498,20 @@ declare interface DeleteTableRequest {
 declare interface DeleteTableResponse {
   /** 操作结果 */
   Data?: DeleteTableRsp | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteTagsRequest {
+  /** 工作空间ID（必填） */
+  WorkspaceId: string;
+  /** 要删除的标签ID列表（必填）；来源：ListTags 返回的 Items[].TagId */
+  TagIds: string[];
+}
+
+declare interface DeleteTagsResponse {
+  /** 返回结果 */
+  Data?: DeleteTagsRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3522,6 +4588,34 @@ declare interface DeleteWorkspaceRoleRequest {
 declare interface DeleteWorkspaceRoleResponse {
   /** 删除工作空间角色结果 */
   Data?: DeleteWorkspaceRoleResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface GetAnalysisSpaceRequest {
+  /** 分析空间唯一标识。可通过 CreateAnalysisSpace 的返回值、ListAnalysisSpaces 列表项或 GetAnalysisSpace 返回值获取。 */
+  AnalysisSpaceId: string;
+  /** 工作空间 ID。可从当前 DataBuddy 工作空间上下文获取。 */
+  WorkspaceId: string;
+}
+
+declare interface GetAnalysisSpaceResponse {
+  /** 返回结果 */
+  Data?: GetAnalysisSpaceRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface GetAssetTagsRequest {
+  /** 工作空间ID（必填） */
+  WorkspaceId: string;
+  /** 批量查询项列表（必填），每项指定资产类型和资产ID */
+  QueryItems: AssetItem[];
+}
+
+declare interface GetAssetTagsResponse {
+  /** 返回结果 */
+  Data?: GetAssetTagsRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3652,6 +4746,42 @@ declare interface GetModelVersionResponse {
   RequestId?: string;
 }
 
+declare interface GetQueryRequest {
+  /** 工作空间ID，必填 */
+  WorkspaceId: string;
+  /** 是否返回SQL脚本内容，true：返回，false：不返回，默认false */
+  IncludeContent?: boolean;
+  /** SQL脚本ID，与QueryPath二选一。来源CreateQuery / ListQueryRuns 接口返回的 QueryId */
+  QueryId?: string;
+  /** SQL脚本路径，与QueryId入参二选一 */
+  QueryPath?: string;
+  /** 版本id（不带就读当前版本）来源：ListCodeFileVersions 接口返回的 VersionId。不传则读取最新版本 */
+  VersionId?: string;
+}
+
+declare interface GetQueryResponse {
+  /** SQL脚本详情返回 */
+  Data?: QueryRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface GetQueryRunRequest {
+  /** 子查询执行ID（对应底层 JobExecutionId），必填。来源：ListQueryRuns 接口返回的 ExecutionId */
+  ExecutionId: string;
+  /** 运行记录ID（对应底层 JobId），必填。来源：ListQueryRuns 接口返回的 RunId */
+  RunId: string;
+  /** 工作空间ID，必填 */
+  WorkspaceId: string;
+}
+
+declare interface GetQueryRunResponse {
+  /** 获取SQL脚本运行记录结果返回 */
+  Data?: GetQueryRunRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface GetSchemaRequest {
   /** 数据目录名 */
   CatalogName: string;
@@ -3728,6 +4858,20 @@ declare interface GetTablesRequest {
 declare interface GetTablesResponse {
   /** 返回结果 */
   Data?: GetTablesRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface GetTagsRequest {
+  /** 工作空间ID（必填） */
+  WorkspaceId: string;
+  /** 查询项列表（必填），每项指定 TagId 和 TagValueIds 的对应关系；来源：ListTags 返回的 Items[].TagId 和 Items[].TagValues[].TagValueId */
+  QueryItems: TagValueQueryItem[];
+}
+
+declare interface GetTagsResponse {
+  /** 返回结果 */
+  Data?: GetTagsRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3828,6 +4972,20 @@ declare interface GetWorkspaceResponse {
   RequestId?: string;
 }
 
+declare interface GrantEntityPermissionRequest {
+  /** 工作空间ID */
+  WorkspaceId: string;
+  /** 授权列表，最多100条 */
+  Grants: PermissionGrantItem[];
+}
+
+declare interface GrantEntityPermissionResponse {
+  /** 响应数据 */
+  Data?: GrantEntityPermissionRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface KillWorkflowRunRequest {
   /** 工作空间ID，可通过 ListWorkspaces 获取。必填 */
   WorkspaceId: string;
@@ -3844,6 +5002,30 @@ declare interface KillWorkflowRunRequest {
 declare interface KillWorkflowRunResponse {
   /** 终止工作流的运行响应内容 */
   Data?: AsyncActionRsp | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ListAnalysisSpacesRequest {
+  /** 工作空间 ID。可从当前 DataBuddy 工作空间上下文获取。 */
+  WorkspaceId: string;
+  /** 分析空间类型过滤，枚举值：1=普通空间（默认），2=临时分析空间；null/0 视为 1 */
+  SpaceType?: number;
+  /** 页码，从 1 开始；未传默认 1，显式传入必须大于等于 1。 */
+  PageNumber?: number;
+  /** 每页数量；未传默认 10，显式传入必须在 10 到 200 之间。 */
+  PageSize?: number;
+  /** 名称关键字 */
+  Keyword?: string;
+  /** 分析空间id列表（通过listAnalysisSpace接口获取） */
+  AnalysisSpaceIds?: string[];
+  /** 起始更新时间，毫秒时间戳 */
+  StartUpdateTime?: number;
+}
+
+declare interface ListAnalysisSpacesResponse {
+  /** 返回结果 */
+  Data?: ListAnalysisSpacesRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3974,6 +5156,54 @@ declare interface ListConsoleUsersResponse {
   RequestId?: string;
 }
 
+declare interface ListEntityPermissionScopesRequest {
+  /** 实体类型枚举值：WORKFLOW： 工作流FOLDER： 文件夹FILE： 文件DASHBOARD： 仪表盘COMPUTE_RESOURCE： 计算资源NOTEBOOK_FILE： NotebookSQL_FILE： SQLJOB： 离线接入CONNECTION： 数据连接SCIENCE_EXPERIENCE： 模型实验SCIENCE_ML_SERVER： 模型服务CHAT_BI： 智能分析空间STREAM_TASK： 实时接入METRIC： 指标AGENT： 智能体DATABUDDY_BUSINESS_SPACE： Databuddy业务空间SEMANTIC_MODEL： 语义模型KNOWLEDGE_BASE： 知识库 */
+  EntityType: string;
+  /** 工作空间ID(建议传) */
+  WorkspaceId?: string;
+}
+
+declare interface ListEntityPermissionScopesResponse {
+  /** 返回结果 */
+  Data?: ListEntityPermissionScopesRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ListEntityPermissionsRequest {
+  /** 工作空间ID */
+  WorkspaceId: string;
+  /** 实体ID，目标资源的唯一标识，与 EntityType 对应；可通过对应资源类型的列表接口获取，如工作流可通过 ListWorkflows、文件/文件夹可通过 ListFiles、数据连接可通过 ListConnections、仪表盘可通过 ListDashboards、计算资源可通过 ListComputes、离线接入任务可通过 ListBatchIngestionTasks 获取。 */
+  EntityId: string;
+  /** 实体类型。取值范围可通过 ListEntityTypeMetas 接口查询（返回当前工作空间支持的全部实体类型），常见取值如 WORKFLOW（工作流）、FOLDER（文件夹）、FILE（文件）、DASHBOARD（仪表盘）等。传入取值范围外的类型时，接口返回空列表而非报错。 */
+  EntityType: string;
+  /** 页码，默认1，小于1时按1处理 */
+  PageNumber?: number;
+  /** 每页数量，默认10，取值范围为 [10,200]，越界时自动收敛到边界值 */
+  PageSize?: number;
+}
+
+declare interface ListEntityPermissionsResponse {
+  /** 查询实体已授权列表返回结果 */
+  Data?: ListEntityPermissionsRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ListEntityTypeMetasRequest {
+  /** 工作空间ID */
+  WorkspaceId: string;
+  /** 场景类型枚举值：0： 未指定（默认，返回空）1： 文件系统场景2： 最近使用场景3： 搜索场景4： 收藏场景 */
+  SceneType?: number;
+}
+
+declare interface ListEntityTypeMetasResponse {
+  /** 查询实体类型元数据返回结果 */
+  Data?: ListEntityTypeMetasRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ListFeatureTablesRequest {
   /** 工作空间ID */
   WorkspaceId: string;
@@ -4068,6 +5298,76 @@ declare interface ListModelsRequest {
 declare interface ListModelsResponse {
   /** 返回信息 */
   Data?: ListModelsRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ListQueriesRequest {
+  /** 工作空间ID，必填 */
+  WorkspaceId: string;
+  /** 请求的数据页数，默认值为1，取值大于等于1 */
+  PageNumber?: number;
+  /** 每页显示的数据条数，默认值为10，最小值为10，最大值为200 */
+  PageSize?: number;
+  /** 要查询的起始更新时间戳(毫秒)，可选 */
+  StartUpdateTime?: number;
+}
+
+declare interface ListQueriesResponse {
+  /** 获取SQL脚本列表返回结果 */
+  Data?: ListQueriesRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ListQueryRunsRequest {
+  /** SQL脚本ID，必填。来源：CreateQuery / ListQueries 接口返回的 QueryId */
+  QueryId: string;
+  /** 工作空间ID，必填 */
+  WorkspaceId: string;
+  /** 结束时间戳(毫秒)，可选 */
+  EndTime?: number;
+  /** 请求的数据页数，默认值为1，取值大于等于1 */
+  PageNumber?: number;
+  /** 每页显示的数据条数，默认值为10，最小值为10，最大值为200 */
+  PageSize?: number;
+  /** 运行记录ID列表，可选（不传返回全部）来源：ListQueryRuns 接口返回的 RunId */
+  RunIds?: string[];
+  /** 起始时间戳(毫秒)，可选，默认查询近30天 */
+  StartTime?: number;
+  /** SQL脚本版本ID，获取指定版本下的运行记录，可选。来源：ListCodeFileVersions 接口返回的 VersionId。不传则读取最新版本 */
+  VersionId?: string;
+}
+
+declare interface ListQueryRunsResponse {
+  /** 获取SQL脚本运行记录列表返回结果 */
+  Data?: ListQueryRunsRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ListReleasedQueriesRequest {
+  /** 工作空间ID，必填 */
+  WorkspaceId: string;
+  /** 请求的数据页数，默认值为1，取值大于等于1 */
+  PageNumber?: number;
+  /** 每页显示的数据条数，默认值为10，最小值为10，最大值为200 */
+  PageSize?: number;
+  /** SQL脚本名称，模糊搜索，可选 */
+  QueryName?: string;
+}
+
+declare interface ListReleasedQueriesResponse {
+  /** 获取已发布SQL脚本列表返回结果 */
+  Data?: ListReleasedQueriesRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ListScheduledTaskLogsRequest {
+}
+
+declare interface ListScheduledTaskLogsResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4176,6 +5476,42 @@ declare interface ListTablesRequest {
 declare interface ListTablesResponse {
   /** 操作结果 */
   Data?: ListTablesRsp | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ListTagsRequest {
+  /** 工作空间ID（必填） */
+  WorkspaceId: string;
+  /** 标签ID列表（可选，精确过滤，多个ID用数组传入）来源：ListTags 返回的 Items[].TagId 或 CreateTags 返回的 TagIds[] */
+  TagIds?: string[];
+  /** 标签名称列表（可选，精确查询，多个名称用数组传入；KeyWord 优先级更高） */
+  TagNames?: string[];
+  /** 管控状态过滤（可选，不传则不过滤）枚举值：1：UNCONTROLLED：未管控2：SYSTEM_CONTROLLED：系统定义已管控3：CUSTOMER_CONTROLLED：用户自定义已管控 */
+  Control?: number;
+  /** 标签类型列表（可选，多选，不传默认查询类型1和2）枚举值：1：GOVERNANCE_LABEL：治理标签2：CUSTOM_LABEL：自定义标签3：PROPERTY_LABEL：属性标签4：DESENSITIZATION_LABEL：脱敏标签 */
+  Types?: number[];
+  /** 关键词（可选，模糊查询标签名称，优先级高于TagNames） */
+  KeyWord?: string;
+  /** 排序方式列表（可选），不传默认按 ID 降序；每项格式为 "字段名 方向"支持字段：CreateTime：创建时间Id：标签ID支持方向：asc（升序）、desc（降序），不区分大小写⚠️ 字段名或方向非法时返回参数错误 */
+  OrderBy?: string[];
+  /** 来源类型筛选（可选，不传不过滤）枚举值：1：系统标签（由系统初始化注入）2：自定义标签（用户创建） */
+  SourceTypes?: number[];
+  /** 安全规范筛选（可选，仅对 Type=4 脱敏标签有效，不传不过滤，大小写敏感）枚举值：PII：个人身份信息GDPR：欧盟通用数据保护条例HIPAA：美国健康保险可携性和责任法案PCI-DSS：支付卡行业数据安全标准CCPA：加州消费者隐私法案PDPA：个人数据保护法 */
+  SecurityTypes?: string[];
+  /** 策略关联状态筛选（可选，仅对 Type=4 脱敏标签有效）枚举值：0：不过滤（默认）1：已关联脱敏策略2：未关联脱敏策略 */
+  PolicyBindStatus?: number;
+  /** 是否查询租户共享标签（可选）：true-跨工作空间共享标签，false-当前工作空间标签 */
+  Shared?: boolean;
+  /** 页码（可选），从1开始，默认为1 */
+  PageNumber?: number;
+  /** 每页返回数量（可选），默认10，最小10，最大200 */
+  PageSize?: number;
+}
+
+declare interface ListTagsResponse {
+  /** 返回结果 */
+  Data?: ListTagsRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4460,6 +5796,24 @@ declare interface ListWorkspacesResponse {
   RequestId?: string;
 }
 
+declare interface PublishQueryRequest {
+  /** SQL脚本ID，必填。来源：CreateQuery / ListQueries 接口返回的 QueryId */
+  QueryId: string;
+  /** 工作空间ID，必填 */
+  WorkspaceId: string;
+  /** SQL脚本配置，可选 */
+  QueryConfig?: QueryConfig;
+  /** SQL脚本存储信息（含脚本内容），可选 */
+  Storage?: QueryStorage;
+}
+
+declare interface PublishQueryResponse {
+  /** 发布SQL脚本返回 */
+  Data?: PublishQueryRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ReadProductJsonRequest {
   /** 工作空间ID */
   WorkspaceId?: string;
@@ -4536,6 +5890,20 @@ declare interface RerunWorkflowRunRequest {
 declare interface RerunWorkflowRunResponse {
   /** 重跑工作流响应内容 */
   Data?: AsyncActionRsp | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface RevokeEntityPermissionRequest {
+  /** 工作空间ID */
+  WorkspaceId: string;
+  /** 回收列表，最多100条 */
+  Grants: PermissionGrantItem[];
+}
+
+declare interface RevokeEntityPermissionResponse {
+  /** 响应数据 */
+  Data?: RevokeEntityPermissionRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4648,6 +6016,38 @@ declare interface UnbindWorkflowBundleResponse {
   RequestId?: string;
 }
 
+declare interface UpdateAnalysisSpaceRequest {
+  /** 分析空间唯一标识。可通过 CreateAnalysisSpace 的返回值、ListAnalysisSpaces 列表项或 GetAnalysisSpace 返回值获取。 */
+  AnalysisSpaceId: string;
+  /** 工作空间 ID。可从当前 DataBuddy 工作空间上下文获取。 */
+  WorkspaceId: string;
+  /** 示例问题列表（必填，采用全量覆盖语义）。调用方必须完整回传当前列表；传空数组 [] 表示清空。最多 20 条，单条长度不超过 500 字符。 */
+  ExampleQuestions: string[];
+  /** 分析空间名称（可选；传入则更新；1.UTF-8 不超过255字节（大约85个汉字。2.不含/或\。3.ASCII 控制字符范围（0-31和 127）。4.去掉首尾空格后不能是.或..）） */
+  Name?: string;
+  /** 分析空间描述（可选；传入则更新） */
+  Description?: string;
+  /** 分析空间计算资源id（通过listComputeResources接口获取） */
+  ComputeResourceId?: string;
+  /** 计算资源类型标签（SPARK/DORIS）（通过listComputeResources接口获取） */
+  ClusterType?: string;
+  /** 嵌出页首页图片 URL（可选；华莱士嵌出界面优化需求）。proto3 optional PATCH 三态：未传→不修改（保留原值）；显式传空串→清空首页图片（回到未上传态）；显式传非空→更新首页图片 URL。 */
+  HomepageImage?: string;
+  /** 嵌出页首页欢迎语（可选；华莱士嵌出界面优化需求）。proto3 optional PATCH 三态（语义同 HomepageImage）；建议 ≤ 30 字。 */
+  WelcomeMessage?: string;
+  /** 是否展示sql（0-不展示，1-展示），默认1 */
+  ShowSql?: number;
+  /** 用户头像（只接受cos白名单cos.wedata3.hos以及随机头像CDN：cloudcache.tencent-cloud.com/qcloud/ui/static/We_Data/*.png） */
+  Avatar?: string;
+}
+
+declare interface UpdateAnalysisSpaceResponse {
+  /** 返回结果 */
+  Data?: UpdateAnalysisSpaceRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface UpdateCatalogRequest {
   /** 数据目录名称，必填 */
   CatalogName: string;
@@ -4700,6 +6100,20 @@ declare interface UpdateConsoleUsersRequest {
 declare interface UpdateConsoleUsersResponse {
   /** 返回结果 */
   Data?: UpdateConsoleUsersRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface UpdateEntityPermissionRequest {
+  /** 工作空间ID */
+  WorkspaceId: string;
+  /** 更新列表，最多100条 */
+  Grants: PermissionGrantItem[];
+}
+
+declare interface UpdateEntityPermissionResponse {
+  /** 响应数据 */
+  Data?: UpdateEntityPermissionRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4842,6 +6256,40 @@ declare interface UpdateModelVersionResponse {
   RequestId?: string;
 }
 
+declare interface UpdateQueryRequest {
+  /** SQL脚本ID，必填 来源CreateQuery / ListQueryRuns 接口返回的 QueryId */
+  QueryId: string;
+  /** 工作空间ID，必填 */
+  WorkspaceId: string;
+  /** SQL脚本配置 */
+  QueryConfig?: QueryConfig;
+  /** SQL脚本存储信息 */
+  Storage?: QueryStorage;
+}
+
+declare interface UpdateQueryResponse {
+  /** SQL脚本详情返回 */
+  Data?: QueryRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface UpdateScheduledTaskRequest {
+  /** 工作空间 ID */
+  WorkspaceId: string;
+  /** 定时任务唯一标识 */
+  ScheduledTaskId: string;
+  /** 本次编辑新上传的文件列表，在 Prompt 中通过占位符 [file:FileId/Name] 引用；只需传本次新增的文件，历史文件已在沙箱中无需重传。 */
+  Files?: ScheduledTaskFile[];
+}
+
+declare interface UpdateScheduledTaskResponse {
+  /** 更新后的定时任务详情 */
+  Data?: UpdateScheduledTaskRsp | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface UpdateSchemaRequest {
   /** 数据目录名称，必填 */
   CatalogName: string;
@@ -4910,6 +6358,20 @@ declare interface UpdateTableRequest {
 declare interface UpdateTableResponse {
   /** 返回结果 */
   Data?: UpdateTableRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface UpdateTagsRequest {
+  /** 工作空间ID（必填） */
+  WorkspaceId: string;
+  /** 要修改的标签列表（必填） */
+  Tags: UpdateTagInfo[];
+}
+
+declare interface UpdateTagsResponse {
+  /** 返回结果 */
+  Data?: UpdateTagsRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5081,6 +6543,10 @@ declare interface Databuddy {
   AddWorkspaceGroups(data: AddWorkspaceGroupsRequest, config?: AxiosRequestConfig): AxiosPromise<AddWorkspaceGroupsResponse>;
   /** 添加工作空间用户 {@link AddWorkspaceUsersRequest} {@link AddWorkspaceUsersResponse} */
   AddWorkspaceUsers(data: AddWorkspaceUsersRequest, config?: AxiosRequestConfig): AxiosPromise<AddWorkspaceUsersResponse>;
+  /** 批量资产打标 {@link BatchAttachAssetTagRequest} {@link BatchAttachAssetTagResponse} */
+  BatchAttachAssetTag(data: BatchAttachAssetTagRequest, config?: AxiosRequestConfig): AxiosPromise<BatchAttachAssetTagResponse>;
+  /** 创建分析空间 {@link CreateAnalysisSpaceRequest} {@link CreateAnalysisSpaceResponse} */
+  CreateAnalysisSpace(data: CreateAnalysisSpaceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAnalysisSpaceResponse>;
   /** 创建数据目录 {@link CreateCatalogRequest} {@link CreateCatalogResponse} */
   CreateCatalog(data: CreateCatalogRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCatalogResponse>;
   /** 创建控制台用户组 {@link CreateConsoleGroupRequest} {@link CreateConsoleGroupResponse} */
@@ -5097,8 +6563,14 @@ declare interface Databuddy {
   CreateModel(data: CreateModelRequest, config?: AxiosRequestConfig): AxiosPromise<CreateModelResponse>;
   /** 创建模型版本 {@link CreateModelVersionRequest} {@link CreateModelVersionResponse} */
   CreateModelVersion(data: CreateModelVersionRequest, config?: AxiosRequestConfig): AxiosPromise<CreateModelVersionResponse>;
+  /** 创建SQL脚本 {@link CreateQueryRequest} {@link CreateQueryResponse} */
+  CreateQuery(data: CreateQueryRequest, config?: AxiosRequestConfig): AxiosPromise<CreateQueryResponse>;
+  /** 创建定时任务 {@link CreateScheduledTaskRequest} {@link CreateScheduledTaskResponse} */
+  CreateScheduledTask(data: CreateScheduledTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateScheduledTaskResponse>;
   /** 创建Schema {@link CreateSchemaRequest} {@link CreateSchemaResponse} */
   CreateSchema(data: CreateSchemaRequest, config?: AxiosRequestConfig): AxiosPromise<CreateSchemaResponse>;
+  /** 创建标签 {@link CreateTagsRequest} {@link CreateTagsResponse} */
+  CreateTags(data: CreateTagsRequest, config?: AxiosRequestConfig): AxiosPromise<CreateTagsResponse>;
   /** 创建数据卷 {@link CreateVolumeRequest} {@link CreateVolumeResponse} */
   CreateVolume(data: CreateVolumeRequest, config?: AxiosRequestConfig): AxiosPromise<CreateVolumeResponse>;
   /** 创建工作流 {@link CreateWorkflowRequest} {@link CreateWorkflowResponse} */
@@ -5107,8 +6579,12 @@ declare interface Databuddy {
   CreateWorkspace(data: CreateWorkspaceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateWorkspaceResponse>;
   /** 创建工作空间角色 {@link CreateWorkspaceRoleRequest} {@link CreateWorkspaceRoleResponse} */
   CreateWorkspaceRole(data: CreateWorkspaceRoleRequest, config?: AxiosRequestConfig): AxiosPromise<CreateWorkspaceRoleResponse>;
+  /** 删除分析空间 {@link DeleteAnalysisSpaceRequest} {@link DeleteAnalysisSpaceResponse} */
+  DeleteAnalysisSpace(data: DeleteAnalysisSpaceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAnalysisSpaceResponse>;
   /** 删除catalog {@link DeleteCatalogRequest} {@link DeleteCatalogResponse} */
   DeleteCatalog(data: DeleteCatalogRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCatalogResponse>;
+  /** 删除计算资源 {@link DeleteComputeRequest} {@link DeleteComputeResponse} */
+  DeleteCompute(data: DeleteComputeRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteComputeResponse>;
   /** 删除控制台用户组 {@link DeleteConsoleGroupsRequest} {@link DeleteConsoleGroupsResponse} */
   DeleteConsoleGroups(data: DeleteConsoleGroupsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteConsoleGroupsResponse>;
   /** 删除代码文件 {@link DeleteFileRequest} {@link DeleteFileResponse} */
@@ -5119,10 +6595,16 @@ declare interface Databuddy {
   DeleteLocation(data: DeleteLocationRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteLocationResponse>;
   /** 删除模型 {@link DeleteModelRequest} {@link DeleteModelResponse} */
   DeleteModel(data: DeleteModelRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteModelResponse>;
+  /** 删除SQL脚本 {@link DeleteQueryRequest} {@link DeleteQueryResponse} */
+  DeleteQuery(data: DeleteQueryRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteQueryResponse>;
+  /** 删除定时任务 {@link DeleteScheduledTaskRequest} {@link DeleteScheduledTaskResponse} */
+  DeleteScheduledTask(data: DeleteScheduledTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteScheduledTaskResponse>;
   /** 删除schema {@link DeleteSchemaRequest} {@link DeleteSchemaResponse} */
   DeleteSchema(data: DeleteSchemaRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteSchemaResponse>;
   /** 删除table {@link DeleteTableRequest} {@link DeleteTableResponse} */
   DeleteTable(data: DeleteTableRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteTableResponse>;
+  /** 删除标签 {@link DeleteTagsRequest} {@link DeleteTagsResponse} */
+  DeleteTags(data: DeleteTagsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteTagsResponse>;
   /** 删除view {@link DeleteViewRequest} {@link DeleteViewResponse} */
   DeleteView(data: DeleteViewRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteViewResponse>;
   /** 删除数据卷 {@link DeleteVolumeRequest} {@link DeleteVolumeResponse} */
@@ -5133,6 +6615,10 @@ declare interface Databuddy {
   DeleteWorkspace(data: DeleteWorkspaceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteWorkspaceResponse>;
   /** 删除工作空间角色 {@link DeleteWorkspaceRoleRequest} {@link DeleteWorkspaceRoleResponse} */
   DeleteWorkspaceRole(data: DeleteWorkspaceRoleRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteWorkspaceRoleResponse>;
+  /** 获取分析空间详情 {@link GetAnalysisSpaceRequest} {@link GetAnalysisSpaceResponse} */
+  GetAnalysisSpace(data: GetAnalysisSpaceRequest, config?: AxiosRequestConfig): AxiosPromise<GetAnalysisSpaceResponse>;
+  /** 根据资产查询标签列表 {@link GetAssetTagsRequest} {@link GetAssetTagsResponse} */
+  GetAssetTags(data: GetAssetTagsRequest, config?: AxiosRequestConfig): AxiosPromise<GetAssetTagsResponse>;
   /** 查询catalog详情 {@link GetCatalogRequest} {@link GetCatalogResponse} */
   GetCatalog(data: GetCatalogRequest, config?: AxiosRequestConfig): AxiosPromise<GetCatalogResponse>;
   /** 获取代码文件详情 {@link GetFileRequest} {@link GetFileResponse} */
@@ -5147,6 +6633,10 @@ declare interface Databuddy {
   GetModel(data: GetModelRequest, config?: AxiosRequestConfig): AxiosPromise<GetModelResponse>;
   /** 获取模型版本详情 {@link GetModelVersionRequest} {@link GetModelVersionResponse} */
   GetModelVersion(data: GetModelVersionRequest, config?: AxiosRequestConfig): AxiosPromise<GetModelVersionResponse>;
+  /** 获取SQL脚本详情 {@link GetQueryRequest} {@link GetQueryResponse} */
+  GetQuery(data: GetQueryRequest, config?: AxiosRequestConfig): AxiosPromise<GetQueryResponse>;
+  /** 获取SQL脚本运行记录的结果 {@link GetQueryRunRequest} {@link GetQueryRunResponse} */
+  GetQueryRun(data: GetQueryRunRequest, config?: AxiosRequestConfig): AxiosPromise<GetQueryRunResponse>;
   /** 查询schema详情 {@link GetSchemaRequest} {@link GetSchemaResponse} */
   GetSchema(data: GetSchemaRequest, config?: AxiosRequestConfig): AxiosPromise<GetSchemaResponse>;
   /** 查询会话任务运行状态 {@link GetSessionStatusRequest} {@link GetSessionStatusResponse} */
@@ -5155,6 +6645,8 @@ declare interface Databuddy {
   GetTable(data: GetTableRequest, config?: AxiosRequestConfig): AxiosPromise<GetTableResponse>;
   /** 批量获取表的元数据 {@link GetTablesRequest} {@link GetTablesResponse} */
   GetTables(data: GetTablesRequest, config?: AxiosRequestConfig): AxiosPromise<GetTablesResponse>;
+  /** 批量查询标签名称和值 {@link GetTagsRequest} {@link GetTagsResponse} */
+  GetTags(data: GetTagsRequest, config?: AxiosRequestConfig): AxiosPromise<GetTagsResponse>;
   /** 查询view详情 {@link GetViewRequest} {@link GetViewResponse} */
   GetView(data: GetViewRequest, config?: AxiosRequestConfig): AxiosPromise<GetViewResponse>;
   /** 获取数据卷详情 {@link GetVolumeRequest} {@link GetVolumeResponse} */
@@ -5167,8 +6659,12 @@ declare interface Databuddy {
   GetWorkflowTaskRun(data: GetWorkflowTaskRunRequest, config?: AxiosRequestConfig): AxiosPromise<GetWorkflowTaskRunResponse>;
   /** 查询工作空间详情 {@link GetWorkspaceRequest} {@link GetWorkspaceResponse} */
   GetWorkspace(data: GetWorkspaceRequest, config?: AxiosRequestConfig): AxiosPromise<GetWorkspaceResponse>;
+  /** 授权实体权限 {@link GrantEntityPermissionRequest} {@link GrantEntityPermissionResponse} */
+  GrantEntityPermission(data: GrantEntityPermissionRequest, config?: AxiosRequestConfig): AxiosPromise<GrantEntityPermissionResponse>;
   /** 终止工作流的运行 {@link KillWorkflowRunRequest} {@link KillWorkflowRunResponse} */
   KillWorkflowRun(data: KillWorkflowRunRequest, config?: AxiosRequestConfig): AxiosPromise<KillWorkflowRunResponse>;
+  /** 查询分析空间列表 {@link ListAnalysisSpacesRequest} {@link ListAnalysisSpacesResponse} */
+  ListAnalysisSpaces(data: ListAnalysisSpacesRequest, config?: AxiosRequestConfig): AxiosPromise<ListAnalysisSpacesResponse>;
   /** 获取数据目录名称列表 {@link ListCatalogNamesRequest} {@link ListCatalogNamesResponse} */
   ListCatalogNames(data: ListCatalogNamesRequest, config?: AxiosRequestConfig): AxiosPromise<ListCatalogNamesResponse>;
   /** 获取数据目录列表 {@link ListCatalogsRequest} {@link ListCatalogsResponse} */
@@ -5181,6 +6677,12 @@ declare interface Databuddy {
   ListConsoleRoles(data?: ListConsoleRolesRequest, config?: AxiosRequestConfig): AxiosPromise<ListConsoleRolesResponse>;
   /** 查询控制台用户列表 {@link ListConsoleUsersRequest} {@link ListConsoleUsersResponse} */
   ListConsoleUsers(data?: ListConsoleUsersRequest, config?: AxiosRequestConfig): AxiosPromise<ListConsoleUsersResponse>;
+  /** 查询实体权限类型 {@link ListEntityPermissionScopesRequest} {@link ListEntityPermissionScopesResponse} */
+  ListEntityPermissionScopes(data: ListEntityPermissionScopesRequest, config?: AxiosRequestConfig): AxiosPromise<ListEntityPermissionScopesResponse>;
+  /** 查询实体已授权列表 {@link ListEntityPermissionsRequest} {@link ListEntityPermissionsResponse} */
+  ListEntityPermissions(data: ListEntityPermissionsRequest, config?: AxiosRequestConfig): AxiosPromise<ListEntityPermissionsResponse>;
+  /** 查询实体类型元数据 {@link ListEntityTypeMetasRequest} {@link ListEntityTypeMetasResponse} */
+  ListEntityTypeMetas(data: ListEntityTypeMetasRequest, config?: AxiosRequestConfig): AxiosPromise<ListEntityTypeMetasResponse>;
   /** 查询特征表列表 {@link ListFeatureTablesRequest} {@link ListFeatureTablesResponse} */
   ListFeatureTables(data: ListFeatureTablesRequest, config?: AxiosRequestConfig): AxiosPromise<ListFeatureTablesResponse>;
   /** 获取文件夹和文件列表 {@link ListFilesRequest} {@link ListFilesResponse} */
@@ -5189,6 +6691,14 @@ declare interface Databuddy {
   ListLocations(data: ListLocationsRequest, config?: AxiosRequestConfig): AxiosPromise<ListLocationsResponse>;
   /** 分页获取模型列表 {@link ListModelsRequest} {@link ListModelsResponse} */
   ListModels(data: ListModelsRequest, config?: AxiosRequestConfig): AxiosPromise<ListModelsResponse>;
+  /** 获取SQL脚本列表 {@link ListQueriesRequest} {@link ListQueriesResponse} */
+  ListQueries(data: ListQueriesRequest, config?: AxiosRequestConfig): AxiosPromise<ListQueriesResponse>;
+  /** 获取SQL脚本的所有运行记录 {@link ListQueryRunsRequest} {@link ListQueryRunsResponse} */
+  ListQueryRuns(data: ListQueryRunsRequest, config?: AxiosRequestConfig): AxiosPromise<ListQueryRunsResponse>;
+  /** 获取已发布的SQL脚本列表 {@link ListReleasedQueriesRequest} {@link ListReleasedQueriesResponse} */
+  ListReleasedQueries(data: ListReleasedQueriesRequest, config?: AxiosRequestConfig): AxiosPromise<ListReleasedQueriesResponse>;
+  /** 查询执行记录列表 {@link ListScheduledTaskLogsRequest} {@link ListScheduledTaskLogsResponse} */
+  ListScheduledTaskLogs(data?: ListScheduledTaskLogsRequest, config?: AxiosRequestConfig): AxiosPromise<ListScheduledTaskLogsResponse>;
   /** 查询定时任务列表 {@link ListScheduledTasksRequest} {@link ListScheduledTasksResponse} */
   ListScheduledTasks(data: ListScheduledTasksRequest, config?: AxiosRequestConfig): AxiosPromise<ListScheduledTasksResponse>;
   /** 获取数据库名称列表 {@link ListSchemaNamesRequest} {@link ListSchemaNamesResponse} */
@@ -5199,6 +6709,8 @@ declare interface Databuddy {
   ListTableNames(data: ListTableNamesRequest, config?: AxiosRequestConfig): AxiosPromise<ListTableNamesResponse>;
   /** 查询table列表 {@link ListTablesRequest} {@link ListTablesResponse} */
   ListTables(data: ListTablesRequest, config?: AxiosRequestConfig): AxiosPromise<ListTablesResponse>;
+  /** 查询标签列表 {@link ListTagsRequest} {@link ListTagsResponse} */
+  ListTags(data: ListTagsRequest, config?: AxiosRequestConfig): AxiosPromise<ListTagsResponse>;
   /** 获取视图名称列表 {@link ListViewNamesRequest} {@link ListViewNamesResponse} */
   ListViewNames(data: ListViewNamesRequest, config?: AxiosRequestConfig): AxiosPromise<ListViewNamesResponse>;
   /** 查询view列表 {@link ListViewsRequest} {@link ListViewsResponse} */
@@ -5221,6 +6733,8 @@ declare interface Databuddy {
   ListWorkspaceUsers(data: ListWorkspaceUsersRequest, config?: AxiosRequestConfig): AxiosPromise<ListWorkspaceUsersResponse>;
   /** 查询工作空间列表 {@link ListWorkspacesRequest} {@link ListWorkspacesResponse} */
   ListWorkspaces(data?: ListWorkspacesRequest, config?: AxiosRequestConfig): AxiosPromise<ListWorkspacesResponse>;
+  /** 发布SQL脚本 {@link PublishQueryRequest} {@link PublishQueryResponse} */
+  PublishQuery(data: PublishQueryRequest, config?: AxiosRequestConfig): AxiosPromise<PublishQueryResponse>;
   /** 读取databuddy产物 {@link ReadProductJsonRequest} {@link ReadProductJsonResponse} */
   ReadProductJson(data?: ReadProductJsonRequest, config?: AxiosRequestConfig): AxiosPromise<ReadProductJsonResponse>;
   /** 批量移除控制台用户 {@link RemoveConsoleUsersRequest} {@link RemoveConsoleUsersResponse} */
@@ -5231,6 +6745,8 @@ declare interface Databuddy {
   RemoveWorkspaceUsers(data: RemoveWorkspaceUsersRequest, config?: AxiosRequestConfig): AxiosPromise<RemoveWorkspaceUsersResponse>;
   /** 重跑工作流 {@link RerunWorkflowRunRequest} {@link RerunWorkflowRunResponse} */
   RerunWorkflowRun(data: RerunWorkflowRunRequest, config?: AxiosRequestConfig): AxiosPromise<RerunWorkflowRunResponse>;
+  /** 回收实体权限 {@link RevokeEntityPermissionRequest} {@link RevokeEntityPermissionResponse} */
+  RevokeEntityPermission(data: RevokeEntityPermissionRequest, config?: AxiosRequestConfig): AxiosPromise<RevokeEntityPermissionResponse>;
   /** 运行工作流 {@link RunWorkflowRequest} {@link RunWorkflowResponse} */
   RunWorkflow(data: RunWorkflowRequest, config?: AxiosRequestConfig): AxiosPromise<RunWorkflowResponse>;
   /** 资产统一搜索 {@link SearchAssetRequest} {@link SearchAssetResponse} */
@@ -5241,12 +6757,16 @@ declare interface Databuddy {
   StopCompute(data: StopComputeRequest, config?: AxiosRequestConfig): AxiosPromise<StopComputeResponse>;
   /** 解绑工作流Bundle信息 {@link UnbindWorkflowBundleRequest} {@link UnbindWorkflowBundleResponse} */
   UnbindWorkflowBundle(data: UnbindWorkflowBundleRequest, config?: AxiosRequestConfig): AxiosPromise<UnbindWorkflowBundleResponse>;
+  /** 更新分析空间 {@link UpdateAnalysisSpaceRequest} {@link UpdateAnalysisSpaceResponse} */
+  UpdateAnalysisSpace(data: UpdateAnalysisSpaceRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateAnalysisSpaceResponse>;
   /** 修改数据目录信息 {@link UpdateCatalogRequest} {@link UpdateCatalogResponse} */
   UpdateCatalog(data: UpdateCatalogRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateCatalogResponse>;
   /** 修改控制台用户组 {@link UpdateConsoleGroupRequest} {@link UpdateConsoleGroupResponse} */
   UpdateConsoleGroup(data: UpdateConsoleGroupRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateConsoleGroupResponse>;
   /** 修改控制台用户角色 {@link UpdateConsoleUsersRequest} {@link UpdateConsoleUsersResponse} */
   UpdateConsoleUsers(data: UpdateConsoleUsersRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateConsoleUsersResponse>;
+  /** 更新实体权限 {@link UpdateEntityPermissionRequest} {@link UpdateEntityPermissionResponse} */
+  UpdateEntityPermission(data: UpdateEntityPermissionRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateEntityPermissionResponse>;
   /** 更新代码文件 {@link UpdateFileRequest} {@link UpdateFileResponse} */
   UpdateFile(data: UpdateFileRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateFileResponse>;
   /** 更新文件夹（支持文件夹重命名、移动文件夹） {@link UpdateFolderRequest} {@link UpdateFolderResponse} */
@@ -5259,12 +6779,18 @@ declare interface Databuddy {
   UpdateModel(data: UpdateModelRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateModelResponse>;
   /** 修改模型版本信息 {@link UpdateModelVersionRequest} {@link UpdateModelVersionResponse} */
   UpdateModelVersion(data: UpdateModelVersionRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateModelVersionResponse>;
+  /** 更新SQL脚本 {@link UpdateQueryRequest} {@link UpdateQueryResponse} */
+  UpdateQuery(data: UpdateQueryRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateQueryResponse>;
+  /** 更新定时任务 {@link UpdateScheduledTaskRequest} {@link UpdateScheduledTaskResponse} */
+  UpdateScheduledTask(data: UpdateScheduledTaskRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateScheduledTaskResponse>;
   /** 修改schema信息 {@link UpdateSchemaRequest} {@link UpdateSchemaResponse} */
   UpdateSchema(data: UpdateSchemaRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateSchemaResponse>;
   /** 修改表信息 {@link UpdateTableRequest} {@link UpdateTableResponse} */
   UpdateTable(data: UpdateTableRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateTableResponse>;
   /** 修改表字段描述 {@link UpdateTableColumnRequest} {@link UpdateTableColumnResponse} */
   UpdateTableColumn(data: UpdateTableColumnRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateTableColumnResponse>;
+  /** 修改标签 {@link UpdateTagsRequest} {@link UpdateTagsResponse} */
+  UpdateTags(data: UpdateTagsRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateTagsResponse>;
   /** 修改视图信息 {@link UpdateViewRequest} {@link UpdateViewResponse} */
   UpdateView(data: UpdateViewRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateViewResponse>;
   /** 修改数据卷信息 {@link UpdateVolumeRequest} {@link UpdateVolumeResponse} */

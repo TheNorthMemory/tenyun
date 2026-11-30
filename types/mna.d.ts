@@ -102,6 +102,10 @@ declare interface DeviceBaseInfo {
   Vendor?: string;
   /** 可接入地域列表。 */
   AllowedRegions?: string[];
+  /** 设备生效的可接入自有网关集群 ID 列表（已按「分组优先」计算） */
+  AllowedClusterIds?: string[];
+  /** 生效配置来源：Device=设备自身配置；Group=所属分组配置；非客户自有网关设备为空串 */
+  AccessClustersSource?: string;
 }
 
 /** 设备详细信息 */
@@ -222,6 +226,10 @@ declare interface GatewayClusterInfo {
   InstanceCount?: number;
   /** 网关列表。 */
   GatewayList?: GatewayInfo[];
+  /** 集群是否被禁用0：正常，1:禁用 */
+  ManualIsolated?: number;
+  /** 集群是否可用枚举值：0： 可用1： 不可用 */
+  Available?: number;
 }
 
 /** 网关信息 */
@@ -262,6 +270,10 @@ declare interface GroupInfo {
   Description?: string;
   /** 分组中的设备数量 */
   DeviceNum?: number;
+  /** 分组是否已配置可接入集群。枚举值：0： 未配置1： 已配置「未配置」与「已配置为空」两种状态下 AllowedClusterIds 均为空列表，需以本字段区分 */
+  AccessClustersConfigured?: number;
+  /** 分组配置的可接入自有网关集群 ID 列表；未配置或已配置为空均返回空列表 */
+  AllowedClusterIds?: string[];
 }
 
 /** 新建Hardware入参 */

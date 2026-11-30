@@ -896,6 +896,14 @@ declare interface PresetLayoutConfig {
   PlaceImageId?: number;
 }
 
+/** 试听声音信息 */
+declare interface PreviewVoiceItem {
+  /** 音色id */
+  VoiceId?: string;
+  /** 试听音频url */
+  PreviewAudio?: string;
+}
+
 /** 多音字/生僻字发音纠正词典条目。指定特定词语在本次请求中使用的发音。 */
 declare interface PronunciationDict {
   /** 需要纠正发音的词语，同一请求中若有重复词语，以最后一条为准。 */
@@ -3814,6 +3822,28 @@ declare interface VoiceCloneResponse {
   RequestId?: string;
 }
 
+declare interface VoiceDesignRequest {
+  /** TRTC的SdkAppId */
+  SdkAppId: number;
+  /** 音色名字 */
+  VoiceName: string;
+  /** 音色描述 */
+  Prompt: string;
+  /** 试听文本 */
+  PreviewText: string;
+  /** 音色设计模型，目前仅支持flow_01_ex，请传入flow_01_ex */
+  Model?: string;
+  /** 拓展参数 */
+  ExtraParams?: string;
+}
+
+declare interface VoiceDesignResponse {
+  /** 音色预览 */
+  PreviewVoices?: PreviewVoiceItem[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 /** {@link Trtc 实时音视频} */
 declare interface Trtc {
   (): Versions;
@@ -4013,6 +4043,8 @@ declare interface Trtc {
   VerifyTRTCVoicePrint(data: VerifyTRTCVoicePrintRequest, config?: AxiosRequestConfig): AxiosPromise<VerifyTRTCVoicePrintResponse>;
   /** 声音克隆 {@link VoiceCloneRequest} {@link VoiceCloneResponse} */
   VoiceClone(data: VoiceCloneRequest, config?: AxiosRequestConfig): AxiosPromise<VoiceCloneResponse>;
+  /** 声音设计 {@link VoiceDesignRequest} {@link VoiceDesignResponse} */
+  VoiceDesign(data: VoiceDesignRequest, config?: AxiosRequestConfig): AxiosPromise<VoiceDesignResponse>;
 }
 
 export declare type Versions = ["2019-07-22"];

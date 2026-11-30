@@ -2462,6 +2462,8 @@ declare interface InferenceContainerConfig {
   StartupCommand?: string;
   /** 容器运行时的环境变量。最多支持 50 个变量。 */
   EnvironmentVariables?: InferenceEnvironmentVariable[];
+  /** 容器健康检查配置。 */
+  HealthCheckConfig?: InferenceHealthCheckConfig;
 }
 
 /** 推理服务容器配置的修改参数。 */
@@ -2474,6 +2476,8 @@ declare interface InferenceContainerConfigForModify {
   StartupCommand?: string;
   /** 容器运行时的环境变量。最多支持 50 个变量。 */
   EnvironmentVariables?: InferenceEnvironmentVariable[];
+  /** 容器健康检查配置。 */
+  HealthCheckConfig?: InferenceHealthCheckConfig;
 }
 
 /** 推理服务的域名信息。 */
@@ -2548,10 +2552,64 @@ declare interface InferenceHardwareSpecification {
   AllowedGPUNums?: number[];
 }
 
+/** 边缘推理健康检查配置。 */
+declare interface InferenceHealthCheckConfig {
+  /** 启动探针。若不填充，则不配置启动探针检查。 */
+  StartupProbe?: InferenceProbe;
+  /** 存活探针。若不填充，则不配置存活探针检查。 */
+  LivenessProbe?: InferenceProbe;
+  /** 就绪探针。若不填充，则不配置就绪探针检查。 */
+  ReadinessProbe?: InferenceProbe;
+}
+
 /** 推理服务人工设置实例配置。 */
 declare interface InferenceManualInstanceConfig {
   /** 固定实例数量。 */
   FixedInstanceCount: number;
+}
+
+/** 推理探针。 */
+declare interface InferenceProbe {
+  /** 探针检查类型。枚举值：HTTPGet： HTTP GET 方式检查；TCPSocket： TCP 套接字方式检查；GRPC： GRPC 方式检查。默认值：HTTPGet */
+  ProbeType: string;
+  /** HTTP GET 请求检查配置。入参限制：ProbeType 取值为 HTTPGet 时必填。 探测 HTTP 响应状态码大于等于 200 且小于 400 时判定为健康。 */
+  HTTPGet?: InferenceProbeHTTPGetConfig;
+  /** TCP 套接字检查配置。入参限制：ProbeType 取值为 TCPSocket 时必填。探测成功建立 TCP 连接即视为健康。 */
+  TCPSocket?: InferenceProbeTCPSocketConfig;
+  /** GRPC 检查配置。入参限制：ProbeType 取值为 GRPC 时必填。调用 gRPC 健康检查接口，响应的 status 为 SERVING 视为健康。 */
+  GRPC?: InferenceProbeGRPCConfig;
+  /** 初始延迟时间。取值范围：[0, 600]单位：秒默认值：0 */
+  InitialDelaySeconds?: number;
+  /** 探测时间间隔。取值范围：[1, 120]单位：秒默认值：10 */
+  PeriodSeconds?: number;
+  /** 探测超时时间取值范围：[1, 120]单位：秒默认值：1 */
+  TimeoutSeconds?: number;
+  /** 探测成功阈值。取值范围：[1, 120]单位：次默认值：1启动探针和存活探针取值固定为 1 。 */
+  SuccessThreshold?: number;
+  /** 探测失败阈值。取值范围：[1, 120]单位：次默认值：3 */
+  FailureThreshold?: number;
+}
+
+/** 推理探针 gRPC 检查配置。 */
+declare interface InferenceProbeGRPCConfig {
+  /** 探测端口默认值：0若不填充或填充 0 时，则跟随服务 ListenPort；若填充，端口有效取值范围：[1024, 9999]。 */
+  Port?: number;
+  /** 探测服务名称。入参限制：最大长度为 256 个字符。如果未填充，则使用 gRPC 定义的默认行为。 */
+  Service?: string;
+}
+
+/** 推理探针 HTTP GET 请求配置。 */
+declare interface InferenceProbeHTTPGetConfig {
+  /** HTTP 探测路径。参数格式：必须以 / 开头，最大长度 256 个字符。默认值：/health */
+  Path?: string;
+  /** HTTP 探测端口。若不填充或填充 0 时，则跟随服务 ListenPort；若填充，端口有效取值范围：[1024, 9999]。 */
+  Port?: number;
+}
+
+/** 推理探针 TCP 套接字检查配置。 */
+declare interface InferenceProbeTCPSocketConfig {
+  /** TCP 套接字探测端口。默认值：0若不填充或填充 0 时，则跟随服务 ListenPort；若填充，端口有效取值范围：[1024, 9999]。 */
+  Port?: number;
 }
 
 /** 推理服务的资源配置。 */
@@ -2632,7 +2690,7 @@ declare interface InferenceService {
   Name?: string;
   /** 描述信息。 */
   Description?: string;
-  /** 模型服务需要监听的端口。仅支持 1-65535 之间的整数。 */
+  /** 模型服务监听端口。取值范围：[1024, 9999] */
   ListenPort?: number;
   /** 推理服务的请求路径列表。最多支持 20 个路径。 */
   RequestPaths?: string[];
@@ -2640,6 +2698,8 @@ declare interface InferenceService {
   Containers?: InferenceContainerConfig[];
   /** 推理服务的资源配置。 */
   ResourceConfig?: InferenceResourceConfig;
+  /** 推理服务亲和性配置。 */
+  AffinityConfig?: InferenceAffinityConfig;
   /** 推理服务状态，包含以下几种状态：Deploying：部署中；Running：运行中；Stopping：停止中；Stopped：已停止；Exception：异常；Banned：被封禁。 */
   Status?: string;
   /** 伸缩状态。取值有：Normal：稳定运行，无进行中的伸缩操作；ScalingOut：扩容中；ScalingIn：缩容中。 */
@@ -2648,9 +2708,9 @@ declare interface InferenceService {
   CurrentInstanceCount?: number;
   /** 推理访问地址，可通过链接访问底层模型进行推理。 */
   InferenceURL?: string;
-  /** 创建时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/266/11732)。 */
+  /** 创建时间，使用 ISO 日期格式。 */
   CreateTime?: string;
-  /** 最后修改时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/266/11732)。 */
+  /** 最后修改时间，使用 ISO 日期格式。 */
   UpdateTime?: string;
 }
 
@@ -5793,7 +5853,7 @@ declare interface CreateInferenceServiceRequest {
   ZoneId: string;
   /** 推理服务的名称。长度限制不超过 30 个字符，仅支持小写字母、数字、连字符，以字母开头，数字或字母结尾，不支持重复。 */
   Name: string;
-  /** 模型服务需要监听的端口。仅支持 1-65535 之间的整数。 */
+  /** 模型服务监听端口。取值范围：[1024, 9999] */
   ListenPort: number;
   /** 推理服务的容器配置。当前仅支持设置 1 个容器。 */
   Containers: InferenceContainerConfig[];
@@ -9147,7 +9207,7 @@ declare interface ModifyInferenceServiceRequest {
   ZoneId: string;
   /** 推理服务 ID。 */
   ServiceId: string;
-  /** 模型服务需要监听的端口。仅支持 1-65535 之间的整数。 */
+  /** 模型服务监听端口。取值范围：[1024, 9999] */
   ListenPort?: number;
   /** 推理服务的请求路径列表。最多支持 20 个路径。 */
   RequestPaths?: string[];

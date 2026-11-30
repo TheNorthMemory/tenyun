@@ -586,6 +586,8 @@ declare interface ComputeResourceAdvanceParams {
   TkeClusterNodePool?: string;
   /** 加入节点池的模式枚举值：Inherit： 从节点池继承配置OnlyJoin： 仅加入节点池，不继承配置默认值：Inherit */
   NodePoolJoinMode?: string;
+  /** SSH密钥ID */
+  PublicKeyId?: string;
 }
 
 /** 配置下发参数 */
@@ -2128,6 +2130,22 @@ declare interface NodeHardwareInfo {
   NodeGroupId?: string;
   /** 所在节点组名称 */
   NodeGroupName?: string;
+  /** EMR资源节点类型枚举值：common： 普通节点native： 原生节点 */
+  NodeType?: string;
+  /** 镜像ID */
+  ImageId?: string;
+  /** 镜像名称 */
+  ImageName?: string;
+  /** 驱动版本 */
+  GpuDriverVersion?: string;
+  /** CUDA版本 */
+  CUDAVersion?: string;
+  /** CUDNN版本 */
+  CUDNNVersion?: string;
+  /** 实例规格 */
+  InstanceType?: string;
+  /** 是否已安装EMR Agent */
+  AgentInstalled?: boolean;
 }
 
 /** 节点标记信息 */
@@ -2714,6 +2732,14 @@ declare interface PrePaySetting {
   AutoRenewFlag: number;
   /** 时间 */
   Period: Period | null;
+}
+
+/** 节点缩容前脚本配置 */
+declare interface PreScaleInScriptConfig {
+  /** 缩容前脚本来源。取值：Custom 使用调用方传入的自定义脚本；Inherit 继承节点组配置的缩容前脚本（默认，空字符串按 Inherit 处理）。 */
+  ScriptType?: string;
+  /** Base64 编码的缩容前脚本内容。ScriptType 为 Custom 时必填，解码后大小不超过 16KB；Inherit 模式下忽略。 */
+  Script?: string;
 }
 
 /** Pod容忍调度节点选择项 */
@@ -3968,6 +3994,26 @@ declare interface AddNodeResourceConfigResponse {
   RequestId?: string;
 }
 
+declare interface AddShellScriptTaskRequest {
+  /** 集群实例ID */
+  InstanceId: string;
+  /** 执行脚本的节点UUID列表 */
+  HostUUIDList: string[];
+  /** 任务名 */
+  CustomTaskName: string;
+  /** 脚本描述信息 */
+  ShellFileList: PreExecuteFileSettings[];
+  /** 单节点的任务超时时间 */
+  TimeOut?: number;
+}
+
+declare interface AddShellScriptTaskResponse {
+  /** 流程ID */
+  FlowId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface AddUsersForUserManagerRequest {
   /** 集群字符串ID */
   InstanceId: string;
@@ -5184,6 +5230,8 @@ declare interface DescribeNodeDataDisksResponse {
   MaxSize?: number;
   /** 云硬盘最大额外性能值 */
   MaxThroughputPerformance?: number;
+  /** 云硬盘可调整额外性能的范围 */
+  ExtraPerformanceRange?: number[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5203,6 +5251,8 @@ declare interface DescribeNodeResourceConfigFastRequest {
   ComputeResourceId?: string;
   /** 硬件类型 */
   HardwareResourceType?: string;
+  /** EMR资源节点类型枚举值：common： 普通节点native： 原生节点 */
+  NodeType?: string;
 }
 
 declare interface DescribeNodeResourceConfigFastResponse {
@@ -5229,6 +5279,8 @@ declare interface DescribeNodeSpecRequest {
   ResourceBaseType?: string;
   /** 计算资源id */
   ComputeResourceId?: string;
+  /** EMR资源节点类型枚举值：common： 普通节点native： 原生节点 */
+  NativeNodeType?: string;
 }
 
 declare interface DescribeNodeSpecResponse {
@@ -6419,6 +6471,8 @@ declare interface ScaleOutInstanceRequest {
   WarehouseName?: string;
   /** 分区置放群组分区 */
   PartitionNumber?: number;
+  /** EMR资源节点类型枚举值：common： 普通节点native： 原生节点 */
+  NodeType?: string;
 }
 
 declare interface ScaleOutInstanceResponse {
@@ -6499,6 +6553,8 @@ declare interface TerminateClusterNodesRequest {
   GraceDownFlag?: boolean;
   /** 优雅缩容等待时间,时间范围60到1800 单位秒 */
   GraceDownTime?: number;
+  /** 节点缩容前脚本 */
+  PreScaleInScriptConfig?: PreScaleInScriptConfig;
 }
 
 declare interface TerminateClusterNodesResponse {
@@ -6571,6 +6627,8 @@ declare interface Emr {
   AddMetricScaleStrategy(data: AddMetricScaleStrategyRequest, config?: AxiosRequestConfig): AxiosPromise<AddMetricScaleStrategyResponse>;
   /** 增加节点规格配置 {@link AddNodeResourceConfigRequest} {@link AddNodeResourceConfigResponse} */
   AddNodeResourceConfig(data: AddNodeResourceConfigRequest, config?: AxiosRequestConfig): AxiosPromise<AddNodeResourceConfigResponse>;
+  /** 生成集群脚本任务 {@link AddShellScriptTaskRequest} {@link AddShellScriptTaskResponse} */
+  AddShellScriptTask(data: AddShellScriptTaskRequest, config?: AxiosRequestConfig): AxiosPromise<AddShellScriptTaskResponse>;
   /** 新增用户列表 {@link AddUsersForUserManagerRequest} {@link AddUsersForUserManagerResponse} */
   AddUsersForUserManager(data: AddUsersForUserManagerRequest, config?: AxiosRequestConfig): AxiosPromise<AddUsersForUserManagerResponse>;
   /** 云盘挂载 {@link AttachDisksRequest} {@link AttachDisksResponse} */

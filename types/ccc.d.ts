@@ -486,6 +486,14 @@ declare interface CompanyStateInfo {
   ContractNo?: string;
 }
 
+/** 日期范围，格式为 2027-04-13 */
+declare interface DateRange {
+  /** 开始日期（包含） */
+  StartDate: string;
+  /** 结束日期（包含） */
+  EndDate: string;
+}
+
 /** 查询预测式外呼任务列表元素 */
 declare interface DescribePredictiveDialingCampaignsElement {
   /** 任务 ID */
@@ -610,6 +618,20 @@ declare interface HeaderParams {
   Key?: string;
   /**  */
   Value?: string;
+}
+
+/** 节假日设置 */
+declare interface HolidaySetting {
+  /** 节假日国家，支持下面18个国家和地区。此参数不支持中国大陆，中国大陆节假日直接使用（AvailableWorkTimeConfig参数）。枚举值：VN： 越南SG： 新加坡NG： 尼日利亚HK： 中国香港KR： 韩国PT： 葡萄牙TH： 泰国ID： 印尼SA： 沙特阿拉伯MO： 中国澳门MX： 墨西哥ES： 西班牙MY： 马来西亚PH： 菲律宾EG： 埃及JP： 日本BR： 巴西 */
+  Country: string;
+  /** 节假日策略枚举值：asIs： 不区分节假日，节假日按普通工作时段判断（默认）skip： 节假日整天不工作 / 不外呼custom： 自定义节假日外呼时段，改用HolidayTimeRanges这套独立时段 */
+  Policy: string;
+  /** 节假日专用时段，仅 policy=custom 生效，最多 10 段 */
+  HolidayTimeRanges?: TimeRange[];
+  /** 是否启用自定义节假日 */
+  CustomHolidayEnabled?: boolean;
+  /** 自定义节假日日期区间（含首尾），格式 2006-01-02，最多 50 段 */
+  CustomHolidays?: DateRange[];
 }
 
 /** http 回调包体参数 */
@@ -1637,6 +1659,8 @@ declare interface CreateAutoCalloutTaskRequest {
   TriggerStrategy?: TriggerStrategyItem[];
   /** 智能体并发限制 */
   ConcurrencyLimit?: number;
+  /** 国际节假日设置，暂支持以下18个国家和地区：巴西、美国、日本、埃及、菲律宾、马来西亚、西班牙、墨西哥、中国澳门、沙特阿拉伯、印尼、泰国、越南、新加坡、尼日利亚、中国香港、韩国、葡萄牙，使用此字段时AvailableWorkTimeConfig字段中DayType只能设置为EveryDay或Custom。 */
+  HolidaySetting?: HolidaySetting;
 }
 
 declare interface CreateAutoCalloutTaskResponse {
