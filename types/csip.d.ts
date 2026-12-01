@@ -3402,7 +3402,7 @@ declare interface ComponentDetailItem {
   FixCommand?: string;
 }
 
-/** 高级镜像条件匹配（三个匹配串有且仅有一个非空） */
+/** 高级镜像条件匹配（5个匹配串有且仅有一个非空） */
 declare interface ConditionMatch {
   /** 镜像ID匹配串（三选一，有且仅有一个非空） */
   ImageIDMatchString?: string;
@@ -3412,6 +3412,10 @@ declare interface ConditionMatch {
   ImageAddressMatchString?: string;
   /** 匹配条件，取值：EQUALS-等于/NOT_EQUALS-不等于/STARTS_WITH-以…开头/NOT_STARTS_WITH-不以…开头/ENDS_WITH-以…结尾/NOT_ENDS_WITH-不以…结尾/CONTAINS-包含/NOT_CONTAINS-不包含 */
   MatchType?: string;
+  /** 节点ID匹配字符串 */
+  NodeIDMatchString?: string;
+  /** 节点名称匹配字符串 */
+  NodeNameMatchString?: string;
 }
 
 /** 联通性检查配置 */
@@ -6070,6 +6074,16 @@ declare interface EDRRule {
   FileOperationRules?: RuleContentFileOperation;
   /** K8s API 规则，ContentType=k8s_api 的自定义规则填充 */
   K8sApiRule?: RuleContentK8sAPI;
+  /** 容器逃逸白名单规则（ContentType=container_escape 时传入/返回） */
+  ContainerEscapeRules?: RuleContentContainerEscape;
+  /** 内存马扫描白名单内容 */
+  MemShellScanRule?: RuleContentMemShellScan;
+  /** 漏洞防御和内存马注入白名单内容 */
+  RaspAllowRule?: RuleContentRaspAllow;
+  /** 直接选择的容器节点列表 */
+  ContainerNodeInstanceIDs?: string[];
+  /** 直接选择的超级节点列表 */
+  SuperNodeUniqueIDs?: string[];
 }
 
 /** 安全中心标签 */
@@ -6190,7 +6204,7 @@ declare interface EDRScanTaskHostItem {
 
 /** EDR告警大类对应的告警数量 */
 declare interface EdrAlertCategoryCount {
-  /** 告警大类 */
+  /** 告警大类（英文枚举：VIRUS_TROJAN/ABNORMAL_LOGIN/HOST_BEHAVIOR/NETWORK_BEHAVIOR/LINK_ENGINE/K8S_API/CONTAINER_ESCAPE） */
   AlertCategory?: string;
   /** 告警数量 */
   Count?: number;
@@ -6222,9 +6236,9 @@ declare interface EdrAlertDetail {
   AppId?: number;
   /** 告警唯一标识 */
   AlertId?: string;
-  /** 告警大类（英文枚举：VIRUS_TROJAN/ABNORMAL_LOGIN/HOST_BEHAVIOR/NETWORK_BEHAVIOR/LINK_ENGINE/K8S_API） */
+  /** 告警大类（英文枚举：VIRUS_TROJAN/ABNORMAL_LOGIN/HOST_BEHAVIOR/NETWORK_BEHAVIOR/LINK_ENGINE/K8S_API/APP_PROTECTION）枚举值：VIRUS_TROJAN： 病毒木马ABNORMAL_LOGIN： 异常登录HOST_BEHAVIOR： 主机行为NETWORK_BEHAVIOR： 网络行为AI_LINK_ENGINE： 多行为攻击K8S_API： K8s API 异常请求APP_PROTECTION： 应用防护 */
   AlertCategory?: string;
-  /** 告警子类型（英文枚举：MALWARE_FILE/MALWARE_PROCESS/RISK_LOGIN/BRUTE_FORCE/DNS/BASH/PRIV_ESCALATION/REVERSE_SHELL/NET_ATTACK/VUL_DEFENCE/MEMORY_SHELL_INJECT/MEMORY_SHELL_SCAN/MULTI_BEHAVIOR_ATTACK） */
+  /** 告警子类型（英文枚举：MALWARE_FILE/MALWARE_PROCESS/RISK_LOGIN/BRUTE_FORCE/DNS/BASH/PRIV_ESCALATION/REVERSE_SHELL/NET_ATTACK/VUL_DEFENCE/MEMORY_SHELL_INJECT/MEMORY_SHELL_SCAN/MULTI_BEHAVIOR_ATTACK/ABNORMAL_K8S_API_REQUEST）枚举值：MALWARE_FILE： 恶意文件MALWARE_PROCESS： 恶意进程RISK_LOGIN： 异常登录BRUTE_FORCE： 密码破解MALICIOUS_REQUEST： 恶意请求HIGH_RISK_COMMAND： 高危命令PRIVILEGE_ESCALATION： 本地提权REVERSE_SHELL： 反弹ShellNETWORK_ATTACK： 网络攻击VUL_DEFENSE： 漏洞防御MEMORY_SHELL_INJECT： 内存马注入MEMORY_SHELL_SCAN： 内存马扫描MULTI_BEHAVIOR_ATTACK： 多行为攻击ABNORMAL_K8S_API_REQUEST： K8s API 异常请求 */
   AlertSubType?: string;
   /** 关联规则ID */
   RuleId?: string;
@@ -6332,6 +6346,10 @@ declare interface EdrAlertDetail {
   ClusterCaMD5?: string;
   /** POD 唯一 id */
   PodUniqueId?: string;
+  /** 应用防护漏洞名称/攻击类型 */
+  RaspAttackType?: string;
+  /** Java 内存马类型展示名，仅 MEMORY_SHELL_SCAN返回 */
+  MemshellTypeName?: string;
 }
 
 /** EDR告警列表信息 */
@@ -8726,6 +8744,50 @@ declare interface Machine {
   CanUnbind?: boolean;
 }
 
+/** 主机资产指纹-软件应用 */
+declare interface MachineApp {
+  /** 二进制路径 */
+  BinPath?: string;
+  /** 配置路径 */
+  ConfigPath?: string;
+  /** 描述 */
+  Desc?: string;
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 名称 */
+  Name?: string;
+  /** 关联进程数 */
+  ProcessCount?: number;
+  /** 类型 */
+  Type?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 版本 */
+  Version?: string;
+}
+
+/** 机器基本信息 */
+declare interface MachineBaseInfo {
+  /** 账号AppId */
+  AppId?: number;
+  /** 实例ID */
+  InstanceId?: string;
+  /** 实例名称 */
+  InstanceName?: string;
+  /** 操作系统信息 */
+  OsInfo?: string;
+  /** 内网IP */
+  PrivateIP?: string;
+  /** 主机唯一标识 */
+  Quuid?: string;
+  /** 外网IP */
+  WanIp?: string;
+}
+
 /** 机器清理记录对象 */
 declare interface MachineClearHistory {
   /** ID值 */
@@ -8742,6 +8804,68 @@ declare interface MachineClearHistory {
   AgentLastOfflineTime?: string;
   /** 创建时间 */
   CreateTime?: string;
+}
+
+/** 主机资产指纹-内核模块 */
+declare interface MachineCoreModule {
+  /** 描述 */
+  Desc?: string;
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 内核模块ID */
+  Id?: string;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 依赖模块数 */
+  ModuleCount?: number;
+  /** 名称 */
+  Name?: string;
+  /** 路径 */
+  Path?: string;
+  /** 被依赖进程数 */
+  ProcessCount?: number;
+  /** 大小 */
+  Size?: number;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 版本 */
+  Version?: string;
+}
+
+/** 主机资产指纹-数据库 */
+declare interface MachineDatabase {
+  /** 绑定IP */
+  BindIp?: string;
+  /** 配置文件路径 */
+  ConfigPath?: string;
+  /** 数据路径 */
+  DataPath?: string;
+  /** 数据库ID */
+  DatabaseId?: string;
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 所属分组 */
+  GroupName?: string;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 日志文件路径 */
+  LogPath?: string;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 名称 */
+  Name?: string;
+  /** 端口 */
+  Port?: string;
+  /** 协议 */
+  Proto?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 运行用户 */
+  User?: string;
+  /** 版本 */
+  Version?: string;
 }
 
 /** 主机列表 */
@@ -8850,6 +8974,26 @@ declare interface MachineDetail {
   ClusterName?: string;
 }
 
+/** 主机资产指纹-环境变量 */
+declare interface MachineEnv {
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 名称 */
+  Name?: string;
+  /** 类型 */
+  Type?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 用户 */
+  User?: string;
+  /** 值 */
+  Value?: string;
+}
+
 /** 机器额外信息 */
 declare interface MachineExtraInfo {
   /** 公网IP */
@@ -8866,6 +9010,54 @@ declare interface MachineExtraInfo {
   HostName?: string | null;
 }
 
+/** 主机资产指纹-启动服务 */
+declare interface MachineInitService {
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 是否开机自启 */
+  IsAutoRun?: number;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 名称 */
+  Name?: string;
+  /** 路径 */
+  Path?: string;
+  /** 状态 */
+  Status?: string;
+  /** 类型 */
+  Type?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 用户 */
+  User?: string;
+}
+
+/** 主机资产指纹-Jar包 */
+declare interface MachineJar {
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** Jar包记录ID */
+  Id?: string;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 名称 */
+  Name?: string;
+  /** 路径 */
+  Path?: string;
+  /** 状态 */
+  Status?: string;
+  /** 类型 */
+  Type?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 版本 */
+  Version?: string;
+}
+
 /** 主机登录方式 */
 declare interface MachineLoginType {
   /** 实例ID */
@@ -8876,6 +9068,168 @@ declare interface MachineLoginType {
   LoginType?: number | null;
 }
 
+/** 主机资产指纹-计划任务 */
+declare interface MachinePlanTask {
+  /** 命令 */
+  Command?: string;
+  /** 配置路径 */
+  ConfigPath?: string;
+  /** 执行周期 */
+  Cycle?: string;
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 启用状态，取值：0-未启用，1-启用 */
+  Status?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 用户 */
+  User?: string;
+}
+
+/** 主机资产指纹-端口 */
+declare interface MachinePort {
+  /** 绑定IP */
+  BindIp?: string;
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 所属分组 */
+  GroupName?: string;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 进程MD5 */
+  Md5?: string;
+  /** 启动参数 */
+  Param?: string;
+  /** 父进程名 */
+  ParentProcessName?: string;
+  /** 进程ID */
+  Pid?: string;
+  /** 端口 */
+  Port?: string;
+  /** 父进程PID */
+  Ppid?: string;
+  /** 进程名称 */
+  ProcessName?: string;
+  /** 进程路径 */
+  ProcessPath?: string;
+  /** 进程版本 */
+  ProcessVersion?: string;
+  /** 协议 */
+  Proto?: string;
+  /** 启动时间（Unix时间戳） */
+  StartTime?: number;
+  /** TTY */
+  Teletype?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 运行用户 */
+  User?: string;
+}
+
+/** 主机资产指纹-进程 */
+declare interface MachineProcess {
+  /** 进程说明 */
+  Desc?: string;
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 所属分组 */
+  GroupName?: string;
+  /** 数字签名，取值：0-无，1-有 */
+  HasSign?: number;
+  /** 是否包安装，取值：0-否，1-是 */
+  InstallByPackage?: number;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 进程MD5 */
+  Md5?: string;
+  /** 名称 */
+  Name?: string;
+  /** 软件包名 */
+  PackageName?: string;
+  /** 启动参数 */
+  Param?: string;
+  /** 父进程名 */
+  ParentProcessName?: string;
+  /** 路径 */
+  Path?: string;
+  /** 进程ID */
+  Pid?: string;
+  /** 父进程PID */
+  Ppid?: string;
+  /** 启动时间（Unix时间戳） */
+  StartTime?: number;
+  /** TTY */
+  Tty?: string;
+  /** 进程状态 */
+  Type?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 用户 */
+  User?: string;
+  /** 版本 */
+  Version?: string;
+}
+
+/** 主机资产指纹-资源监控 */
+declare interface MachineSystem {
+  /** CPU信息 */
+  Cpu?: string;
+  /** CPU使用率 */
+  CpuLoad?: string;
+  /** CPU负载指标 */
+  CpuLoadNum?: string;
+  /** CPU核数 */
+  CpuSize?: number;
+  /** 磁盘使用率 */
+  DiskLoad?: string;
+  /** 磁盘大小(MB) */
+  DiskSize?: number;
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 内存使用率 */
+  MemLoad?: string;
+  /** 内存大小(MB) */
+  MemSize?: number;
+  /** 分区数 */
+  PartitionCount?: number;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+}
+
+/** 主机资产指纹-系统安装包 */
+declare interface MachineSystemPkg {
+  /** 描述 */
+  Desc?: string;
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 安装时间（Unix时间戳） */
+  InstallTime?: number;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 名称 */
+  Name?: string;
+  /** 类型 */
+  Type?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 版本 */
+  Version?: string;
+}
+
 /** 服务器标签信息 */
 declare interface MachineTag {
   /** 关联标签ID */
@@ -8884,6 +9238,170 @@ declare interface MachineTag {
   Name?: string;
   /** 标签ID */
   TagId?: number;
+}
+
+/** 主机资产指纹-账号 */
+declare interface MachineUser {
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** GID */
+  Gid?: string;
+  /** Home目录 */
+  HomePath?: string;
+  /** 是否域账号 */
+  IsDomain?: number;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 是否root */
+  IsRoot?: number;
+  /** 是否允许SSH远程登录 */
+  IsSshLogin?: number;
+  /** 是否有sudo权限 */
+  IsSudo?: number;
+  /** 最近登录时间（Unix时间戳） */
+  LastLoginTime?: number;
+  /** 登录方式 */
+  LoginType?: string;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 名称 */
+  Name?: string;
+  /** 密码修改时间 */
+  PasswordChangeTime?: string;
+  /** 密码到期时间 */
+  PasswordDueTime?: string;
+  /** 密码锁定时间（天） */
+  PasswordLockDays?: number;
+  /** 密码状态 */
+  PasswordStatus?: number;
+  /** 默认shell路径 */
+  Shell?: string;
+  /** shell登录性 */
+  ShellLoginStatus?: number;
+  /** 状态 */
+  Status?: string;
+  /** UID */
+  Uid?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 账号类型，取值：0-访客，1-标准，2-管理员 */
+  UserType?: number;
+}
+
+/** 主机资产指纹-Web应用 */
+declare interface MachineWebApp {
+  /** 应用描述 */
+  Desc?: string;
+  /** 域名 */
+  Domain?: string;
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 名称 */
+  Name?: string;
+  /** 插件数 */
+  PluginCount?: number;
+  /** 根路径 */
+  RootPath?: string;
+  /** 服务类型 */
+  ServiceType?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 版本 */
+  Version?: string;
+  /** 虚拟路径 */
+  VirtualPath?: string;
+}
+
+/** 主机资产指纹-Web框架 */
+declare interface MachineWebFrame {
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 语言 */
+  Lang?: string;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 名称 */
+  Name?: string;
+  /** 路径 */
+  Path?: string;
+  /** 服务类型 */
+  ServiceType?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 版本 */
+  Version?: string;
+}
+
+/** 主机资产指纹-Web站点 */
+declare interface MachineWebLocation {
+  /** 启动命令 */
+  Command?: string;
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** 绑定IP */
+  Ip?: string;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 主目录 */
+  MainPath?: string;
+  /** 主目录所有者 */
+  MainPathOwner?: string;
+  /** 域名 */
+  Name?: string;
+  /** 路径数 */
+  PathCount?: number;
+  /** 拥有者权限 */
+  Permission?: string;
+  /** 端口 */
+  Port?: string;
+  /** 协议 */
+  Proto?: string;
+  /** 安全模块状态，取值：0-未启用，1-启用，999-空（仅nginx） */
+  SafeStatus?: number;
+  /** 服务类型 */
+  ServiceType?: string;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 运行用户 */
+  User?: string;
+  /** Web站点ID */
+  WebId?: string;
+}
+
+/** 主机资产指纹-Web服务 */
+declare interface MachineWebService {
+  /** 二进制路径 */
+  BinPath?: string;
+  /** 配置路径 */
+  ConfigPath?: string;
+  /** 首次采集时间（Unix时间戳） */
+  FirstTime?: number;
+  /** Web服务ID */
+  Id?: string;
+  /** 安装路径 */
+  InstallPath?: string;
+  /** 是否新增 */
+  IsNew?: number;
+  /** 主机基本信息 */
+  MachineInfo?: MachineBaseInfo;
+  /** 名称 */
+  Name?: string;
+  /** 关联进程数 */
+  ProcessCount?: number;
+  /** 数据更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 用户 */
+  User?: string;
+  /** 版本 */
+  Version?: string;
 }
 
 /** 简要的资产标签元素，CSIP 内部使用。 */
@@ -9952,6 +10470,14 @@ declare interface RuleContentCmdLine {
   AncestorProcess?: RuleContentProcessInfo;
 }
 
+/** 容器逃逸白名单规则（ContentType=container_escape）：进程路径 + 进程命令行，命令行必填，仅支持放行 */
+declare interface RuleContentContainerEscape {
+  /** 进程路径（正则，可选） */
+  ProcessPath?: string;
+  /** 进程命令行（正则，必填） */
+  CmdLine?: string;
+}
+
 /** EDR文件操作规则（ContentType=file_operation，高危命令聚合降噪新增） */
 declare interface RuleContentFileOperation {
   /** 当前进程命令行信息（可选，未配置时该维度不参与匹配） */
@@ -9990,6 +10516,22 @@ declare interface RuleContentK8sAPI {
   AuditID?: string;
 }
 
+/** 内存马扫描放行规则内容：5 个匹配字段的正则（空表示不限制该字段），字段间按 LogicalSymbol 组合；至少填写一个 */
+declare interface RuleContentMemShellScan {
+  /** 内存马扫描规则匹配字段逻辑符枚举值：0： 表示and，已填写的正则全部命中1： 表示or，已填写的正则任一命中 */
+  LogicalSymbol: number;
+  /** 类名匹配正则 */
+  ClassNameRegexp?: string;
+  /** 父类名匹配正则 */
+  SuperClassNameRegexp?: string;
+  /** 继承的接口匹配正则 */
+  InterfacesRegexp?: string;
+  /** 注释匹配正则 */
+  AnnotationsRegexp?: string;
+  /** 所属类加载器 */
+  LoaderClassNameRegexp?: string;
+}
+
 /** EDR命令行规则单规则 */
 declare interface RuleContentProcessInfo {
   /** 进程文件路径 */
@@ -10008,6 +10550,20 @@ declare interface RuleContentProcessNetwork {
   ParentProcess?: RuleContentProcessInfo;
   /** 目标端口列表（可选）: 支持1-65535, 为空表示不限端口 */
   DstPorts?: number[];
+}
+
+/** 漏洞防御 / 内存马注入放行规则内容，结构对齐 Agent 白名单 INI 段 */
+declare interface RuleContentRaspAllow {
+  /** 加白方式枚举值：0： 恶意特征加白1： 请求URL加白2： IP/URL阻断（暂不支持） */
+  FilterType: number;
+  /** 匹配模式枚举值：0： 完全匹配1： 前缀匹配2： 后缀匹配4： 任意匹配5： 部分匹配6： 正则匹配 */
+  MatchMode: number;
+  /** 匹配内容 */
+  Content: string;
+  /** 攻击类型id */
+  AttackType?: string;
+  /** 来源 IP，IP/IP段，支持ipv4，多个用英文;隔开 */
+  IP?: string;
 }
 
 /** 规则统计信息 */
@@ -10662,6 +11218,14 @@ declare interface SubnetAsset {
   IsCore?: number;
   /** 是否新资产 1新 */
   IsNewAsset?: number;
+}
+
+/** 超级节点唯一ID */
+declare interface SuperNodeWithAppIdItem {
+  /** 用户ID */
+  AppId: number;
+  /** 超级节点唯一ID */
+  NodeUniqueID: string;
 }
 
 /** 数据库字段描述 */
@@ -11956,6 +12520,28 @@ declare interface VulFixItem {
   VulId?: number;
   /** KB补丁ID，VulId和KBId二选一 */
   KBId?: number;
+}
+
+/** 可合并修复的漏洞项 */
+declare interface VulFixRecommendItem {
+  /** 漏洞ID */
+  VulId?: number;
+  /** 漏洞名称 */
+  VulName?: string;
+  /** CVE编号 */
+  CveId?: string;
+  /** 是否为当前待修复的漏洞。true 时前端展示「当前漏洞」标签，且该行不可取消勾选 */
+  IsCurrent?: boolean;
+  /** 影响主机数，已与请求参数 InstanceIds 取交集 */
+  AffectedHostCount?: number;
+  /** 影响组件数，已限制在当前漏洞的组件范围内 */
+  AffectedComponentCount?: number;
+  /** 影响主机实例ID列表，已与请求参数 InstanceIds 取交集，调用 CreateVulFixTask 时可直接作为该漏洞的修复资产范围 */
+  InstanceIds?: string[];
+  /** 影响组件名称列表，已限制在当前漏洞的组件范围内 */
+  Components?: string[];
+  /** 修复后是否需要重启系统 */
+  NeedReboot?: boolean;
 }
 
 /** 漏洞/KB补丁维度修复状态 */
@@ -17471,6 +18057,60 @@ declare interface DescribeCWPLicenseBindScheduleResponse {
   RequestId?: string;
 }
 
+declare interface DescribeCWPMachineAppsRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineAppsResponse {
+  /** 软件应用列表 */
+  Apps?: MachineApp[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineCoreModulesRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineCoreModulesResponse {
+  /** 内核模块列表 */
+  CoreModules?: MachineCoreModule[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineDatabasesRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineDatabasesResponse {
+  /** 数据库列表 */
+  Databases?: MachineDatabase[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeCWPMachineDetailRequest {
   /** 实例ID */
   InstanceId?: string;
@@ -17485,6 +18125,60 @@ declare interface DescribeCWPMachineDetailResponse {
   RequestId?: string;
 }
 
+declare interface DescribeCWPMachineEnvsRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineEnvsResponse {
+  /** 环境变量列表 */
+  Envs?: MachineEnv[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineInitServicesRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineInitServicesResponse {
+  /** 启动服务列表 */
+  InitServices?: MachineInitService[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineJarsRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例id */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineJarsResponse {
+  /** Jar包列表 */
+  Jars?: MachineJar[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeCWPMachineOsListRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -17493,6 +18187,204 @@ declare interface DescribeCWPMachineOsListRequest {
 declare interface DescribeCWPMachineOsListResponse {
   /** 操作系统列表 */
   List?: OsName[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachinePlanTasksRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachinePlanTasksResponse {
+  /** 计划任务列表 */
+  PlanTasks?: MachinePlanTask[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachinePortsRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachinePortsResponse {
+  /** 端口列表 */
+  MachinePorts?: MachinePort[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineProcessRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineProcessResponse {
+  /** 进程列表 */
+  Processes?: MachineProcess[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineSystemPkgsRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineSystemPkgsResponse {
+  /** 系统安装包列表 */
+  SystemPkgs?: MachineSystemPkg[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineSystemsRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例id */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineSystemsResponse {
+  /** 资源监控列表 */
+  Systems?: MachineSystem[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineUsersRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineUsersResponse {
+  /** 账号列表 */
+  Users?: MachineUser[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineVersionStatisticsRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeCWPMachineVersionStatisticsResponse {
+  /** 基础版主机数 */
+  BasicVersionNum?: number;
+  /** 专业版主机数 */
+  ProVersionNum?: number;
+  /** 旗舰版主机数 */
+  FlagshipNum?: number;
+  /** 普惠版主机数 */
+  GeneralNum?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineWebAppsRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineWebAppsResponse {
+  /** Web应用列表 */
+  WebApps?: MachineWebApp[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineWebFramesRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineWebFramesResponse {
+  /** Web框架列表 */
+  WebFrames?: MachineWebFrame[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineWebLocationsRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineWebLocationsResponse {
+  /** Web站点列表 */
+  WebLocations?: MachineWebLocation[];
+  /** 总数 */
+  Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCWPMachineWebServicesRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤器 */
+  Filter?: Filter;
+  /** 实例ID */
+  InstanceId?: string;
+}
+
+declare interface DescribeCWPMachineWebServicesResponse {
+  /** Web服务列表 */
+  WebServices?: MachineWebService[];
+  /** 总数 */
+  Total?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -24241,6 +25133,36 @@ declare interface DescribeVulComponentRelateHostResponse {
   RequestId?: string;
 }
 
+declare interface DescribeVulFixRecommendListRequest {
+  /** 当前待修复的漏洞ID列表。仅在传入 1 个漏洞ID时进行推荐 */
+  VulIds: number[];
+  /** 用户在修复弹窗中已选中的主机实例ID列表。推荐结果严格限制在该资产范围内。取值范围：[1, 500]，超出返回参数错误 */
+  InstanceIds: string[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 分页偏移量取值范围：[0, +∞)默认值：0 */
+  Offset?: number;
+  /** 每页返回数量取值范围：[1, 100]默认值：10 */
+  Limit?: number;
+}
+
+declare interface DescribeVulFixRecommendListResponse {
+  /** 漏洞列表。首项固定为当前漏洞（IsCurrent=true），其余为推荐合并修复的漏洞 */
+  Data?: VulFixRecommendItem[];
+  /** 总数量，含当前漏洞 */
+  TotalCount?: number;
+  /** 推荐漏洞数量，不含当前漏洞 */
+  RecommendCount?: number;
+  /** 当前漏洞在所选资产上命中的组件名称列表，用于前端展示「相同资产+相同组件」提示 */
+  BaseComponents?: string[];
+  /** 全量漏洞ID列表（含当前漏洞）。用于前端跨页全选后提交修复任务，避免分页导致漏选 */
+  AllVulIds?: number[];
+  /** 推荐结果是否被截断。true 表示所选资产数超过 500，或推荐漏洞数超过 50，本次未返回完整推荐 */
+  Truncated?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeVulFixTaskDetailRequest {
   /** 修复任务ID */
   TaskId: number;
@@ -25956,7 +26878,7 @@ declare interface ModifyEDRRuleRequest {
   MemberId?: string[];
   /** 策略名称 */
   Name?: string;
-  /** 内容类型 / Content Type: md5-文件MD5/File MD5, cmdline-命令行/Command Line, dns-DNS, ip_inbound-入站IP/Inbound IP, ip_outbound-出站IP/Outbound IP, custom_file-自定义文件/Custom File, process_network-进程网络/Process Network,k8s_api-K8s API/K8s API枚举值：md5-文件MD5： File MD5 */
+  /** 内容类型 / Content Type: md5-文件MD5/File MD5, cmdline-命令行/Command Line, dns-DNS, ip_inbound-入站IP/Inbound IP, ip_outbound-出站IP/Outbound IP, custom_file-自定义文件/Custom File, process_network-进程网络/Process Network,k8s_api-K8s API/K8s API,vul_def 应用防护-漏洞防御,memshell_inject 应用防护-内存马注入,memshell_scan 应用防护-内存马扫描枚举值：md5： 文件 MD5，文件查杀-恶意文件custom_file： 自定义文件（文件名/目录正则），文件查杀-恶意文件cmdline： 高危命令/反弹 Shell/本地提权dns： 恶意域名，恶意请求ip_inbound： 入站 IP，暴破/网络攻击/异常登录ip_outbound： 出站 IP，恶意请求process_network： 进程网络（进程 + 目标 IP/端口），反弹shellk8s_api： K8s API 异常请求，仅集群范围file_operation： 文件操作，高危命令-文件监控vul_def： 应用防护-漏洞防御memshell_inject： 应用防护-内存马注入memshell_scan： 应用防护-内存马扫描 */
   ContentType?: string;
   /** 告警等级 / Alert Level: 1-高危/High, 2-中危/Medium, 3-低危/Low, 4-提示/Reminder */
   Level?: number;
@@ -26010,6 +26932,16 @@ declare interface ModifyEDRRuleRequest {
   FileOperationRules?: RuleContentFileOperation;
   /** ContentType=k8s_api 时传入的 K8s API 规则，各非空字段的值需要 Base64 编码，k8s_api 规则只按集群生效 */
   K8sApiRule?: RuleContentK8sAPI;
+  /** 容器逃逸白名单规则（ContentType=container_escape 时传入/返回） */
+  ContainerEscapeRules?: RuleContentContainerEscape;
+  /** 内存马扫描白名单内容 */
+  MemShellScanRule?: RuleContentMemShellScan;
+  /** 漏洞防御和内存马注入白名单内容 */
+  RaspAllowRule?: RuleContentRaspAllow;
+  /** 容器高级配置-直接选择容器节点 */
+  ContainerNodeInstanceIDsWithAppId?: InstanceIDWithAppIdItem[];
+  /** 容器高级配置-直接选择超级节点 */
+  SuperNodeUniqueIDsWithAppId?: SuperNodeWithAppIdItem[];
 }
 
 declare interface ModifyEDRRuleResponse {
@@ -28350,10 +29282,44 @@ declare interface Csip {
   DescribeCWPExposures(data: DescribeCWPExposuresRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPExposuresResponse>;
   /** 查询授权绑定进度（CWP） {@link DescribeCWPLicenseBindScheduleRequest} {@link DescribeCWPLicenseBindScheduleResponse} */
   DescribeCWPLicenseBindSchedule(data: DescribeCWPLicenseBindScheduleRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPLicenseBindScheduleResponse>;
+  /** 查询主机软件应用列表 {@link DescribeCWPMachineAppsRequest} {@link DescribeCWPMachineAppsResponse} */
+  DescribeCWPMachineApps(data?: DescribeCWPMachineAppsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineAppsResponse>;
+  /** 查询主机内核模块列表 {@link DescribeCWPMachineCoreModulesRequest} {@link DescribeCWPMachineCoreModulesResponse} */
+  DescribeCWPMachineCoreModules(data?: DescribeCWPMachineCoreModulesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineCoreModulesResponse>;
+  /** 查询主机软件数据库列表 {@link DescribeCWPMachineDatabasesRequest} {@link DescribeCWPMachineDatabasesResponse} */
+  DescribeCWPMachineDatabases(data?: DescribeCWPMachineDatabasesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineDatabasesResponse>;
   /** 查询主机详情 {@link DescribeCWPMachineDetailRequest} {@link DescribeCWPMachineDetailResponse} */
   DescribeCWPMachineDetail(data?: DescribeCWPMachineDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineDetailResponse>;
+  /** 查询主机环境变量列表 {@link DescribeCWPMachineEnvsRequest} {@link DescribeCWPMachineEnvsResponse} */
+  DescribeCWPMachineEnvs(data?: DescribeCWPMachineEnvsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineEnvsResponse>;
+  /** 查询主机初始化服务列表 {@link DescribeCWPMachineInitServicesRequest} {@link DescribeCWPMachineInitServicesResponse} */
+  DescribeCWPMachineInitServices(data?: DescribeCWPMachineInitServicesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineInitServicesResponse>;
+  /** 查询主机Jar包列表 {@link DescribeCWPMachineJarsRequest} {@link DescribeCWPMachineJarsResponse} */
+  DescribeCWPMachineJars(data?: DescribeCWPMachineJarsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineJarsResponse>;
   /** 查询机器操作系统列表（CWP） {@link DescribeCWPMachineOsListRequest} {@link DescribeCWPMachineOsListResponse} */
   DescribeCWPMachineOsList(data?: DescribeCWPMachineOsListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineOsListResponse>;
+  /** 查询主机计划任务列表 {@link DescribeCWPMachinePlanTasksRequest} {@link DescribeCWPMachinePlanTasksResponse} */
+  DescribeCWPMachinePlanTasks(data?: DescribeCWPMachinePlanTasksRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachinePlanTasksResponse>;
+  /** 查询主机端口列表 {@link DescribeCWPMachinePortsRequest} {@link DescribeCWPMachinePortsResponse} */
+  DescribeCWPMachinePorts(data?: DescribeCWPMachinePortsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachinePortsResponse>;
+  /** 查询主机软件进程列表 {@link DescribeCWPMachineProcessRequest} {@link DescribeCWPMachineProcessResponse} */
+  DescribeCWPMachineProcess(data?: DescribeCWPMachineProcessRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineProcessResponse>;
+  /** 查询主机系统安装包列表 {@link DescribeCWPMachineSystemPkgsRequest} {@link DescribeCWPMachineSystemPkgsResponse} */
+  DescribeCWPMachineSystemPkgs(data?: DescribeCWPMachineSystemPkgsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineSystemPkgsResponse>;
+  /** 查询主机资源监控列表 {@link DescribeCWPMachineSystemsRequest} {@link DescribeCWPMachineSystemsResponse} */
+  DescribeCWPMachineSystems(data?: DescribeCWPMachineSystemsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineSystemsResponse>;
+  /** 查询主机用户列表 {@link DescribeCWPMachineUsersRequest} {@link DescribeCWPMachineUsersResponse} */
+  DescribeCWPMachineUsers(data?: DescribeCWPMachineUsersRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineUsersResponse>;
+  /** 查询主机防护版本统计 {@link DescribeCWPMachineVersionStatisticsRequest} {@link DescribeCWPMachineVersionStatisticsResponse} */
+  DescribeCWPMachineVersionStatistics(data?: DescribeCWPMachineVersionStatisticsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineVersionStatisticsResponse>;
+  /** 查询主机Web应用列表 {@link DescribeCWPMachineWebAppsRequest} {@link DescribeCWPMachineWebAppsResponse} */
+  DescribeCWPMachineWebApps(data?: DescribeCWPMachineWebAppsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineWebAppsResponse>;
+  /** 查询主机Web框架列表 {@link DescribeCWPMachineWebFramesRequest} {@link DescribeCWPMachineWebFramesResponse} */
+  DescribeCWPMachineWebFrames(data?: DescribeCWPMachineWebFramesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineWebFramesResponse>;
+  /** 查询主机Web站点列表 {@link DescribeCWPMachineWebLocationsRequest} {@link DescribeCWPMachineWebLocationsResponse} */
+  DescribeCWPMachineWebLocations(data?: DescribeCWPMachineWebLocationsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineWebLocationsResponse>;
+  /** 查询主机Web服务列表 {@link DescribeCWPMachineWebServicesRequest} {@link DescribeCWPMachineWebServicesResponse} */
+  DescribeCWPMachineWebServices(data?: DescribeCWPMachineWebServicesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachineWebServicesResponse>;
   /** 查询主机列表 {@link DescribeCWPMachinesRequest} {@link DescribeCWPMachinesResponse} */
   DescribeCWPMachines(data?: DescribeCWPMachinesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPMachinesResponse>;
   /** 查询订单列表（CWP） {@link DescribeCWPOrderListRequest} {@link DescribeCWPOrderListResponse} */
@@ -29002,6 +29968,8 @@ declare interface Csip {
   DescribeVpcAssets(data?: DescribeVpcAssetsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVpcAssetsResponse>;
   /** 获取漏洞组件关联主机 {@link DescribeVulComponentRelateHostRequest} {@link DescribeVulComponentRelateHostResponse} */
   DescribeVulComponentRelateHost(data: DescribeVulComponentRelateHostRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVulComponentRelateHostResponse>;
+  /** 查询同资产同组件可合并修复的漏洞 {@link DescribeVulFixRecommendListRequest} {@link DescribeVulFixRecommendListResponse} */
+  DescribeVulFixRecommendList(data: DescribeVulFixRecommendListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVulFixRecommendListResponse>;
   /** 获取漏洞修复任务详情 {@link DescribeVulFixTaskDetailRequest} {@link DescribeVulFixTaskDetailResponse} */
   DescribeVulFixTaskDetail(data: DescribeVulFixTaskDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVulFixTaskDetailResponse>;
   /** 获取漏洞修复任务记录列表 {@link DescribeVulFixTaskListRequest} {@link DescribeVulFixTaskListResponse} */

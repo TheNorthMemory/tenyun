@@ -808,6 +808,12 @@ declare interface DescribeAgentResponse {
   A2AConfig?: A2AConfig;
   /** 绑定的 OneID 企业账号 ID。允许为空：未绑定的存量与新建 Agent 该字段缺省，绑定后回显绑定值 */
   AccountId?: string;
+  /** 创建人 UIN（建号时落库的 SubAccountUin；主账号自建时为主账号 Uin）。未记录时缺省 */
+  CreatorUin?: string;
+  /** 记忆开关。读路径恒下发（含 false）；字段缺失 = 状态未知，不得当作关闭。仅 DescribeAgent 读路径填充，CreateAgent / ModifyAgent 回显不下发 */
+  MemoryEnabled?: boolean;
+  /** Agent 进化开关，口径同 MemoryEnabled。当前只存标志，不产生外部副作用 */
+  MemoryEvolutionEnabled?: boolean;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1335,6 +1341,10 @@ declare interface ModifyAgentRequest {
   Description?: string;
   /** 头像 URL（可选） */
   AvatarUrl?: string;
+  /** agent记忆功能开关 */
+  MemoryEnabled?: boolean;
+  /** agent记忆进化开关 */
+  MemoryEvolutionEnabled?: boolean;
 }
 
 declare interface ModifyAgentResponse {

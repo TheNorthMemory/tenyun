@@ -2026,6 +2026,8 @@ declare interface TopicRule {
   Actions?: string;
   /** 是否禁用规则 */
   RuleDisabled?: boolean;
+  /** 实例id */
+  InstanceId?: string;
 }
 
 /** 规则信息 */
@@ -2038,6 +2040,8 @@ declare interface TopicRuleInfo {
   CreatedAt?: number;
   /** 规则是否禁用 */
   RuleDisabled?: boolean;
+  /** 实例id */
+  InstanceId?: string;
 }
 
 /** TopicRulePayload结构 */
@@ -3327,6 +3331,8 @@ declare interface CreateTopicRuleRequest {
   RuleName: string;
   /** 规则内容 */
   TopicRulePayload: TopicRulePayload;
+  /** 实例id */
+  InstanceId?: string;
 }
 
 declare interface CreateTopicRuleResponse {
@@ -5607,6 +5613,8 @@ declare interface GetTopicRuleListRequest {
   PageNum: number;
   /** 分页的大小 */
   PageSize: number;
+  /** 实例id */
+  InstanceId?: string;
 }
 
 declare interface GetTopicRuleListResponse {
@@ -7051,6 +7059,8 @@ declare interface SearchStudioProductResponse {
 declare interface SearchTopicRuleRequest {
   /** 规则名 */
   RuleName: string;
+  /** 实例id */
+  InstanceId?: string;
 }
 
 declare interface SearchTopicRuleResponse {

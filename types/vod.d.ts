@@ -4445,6 +4445,18 @@ declare namespace V20180717 {
     LowLightEnhance?: LowLightEnhanceInfo | null;
   }
 
+  /** 图片对象擦除蒙版配置 */
+  interface ImageMaskInfo {
+    /** 输入的文件类型。取值有： File：点播媒体文件； Url：可访问的 Url； Base64：图片或视频转换的Base64字符串； */
+    Type?: string;
+    /** 图片文件的媒体文件 ID，即该文件在云点播上的全局唯一标识符，在上传成功后由云点播后台分配。可以在 视频上传完成事件通知 或 云点播控制台 获取该字段。当 Type 取值为 File 时，本参数有效。说明：推荐使用小于7M的图片；图片格式的取值为：jpeg，jpg, png, webp。 */
+    FileId?: string;
+    /** 可访问的文件 URL。当 Type 取值为 Url 时，本参数有效。说明：推荐使用小于7M的图片；图片格式的取值为：jpeg，jpg, png, webp。 */
+    Url?: string;
+    /** 可访问的文件 Base64。当 Type 取值为 Base64 时，本参数有效。说明：所有文件的文件大小总和不能超过 7 MB，避免转为 Base64 后超出云 API 的 10 MB包大小上限；图片格式应为：jpeg，jpg, png, webp；不要有data:image/jpeg;base64,之类的前缀。 */
+    Base64?: string;
+  }
+
   /** 单个图片处理操作。 */
   interface ImageOperation {
     /** 图片处理类型。可选类型有：Scale : 图片缩略处理；CenterCut : 图片裁剪处理；Blur : 图片模糊处理。 */
@@ -6713,6 +6725,8 @@ declare namespace V20180717 {
   interface ProcessImageAsyncInputExtendedParameter {
     /** 输入模型的提示词。 */
     Prompts?: string[];
+    /** 擦除蒙版。白色区域擦除，黑色区域保留。仅在通用物体人物擦除模板中有效。 */
+    MaskInfo?: ImageMaskInfo;
   }
 
   /** 图片异步处理任务的输出。 */
@@ -6765,7 +6779,7 @@ declare namespace V20180717 {
 
   /** 图片处理配置。 */
   interface ProcessImageAsyncTaskInput {
-    /** 图片异步处理模板ID。可使用自定义模板ID，也可使用下列预制模板：模板编号（Definition）模板名称功能说明14图片理解图片内容分析、辅助分类与检索15AI擦除图片中文字或水印的擦除16图片修复图片修复与瑕疵处理，老照片修复17AI抠图主体抠图、背景替换前的素材准备19图片美颜人像照片美化20通用抠图商品或主体前景提取、素材合成22图片超分至4K图片超分-超分至4K-ultra（短边2160，长边自适应），可用于优化图片清晰度、高分辨率展示、大屏素材准备23图片超分至2K图片超分-超分至2K-ultra（短边1440，长边自适应），可用于优化图片清晰度、高分辨率图片展示、素材清晰度提升25图片压缩75质量图片压缩-75%质量-JPEG，可用于网页配图、缩略图等需要控制文件体积的场景27图片超分两倍超分图片超分-两倍超分-ultra，可用于小尺寸图片放大、提高展示分辨率与清晰度 */
+    /** 图片异步处理模板ID。 */
     Definition: number;
     /** 图片异步处理扩展参数。 */
     ExtendedParameter?: ProcessImageAsyncInputExtendedParameter;

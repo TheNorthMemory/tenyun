@@ -128,6 +128,40 @@ declare interface BucketInfo {
   Region?: string | null;
 }
 
+/** CFS文件系统访问凭证绑定的文件系统列表 */
+declare interface CFSCertBindFileSystems {
+  /** 文件系统ID */
+  FileSystemId?: string | null;
+  /** 文件系统访问凭证状态 */
+  Status?: string | null;
+  /** 创建时间 */
+  CreateTime?: string | null;
+  /** 更新时间 */
+  UpdateTime?: string | null;
+}
+
+/** CFS文件系统访问凭证列表 */
+declare interface CFSCerts {
+  /** 访问凭证ID */
+  CertId?: string | null;
+  /** 访问凭证描述 */
+  CertDesc?: string | null;
+  /** 访问凭证状态:ActivatingActivatedDeactivatingDeactivatedDeletingDeletedUnknown */
+  Status?: string | null;
+  /** 访问凭证创建人 */
+  OperatorUin?: string | null;
+  /** 访问凭证Hash */
+  CertHash?: string | null;
+  /** 创建时间 */
+  CreateTime?: string | null;
+  /** 更新时间 */
+  UpdateTime?: string | null;
+  /** 访问凭证绑定的文件系统列表 */
+  BindFileSystems?: CFSCertBindFileSystems[] | null;
+  /** 访问凭证类型 */
+  Type?: string;
+}
+
 /** 有规则冲突时返回的已有冲突规则信息列表 */
 declare interface CheckResult {
   /** 生命周期管理策略ID */
@@ -694,6 +728,18 @@ declare interface ApplyPathLifecyclePolicyResponse {
   RequestId?: string;
 }
 
+declare interface BindAccessCertRequest {
+  /** 访问凭证ID */
+  CertId: string;
+  /** 文件系统 ID */
+  FileSystemId: string;
+}
+
+declare interface BindAccessCertResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface BindAutoSnapshotPolicyRequest {
   /** 需要解绑的文件系统ID列表，用"," 分割，文件系统ID，通过查询文件系统列表获取；[DescribeCfsFileSystems](https://cloud.tencent.com/document/product/582/38170) */
   AutoSnapshotPolicyId: string;
@@ -783,6 +829,8 @@ declare interface CreateCfsFileSystemRequest {
   FsName?: string;
   /** 文件系统是否加密，若留空则默认为不加密 */
   Encrypted?: boolean;
+  /** 加密密钥 ID仅通用系列文件系统加密时必须指定。通用系列文件系统加密为白名单功能，且非所有地域均支持，如需使用请提交工单申请。 */
+  KmsKeyId?: string;
   /** 文件系统标签 */
   ResourceTags?: TagInfo[];
   /** 用于保证请求幂等性的字符串。该字符串由客户生成，需保证不同请求之间唯一，最大值不超过64个ASCII字符。若不指定该参数，则无法保证请求的幂等性。用于保证请求幂等性的字符串失效时间为2小时。 */
@@ -1050,6 +1098,18 @@ declare interface CreateMigrationTaskResponse {
   RequestId?: string;
 }
 
+declare interface DeleteAccessCertRequest {
+  /** 访问凭证ID */
+  CertId: string;
+}
+
+declare interface DeleteAccessCertResponse {
+  /** 凭证唯一标识 */
+  CertId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteAutoDeletePolicyRequest {
   /** 文件系统 ID */
   FileSystemId: string;
@@ -1182,6 +1242,26 @@ declare interface DeleteUserQuotaRequest {
 }
 
 declare interface DeleteUserQuotaResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAccessCertsRequest {
+  /** 访问凭证描述 */
+  CertDesc?: string;
+  /** 访问凭证ID列表 */
+  CertIds?: string[];
+  /** 起始位置 */
+  Offset?: number;
+  /** 长度 */
+  Limit?: number;
+}
+
+declare interface DescribeAccessCertsResponse {
+  /** 访问凭证列表 */
+  Certs?: CFSCerts[];
+  /** 访问凭证数量 */
+  TotalCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1578,6 +1658,22 @@ declare interface DoDirectoryOperationResponse {
   RequestId?: string;
 }
 
+declare interface DownloadAccessCertRequest {
+  /** 访问凭证ID */
+  CertId: string;
+  /** 凭证读写类型。其中，通用凭证控制仅支持下载读写凭证，配置 RO 下载将不生效，文件后缀为.pem；Turbo凭证支持下载读写凭证、只读凭证，文件后缀.key。枚举值：RO： 只读凭证，仅Turbo系列文件系统支持，通用系列文件凭证配置后不生效。RW： 读写凭证。默认值：RW */
+  AccessMode?: string;
+}
+
+declare interface DownloadAccessCertResponse {
+  /** 访问凭证 */
+  CertData?: string;
+  /** 访问凭证ID */
+  CertId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyAutoDeletePolicyRequest {
   /** 文件系统 ID */
   FileSystemId: string;
@@ -1786,6 +1882,18 @@ declare interface StopMigrationTaskResponse {
   RequestId?: string;
 }
 
+declare interface UnbindAccessCertRequest {
+  /** 访问凭证ID */
+  CertId: string;
+  /** 文件系统 ID */
+  FileSystemId: string;
+}
+
+declare interface UnbindAccessCertResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface UnbindAutoSnapshotPolicyRequest {
   /** 需要解绑的文件系统ID列表，用"," 分割，文件系统ID，通过查询文件系统列表获取；[DescribeCfsFileSystems](https://cloud.tencent.com/document/product/582/38170) */
   FileSystemIds: string;
@@ -1796,6 +1904,18 @@ declare interface UnbindAutoSnapshotPolicyRequest {
 declare interface UnbindAutoSnapshotPolicyResponse {
   /** 快照策略ID */
   AutoSnapshotPolicyId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface UpdateAccessCertRequest {
+  /** 访问凭证ID */
+  CertId: string;
+  /** 访问凭证描述 */
+  CertDesc: string;
+}
+
+declare interface UpdateAccessCertResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1957,6 +2077,8 @@ declare interface Cfs {
   (): Versions;
   /** 配置生命周期策略关联目录 {@link ApplyPathLifecyclePolicyRequest} {@link ApplyPathLifecyclePolicyResponse} */
   ApplyPathLifecyclePolicy(data: ApplyPathLifecyclePolicyRequest, config?: AxiosRequestConfig): AxiosPromise<ApplyPathLifecyclePolicyResponse>;
+  /** 绑定访问凭证 {@link BindAccessCertRequest} {@link BindAccessCertResponse} */
+  BindAccessCert(data: BindAccessCertRequest, config?: AxiosRequestConfig): AxiosPromise<BindAccessCertResponse>;
   /** 文件系统绑定快照策略 {@link BindAutoSnapshotPolicyRequest} {@link BindAutoSnapshotPolicyResponse} */
   BindAutoSnapshotPolicy(data: BindAutoSnapshotPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<BindAutoSnapshotPolicyResponse>;
   /** 创建访问凭证 {@link CreateAccessCertRequest} {@link CreateAccessCertResponse} */
@@ -1985,6 +2107,8 @@ declare interface Cfs {
   CreateLifecyclePolicyDownloadTask(data?: CreateLifecyclePolicyDownloadTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLifecyclePolicyDownloadTaskResponse>;
   /** 创建迁移任务 {@link CreateMigrationTaskRequest} {@link CreateMigrationTaskResponse} */
   CreateMigrationTask(data: CreateMigrationTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateMigrationTaskResponse>;
+  /** 删除访问凭证 {@link DeleteAccessCertRequest} {@link DeleteAccessCertResponse} */
+  DeleteAccessCert(data: DeleteAccessCertRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAccessCertResponse>;
   /** 删除指定自动删除策略 {@link DeleteAutoDeletePolicyRequest} {@link DeleteAutoDeletePolicyResponse} */
   DeleteAutoDeletePolicy(data: DeleteAutoDeletePolicyRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAutoDeletePolicyResponse>;
   /** 删除快照策略 {@link DeleteAutoSnapshotPolicyRequest} {@link DeleteAutoSnapshotPolicyResponse} */
@@ -2007,6 +2131,8 @@ declare interface Cfs {
   DeleteMigrationTask(data: DeleteMigrationTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteMigrationTaskResponse>;
   /** 删除文件系统配额 {@link DeleteUserQuotaRequest} {@link DeleteUserQuotaResponse} */
   DeleteUserQuota(data: DeleteUserQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteUserQuotaResponse>;
+  /** 查询访问凭证列表 {@link DescribeAccessCertsRequest} {@link DescribeAccessCertsResponse} */
+  DescribeAccessCerts(data?: DescribeAccessCertsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAccessCertsResponse>;
   /** 查询数据自动删除策略列表 {@link DescribeAutoDeletePoliciesRequest} {@link DescribeAutoDeletePoliciesResponse} */
   DescribeAutoDeletePolicies(data?: DescribeAutoDeletePoliciesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAutoDeletePoliciesResponse>;
   /** 查询文件系统快照策略列表信息 {@link DescribeAutoSnapshotPoliciesRequest} {@link DescribeAutoSnapshotPoliciesResponse} */
@@ -2049,6 +2175,8 @@ declare interface Cfs {
   DescribeUserQuota(data: DescribeUserQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUserQuotaResponse>;
   /** 目录操作接口 {@link DoDirectoryOperationRequest} {@link DoDirectoryOperationResponse} */
   DoDirectoryOperation(data: DoDirectoryOperationRequest, config?: AxiosRequestConfig): AxiosPromise<DoDirectoryOperationResponse>;
+  /** 下载访问凭证 {@link DownloadAccessCertRequest} {@link DownloadAccessCertResponse} */
+  DownloadAccessCert(data: DownloadAccessCertRequest, config?: AxiosRequestConfig): AxiosPromise<DownloadAccessCertResponse>;
   /** 修改自动删除策略名称或清理路径 {@link ModifyAutoDeletePolicyRequest} {@link ModifyAutoDeletePolicyResponse} */
   ModifyAutoDeletePolicy(data: ModifyAutoDeletePolicyRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAutoDeletePolicyResponse>;
   /** 修改数据流动相关参数 {@link ModifyDataFlowRequest} {@link ModifyDataFlowResponse} */
@@ -2073,8 +2201,12 @@ declare interface Cfs {
   StopLifecycleDataTask(data: StopLifecycleDataTaskRequest, config?: AxiosRequestConfig): AxiosPromise<StopLifecycleDataTaskResponse>;
   /** 终止迁移任务 {@link StopMigrationTaskRequest} {@link StopMigrationTaskResponse} */
   StopMigrationTask(data: StopMigrationTaskRequest, config?: AxiosRequestConfig): AxiosPromise<StopMigrationTaskResponse>;
+  /** 解绑访问凭证 {@link UnbindAccessCertRequest} {@link UnbindAccessCertResponse} */
+  UnbindAccessCert(data: UnbindAccessCertRequest, config?: AxiosRequestConfig): AxiosPromise<UnbindAccessCertResponse>;
   /** 解绑快照策略 {@link UnbindAutoSnapshotPolicyRequest} {@link UnbindAutoSnapshotPolicyResponse} */
   UnbindAutoSnapshotPolicy(data: UnbindAutoSnapshotPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<UnbindAutoSnapshotPolicyResponse>;
+  /** 更新访问凭证 {@link UpdateAccessCertRequest} {@link UpdateAccessCertResponse} */
+  UpdateAccessCert(data: UpdateAccessCertRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateAccessCertResponse>;
   /** 更新定期快照策略 {@link UpdateAutoSnapshotPolicyRequest} {@link UpdateAutoSnapshotPolicyResponse} */
   UpdateAutoSnapshotPolicy(data: UpdateAutoSnapshotPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateAutoSnapshotPolicyResponse>;
   /** 更新文件系统名 {@link UpdateCfsFileSystemNameRequest} {@link UpdateCfsFileSystemNameResponse} */

@@ -54,6 +54,24 @@ declare interface AlarmGroup {
   ChannelType?: number | null;
 }
 
+/** 分析智能体健康度汇总（列表页、详情页、检查页共用）。HealthStatus 由计数推导：Stale 或从未成功检查过返回 UNCHECKED；BlockerCount>0 返回 NEEDS_ACTION；SuggestionCount>0 返回 IMPROVABLE；否则 GOOD。 */
+declare interface AnalysisAgentHealth {
+  /** 健康状态。取值：NEEDS_ACTION / IMPROVABLE / GOOD / UNCHECKED */
+  HealthStatus?: string;
+  /** 检查后智能体配置或绑定资产有变化，结果已过期 */
+  Stale?: boolean;
+  /** BLOCKER 级别结论数 */
+  BlockerCount?: number;
+  /** SUGGESTION 级别结论数 */
+  SuggestionCount?: number;
+  /** HINT 级别结论数 */
+  HintCount?: number;
+  /** 最近一次成功检查的完成时间，毫秒时间戳；从未成功检查过为 0 */
+  LastCheckTime?: string;
+  /** 进行中的检查 ID；空串表示没有进行中的检查 */
+  RunningCheckId?: string;
+}
+
 /** 分析空间列表项（精简视图；详情请调 GetAnalysisSpace） */
 declare interface AnalysisSpaceListItem {
   /** 分析空间唯一标识。由 CreateAnalysisSpace 创建成功后返回；也可从 ListAnalysisSpaces 列表项或 GetAnalysisSpace 返回值获取。 */
@@ -80,6 +98,12 @@ declare interface AnalysisSpaceListItem {
   UpdateUserUin?: string | null;
   /** 最新更新时间 */
   ModifyTime?: string | null;
+  /** 健康度汇总（2026-11），用于列表页健康状态标签。 */
+  Health?: AnalysisAgentHealth;
+  /** 数据资产准备状态：READY / PREPARING / FAILED；PREPARING 时前端应禁用对话等入口 */
+  PrepareStatus?: string;
+  /** 最近一次准备失败的原因，仅 FAILED 时有值 */
+  PrepareError?: string;
 }
 
 /** 分析空间权限信息（仅供 UI 展示，非鉴权依据）。由 ACL v2 实时计算并回填；权限服务异常时为 null，前端应按最小权限兜底。 */
@@ -480,6 +504,8 @@ declare interface CosEventSubscription {
 declare interface CreateAnalysisSpaceRsp {
   /** 新建分析空间唯一标识。请保存该值，用于后续 GetAnalysisSpace、UpdateAnalysisSpace、DeleteAnalysisSpace 及资源绑定相关接口。 */
   AnalysisSpaceId?: string;
+  /** 数据资产准备状态：同步执行时为 READY，后台准备时为 PREPARING */
+  PrepareStatus?: string;
 }
 
 /** 创建数据目录的响应 */
@@ -3935,6 +3961,10 @@ declare interface CreateAnalysisSpaceRequest {
   WelcomeMessage?: string;
   /** 用户头像（只接受cos白名单cos.wedata3.hos以及随机头像CDN：cloudcache.tencent-cloud.com/qcloud/ui/static/We_Data/*.png） */
   Avatar?: string;
+  /** 是否在后台准备数据资产（可选，默认 false）：true 时请求内只做参数校验，智能体置为 PREPARING 后立即返回，资源校验、写入和知识库同步在后台完成，前端轮询 GetAnalysisSpace 的 PrepareStatus；不传保持同步行为 */
+  AsyncPrepare?: boolean;
+  /** 分析报告偏好：TRACEABLE=分析溯源，PRESENTATION=汇报与分享。不传时按当前租户默认规则处理。 */
+  ReportStyle?: string;
 }
 
 declare interface CreateAnalysisSpaceResponse {
@@ -6039,6 +6069,8 @@ declare interface UpdateAnalysisSpaceRequest {
   ShowSql?: number;
   /** 用户头像（只接受cos白名单cos.wedata3.hos以及随机头像CDN：cloudcache.tencent-cloud.com/qcloud/ui/static/We_Data/*.png） */
   Avatar?: string;
+  /** 分析报告偏好（可选）：TRACEABLE=分析溯源，PRESENTATION=汇报与分享；未传表示不修改。 */
+  ReportStyle?: string;
 }
 
 declare interface UpdateAnalysisSpaceResponse {

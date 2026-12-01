@@ -3044,7 +3044,7 @@ declare interface CreateFileConvertTaskRequest {
 }
 
 declare interface CreateFileConvertTaskResponse {
-  /** 接口返回的文件转换任务Id，可以调用接口查询转换任务状态获取转换任务的状态和转换后的文件资源Id。 */
+  /** 接口返回的文件转换任务Id，可以调用接口查询转换任务状态，获取转换任务的状态和转换后的文件资源Id。 */
   TaskId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;

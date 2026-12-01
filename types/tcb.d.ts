@@ -4789,8 +4789,6 @@ declare interface UpdateFunctionConfigurationRequest {
   DnsCache?: string;
   /** 忽略系统日志上报 */
   IgnoreSysLog?: string;
-  /** 固定IP配置 */
-  EipConfig?: FunctionEipConfigFixed[];
 }
 
 declare interface UpdateFunctionConfigurationResponse {

@@ -1126,6 +1126,18 @@ declare interface LiveAvatarCloneFigureInfo {
   EstimatedCompleteTime?: string;
 }
 
+/** 一些素材库，用于实时会话过程中增加参考图等 */
+declare interface LiveAvatarMaterials {
+  /** 切换场景所需要的参考图 */
+  ImageUri: string;
+  /** 每张参考图的唯一标识，由调用方自己定义，核心作用是后续能定点移除这张图 */
+  ImageId?: string;
+  /** 切换场景的类型枚举值：object： 加手持物或者道具garment： 换装background： 换背景默认值：为空，表示服务端自动识别 */
+  Kind?: string;
+  /** 切换场景，配合参考图，更好的呈现效果 */
+  UserText?: string;
+}
+
 /** 用作批量绑定域名和证书。 */
 declare interface LiveCertDomainInfo {
   /** 域名。 */
@@ -2762,6 +2774,36 @@ declare interface CreateAvatarEditingLiveResponse {
   RequestId?: string;
 }
 
+declare interface CreateAvatarRealtimeSessionRequest {
+  /** 通道ID，这里是待编辑的直播流的源ID */
+  ChannelId: string;
+  /** 各种编辑场景的参考图 */
+  ImageUrl: string;
+  /** 创建的实时会话，是否支持动作设置枚举值：true： 支持false： 不支持默认值：true */
+  ActionEnabled?: boolean;
+  /** 动作库ID，其中0个系统自带动作库默认值：0 */
+  ActionLibraryId?: string;
+  /** 内容安全审核枚举值：disabled： 不审核strict： 开启审核默认值：disabled */
+  Moderation?: string;
+  /** 待机动作枚举值：true： 开启false： 关闭 */
+  IdleMotionEnabled?: string;
+  /** 转推目标地址：把数字人画面推到客户自己直播账号的推流地址，只支持 rtmp */
+  PublishCdnUrl?: string;
+}
+
+declare interface CreateAvatarRealtimeSessionResponse {
+  /** 实时编辑会话ID */
+  LiveId?: string;
+  /** 实时编辑会话的状态枚举值：waiting： 等待中on_live： 直播中ending： 结束中ended： 已结束prepared： 准备中 */
+  Status?: string;
+  /** 通道ID，这里是待编辑的直播流的源ID */
+  ChannelId?: string;
+  /** 生成的直播画面转推失败信息 */
+  RelayError?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateCasterInputPushUrlRequest {
   /** 导播台ID */
   CasterId: number;
@@ -4254,6 +4296,32 @@ declare interface DescribeAvatarEditingLiveResponse {
   Status?: string;
   /** 内部模块会话状态 */
   Phase?: string;
+  /** 输出Mode */
+  CallMode?: string;
+  /** 创建时间 */
+  CreatedAt?: string;
+  /** 开播时刻 */
+  StartTime?: string;
+  /** 结束时间，如果还没结束则该值为0 */
+  EndTime?: string;
+  /** 跟踪ID，用于查日志 */
+  TraceId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAvatarRealtimeSessionRequest {
+  /** 通道ID，通常是实时会话直播流ID */
+  ChannelId: string;
+}
+
+declare interface DescribeAvatarRealtimeSessionResponse {
+  /** 通道ID，通常是实时会话直播流ID */
+  ChannelId?: string;
+  /** 实时编辑会话ID */
+  LiveId?: string;
+  /** 实时会话流的状态枚举值：waiting： 等待中on_live： 直播中ending： 结束中ended： 已结束prepared： 准备中not_exist： 不存在 */
+  Status?: string;
   /** 输出Mode */
   CallMode?: string;
   /** 创建时间 */
@@ -6444,6 +6512,20 @@ declare interface InsertTaskTemporaryFilesResponse {
   RequestId?: string;
 }
 
+declare interface InterruptAvatarRealtimeRequest {
+  /** 通道ID，通常是实时会话直播流的ID */
+  ChannelId: string;
+}
+
+declare interface InterruptAvatarRealtimeResponse {
+  /** 通道ID，通常是实时会话直播流的ID */
+  ChannelId?: string;
+  /** 实时会话ID */
+  LiveId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyAuditKeywordLibRequest {
   /** 自定义词库名称。 */
   Name: string;
@@ -7216,6 +7298,42 @@ declare interface ResumeLiveStreamResponse {
   RequestId?: string;
 }
 
+declare interface SendAvatarRealtimeTextRequest {
+  /** 通道ID，通常是实时会话直播流ID */
+  ChannelId: string;
+  /** 如果EnableLLm为false，则数字人会口播该文本；如果EnableLLm为true，则数字人会根据文本内容进行回复 */
+  Text?: string;
+  /** 语音链接，会直接驱动数字人说话；与Text只用有一个有值，如果二者都有值，AudioUrl优先 */
+  AudioUrl?: string;
+  /** 控制数字人的动作 */
+  ActionText?: string;
+  /** 是否打断前面的对话枚举值：ture： 打断false： 不打断默认值：false */
+  Interrupt?: boolean;
+  /** TTS 音色，必须传入 MiniMax 支持的VoiceId */
+  Voice?: string;
+  /** 语速 */
+  Speed?: string;
+  /** 是否使用大模型，如果不使用，则数字人会口播该文本；如果使用，则数字人会根据文本内容进行回复 */
+  EnableLLM?: boolean;
+}
+
+declare interface SendAvatarRealtimeTextResponse {
+  /** 通道ID，通常是待编辑的直播流的源ID */
+  ChannelId?: string;
+  /** 实时编辑会话ID */
+  LiveId?: string;
+  /** 数字人口播的音频链接 */
+  AudioUrl?: string;
+  /** 本次数字人口播时长单位：ms */
+  DurationMs?: number;
+  /** 选用大模型时的问题 */
+  Question?: string;
+  /** 选用大模型时的答案 */
+  Answer?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface SendLiveCloudEffectRequest {
   /** 推流路径，与推流和播放地址中的AppName保持一致，默认为 live。 */
   AppName: string;
@@ -7333,6 +7451,20 @@ declare interface StopAvatarEditingLiveResponse {
   /** 通道ID，通常是待编辑的直播流的源ID */
   ChannelId?: string;
   /** 实时编辑会话ID */
+  LiveId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface StopAvatarRealtimeSessionRequest {
+  /** 通道ID，通常是待发起实时会话流的源ID */
+  ChannelId: string;
+}
+
+declare interface StopAvatarRealtimeSessionResponse {
+  /** 通道ID，通常是待实时会话流的源ID */
+  ChannelId?: string;
+  /** 实时会话ID */
   LiveId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -7462,6 +7594,28 @@ declare interface SwitchAvatarEditingSceneResponse {
   RequestId?: string;
 }
 
+declare interface SwitchAvatarRealtimePromptRequest {
+  /** 通道ID，通常是待编辑的直播流的源ID */
+  ChannelId: string;
+  /** 动作类型枚举值：switch： 切换remove： 删除 */
+  OpType?: string;
+  /** 切换动作的具体参数 */
+  Images?: LiveAvatarMaterials[];
+}
+
+declare interface SwitchAvatarRealtimePromptResponse {
+  /** 通道ID，通常是待编辑的直播流的源ID */
+  ChannelId?: string;
+  /** 实时编辑会话ID */
+  LiveId?: string;
+  /** 动作类型枚举值：switch： 切换remove： 删除 */
+  OpType?: string;
+  /** 本次操作的个数单位：个 */
+  ImageNum?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface SwitchBackupStreamRequest {
   /** 推流域名。 */
   PushDomainName: string;
@@ -7571,6 +7725,8 @@ declare interface Live {
   CreateAuditTemplate(data: CreateAuditTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAuditTemplateResponse>;
   /** 创建实时编辑数字人 {@link CreateAvatarEditingLiveRequest} {@link CreateAvatarEditingLiveResponse} */
   CreateAvatarEditingLive(data: CreateAvatarEditingLiveRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAvatarEditingLiveResponse>;
+  /** 创建实时会话数字人 {@link CreateAvatarRealtimeSessionRequest} {@link CreateAvatarRealtimeSessionResponse} */
+  CreateAvatarRealtimeSession(data: CreateAvatarRealtimeSessionRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAvatarRealtimeSessionResponse>;
   /** 创建导播台 {@link CreateCasterRequest} {@link CreateCasterResponse} */
   CreateCaster(data?: CreateCasterRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCasterResponse>;
   /** 生成导播台推流URL {@link CreateCasterInputPushUrlRequest} {@link CreateCasterInputPushUrlResponse} */
@@ -7737,6 +7893,8 @@ declare interface Live {
   DescribeAuditTemplates(data?: DescribeAuditTemplatesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAuditTemplatesResponse>;
   /** 查询数字人实时编辑直播间状态 {@link DescribeAvatarEditingLiveRequest} {@link DescribeAvatarEditingLiveResponse} */
   DescribeAvatarEditingLive(data: DescribeAvatarEditingLiveRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAvatarEditingLiveResponse>;
+  /** 查询数字人实时会话状态 {@link DescribeAvatarRealtimeSessionRequest} {@link DescribeAvatarRealtimeSessionResponse} */
+  DescribeAvatarRealtimeSession(data: DescribeAvatarRealtimeSessionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAvatarRealtimeSessionResponse>;
   /** 查询直播中的主备流 {@link DescribeBackupStreamListRequest} {@link DescribeBackupStreamListResponse} */
   DescribeBackupStreamList(data?: DescribeBackupStreamListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBackupStreamListResponse>;
   /** 直播播放带宽和流量数据查询 {@link DescribeBillBandwidthAndFluxListRequest} {@link DescribeBillBandwidthAndFluxListResponse} */
@@ -7975,6 +8133,8 @@ declare interface Live {
   GenerateLiveAvatarScriptBroadcast(data: GenerateLiveAvatarScriptBroadcastRequest, config?: AxiosRequestConfig): AxiosPromise<GenerateLiveAvatarScriptBroadcastResponse>;
   /** 轮播任务插播文件 {@link InsertTaskTemporaryFilesRequest} {@link InsertTaskTemporaryFilesResponse} */
   InsertTaskTemporaryFiles(data: InsertTaskTemporaryFilesRequest, config?: AxiosRequestConfig): AxiosPromise<InsertTaskTemporaryFilesResponse>;
+  /** 中断实时会话数字人 {@link InterruptAvatarRealtimeRequest} {@link InterruptAvatarRealtimeResponse} */
+  InterruptAvatarRealtime(data: InterruptAvatarRealtimeRequest, config?: AxiosRequestConfig): AxiosPromise<InterruptAvatarRealtimeResponse>;
   /** 直播审核更新词库 {@link ModifyAuditKeywordLibRequest} {@link ModifyAuditKeywordLibResponse} */
   ModifyAuditKeywordLib(data: ModifyAuditKeywordLibRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAuditKeywordLibResponse>;
   /** 修改审核模板 {@link ModifyAuditTemplateRequest} {@link ModifyAuditTemplateResponse} */
@@ -8041,6 +8201,8 @@ declare interface Live {
   ResumeDelayLiveStream(data: ResumeDelayLiveStreamRequest, config?: AxiosRequestConfig): AxiosPromise<ResumeDelayLiveStreamResponse>;
   /** 恢复直播推流 {@link ResumeLiveStreamRequest} {@link ResumeLiveStreamResponse} */
   ResumeLiveStream(data: ResumeLiveStreamRequest, config?: AxiosRequestConfig): AxiosPromise<ResumeLiveStreamResponse>;
+  /** 发送实时数字人驱动文本 {@link SendAvatarRealtimeTextRequest} {@link SendAvatarRealtimeTextResponse} */
+  SendAvatarRealtimeText(data: SendAvatarRealtimeTextRequest, config?: AxiosRequestConfig): AxiosPromise<SendAvatarRealtimeTextResponse>;
   /** 发送直播云端特效 {@link SendLiveCloudEffectRequest} {@link SendLiveCloudEffectResponse} */
   SendLiveCloudEffect(data: SendLiveCloudEffectRequest, config?: AxiosRequestConfig): AxiosPromise<SendLiveCloudEffectResponse>;
   /** 发送数字人直播间临时话术 {@link SendTemporaryScriptToAvatarRoomRequest} {@link SendTemporaryScriptToAvatarRoomResponse} */
@@ -8055,6 +8217,8 @@ declare interface Live {
   StartLiveSubtitle(data: StartLiveSubtitleRequest, config?: AxiosRequestConfig): AxiosPromise<StartLiveSubtitleResponse>;
   /** 停止实时编辑数字人 {@link StopAvatarEditingLiveRequest} {@link StopAvatarEditingLiveResponse} */
   StopAvatarEditingLive(data: StopAvatarEditingLiveRequest, config?: AxiosRequestConfig): AxiosPromise<StopAvatarEditingLiveResponse>;
+  /** 停止实时会话数字人 {@link StopAvatarRealtimeSessionRequest} {@link StopAvatarRealtimeSessionResponse} */
+  StopAvatarRealtimeSession(data: StopAvatarRealtimeSessionRequest, config?: AxiosRequestConfig): AxiosPromise<StopAvatarRealtimeSessionResponse>;
   /** 停止导播台主监任务 {@link StopCasterPgmRequest} {@link StopCasterPgmResponse} */
   StopCasterPgm(data: StopCasterPgmRequest, config?: AxiosRequestConfig): AxiosPromise<StopCasterPgmResponse>;
   /** 停止导播台预监任务 {@link StopCasterPvwRequest} {@link StopCasterPvwResponse} */
@@ -8075,6 +8239,8 @@ declare interface Live {
   StopScreenshotTask(data: StopScreenshotTaskRequest, config?: AxiosRequestConfig): AxiosPromise<StopScreenshotTaskResponse>;
   /** 切换数字人实时编辑场景 {@link SwitchAvatarEditingSceneRequest} {@link SwitchAvatarEditingSceneResponse} */
   SwitchAvatarEditingScene(data: SwitchAvatarEditingSceneRequest, config?: AxiosRequestConfig): AxiosPromise<SwitchAvatarEditingSceneResponse>;
+  /** 切换数字人实时会话参考图 {@link SwitchAvatarRealtimePromptRequest} {@link SwitchAvatarRealtimePromptResponse} */
+  SwitchAvatarRealtimePrompt(data: SwitchAvatarRealtimePromptRequest, config?: AxiosRequestConfig): AxiosPromise<SwitchAvatarRealtimePromptResponse>;
   /** 直播备用流切换 {@link SwitchBackupStreamRequest} {@link SwitchBackupStreamResponse} */
   SwitchBackupStream(data: SwitchBackupStreamRequest, config?: AxiosRequestConfig): AxiosPromise<SwitchBackupStreamResponse>;
   /** 切换导播台备播 {@link SwitchCasterToEmergencyRequest} {@link SwitchCasterToEmergencyResponse} */

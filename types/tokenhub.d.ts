@@ -208,6 +208,18 @@ declare interface ModelAccessInfo {
   ModelSiteRegions?: ModelSiteRegion[];
 }
 
+/** 模型能力信息 */
+declare interface ModelCapability {
+  /** 能力标识。枚举值：DeepThink： 深度思考StructOutput： 结构化输出WebSearch： 联网搜索FunctionCall： Function CallingInputText： 文本输入InputImage： 图片输入InputVideo： 视频输入InputAudio： 音频输入Input3DModelFile： 3D模型文件输入InputFile： 文件输入OutputText： 文本输出OutputImage： 图片输出OutputVideo： 视频输出OutputAudio： 音频输出Output3DModelFile： 3D模型文件输出CompletionsAPI： Completions APIAnthropicAPI： Anthropic APIResponsesAPI： Response API */
+  CapabilityName?: string;
+  /** 能力值。枚举值：true： 支持 */
+  CapabilityValue?: string;
+  /** 能力显示名称。 */
+  DisplayName?: string;
+  /** 能力描述。 */
+  Description?: string;
+}
+
 /** 模型计费信息 */
 declare interface ModelChargingInfo {
   /** 计费类型。取值：Uniform（统一计费）、Tiered（阶梯计费）。 */
@@ -697,6 +709,8 @@ declare interface CreateEndpointRequest {
   EndpointName: string;
   /** 模型 ID。可通过 DescribeModelList 接口获取。 */
   ModelId: string;
+  /** 服务类型。取值：TEXT_GENERATION（文本生成）、IMAGE_GENERATION（图片生成）、VIDEO_GENERATION（视频生成）。 */
+  ServiceType: string;
   /** 计费方式。取值：FREE（免费体验）、TOKEN（按 Token 计费）、TPM（TPM 保障）、COMPUTE_UNIT（按算力单元计费）。 */
   ChargeType: string;
   /** RPM（每分钟请求数）限流上限。可选。必须大于 0，且不能超过用户在该模型上的 RPM 上限。不传则使用默认值（60）。 */
@@ -986,6 +1000,30 @@ declare interface DescribeGlossaryEntriesResponse {
   Page?: number;
   /** 每页大小。 */
   PageSize?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeModelCapabilityListRequest {
+  /** API 来源。取值：Model（模型广场）、ApiKey（推理服务）。默认值为 Model。 */
+  Source?: string;
+  /** 模型 ID，不传则查询所有能力，传入则查询指定模型的能力。可通过 DescribeModelList 接口获取。 */
+  ModelId?: string;
+  /** 返回数量，默认为 20，最大值为 100。 */
+  Limit?: number;
+  /** 偏移量，默认为 0。 */
+  Offset?: number;
+  /** 过滤条件列表。支持的过滤字段：CapabilityName。 */
+  Filters?: RequestFilter[];
+  /** 排序条件列表。 */
+  Sorts?: RequestSort[];
+}
+
+declare interface DescribeModelCapabilityListResponse {
+  /** 能力列表。 */
+  CapabilitySet?: ModelCapability[];
+  /** 符合条件的能力总数。 */
+  TotalCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1481,6 +1519,8 @@ declare interface Tokenhub {
   DescribeGlossaries(data?: DescribeGlossariesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeGlossariesResponse>;
   /** 查询术语条目列表 {@link DescribeGlossaryEntriesRequest} {@link DescribeGlossaryEntriesResponse} */
   DescribeGlossaryEntries(data: DescribeGlossaryEntriesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeGlossaryEntriesResponse>;
+  /** 查询模型能力列表 {@link DescribeModelCapabilityListRequest} {@link DescribeModelCapabilityListResponse} */
+  DescribeModelCapabilityList(data?: DescribeModelCapabilityListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeModelCapabilityListResponse>;
   /** 查询模型接入点列表 {@link DescribeModelEndpointListRequest} {@link DescribeModelEndpointListResponse} */
   DescribeModelEndpointList(data?: DescribeModelEndpointListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeModelEndpointListResponse>;
   /** 查询模型列表 {@link DescribeModelListRequest} {@link DescribeModelListResponse} */

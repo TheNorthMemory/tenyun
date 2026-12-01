@@ -310,6 +310,24 @@ declare interface SwitchConfig {
   Switch?: string | null;
 }
 
+/** 子 API Token */
+declare interface TenantTokenData {
+  /** Token ID */
+  TokenId?: string | null;
+  /** Token 明文。沙箱里的 CLI 用它调 Token 网关 */
+  Token?: string | null;
+  /** Token 名称 */
+  Name?: string | null;
+  /** Token 类型，恒为 tenant */
+  Type?: string | null;
+  /** 最近活跃时间，Unix 秒。从未使用时为空 */
+  Active?: number | null;
+  /** 过期时间，Unix 秒 */
+  Expired?: number | null;
+  /** 创建时间 */
+  CreatedOn?: string | null;
+}
+
 /** 站点下的自定义域名 */
 declare interface ZoneDomain {
   /** Custom 或 Preset */
@@ -352,6 +370,22 @@ declare interface BlockProjectRequest {
 }
 
 declare interface BlockProjectResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CancelDeploymentRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 项目 ID */
+  ProjectId: string;
+  /** 部署 ID。只能取消 Pending 或 Process 状态的部署 */
+  DeploymentId: string;
+}
+
+declare interface CancelDeploymentResponse {
+  /** 已取消的部署 ID */
+  DeploymentId?: string | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -433,11 +467,37 @@ declare interface CreateProjectRequest {
   Namespace?: string;
   /** Coding 项目 ID。Provider 为 Coding 时使用 */
   CodingProjectId?: number;
+  /** 构建规格枚举值：standard： 4C6G，默认档，所有套餐可用enhanced： 8C14G，专业版及以上可用；低配套餐声明时按 standard 处理并提示升级 */
+  BuildMachine?: string;
 }
 
 declare interface CreateProjectResponse {
   /** 项目 ID */
   ProjectId?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateTenantTokenRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** Token 名称，1 到 128 个字符 */
+  Name: string;
+  /** 租户 ID，最长 64 个字符。子 Token 只能访问用同一 TenantId 创建的项目 */
+  TenantId: string;
+  /** 有效期，从签发时起算取值范围：[10, 315360000]单位：秒 */
+  Expired: number;
+}
+
+declare interface CreateTenantTokenResponse {
+  /** 签发的子 Token */
+  TokenData?: TenantTokenData | null;
+  /** 账号 AppId */
+  AppId?: number | null;
+  /** 主账号 Uin */
+  Uin?: string | null;
+  /** 调用方子账号 Uin */
+  SubAccountUin?: string | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -498,6 +558,22 @@ declare interface DeleteProjectRequest {
 }
 
 declare interface DeleteProjectResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteTokensRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 要删除的 Token ID 列表 */
+  TokenIds?: string[];
+  /** 租户 ID。传了就作废该租户下的全部子 Token */
+  TenantId?: string;
+}
+
+declare interface DeleteTokensResponse {
+  /** 删除的 Token 数 */
+  DeleteCount?: number | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -691,6 +767,8 @@ declare interface ModifyProjectRequest {
   CoverUrl?: string;
   /** Node.js 版本 */
   NodeJsVersion?: string;
+  /** 构建规格枚举值：standard： 4C6G，默认档，所有套餐可用enhanced： 8C14G，专业版及以上可用；低配套餐声明时按 standard 处理并提示升级 */
+  BuildMachine?: string;
 }
 
 declare interface ModifyProjectResponse {
@@ -718,15 +796,35 @@ declare interface ModifyZoneCustomDomainEnvResponse {
   RequestId?: string;
 }
 
+declare interface RevertDeploymentRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 项目 ID */
+  ProjectId: string;
+  /** 目标部署 ID。必须是 Env 为 Production、Status 为 Success 的部署 */
+  DeploymentId: string;
+}
+
+declare interface RevertDeploymentResponse {
+  /** 切换后的生产部署 ID */
+  DeploymentId?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 /** {@link Makers Web 与 Agent 开发部署平台 Makers} */
 declare interface Makers {
   (): Versions;
   /** 封禁或解封项目 {@link BlockProjectRequest} {@link BlockProjectResponse} */
   BlockProject(data: BlockProjectRequest, config?: AxiosRequestConfig): AxiosPromise<BlockProjectResponse>;
+  /** 取消部署 {@link CancelDeploymentRequest} {@link CancelDeploymentResponse} */
+  CancelDeployment(data: CancelDeploymentRequest, config?: AxiosRequestConfig): AxiosPromise<CancelDeploymentResponse>;
   /** 创建部署 {@link CreateDeploymentRequest} {@link CreateDeploymentResponse} */
   CreateDeployment(data: CreateDeploymentRequest, config?: AxiosRequestConfig): AxiosPromise<CreateDeploymentResponse>;
   /** 创建项目 {@link CreateProjectRequest} {@link CreateProjectResponse} */
   CreateProject(data: CreateProjectRequest, config?: AxiosRequestConfig): AxiosPromise<CreateProjectResponse>;
+  /** 签发子 API Token {@link CreateTenantTokenRequest} {@link CreateTenantTokenResponse} */
+  CreateTenantToken(data: CreateTenantTokenRequest, config?: AxiosRequestConfig): AxiosPromise<CreateTenantTokenResponse>;
   /** 绑定自定义域名 {@link CreateZoneCustomDomainRequest} {@link CreateZoneCustomDomainResponse} */
   CreateZoneCustomDomain(data: CreateZoneCustomDomainRequest, config?: AxiosRequestConfig): AxiosPromise<CreateZoneCustomDomainResponse>;
   /** 删除项目 {@link DeleteProjectRequest} {@link DeleteProjectResponse} */
@@ -735,6 +833,8 @@ declare interface Makers {
   DeleteProjectCustomDomains(data: DeleteProjectCustomDomainsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteProjectCustomDomainsResponse>;
   /** 删除项目环境变量 {@link DeleteProjectEnvsRequest} {@link DeleteProjectEnvsResponse} */
   DeleteProjectEnvs(data: DeleteProjectEnvsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteProjectEnvsResponse>;
+  /** 删除 API Token {@link DeleteTokensRequest} {@link DeleteTokensResponse} */
+  DeleteTokens(data: DeleteTokensRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteTokensResponse>;
   /** 获取上传临时密钥 {@link DescribeCosTempTokenRequest} {@link DescribeCosTempTokenResponse} */
   DescribeCosTempToken(data: DescribeCosTempTokenRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCosTempTokenResponse>;
   /** 获取部署日志 {@link DescribeDeploymentLogRequest} {@link DescribeDeploymentLogResponse} */
@@ -755,6 +855,8 @@ declare interface Makers {
   ModifyProjectEnvs(data: ModifyProjectEnvsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyProjectEnvsResponse>;
   /** 修改自定义域名环境 {@link ModifyZoneCustomDomainEnvRequest} {@link ModifyZoneCustomDomainEnvResponse} */
   ModifyZoneCustomDomainEnv(data: ModifyZoneCustomDomainEnvRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyZoneCustomDomainEnvResponse>;
+  /** 回滚生产部署 {@link RevertDeploymentRequest} {@link RevertDeploymentResponse} */
+  RevertDeployment(data: RevertDeploymentRequest, config?: AxiosRequestConfig): AxiosPromise<RevertDeploymentResponse>;
 }
 
 export declare type Versions = ["2026-11-13"];

@@ -3987,6 +3987,8 @@ declare interface AddNodeResourceConfigRequest {
   ComputeResourceId?: string;
   /** 硬件类型 */
   HardwareResourceType?: string;
+  /** EMR资源节点类型枚举值：common： 普通节点native： 原生节点 */
+  NodeType?: string;
 }
 
 declare interface AddNodeResourceConfigResponse {
@@ -5791,6 +5793,8 @@ declare interface InquiryPriceScaleOutInstanceRequest {
   HardwareResourceType?: string;
   /** 节点组ID */
   NodeGroupId?: string;
+  /** 节点类型枚举值：common： 普通节点native： 原生节点 */
+  NodeType?: string;
 }
 
 declare interface InquiryPriceScaleOutInstanceResponse {

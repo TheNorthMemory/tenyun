@@ -844,6 +844,8 @@ declare interface AppTriggerGongfengWebhookConfig {
   BranchRuleList?: string[];
   /** 合并请求动作标识，最多 20 个；监听 merge_request 时必填，如 open、merge。 */
   MRActionList?: string[];
+  /** 项目名称 */
+  ProjectName?: string;
 }
 
 /** AppTriggerInstance */
@@ -1020,6 +1022,8 @@ declare interface AppTriggerTAPDWebhookConfig {
   EventList: string[];
   /** TAPD 项目 ID，不能为空。 */
   ProjectId: string;
+  /** 项目名称 */
+  ProjectName?: string;
 }
 
 /** AppTriggerWebhookConfig */

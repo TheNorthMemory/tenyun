@@ -306,13 +306,13 @@ declare interface AdaptiveDynamicStreamingTemplate {
   DisableHigherVideoBitrate?: number;
   /** 是否禁止视频分辨率转高分辨率，取值范围：0：否，1：是。 */
   DisableHigherVideoResolution?: number;
-  /** 模板创建时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/266/11732)。 */
+  /** 模板创建时间，使用 ISO 日期格式。 */
   CreateTime?: string;
-  /** 模板最后修改时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/266/11732)。 */
+  /** 模板最后修改时间，使用 ISO 日期格式。 */
   UpdateTime?: string;
   /** 是否为纯音频，0表示视频，1表示纯音频 */
   PureAudio?: number | null;
-  /** hls 分片类型，可选值：ts-segment：HLS+TS 切片ts-byterange：HLS+TS byte rangemp4-segment：HLS+MP4 切片mp4-byterange：HLS+MP4 byte rangets-packed-audio：TS+Packed Audiomp4-packed-audio：MP4+Packed Audio默认值：ts-segment注：自适应码流的hls分片格式已此字段为准 */
+  /** 分片类型，可选值：ts-segment：HLS+TS 切片ts-byterange：HLS+TS byte rangemp4-segment：HLS+MP4 切片mp4-byterange：HLS/DASH+MP4 byte rangets-packed-audio：TS+Packed Audiomp4-packed-audio：MP4+Packed AudioDASH格式下SegmentType只能为mp4-byterange默认值：ts-segment注：自适应码流的hls分片格式以此字段为准 */
   SegmentType?: string | null;
 }
 
@@ -388,7 +388,7 @@ declare interface AddOnSubtitle {
 declare interface AdvancedSuperResolutionConfig {
   /** 能力配置开关，可选值：ON：开启；OFF：关闭。默认值：ON。 */
   Switch?: string;
-  /** 类型，可选值：standard：通用超分super：高级超分super版。ultra：高级超分ultra版。默认值：standard。 */
+  /** 高级超分类型。枚举值：standard： 通用超分super： 高级超分super版ultra： 高级超分ultra版fidelity： 高级超分fidelity版fidelity_v2： 高级超分fidelity_v2版 */
   Type?: string | null;
   /** 输出图片模式，默认percent。 aspect: 超分至指定宽高的较大矩形。 fixed: 超分至固定宽高，强制缩放。 percent: 超分倍率，可以为小数。 */
   Mode?: string | null;
@@ -824,7 +824,7 @@ declare interface AiAnalysisTaskHorizontalToVerticalResult {
 declare interface AiAnalysisTaskInput {
   /** 视频内容分析模板 ID。 */
   Definition: number;
-  /** 扩展参数，其值为序列化的 json字符串。注意：此参数为定制需求参数，参考如下：[智能檫除](https://cloud.tencent.com/document/product/862/101530)[智能拆条](https://cloud.tencent.com/document/product/862/112098)[高光集锦](https://cloud.tencent.com/document/product/862/107280)[智能横转竖](https://cloud.tencent.com/document/product/862/112112) */
+  /** 扩展参数，其值为序列化的 json字符串。注意：此参数为定制需求参数，参考如下：智能擦除智能拆条高光集锦智能横转竖 */
   ExtendedParameter?: string | null;
 }
 
@@ -1094,11 +1094,11 @@ declare interface AiDramaInput {
 declare interface AiExpansionConfig {
   /** 能力配置开关，可选值： ON：开启； OFF：关闭。 默认值：ON。 */
   Switch?: string;
-  /** 目标比例，如 "16:9" */
+  /** 扩图目标比例，需与 Width 或 Height 之一搭配使用，用于推算另一边（Width、Height 都指定时忽略）入参限制：当前支持"1:1" "3:2" "2:3" "3:4" "4:3" "4:5" "5:4" "9:16" "16:9" "21:9" */
   AspectRatio?: string;
-  /** 目标宽度（像素）取值范围：[0, 2048] */
+  /** 目标宽度，需与 Height 或 AspectRatio 搭配使用。 宽、高中较短的一边不能超过 2048（最大 4096×2048）取值范围：[128, 4096] */
   Width?: number;
-  /** 目标高度（像素）取值范围：[0, 2048] */
+  /** 目标高度。需与 Width 或 AspectRatio 搭配使用。 宽、高中较短的一边不能超过 2048（最大 4096×2048）取值范围：[128, 4096] */
   Height?: number;
 }
 
@@ -1140,7 +1140,7 @@ declare interface AiPosterSuiteConfig {
   PanelResolution?: string;
   /** 用户自定义变量。 */
   CustomVariables?: CustomVariable[];
-  /** 模型名称。枚举值：suite-1.0-flash： suite-1.0-flash */
+  /** 模型名称。枚举值：suite-1.0-flash： suite-1.0-flashsuite-1.0-lite： suite-1.0-lite */
   Model?: string;
 }
 
@@ -2722,7 +2722,7 @@ declare interface ComposeMediaItem {
   Image?: ComposeImageItem;
   /** 转场元素，当 Type = Transition 时有效。 */
   Transition?: ComposeTransitionItem;
-  /** 字幕元素，当 Type = Subtitle 是有效。 */
+  /** 字幕元素，当&nbsp;Type = Subtitle 时有效。 */
   Subtitle?: ComposeSubtitleItem;
   /** 空白元素，当 Type = Empty 时有效。用于时间轴的占位。 */
   Empty?: ComposeEmptyItem;
@@ -2912,11 +2912,11 @@ declare interface ContentReviewTemplateItem {
 declare interface CosFileUploadTrigger {
   /** 工作流绑定的 COS Bucket 名，如 TopRankVideo-125xxx88。 */
   Bucket: string;
-  /** 工作流绑定的 COS Bucket 所属园区，如 ap-chongiqng。 */
+  /** 工作流绑定的 COS Bucket 所属园区，如 aap-chongqing。 */
   Region: string;
-  /** 工作流绑定的输入路径目录，必须为绝对路径，即以 `/` 开头和结尾。如`/movie/201907/`，不填代表根目录`/`。 */
+  /** 工作流绑定的输入路径目录，必须为绝对路径，即以 / 开头和结尾。如/movie/201907/，不填代表根目录/。 */
   Dir?: string;
-  /** 支持的所有格式如下：- 视频文件扩展名，支持以下选择，共15种：`.mp4`、`.avi`、`.mov`、`.wmv`、`.flv`、`.mkv`、`.mpg`、`.mpeg`、`.rm`、`.rmvb`、`.asf`、`.3gp`、`.webm`、`.ts`、`.m4v`- 音频文件扩展名，支持以下选择，共7种：`.mp3`、`.wav`、`.aac`、`.flac`、`.ogg`、`.m4a`、`.amr`- 字幕文件扩展名，支持以下选择，共2种：`.vtt`、`.srt`- `*`：支持任意文件格式- 不传或者传空列表：支持系统预设文件格式（视频：`.mp4`、`.ts`、`.flv`、`.wmv`、`.asf`、`.rm`、`.rmvb`、`.mpg`、`.mpeg`、`.3gp`、`.mov`、`.webm`、`.mkv`、`.avi`、`.m4v`，音频：`.mp3`、`.m4a`、`.flac`、`.ogg`、`.wav`、`.amr`、`.aac`，字幕：`.vtt`、`.srt`）**注意**：1. 如果传入的格式列表中有`*`则表示为支持任意文件格式。2. 扩展名传入时带不带`.`都可以，比如 `.mp4` 或 `mp4` 均支持。3. 自定义文件扩展名需满足数字、字母字符，长度在[1,64]范围内。 */
+  /** 支持的所有格式如下：视频文件扩展名，支持以下选择，共15种：.mp4、.avi、.mov、.wmv、.flv、.mkv、.mpg、.mpeg、.rm、.rmvb、.asf、.3gp、.webm、.ts、.m4v音频文件扩展名，支持以下选择，共7种：.mp3、.wav、.aac、.flac、.ogg、.m4a、.amr字幕文件扩展名，支持以下选择，共2种：.vtt、.srt*：支持任意文件格式不传或者传空列表：支持系统预设文件格式（视频：.mp4、.ts、.flv、.wmv、.asf、.rm、.rmvb、.mpg、.mpeg、.3gp、.mov、.webm、.mkv、.avi、.m4v，音频：.mp3、.m4a、.flac、.ogg、.wav、.amr、.aac，字幕：.vtt、.srt）注意：如果传入的格式列表中有*则表示为支持任意文件格式。扩展名传入时带不带.都可以，比如 .mp4 或 mp4 均支持。自定义文件扩展名需满足数字、字母字符，长度在[1,64]范围内。 */
   Formats?: string[];
 }
 
@@ -4788,9 +4788,9 @@ declare interface LiveRecordTemplate {
   Comment?: string;
   /** 模板类型，取值：Preset：系统预置模板；Custom：用户自定义模板。 */
   Type?: string;
-  /** 模板创建时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/862/37710)。 */
+  /** 模板创建时间，使用 ISO 日期格式。 */
   CreateTime?: string;
-  /** 模板最后修改时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/862/37710)。 */
+  /** 模板最后修改时间，使用 ISO 日期格式。 */
   UpdateTime?: string;
   /** 录制类型，取值为video（音视频录制）、audio（纯音频录制）、auto（自动探测）。 */
   RecordType?: string;
@@ -6804,13 +6804,13 @@ declare interface Rules {
 declare interface S3InputInfo {
   /** S3 bucket。 */
   S3Bucket: string | null;
-  /** S3 bucket 对应的区域，目前支持： us-east-1 eu-west-3 */
+  /** S3 bucket 对应的区域，目前支持：us-east-1eu-west-3 */
   S3Region: string | null;
   /** S3 bucket 中的媒体资源路径。 */
   S3Object: string | null;
-  /** AWS 内网访问 媒体资源的秘钥id。 */
+  /** AWS 内网访问 媒体资源的密钥id。 */
   S3SecretId?: string | null;
-  /** AWS 内网访问 媒体资源的秘钥key。 */
+  /** AWS 内网访问 媒体资源的密钥key。 */
   S3SecretKey?: string | null;
 }
 
@@ -6820,9 +6820,9 @@ declare interface S3OutputStorage {
   S3Bucket: string | null;
   /** S3 bucket 对应的区域。 */
   S3Region: string | null;
-  /** AWS 内网上传 媒体资源的秘钥id。 */
+  /** AWS 内网上传 媒体资源的密钥id。 */
   S3SecretId?: string | null;
-  /** AWS 内网上传 媒体资源的秘钥key。 */
+  /** AWS 内网上传 媒体资源的密钥key。 */
   S3SecretKey?: string | null;
 }
 
@@ -7678,11 +7678,11 @@ declare interface SnapshotByTimeOffsetTemplate {
   ResolutionAdaptive?: string;
   /** 图片格式。 */
   Format?: string;
-  /** 模板创建时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/862/37710)。 */
+  /** 模板创建时间，使用 ISO 日期格式。 */
   CreateTime?: string;
-  /** 模板最后修改时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/862/37710)。 */
+  /** 模板最后修改时间，使用 ISO 日期格式。 */
   UpdateTime?: string;
-  /** 填充方式，当视频流配置宽高参数与原始视频的宽高比不一致时，对转码的处理方式，即为“填充”。可选填充方式： stretch：拉伸，对每一帧进行拉伸，填满整个画面，可能导致转码后的视频被“压扁“或者“拉长“；black：留黑，保持视频宽高比不变，边缘剩余部分使用黑色填充。black：留白，保持视频宽高比不变，边缘剩余部分使用白色填充。black：高斯模糊，保持视频宽高比不变，边缘剩余部分使用高斯模糊。默认值：black 。 */
+  /** 填充方式，当视频流配置宽高参数与原始视频的宽高比不一致时，对转码的处理方式，即为“填充”。可选填充方式： stretch：拉伸，对每一帧进行拉伸，填满整个画面，可能导致转码后的视频被“压扁“或者“拉长“；black：留黑，保持视频宽高比不变，边缘剩余部分使用黑色填充；white：留白，保持视频宽高比不变，边缘剩余部分使用白色填充；gauss：高斯模糊，保持视频宽高比不变，边缘剩余部分使用高斯模糊。默认值：black 。 */
   FillType?: string;
 }
 
@@ -7800,7 +7800,7 @@ declare interface SpecificationDataItem {
 
 /** FairPlay，WideVine，PlayReady 等Drm加密方式。 */
 declare interface SpekeDrm {
-  /** 资源标记，该字段内容为用户自定义；支持1-128个字符的数字、字母、下划线(`_`)、中划线(-)。该字段对应Speke请求中的cid字段。注：不同DRM厂商对该字段的限制有所区别（如：华曦达不支持该字段带`_`），具体规则请与DRM厂商进行确认。 */
+  /** 资源标记，该字段内容为用户自定义；支持1-128个字符的数字、字母、下划线(_)、中划线(-)。该字段对应Speke请求中的cid字段。注：不同DRM厂商对该字段的限制有所区别（如：华曦达不支持该字段带_），具体规则请与DRM厂商进行确认。 */
   ResourceId: string;
   /** DRM厂商访问地址，该字段内容从DRM厂商获取。注: 不同DRM厂商对子流的数量限制不一样，如 PallyCon 限制不能超过5条子流，DRMtoday厂商最多仅支持9条子流加密 */
   KeyServerUrl: string;
@@ -7862,19 +7862,19 @@ declare interface SubtitleArea {
 declare interface SubtitleBoardConfig {
   /** 字幕压制模块背景配置开关，0关闭，1开启，默认0 */
   SubtitleBoardConfigSwitch?: number;
-  /** 字幕背景底板的x轴坐标位置；支持像素和百分比格式：- 像素：Npx，N范围：[-4096,4096]。- 百分百：N%，N范围：[-100,100]；例如10%表示字幕背景底板x坐标=10%*源视频宽度。默认值：0px。注意：坐标轴原点位于源视频的中轴线底部，字幕底板的基准点在其中轴线底部，参考下图：![image](https://ie-mps-1258344699.cos.ap-nanjing.tencentcos.cn/common/cloud/mps-demo/102_ai_subtitle/subtitle_style.png) */
+  /** 字幕背景底板的x轴坐标位置；支持像素和百分比格式：- 像素：Npx，N范围：[-4096,4096]。- 百分比：N%，N范围：[-100,100]；例如10%表示字幕背景底板x坐标=10%*源视频宽度。默认值：0px。注意：坐标轴原点位于源视频的中轴线底部，字幕底板的基准点在其中轴线底部，参考下图： */
   BoardX?: number;
   /** BoardX单位, 0 像素，1百分比，默认为0，像素 */
   BoardXUnit?: number;
-  /** 字幕背景底板的y轴坐标位置；支持像素和百分比格式：- 像素：Npx，N范围：[0,4096]。- 百分百：N%，N范围：[0,100]；例如10%表示字幕背景底板y坐标=10%*源视频高度。不传表示不开启字幕背景底板。注意：坐标轴原点位于源视频的中轴线底部，字幕背景底板的基准点在其中轴线底部，参考下图：![image](https://ie-mps-1258344699.cos.ap-nanjing.tencentcos.cn/common/cloud/mps-demo/102_ai_subtitle/subtitle_style.png) */
+  /** 字幕背景底板的y轴坐标位置；支持像素和百分比格式：- 像素：Npx，N范围：[0,4096]。- 百分比：N%，N范围：[0,100]；例如10%表示字幕背景底板y坐标=10%*源视频高度。不传表示不开启字幕背景底板。注意：坐标轴原点位于源视频的中轴线底部，字幕背景底板的基准点在其中轴线底部，参考下图： */
   BoardY?: number;
   /** BoardY单位, 0 像素，1百分比，默认为0，像素 */
   BoardYUnit?: number;
-  /** 底板的宽度，正整数。- 代表像素时，取值范围：[0,4096]。- 代表百分数时，[0, 100]。开启底板且不填此值时，默认源视频宽像素的90%。 */
+  /** 底板的宽度，正整数。代表像素时，取值范围：[0,4096]。代表百分数时，[0, 100]。开启底板且不填此值时，默认源视频宽像素的90%。 */
   BoardWidth?: number;
   /** 底板的宽度单位，0 像素，1百分比，默认为0，像素 */
   BoardWidthUnit?: number;
-  /** 底板的高度，正整数。- 代表像素时，取值范围：[0,4096]。- 代表百分数时，[0, 100]。开启底板且不填此值时，默认为源视频高像素的15%。 */
+  /** 底板的高度，正整数。代表像素时，取值范围：[0,4096]。代表百分数时，[0, 100]。开启底板且不填此值时，默认为源视频高像素的15%。 */
   BoardHeight?: number;
   /** 底板的高度单位，0 像素，1百分比，默认为0，像素 */
   BoardHeightUnit?: number;
@@ -7892,7 +7892,7 @@ declare interface SubtitleEmbedConfig {
   FontPath?: string;
   /** 自定义字体文件cos地址 */
   CosInputInfo?: CosInputInfo;
-  /** 字体大小，不指定则以字幕文件中为准。支持像素和百分比格式：像素：Npx，N范围：(0,4096]。百分百：N%，N范围：(0,100]；例如10%表示字幕字体大小=10%*源视频高度。不填且字幕文件无设置时，默认源视频高度的5%。 */
+  /** 字体大小，不指定则以字幕文件中为准。支持像素和百分比格式：- 像素：Npx，N范围：(0,4096]。- 百分比：N%，N范围：(0,100]；例如10%表示字幕字体大小=10%*源视频高度。不填且字幕文件无设置时，默认源视频高度的5%。 */
   FontSize?: number;
   /** FontSize单位, 0 像素，1百分比，默认为0，像素 */
   FontSizeUnit?: number;
@@ -7900,11 +7900,11 @@ declare interface SubtitleEmbedConfig {
   FontColor?: string;
   /** 文字透明度，取值范围：(0, 1]0：完全透明1：完全不透明默认值：1。 */
   FontAlpha?: number;
-  /** 字幕x轴坐标位置，指定此参数会忽略字幕文件自带坐标；支持像素和百分比格式：像素：Npx，N范围：[-4096,4096]。百分百：N%，N范围：[-100,100]；例如10%表示字幕x坐标=10%*源视频宽度。默认值：0px。注意：坐标轴原点在源视频中轴线底部，字幕基准点在字幕中轴线底部，参考下图： */
+  /** 字幕x轴坐标位置，指定此参数会忽略字幕文件自带坐标；支持像素和百分比格式：- 像素：Npx，N范围：[-4096,4096]。- 百分比：N%，N范围：[-100,100]；例如10%表示字幕x坐标=10%*源视频宽度。默认值：0px。注意：坐标轴原点在源视频中轴线底部，字幕基准点在字幕中轴线底部，参考下图： */
   PosX?: number;
   /** PosX单位, 0 像素，1百分比，默认为0，像素 */
   PosXUnit?: number;
-  /** 字幕y轴坐标位置，指定此参数会忽略字幕文件自带坐标；支持像素和百分比格式：像素：Npx，N范围：[0,4096]。百分百：N%，N范围：[0,100]；例如10%表示字幕y坐标=10%*源视频高度。默认值：源视频高度*4%。注意：坐标轴原点在源视频中轴线底部，字幕基准点在字幕中轴线底部，参考下图： */
+  /** 字幕y轴坐标位置，指定此参数会忽略字幕文件自带坐标；支持像素和百分比格式：- 像素：Npx，N范围：[0,4096]。- 百分比：N%，N范围：[0,100]；例如10%表示字幕y坐标=10%源视频高度。默认值：源视频高度4%。注意：坐标轴原点在源视频中轴线底部，字幕基准点在字幕中轴线底部，参考下图： */
   PosY?: number;
   /** PosY单位, 0 像素，1百分比，默认为0，像素 */
   PosYUnit?: number;
@@ -8008,7 +8008,7 @@ declare interface SubtitleShadowConfig {
 declare interface SubtitleTemplate {
   /** 要压制到视频中的字幕文件地址。 */
   Path?: string | null;
-  /** 指定要压制到视频中的字幕轨道，Streamindex的取值从0开始，0表示使用源视频中的第一条字幕轨。如果指定了Path，则优先使用Path。Path 和 StreamIndex 至少指定一个。- 注意：StreamIndex必须与源文件中的字幕轨索引一致。例如，源文件中的字幕轨为stream#0:3，则StreamIndex应为3，否则可能导致任务处理失败。 */
+  /** 指定要压制到视频中的字幕轨道，Streamindex的取值从0开始，0表示使用源视频中的第一条字幕轨。如果指定了Path，则优先使用Path。Path 和 StreamIndex 至少指定一个。注意：StreamIndex必须与源文件中的字幕轨索引一致。例如，源文件中的字幕轨为stream#0:3，则StreamIndex应为3，否则可能导致任务处理失败。 */
   StreamIndex?: number | null;
   /** 要压制到视频中的字幕文件的输入信息，目前仅支持存储在COS的字幕文件 */
   SubtitleFileInput?: MediaInputInfo | null;
@@ -8016,37 +8016,37 @@ declare interface SubtitleTemplate {
   FontFileInput?: MediaInputInfo;
   /** 字体类型，支持：hei.ttf：黑体song.ttf：宋体kai.ttf（推荐）或 simkai.ttf：楷体msyh.ttf：微软雅黑msyhbd.ttf：微软雅黑加粗hkjgt.ttf：华康金刚体dhttx.ttf：典黑体特细xqgdzt.ttf：喜鹊古字典体qpcyt.ttf：巧拼超圆体arial.ttf：仅支持英文dinalternate.ttf：DIN Alternate Boldhelveticalt.ttf：Helveticahelveticains.ttf：Helvetica Inserattrajanpro.ttf：TrajanPro-Boldkorean.ttf：韩语japanese.ttf：日语thai.ttf：泰语roboto.ttf：Robotonotosans.ttf：NotoSansnotosansthai.ttf：泰语NotoSansThaisarabun.ttf：泰语Sarabunkanit.ttf：泰语Kanitcharmonman.ttf：泰语Charmonmannotonaskharabic.ttf：阿拉伯语NotoNaskhArabicnotosansdevanagari.ttf：印度语NotoSansDevanagarinotosanstc.ttf：粤语思源黑体NotoSansTCnotosanskr.ttf：韩语NotoSansKRgothica1.ttf：韩语GothicA1nanummyeongjo.ttf：韩语NanumMyeongjonotosansjp.ttf：日语NotoSansJPnotoserifjp.ttf：日语NotoSerifJPshipporimincho.ttf：日语ShipporiMincho默认：hei.ttf 黑体。注意：楷体推荐使用kai.ttf填了FontFileInput时FontFileInput优先 */
   FontType?: string | null;
-  /** 字体大小，不指定则以字幕文件中为准。支持像素和百分比格式：- 像素：Npx，N范围：(0,4096]。- 百分百：N%，N范围：(0,100]；例如10%表示字幕字体大小=10%*源视频高度。不填且字幕文件无设置时，默认源视频高度的5%。 */
+  /** 字体大小，不指定则以字幕文件中为准。支持像素和百分比格式：- 像素：Npx，N范围：(0,4096]。- 百分比：N%，N范围：(0,100]；例如10%表示字幕字体大小=10%*源视频高度。不填且字幕文件无设置时，默认源视频高度的5%。 */
   FontSize?: string | null;
   /** 字体颜色，格式：0xRRGGBB，默认值：0xFFFFFF（白色）。 */
   FontColor?: string | null;
   /** 文字透明度，取值范围：(0, 1]0：完全透明1：完全不透明默认值：1。 */
   FontAlpha?: number | null;
-  /** 字幕y轴坐标位置，指定此参数会忽略字幕文件自带坐标；支持像素和百分比格式：- 像素：Npx，N范围：[0,4096]。- 百分百：N%，N范围：[0,100]；例如10%表示字幕y坐标=10%*源视频高度。默认值：源视频高度*4%。注意：坐标轴原点在源视频中轴线底部，字幕基准点在字幕中轴线底部，参考下图：![image](https://ie-mps-1258344699.cos.ap-nanjing.tencentcos.cn/common/cloud/mps-demo/102_ai_subtitle/subtitle_style.png) */
+  /** 字幕y轴坐标位置，指定此参数会忽略字幕文件自带坐标；支持像素和百分比格式：- 像素：Npx，N范围：[0,4096]。- 百分比：N%，N范围：[0,100]；例如10%表示字幕y坐标=10%源视频高度。默认值：源视频高度4%。注意：坐标轴原点在源视频中轴线底部，字幕基准点在字幕中轴线底部，参考下图： */
   YPos?: string | null;
-  /** 字幕背景底板的y轴坐标位置；支持像素和百分比格式：- 像素：Npx，N范围：[0,4096]。- 百分百：N%，N范围：[0,100]；例如10%表示字幕背景底板y坐标=10%*源视频高度。不传表示不开启字幕背景底板。注意：坐标轴原点位于源视频的中轴线底部，字幕背景底板的基准点在其中轴线底部，参考下图：![image](https://ie-mps-1258344699.cos.ap-nanjing.tencentcos.cn/common/cloud/mps-demo/102_ai_subtitle/subtitle_style.png) */
+  /** 字幕背景底板的y轴坐标位置；支持像素和百分比格式：- 像素：Npx，N范围：[0,4096]。- 百分比：N%，N范围：[0,100]；例如10%表示字幕背景底板y坐标=10%*源视频高度。不传表示不开启字幕背景底板。注意：坐标轴原点位于源视频的中轴线底部，字幕背景底板的基准点在其中轴线底部，参考下图： */
   BoardY?: string | null;
-  /** 底板的宽度，正整数。- 代表像素时，取值范围：[0,4096]。- 代表百分数时，[0, 100]。开启底板且不填此值时，默认源视频宽像素的90%。 */
+  /** 底板的宽度，正整数。代表像素时，取值范围：[0,4096]。代表百分数时，[0, 100]。开启底板且不填此值时，默认源视频宽像素的90%。 */
   BoardWidth?: number | null;
-  /** 底板的高度，正整数。- 代表像素时，取值范围：[0,4096]。- 代表百分数时，[0, 100]。开启底板且不填此值时，默认为源视频高像素的15%。 */
+  /** 底板的高度，正整数。代表像素时，取值范围：[0,4096]。代表百分数时，[0, 100]。开启底板且不填此值时，默认为源视频高像素的15%。 */
   BoardHeight?: number | null;
   /** 底板颜色。格式：0xRRGGBB，默认值：0x000000（黑色）。 */
   BoardColor?: string | null;
   /** 字幕背景板透明度，取值范围：[0, 1]0：完全透明1：完全不透明默认值：0.8。 */
   BoardAlpha?: number | null;
-  /** 描边宽度。浮点数。- 代表像素值时， [0, 1000]。- 代表百分数时，[0, 100]。不填默认源视频高度的0.3%。 */
+  /** 描边宽度。浮点数。代表像素值时， [0, 1000]。代表百分数时，[0, 100]。不填默认源视频高度的0.3%。 */
   OutlineWidth?: number;
   /** 描边颜色。6位16进制RGB。不填默认黑色。 */
   OutlineColor?: string;
   /** 描边透明度。(0，1] 正浮点数。不填默认1，完全不透明 */
   OutlineAlpha?: number;
-  /** 阴影宽度。浮点数。- 代表像素值时， [0, 1000]。- 代表百分数时，[0, 100]。不填默认无阴影。 */
+  /** 阴影宽度。浮点数。代表像素值时， [0, 1000]。代表百分数时，[0, 100]。不填默认无阴影。 */
   ShadowWidth?: number;
   /** 阴影颜色。6位16进制RGB。不填默认黑色（有设置阴影的情况下） */
   ShadowColor?: string;
   /** 阴影透明度。(0，1] 正浮点数。不填默认1，完全不透明（有设置阴影的情况下） */
   ShadowAlpha?: number;
-  /** 行间距。正整数。- 代表像素值时， [0, 1000]。- 代表百分数时，[0, 100]。不填默认0。 */
+  /** 行间距。正整数。代表像素值时， [0, 1000]。代表百分数时，[0, 100]。不填默认0。 */
   LineSpacing?: number;
   /** 对齐方式，取值：top: 顶部对齐，字幕顶部按位置固定，底部随行数变化。bottom: 底部对齐，字幕底部按位置固定，顶部随行数变化。不填默认底部对齐。 */
   Alignment?: string;
@@ -8424,15 +8424,15 @@ declare interface TranscodeTemplate {
   AudioTemplate?: AudioTemplateInfo;
   /** 极速高清转码参数。 */
   TEHDConfig?: TEHDConfig | null;
-  /** 封装格式过滤条件，可选值：Video：视频格式，可以同时包含视频流和音频流的封装格式；PureAudio：纯音频格式，只能包含音频流的封装格式板。 */
+  /** 封装格式过滤条件，可选值：Video：视频格式，可以同时包含视频流和音频流的封装格式；PureAudio：纯音频格式，只能包含音频流的封装格式。 */
   ContainerType?: string;
-  /** 模板创建时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/862/37710)。 */
+  /** 模板创建时间，使用 ISO 日期格式。 */
   CreateTime?: string;
-  /** 模板最后修改时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/862/37710)。 */
+  /** 模板最后修改时间，使用 ISO 日期格式。 */
   UpdateTime?: string;
   /** 音视频增强配置。 */
   EnhanceConfig?: EnhanceConfig | null;
-  /** 转码模板别名称。 */
+  /** 转码模板别名。 */
   AliasName?: string | null;
 }
 
@@ -8662,7 +8662,7 @@ declare interface UserDefineFaceReviewTemplateInfoForUpdate {
 
 /** 用户自定义文本审核任务控制参数 */
 declare interface UserDefineOcrTextReviewTemplateInfo {
-  /** 用户自定文本审核任务开关，可选值：ON：开启自定义文本审核任务；OFF：关闭自定义文本审核任务。 */
+  /** 用户自定义文本审核任务开关，可选值：ON：开启自定义文本审核任务；OFF：关闭自定义文本审核任务。 */
   Switch: string;
   /** 用户自定义文本过滤标签，审核结果包含选择的标签则返回结果，如果过滤标签为空，则审核结果全部返回。如果要使用标签过滤功能，添加自定义文本关键词素材时需要添加对应标签。标签个数最多 10 个，每个标签长度最多 16 个字符。 */
   LabelSet?: string[];
@@ -8674,7 +8674,7 @@ declare interface UserDefineOcrTextReviewTemplateInfo {
 
 /** 用户自定义文本审核任务控制参数。 */
 declare interface UserDefineOcrTextReviewTemplateInfoForUpdate {
-  /** 用户自定文本审核任务开关，可选值：ON：开启自定义文本审核任务；OFF：关闭自定义文本审核任务。 */
+  /** 用户自定义文本审核任务开关，可选值：ON：开启自定义文本审核任务；OFF：关闭自定义文本审核任务。 */
   Switch?: string;
   /** 用户自定义文本过滤标签，审核结果包含选择的标签则返回结果，如果过滤标签为空，则审核结果全部返回。如果要使用标签过滤功能，添加自定义文本关键词素材时需要添加对应标签。标签个数最多 10 个，每个标签长度最多 16 个字符。 */
   LabelSet?: string[];
@@ -8940,7 +8940,7 @@ declare interface VoiceInfo {
   Description?: string;
   /** 音色类别枚举值：system： 系统音色 */
   Category?: string;
-  /** 性别枚举值：male： 男famale： 女 */
+  /** 性别枚举值：male： 男female： 女 */
   Gender?: string;
   /** 年龄枚举值：child： 儿童teenager： 少年youth： 青年middle_aged： 中年senior： 老年unknown： 未知 */
   Age?: string;
@@ -9086,11 +9086,11 @@ declare interface WorkflowInfo {
   TaskNotifyConfig?: TaskNotifyConfig;
   /** 任务流的优先级，数值越大优先级越高，取值范围是 -10 到 10，不填代表 0。 */
   TaskPriority?: number;
-  /** 媒体处理生成的文件输出的目标目录，如`/movie/201907/`。 */
+  /** 媒体处理生成的文件输出的目标目录，如/movie/201907/。 */
   OutputDir?: string;
-  /** 工作流创建时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/862/37710)。 */
+  /** 工作流创建时间，使用 ISO 日期格式。 */
   CreateTime?: string;
-  /** 工作流最后修改时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/862/37710)。 */
+  /** 工作流最后修改时间，使用 ISO 日期格式。 */
   UpdateTime?: string;
 }
 
@@ -9575,7 +9575,7 @@ declare interface CreateAsrHotwordsRequest {
   Name: string;
   /** 热词库文本，Type为 0 必选 */
   Content?: string;
-  /** 热词库文件的 base64 的内容，Type 为 1 必选 */
+  /** 热词库文件的 base64 的内容（可携带 data URI），Type 为 1 必选 */
   FileContent?: string;
   /** 上传的文件名 */
   FileName?: string;
@@ -9859,7 +9859,7 @@ declare interface CreateScheduleRequest {
   Activities: Activity[];
   /** 媒体处理的文件输出存储位置。不填则继承 Trigger 中的存储位置。 */
   OutputStorage?: TaskOutputStorage;
-  /** 媒体处理生成的文件输出的目标目录，必选以 / 开头和结尾，如`/movie/201907/`。如果不填，表示与触发文件所在的目录一致。 */
+  /** 媒体处理生成的文件输出的目标目录，必须以 / 开头和结尾。如/movie/201907/。如果不填，表示与触发文件所在的目录一致。 */
   OutputDir?: string;
   /** 任务的事件通知配置，不填代表不获取事件通知。 */
   TaskNotifyConfig?: TaskNotifyConfig;
@@ -10279,7 +10279,7 @@ declare interface CreateWorkflowRequest {
   Trigger: WorkflowTrigger;
   /** 媒体处理的文件输出存储位置。不填则继承 Trigger 中的存储位置。 */
   OutputStorage?: TaskOutputStorage;
-  /** 媒体处理生成的文件输出的目标目录，必选以 / 开头和结尾，如`/movie/201907/`。如果不填，表示与触发文件所在的目录一致。 */
+  /** 媒体处理生成的文件输出的目标目录，必须以 / 开头和结尾。如/movie/201907/。如果不填，表示与触发文件所在的目录一致。 */
   OutputDir?: string;
   /** 媒体处理类型任务参数。 */
   MediaProcessTask?: MediaProcessTaskInput;
@@ -11377,9 +11377,9 @@ declare interface DescribeSmartEraseTemplatesRequest {
   Offset?: number;
   /** 返回记录条数，默认值：10，最大值：100。 */
   Limit?: number;
-  /** 模板类型过滤条件，不填则返回所有，可选值：* Preset：系统预置模板；* Custom：用户自定义模板。 */
+  /** 模板类型过滤条件，不填则返回所有，可选值：Preset：系统预置模板；Custom：用户自定义模板。 */
   Type?: string;
-  /** 智能擦除模板擦除类型过滤条件。- subtitle 去字幕- watermark 去水印- privacy 隐私保护 */
+  /** 智能擦除模板擦除类型过滤条件。subtitle 去字幕watermark 去水印privacy 隐私保护 */
   EraseType?: string;
   /** 智能擦除模板名过滤条件，长度限制：64 个字符。 */
   Name?: string;
@@ -12335,7 +12335,7 @@ declare interface DetectVideoWatermarkResponse {
 }
 
 declare interface DisableScheduleRequest {
-  /** 编排唯一表示。 */
+  /** 编排唯一标识。 */
   ScheduleId: number;
 }
 
@@ -12803,7 +12803,7 @@ declare interface ModifyScheduleRequest {
   Activities?: Activity[];
   /** 媒体处理的文件输出存储位置。 */
   OutputStorage?: TaskOutputStorage;
-  /** 媒体处理生成的文件输出的目标目录，必选以 / 开头和结尾。注意：如果设置为空，则表示取消老配置的OutputDir值。 */
+  /** 媒体处理生成的文件输出的目标目录，必须以 / 开头和结尾。注意：如果设置为空，则表示取消老配置的OutputDir值。 */
   OutputDir?: string;
   /** 任务的事件通知配置。 */
   TaskNotifyConfig?: TaskNotifyConfig;
@@ -13225,9 +13225,9 @@ declare interface ProcessImageRequest {
   InputInfo?: MediaInputInfo;
   /** 图片处理输出文件的目标存储。不填则继承 InputInfo 中的存储位置。 */
   OutputStorage?: TaskOutputStorage;
-  /** 图片处理生成的文件输出的路径。如果不填表示与 InputInfo 中文件所在的目录一致。如果是目录，如`/image/201907/`，表示继承原文件名输出到该目录。 */
+  /** 图片处理生成的文件输出的路径。如果不填表示与 InputInfo 中文件所在的目录一致。如果是目录，如/image/201907/，表示继承原文件名输出到该目录。 */
   OutputDir?: string;
-  /** 输出路径，可以为相对路径或者绝对路径。若需定义输出路径，路径需以`.{format}`结尾。变量名请参考 [文件名变量说明](https://cloud.tencent.com/document/product/862/37039)。相对路径示例：文件名_{变量名}.{format}文件名.{format}绝对路径示例：/自定义路径/文件名_{变量名}.{format}如果不填，则默认为相对路径：{inputName}.{format}。 */
+  /** 输出路径，可以为相对路径或者绝对路径。若需定义输出路径，路径需以.{format}结尾。变量名请参考 文件名变量说明。相对路径示例：文件名_{变量名}.{format}文件名.{format}绝对路径示例：/自定义路径/文件名_{变量名}.{format}如果不填，则默认为相对路径：{inputName}.{format}。 */
   OutputPath?: string;
   /** 图片处理模板唯一标识。图片模板功能内测中，如需使用请提交工单申请。 */
   Definition?: number;
@@ -13235,10 +13235,12 @@ declare interface ProcessImageRequest {
   ResourceId?: string;
   /** 图片处理参数。 */
   ImageTask?: ImageTaskInput;
-  /** 图片处理编排场景 ID。- 30000：文字水印擦除- 30010：图片扩展- 30100：换装场景 */
+  /** 图片处理编排场景 ID。30000：文字水印擦除30010：图片扩展30100：换装场景30030：印花提取30040：图片修复 */
   ScheduleId?: number;
   /** 图片处理附加参数。 */
   AddOnParameter?: AddOnParameter;
+  /** 任务的事件通知信息，不填代表不获取事件通知。当前仅支持 URL 形式回调。 */
+  TaskNotifyConfig?: TaskNotifyConfig;
   /** 图片处理拓展参数。 */
   StdExtInfo?: string;
 }
@@ -13445,7 +13447,7 @@ declare interface ResetWorkflowRequest {
   Trigger: WorkflowTrigger;
   /** 视频处理的文件输出配置。不填则继承 Trigger 中的存储位置。 */
   OutputStorage?: TaskOutputStorage;
-  /** 视频处理生成的文件输出的目标目录，必选以 / 开头和结尾，如`/movie/201907/`。如果不填，表示与触发文件所在的目录一致，即`{inputDir}`。 */
+  /** 视频处理生成的文件输出的目标目录，必须以 / 开头和结尾，如/movie/201907/。如果不填，表示与触发文件所在的目录一致，即{inputDir}。 */
   OutputDir?: string;
   /** 视频处理类型任务参数。 */
   MediaProcessTask?: MediaProcessTaskInput;
@@ -13507,6 +13509,8 @@ declare interface StopStreamPackageLinearAssemblyChannelResponse {
 }
 
 declare interface SubmitHunyuan3DTaskRequest {
+  /** 指定模型特定版本号。默认使用系统当前所支持的3.1稳定版本枚举值：3.1： 混元v3.13.6： 混元v3.6 */
+  ModelVersion?: string;
   /** 文生 3D 的提示词入参限制：最长 1024 utf-8 字符 */
   Prompt?: string;
   /** 图生 3D 的图片 URL（http/https） */

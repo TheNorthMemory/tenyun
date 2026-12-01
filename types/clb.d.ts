@@ -1432,6 +1432,10 @@ declare interface ModelKeyInfoItem {
   Capability?: string | null;
   /** 请求后缀 */
   EndpointPath?: string | null;
+  /** 连接方式。Public表示沿用原有接入方式；IntranetAccess表示内网接入（Intranet Access）。用于实例列表展示及连接方式回显，存量接入返回Public。该字段与AccessType分别表示连接方式和接入类型。 */
+  ConnectionType?: string;
+  /** 内网接入站点，即CreateModel时选择的IntranetSite。仅ConnectionType=IntranetAccess时返回；Public接入及未保存站点的存量内网接入返回空。按公共参数Language返回对应语言文案：zh-CN返回中文（如 国内站（广州）· 按量计费），其他返回英文（如 Mainland Account (Guangzhou) - Pay-as-you-go）。返回值可直接作为TestServiceProviderConnection / DescribeUpperModels 的IntranetSite入参。Mainland Account (Guangzhou) - Pay-as-you-go / 国内站（广州）· 按量计费：国内站账号，广州地域Mainland Account (Singapore) - Pay-as-you-go / 国内站（新加坡）· 按量计费：国内站账号，新加坡地域International Account (Guangzhou) - Pay-as-you-go / 国际站（广州）· 按量计费：国际站账号，广州地域International Account (Singapore) - Pay-as-you-go / 国际站（新加坡）· 按量计费：国际站账号，新加坡地域 */
+  IntranetSite?: string | null;
 }
 
 /** 按模型标识聚合的信息 */
@@ -4535,6 +4539,10 @@ declare interface DescribeUpperModelsRequest {
   ServiceProviderId?: string;
   /** CMR 私网管道ID */
   CMRPrivateNetworkTunnelId?: string;
+  /** 连接方式。可选值：Public（沿用原有接入方式）、IntranetAccess（内网接入 / Intranet Access）。内网接入当前仅适用于TokenHub按量服务，不支持Token Plan。内网地址及文本请求路径由平台确定，不传ApiBase、HostHeader、VerifySSL或私网管道参数。通过ServiceProviderId读取已有接入时，不传则使用已保存的连接方式，显式传入必须与实例一致；其他情况不传默认Public。创建前查询内网模型时，须提供ModelProvider=tokenhub、ModelProtocol=tokenhub、ApiKey及IntranetSite。服务端根据IntranetSite选择的站点与地域确定目标，目录路径固定，无需提供ModelPath。 */
+  ConnectionType?: string;
+  /** 内网接入站点，标识用户选择的账号站点及地域，取值与CreateModel的IntranetSite一致。仅ConnectionType=IntranetAccess时有效；Public时不允许传入。支持中英文输入，取值须与下列文案之一完全一致（英文 / 中文等价）：Mainland Account (Guangzhou) - Pay-as-you-go / 国内站（广州）· 按量计费：国内站账号，广州地域Mainland Account (Singapore) - Pay-as-you-go / 国内站（新加坡）· 按量计费：国内站账号，新加坡地域International Account (Guangzhou) - Pay-as-you-go / 国际站（广州）· 按量计费：国际站账号，广州地域International Account (Singapore) - Pay-as-you-go / 国际站（新加坡）· 按量计费：国际站账号，新加坡地域创建前测试/查询内网时必填，服务端按该站点地域确定内网目标，不再按主账号站点及公共参数Region推断，以保证测试目标与CreateModel最终创建的目标一致。通过ServiceProviderId读取已有内网接入时可不传，使用实例已保存的站点；显式传入必须与实例一致。取值不在上述范围内或该站点地域未配置内网目标时返回InvalidParameter。 */
+  IntranetSite?: string;
 }
 
 declare interface DescribeUpperModelsResponse {
@@ -5559,18 +5567,22 @@ declare interface TestModelInputModalitiesRequest {
   ModelProtocol?: string;
   /** 模型的厂商 */
   ModelProvider?: string;
-  /** 自定义ApiBase，当ProviderKey传入且AccessType且PrivateCustom/PublicCustom时必填 */
+  /** 自定义ApiBase，当ProviderKey传入且AccessType且PrivateCustom/PublicCustom时必填ConnectionType为IntranetAccess时省略，由平台确定内网地址，传入将被拒绝。 */
   ApiBase?: string;
-  /** 请求携带的Host头部，当AccessType为PrivateCustom时生效 */
+  /** 请求携带的Host头部，当AccessType为PrivateCustom时生效ConnectionType为IntranetAccess时省略，传入将被拒绝。 */
   HostHeader?: string;
   /** BYOK实例ID，当AccessType为PrivateCustom时生效，ProviderKey传入时必填 */
   ServiceProviderId?: string;
-  /** 是否校验服务提供商的SSL证书PublicBYOK时为True且禁止传入；若传入VerifySSL，则优先同步入参逻辑；若传入了ServiceProviderId则同步已创建的Byok实例该Model的逻辑；否则PublicCustom模式下为True，PrivateCustom模式下为False。 */
+  /** 是否校验服务提供商的SSL证书PublicBYOK时为True且禁止传入；若传入VerifySSL，则优先同步入参逻辑；若传入了ServiceProviderId则同步已创建的Byok实例该Model的逻辑；否则PublicCustom模式下为True，PrivateCustom模式下为False。ConnectionType为IntranetAccess时省略，传入将被拒绝。 */
   VerifySSL?: boolean;
   /** 健康检查协议枚举值：chat： 表示/chat/completion协议messages： 表示/v1/messages协议responses： 表示/responses协议 */
   HealthCheckProtocol?: string;
-  /** CMR私网管道ID */
+  /** CMR私网管道IDConnectionType为IntranetAccess时省略，传入将被拒绝。 */
   CMRPrivateNetworkTunnelId?: string;
+  /** 连接方式。可选值：Public（沿用原有接入方式）、IntranetAccess（内网接入 / Intranet Access）。内网接入当前仅适用于TokenHub按量服务的生文模型，不支持Token Plan。内网地址及请求路径由平台确定，不传ApiBase、HostHeader、VerifySSL或私网管道参数。通过ProviderKeyId或ServiceProviderId读取已有接入时，不传则使用已保存的连接方式，显式传入必须与实例一致；其他情况不传默认Public。创建前内网探测须提供AccessType=PublicCustom、ModelProvider=tokenhub、ModelProtocol（如tokenhub-chat）、ProviderKey、Model及IntranetSite。内网接入的探测协议取实例协议，显式传入的HealthCheckProtocol必须一致。内网接入的探测结果仅随本次响应返回，不更新模型已记录的多模态能力。 */
+  ConnectionType?: string;
+  /** 内网接入站点，标识用户选择的账号站点及地域，取值与CreateModel的IntranetSite一致。仅ConnectionType=IntranetAccess时有效；Public时不允许传入。支持中英文输入，取值须与下列文案之一完全一致（英文 / 中文等价）：Mainland Account (Guangzhou) - Pay-as-you-go / 国内站（广州）· 按量计费：国内站账号，广州地域Mainland Account (Singapore) - Pay-as-you-go / 国内站（新加坡）· 按量计费：国内站账号，新加坡地域International Account (Guangzhou) - Pay-as-you-go / 国际站（广州）· 按量计费：国际站账号，广州地域International Account (Singapore) - Pay-as-you-go / 国际站（新加坡）· 按量计费：国际站账号，新加坡地域创建前测试/查询内网时必填，服务端按该站点地域确定内网目标，不再按主账号站点及公共参数Region推断，以保证测试目标与CreateModel最终创建的目标一致。通过ProviderKeyId或ServiceProviderId读取已有内网接入时可不传，使用实例已保存的站点；显式传入必须与实例一致。取值不在上述范围内或该站点地域未配置内网目标时返回InvalidParameter。 */
+  IntranetSite?: string;
 }
 
 declare interface TestModelInputModalitiesResponse {
@@ -5597,7 +5609,7 @@ declare interface TestServiceProviderConnectionRequest {
   ModelProvider?: string;
   /** 模型厂商协议，当ProviderKey存在时必传 */
   ModelProtocol?: string;
-  /** BYOK类型，当AccessType为PublicCustom时生效 */
+  /** BYOK类型，当AccessType为PublicCustom时生效ConnectionType为IntranetAccess时不传，由平台确定内网地址。 */
   ApiBase?: string;
   /** 请求携带的Host头部，当AccessType为PrivateCustom时生效 */
   HostHeader?: string;
@@ -5609,7 +5621,7 @@ declare interface TestServiceProviderConnectionRequest {
   HealthCheckProtocol?: string;
   /** CMR 私网管道ID */
   CMRPrivateNetworkTunnelId?: string;
-  /** 对应模型的能力枚举值：chat： 生文能力embedding： 向量能力rerank： 重排序能力video： 生视频能力 */
+  /** 对应模型的能力枚举值：chat： 生文能力embedding： 向量能力rerank： 重排序能力video： 生视频能力realtime： 实时语音能力realtime 使用 ApiBase 与 EndpointPath 单端点配置，EndpointPath 必填，不支持 HealthCheckProtocol。默认采用 Model 健康检查，也可采用 Service 方式。 */
   Capability?: string;
   /** 端点路径 */
   EndpointPath?: string;
@@ -5617,6 +5629,10 @@ declare interface TestServiceProviderConnectionRequest {
   HealthCheckMethod?: string;
   /** 健康检查路径。仅HealthCheckMethod为Service时生效。 */
   HealthCheckPath?: string;
+  /** 连接方式。可选值：Public（沿用原有接入方式）、IntranetAccess（内网接入 / Intranet Access）。内网接入当前仅适用于TokenHub按量服务，不支持Token Plan。内网地址及文本请求路径由平台确定，不传ApiBase、HostHeader、VerifySSL或私网管道参数。通过ProviderKeyId读取已有接入时，不传则使用已保存的连接方式，显式传入必须与实例一致；其他情况不传默认Public。创建前内网测试须提供ModelProvider=tokenhub、ModelProtocol=tokenhub、ProviderKey、Models及IntranetSite；文本协议通过已有HealthCheckProtocol选择，无需填写EndpointPath。Service探测路径由平台确定，无需填写HealthCheckPath。 */
+  ConnectionType?: string;
+  /** 内网接入站点，标识用户选择的账号站点及地域，取值与CreateModel的IntranetSite一致。仅ConnectionType=IntranetAccess时有效；Public时不允许传入。支持中英文输入，取值须与下列文案之一完全一致（英文 / 中文等价）：Mainland Account (Guangzhou) - Pay-as-you-go / 国内站（广州）· 按量计费：国内站账号，广州地域Mainland Account (Singapore) - Pay-as-you-go / 国内站（新加坡）· 按量计费：国内站账号，新加坡地域International Account (Guangzhou) - Pay-as-you-go / 国际站（广州）· 按量计费：国际站账号，广州地域International Account (Singapore) - Pay-as-you-go / 国际站（新加坡）· 按量计费：国际站账号，新加坡地域创建前测试/查询内网时必填，服务端按该站点地域确定内网目标，不再按主账号站点及公共参数Region推断，以保证测试目标与CreateModel最终创建的目标一致。通过ServiceProviderId或ProviderKeyId读取已有内网接入时可不传，使用实例已保存的站点；显式传入必须与实例一致。取值不在上述范围内或该站点地域未配置内网目标时返回InvalidParameter。 */
+  IntranetSite?: string;
 }
 
 declare interface TestServiceProviderConnectionResponse {

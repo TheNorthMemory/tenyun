@@ -84,6 +84,8 @@ declare interface DisplayApiSec {
   IsRiskAPI?: boolean;
   /** 聚合视角下该组真实子项总数；非聚合视角为 0 */
   AggregationCount?: number;
+  /** 最近复测时间 */
+  LastCheckTime?: string;
 }
 
 /** 移动资产详情 */
