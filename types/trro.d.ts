@@ -513,7 +513,7 @@ declare interface BoundLicensesResponse {
 declare interface CreateBatchVideoAnnotationJobRequest {
   /** 批量输入源信息（目录前缀） */
   InputStorage: BatchS3SourceInfo;
-  /** 标注模式（当前仅开放精标注）枚举值：3： 精标注 */
+  /** 标注模式（当前仅开放精标注）枚举值：3： 精标注2： 粗标注 */
   AnnotationType: number;
   /** 标注上下文信息 */
   AnnotationContext?: AnnotationContext;
@@ -1201,7 +1201,7 @@ declare interface ModifyProjectSecModeResponse {
 }
 
 declare interface RetryAnnotationTaskRequest {
-  /** 处理项 ID，仅超时（3）或异常（4）状态可重试 */
+  /** 处理项 ID取值参考：CreateVideoAnnotationJobCreateBatchVideoAnnotationJob仅超时（3）或异常（4）状态可重试 */
   TaskId: string;
 }
 

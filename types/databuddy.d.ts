@@ -360,6 +360,38 @@ declare interface CatalogAutoCollectConfig {
   TriggerConfig: MetaCollectTriggerConfig;
 }
 
+/** 字段信息 */
+declare interface ColVO {
+  /** 字段名 */
+  ColName?: string | null;
+  /** 字段属性类型: 0-DIMENSION 1-MEASURE */
+  ColAttributeType?: number | null;
+  /** 字段类型 */
+  ColType?: string | null;
+  /** 字段描述 */
+  ColDesc?: string | null;
+  /** 是否分区字段 */
+  PartitionCol?: boolean | null;
+  /** 字典表ID */
+  DictCodeId?: string | null;
+  /** 字典表中文名 */
+  DictCodeName?: string | null;
+  /** 时间精度: 1-YEAR 2-MONTH 3-DAY 4-HOUR 5-MINUTE 6-SECOND 7-MILLISECOND 8-WEEK 9-QUARTER -999-UNKNOW */
+  TimePrecision?: number | null;
+  /** 关联维度标识 */
+  DimensionName?: string | null;
+  /** 关联维度名称 */
+  DimensionLabel?: string | null;
+  /** 是否选中 */
+  Selected?: boolean | null;
+  /** 是否表达式字段 */
+  IsExpression?: boolean | null;
+  /** 表达式 */
+  Expression?: string | null;
+  /** 表达式字段ID */
+  ExpressionId?: string | null;
+}
+
 /** 字段简要信息，用于批量修改表字段描述时传入 */
 declare interface ColumnBrief {
   /** 字段名称 */
@@ -838,6 +870,90 @@ declare interface DictItem {
   Value?: string;
 }
 
+/** 字典项 */
+declare interface DictItemVO {
+  /** 字典键 */
+  Key?: string | null;
+  /** 字典值 */
+  Value?: string | null;
+}
+
+/** 维度来源绑定。一个维度可关联多个表/逻辑视图字段，每条绑定描述该来源下的字段信息；物理表和逻辑视图均支持多个、可混合。多来源必须在同一个目录（catalog）下，数据源与目录来源统一取顶层 DimensionVO 对应字段 */
+declare interface DimensionSourceVO {
+  /** 绑定记录 ID */
+  Id?: string | null;
+  /** 来源类型：0-数据表 1-逻辑视图 */
+  SourceCategory?: number | null;
+  /** 来源表信息（SourceCategory=0 时有值），含库名/表名/catalog */
+  Source?: SourceVO | null;
+  /** 逻辑视图 ID（SourceCategory=1 时有值） */
+  LogicalViewId?: string | null;
+  /** 逻辑视图名称（SourceCategory=1 时有值） */
+  LogicalViewName?: string | null;
+  /** 该来源下的维度字段名（各来源的列名可以不同） */
+  ColName?: string | null;
+  /** 该来源下的字段类型 */
+  ColType?: string | null;
+  /** 该来源下的字段描述 */
+  ColDesc?: string | null;
+  /** 该来源下的虚拟字段表达式；非空即虚拟字段；多来源限定同一目录，数据源/目录来源见顶层 DimensionVO 对应字段 */
+  Expression?: string | null;
+  /** 该来源下是否分区字段 */
+  PartitionCol?: boolean | null;
+  /** 是否主绑定：字典取值来源、旧协议单值字段（ColName、Source）的取值来源；SourceList 中恰有一条为 true */
+  PrimaryBinding?: boolean | null;
+}
+
+/** 维度类型参数 */
+declare interface DimensionTypeParamVO {
+  /** 时间单位: 1-NANOSECOND 2-MICROSECOND 3-MILLISECOND 4-SECOND 5-MINUTE 6-HOUR 7-DAY 8-WEEK 9-MONTH 10-QUARTER 11-YEAR -999-UNKNOW */
+  WindowUnit?: number | null;
+  /** 时间格式 */
+  TimeFormat?: string | null;
+  /** 时间精度: 1-YEAR 2-MONTH 3-DAY 4-HOUR 5-MINUTE 6-SECOND 7-MILLISECOND 8-WEEK 9-QUARTER -999-UNKNOW */
+  TimePrecision?: number | null;
+  /** 字典表ID */
+  DictCodeId?: string | null;
+  /** 是否开始时间 */
+  IsStart?: boolean | null;
+  /** 是否结束时间 */
+  IsEnd?: boolean | null;
+  /** 字典项列表 */
+  DictItems?: DictItemVO[] | null;
+}
+
+/** 节点关系 */
+declare interface EdgeRelationVO {
+  /** 来源字段名 */
+  SourceNodeColName?: string | null;
+  /** 目标字段名 */
+  TargetNodeColName?: string | null;
+  /** 关系类型 */
+  RelationType?: string | null;
+}
+
+/** 节点连接 */
+declare interface EdgeVO {
+  /** 连接ID */
+  EdgeId?: string | null;
+  /** 来源节点ID */
+  SourceNodeId?: string | null;
+  /** 来源handle */
+  SourceHandle?: string | null;
+  /** 目标节点ID */
+  TargetNodeId?: string | null;
+  /** 目标handle */
+  TargetHandle?: string | null;
+  /** 关系列表 */
+  EdgeRelationList?: EdgeRelationVO[] | null;
+  /** 连接类型 */
+  EdgeType?: string | null;
+  /** join别名（YAML模型中joins[].name物化到edge的值；本体关系join_ref.name按此引用。非YAML创建或未命名时为空串） */
+  JoinName?: string | null;
+  /** join描述（YAML模型中joins[].description物化到edge的值，可为空串） */
+  JoinDescription?: string | null;
+}
+
 /** 实体类型元数据 */
 declare interface EntityTypeMeta {
   /** 实体类型，参考 ListEntityTypeMetas 返回值为准 */
@@ -852,6 +968,26 @@ declare interface ExperimentTag {
   Key?: string;
   /** 标签值 */
   Value?: string;
+}
+
+/** ExportYaml响应 */
+declare interface ExportYamlRsp {
+  /** YAML */
+  YamlContent?: string;
+  /** 类型 */
+  AssetType?: string;
+  /** 名称 */
+  AssetName?: string;
+}
+
+/** 表达式字段 */
+declare interface ExpressionVO {
+  /** 字段名 */
+  ColName?: string | null;
+  /** 字段类型 */
+  ColType?: string | null;
+  /** 表达式 */
+  Expression?: string | null;
 }
 
 /** FeatureLookup */
@@ -1296,6 +1432,12 @@ declare interface GetQueryRunRsp {
 declare interface GetSchemaRsp {
   /** schema详情 */
   Schema?: Schema | null;
+}
+
+/** GetSemanticModel响应V4 */
+declare interface GetSemanticModelRsp {
+  /** 语义模型详情 */
+  Model?: SemanticModelVO | null;
 }
 
 /** 查询会话任务状态响应 */
@@ -1910,6 +2052,24 @@ declare interface ListSchemasRsp {
   NextPageToken?: string | null;
 }
 
+/** ListSemanticModels响应 */
+declare interface ListSemanticModelsRsp {
+  /** 模型列表 */
+  Models?: SemanticModelVO[] | null;
+  /** 总数 */
+  TotalCount?: number | null;
+  /** 页码 */
+  PageNumber?: number | null;
+  /** 每页大小 */
+  PageSize?: number | null;
+  /** 已发布总数 */
+  PublishTotalCount?: number | null;
+  /** 已下线总数 */
+  DisableTotalCount?: number | null;
+  /** 满足查询条件的数据总页数 */
+  TotalPageNumber?: number | null;
+}
+
 /** 获取数据表名称列表响应 */
 declare interface ListTableNamesRsp {
   /** 数据表名数组 */
@@ -2252,6 +2412,70 @@ declare interface NameIdentifier {
   ConnectionId?: string | null;
   /** 数据源连接名称（仅CatalogSource=CONNECTION） */
   ConnectionName?: string | null;
+}
+
+/** 节点数据 */
+declare interface NodeDataVO {
+  /** 数据源ID */
+  DatasourceId?: string | null;
+  /** 数据源名称 */
+  DatasourceName?: string | null;
+  /** 数据目录名称 */
+  CatalogName?: string | null;
+  /** 库ID */
+  DatabaseId?: string | null;
+  /** 库名称 */
+  DatabaseName?: string | null;
+  /** 表ID */
+  TableId?: string | null;
+  /** 表名 */
+  TableName?: string | null;
+  /** 表中文名 */
+  TableNameCn?: string | null;
+  /** 表描述 */
+  TableDesc?: string | null;
+  /** 表类型 */
+  TableType?: string | null;
+  /** 是否主表 */
+  MainNode?: boolean | null;
+  /** 字段列表 */
+  ColList?: ColVO[] | null;
+  /** 表达式列表 */
+  ExpressionList?: ExpressionVO[] | null;
+  /** 接入类型: 0-PLATFORM */
+  AccessType?: number | null;
+  /** 来源类型: 0-数据表 1-逻辑视图 */
+  SourceCategory?: number | null;
+  /** 逻辑视图ID */
+  LogicalViewId?: string | null;
+}
+
+/** 节点树 */
+declare interface NodeTreeVO {
+  /** 节点列表 */
+  NodeList?: NodeVO[] | null;
+  /** 连接列表 */
+  EdgeList?: EdgeVO[] | null;
+}
+
+/** 节点 */
+declare interface NodeVO {
+  /** 节点ID */
+  NodeId?: string | null;
+  /** 节点类型 */
+  NodeType?: string | null;
+  /** 节点坐标 */
+  Position?: string | null;
+  /** 节点数据 */
+  NodeData?: NodeDataVO | null;
+}
+
+/** 偏移窗口 */
+declare interface OffsetWindowVO {
+  /** 偏移窗口值 */
+  OffsetWindowValue?: string | null;
+  /** 时间单位: 1-NANOSECOND 2-MICROSECOND 3-MILLISECOND 4-SECOND 5-MINUTE 6-HOUR 7-DAY 8-WEEK 9-MONTH 10-QUARTER 11-YEAR -999-UNKNOW */
+  OffsetWindowUnit?: number | null;
 }
 
 /** 排序字段 */
@@ -2806,6 +3030,98 @@ declare interface SearchResult {
   CatalogSource?: string | null;
 }
 
+/** 语义模型 */
+declare interface SemanticModelVO {
+  /** ID */
+  Id?: string | null;
+  /** 标识 */
+  Name?: string | null;
+  /** 描述 */
+  Description?: string | null;
+  /** 名称 */
+  Label?: string | null;
+  /** 元数据状态: 3-草稿 1-已发布 2-已下线 */
+  MetadataStatus?: number | null;
+  /** 负责人ID */
+  OwnerId?: string | null;
+  /** 负责人 */
+  OwnerName?: string | null;
+  /** 关联指标ID列表 */
+  RelatedMetricIdList?: string[] | null;
+  /** 关联指标列表 */
+  RelatedMetricList?: SimpleMetricVO[] | null;
+  /** 主节点 */
+  MainNode?: SourceVO | null;
+  /** 节点树 */
+  NodeTree?: NodeTreeVO | null;
+  /** 发布人ID */
+  PublishUserId?: string | null;
+  /** 发布人 */
+  PublishUserName?: string | null;
+  /** 发布时间（毫秒时间戳） */
+  PublishTime?: string | null;
+  /** 应用ID */
+  TenantId?: string | null;
+  /** 主账号ID */
+  OwnerUserId?: string | null;
+  /** 子账号ID */
+  UserId?: string | null;
+  /** 唯一ID */
+  UniqueId?: string | null;
+  /** 读写权限: 0-只读 1-可读写 */
+  PermissionStatus?: number | null;
+  /** 表列表 */
+  TableList?: SourceVO[] | null;
+  /** YAML ID */
+  YamlId?: string | null;
+  /** 创建来源类型: 0-表单创建 1-YAML创建 */
+  CreateSourceType?: number | null;
+  /** 创建人ID */
+  CreateUserId?: string | null;
+  /** 创建人 */
+  CreateUserName?: string | null;
+  /** 创建时间（毫秒时间戳） */
+  CreateTime?: string | null;
+  /** 更新人ID */
+  UpdateUserId?: string | null;
+  /** 更新人 */
+  UpdateUserName?: string | null;
+  /** 更新时间（毫秒时间戳） */
+  UpdateTime?: string | null;
+  /** 工作空间ID */
+  WorkspaceId?: string | null;
+  /** 工作空间名 */
+  WorkspaceName?: string | null;
+  /** 目录ID */
+  CatalogId?: string | null;
+  /** 目录名 */
+  CatalogName?: string | null;
+  /** 权限点列表 */
+  PermissionPoints?: number[] | null;
+  /** 关联维度列表 */
+  RelatedDimensionList?: SimpleDimensionVO[] | null;
+  /** 标签列表 */
+  Tags?: TagRefVO[] | null;
+  /** 逻辑视图列表 */
+  LogicalViewList?: SimpleLogicalViewVO[] | null;
+  /** 目录来源：TCC / SETATS；直连场景为空串 */
+  CatalogSource?: string | null;
+  /** 主表数据源类型：主表直连时为主表数据源类型（如 MYSQL / DORIS）；主表为逻辑视图时取主逻辑视图的数据源类型；平台接入（METALAKE / SETATS）或无主表时为空串 */
+  DatasourceType?: string | null;
+}
+
+/** Force级联下线时因无权限等原因被跳过下线的对象明细（design §3.6） */
+declare interface SemanticSkippedOfflineItem {
+  /** 对象类型：METRIC / MODEL / DIMENSION / ENTITY */
+  ItemType?: string;
+  /** 对象ID */
+  ItemId?: number;
+  /** 对象名称（label优先，name兜底），用于前端展示 */
+  ItemName?: string;
+  /** 跳过原因（如「当前用户没有该指标的Manage权限，已跳过下线」），面向前端提示的可读文案 */
+  Reason?: string;
+}
+
 /** 会话任务状态单条结果 */
 declare interface SessionStatusItem {
   /** 对话 Session ID */
@@ -2824,10 +3140,128 @@ declare interface SessionStatusQueryItem {
   SessionId?: string;
 }
 
+/** 维度简要信息 */
+declare interface SimpleDimensionVO {
+  /** 维度ID */
+  Id?: string | null;
+  /** 维度标识 */
+  Name?: string | null;
+  /** 维度标签 */
+  Label?: string | null;
+  /** 维度类型: 0-普通维度 1-时间维度 2-字典维度 */
+  Type?: number | null;
+  /** 维度描述 */
+  Description?: string | null;
+  /** 维度字段名 */
+  ColName?: string | null;
+  /** 维度参数JSON */
+  TypeParam?: DimensionTypeParamVO | null;
+  /** 字典编码ID */
+  DictCodeId?: string | null;
+  /** 来源ID */
+  SourceId?: string | null;
+  /** 来源表信息 */
+  Source?: SourceVO | null;
+  /** 负责人ID */
+  OwnerId?: string | null;
+  /** 负责人名称 */
+  Owner?: string | null;
+  /** 更新时间（毫秒时间戳） */
+  UpdateTime?: string | null;
+  /** 逻辑视图ID */
+  LogicalViewId?: string | null;
+  /** 逻辑视图名 */
+  LogicalViewName?: string | null;
+  /** 来源类型: 0-数据表 1-逻辑视图 */
+  SourceCategory?: number | null;
+  /** 是否有该维度的查询权限 */
+  HasColumnPermission?: boolean | null;
+  /** 维度关联的全部来源字段（指标详情/模型详情的维度展示用），物理表和逻辑视图均支持多个、可混合 */
+  SourceList?: DimensionSourceVO[] | null;
+  /** 关联来源数量（= SourceList 长度，单来源维度为 1） */
+  SourceCount?: number | null;
+}
+
+/** 简要逻辑视图信息 */
+declare interface SimpleLogicalViewVO {
+  /** 逻辑视图ID */
+  Id?: string | null;
+  /** 逻辑视图名称 */
+  Name?: string | null;
+  /** 逻辑视图描述 */
+  Description?: string | null;
+}
+
+/** 简要指标 */
+declare interface SimpleMetricVO {
+  /** 指标ID */
+  Id?: string | null;
+  /** 指标英文名 */
+  Name?: string | null;
+  /** 指标标签 */
+  Label?: string | null;
+  /** 指标业务口径 */
+  Description?: string | null;
+  /** 指标技术口径 */
+  CalculateDescription?: string | null;
+  /** 指标备注 */
+  Note?: string | null;
+  /** 指标等级: 0-未定义 1-T1 2-T2 3-T3 */
+  MetricLevel?: number | null;
+  /** 指标类型: 0-简单指标 1-派生指标 2-转化指标 3-比例指标 4-累积指标等 */
+  Type?: number | null;
+  /** 技术负责人ID */
+  DevelopOwnerId?: string | null;
+  /** 技术负责人名称 */
+  DevelopOwnerName?: string | null;
+  /** 业务负责人ID */
+  BusinessOwnerId?: string | null;
+  /** 业务负责人名称 */
+  BusinessOwnerName?: string | null;
+  /** 元数据状态: 3-草稿 1-已发布 2-已下线 */
+  MetadataStatus?: number | null;
+  /** 指标首字母索引 */
+  Index?: string | null;
+  /** 偏移窗口 */
+  OffsetWindow?: OffsetWindowVO | null;
+  /** 指标过滤条件 */
+  Filter?: string | null;
+  /** 来源ID */
+  SourceId?: string | null;
+  /** 依赖指标SourceId列表 */
+  RelatedSourceIdList?: string[] | null;
+  /** 逻辑视图 ID（与 SourceId 二选一，SourceCategory=1 时有值） */
+  LogicalViewId?: string | null;
+  /** 来源类型：0-数据源表 1-逻辑视图 */
+  SourceCategory?: number | null;
+  /** 依赖的简单指标的 LogicalViewId 列表（仅衍生指标有值，与 RelatedSourceIdList 互补：衍生指标可同时依赖数据表指标和逻辑视图指标，前端需两个列表都读取才能拿到完整的依赖来源集合） */
+  RelatedLogicalViewIdList?: string[] | null;
+}
+
 /** 单字段分区 */
 declare interface SingleFieldPartitioning {
   /** 分区字段 */
   FieldName: string;
+}
+
+/** 数据源 */
+declare interface SourceVO {
+  /** ID */
+  Id?: string;
+  /** 目录名 */
+  CatalogName?: string;
+  /** 库名 */
+  DatabaseName?: string;
+  /** 表名 */
+  TableName?: string;
+  /** 数据源 ID */
+  DatasourceId?: string;
+  /** 表类型。直连（AccessType=1）：数据源 ConnectionType（MYSQL / DORIS / ...）；非直连（AccessType=2）：TCC / SETATS */
+  TableType?: string;
+  /** 接入类型：1=DIRECT（直连数据源）2=PLATFORM（非直连 / 平台接入） */
+  AccessType?: number;
+  /** 数据源名称 */
+  DatasourceName?: string | null;
 }
 
 /** git检出规则 */
@@ -2988,6 +3422,20 @@ declare interface TagMaskPolicyBrief {
   PolicyName?: string;
   /** 关联建立时间（13位时间戳） */
   BindTime?: string;
+}
+
+/** 标签引用 */
+declare interface TagRefVO {
+  /** 标签ID */
+  LabelId?: string | null;
+  /** 标签值ID */
+  LabelValueId?: string | null;
+  /** 标签名称 */
+  LabelName?: string | null;
+  /** 标签值 */
+  LabelValue?: string | null;
+  /** 是否已失效 */
+  Stale?: boolean | null;
 }
 
 /** 标签值信息 */
@@ -3878,6 +4326,62 @@ declare interface WorkspaceUserInfo {
   Tags?: UserTagInfo[];
 }
 
+/** YAML操作详情 */
+declare interface YamlDetail {
+  /** 名称 */
+  Name?: string;
+  /** 类型 */
+  ItemType?: string;
+  /** 操作 */
+  OperationType?: string;
+  /** 成功 */
+  Success?: boolean;
+  /** 错误 */
+  ErrorMessage?: string;
+  /** ID */
+  Id?: string;
+}
+
+/** YAML操作响应 */
+declare interface YamlOpRsp {
+  /** 成功 */
+  Success?: boolean;
+  /** 消息 */
+  Message?: string;
+  /** 汇总 */
+  Summary?: YamlSummary;
+  /** 模型 */
+  Model?: YamlDetail;
+  /** 维度 */
+  Dimensions?: YamlDetail[];
+  /** 指标 */
+  Metrics?: YamlDetail[];
+  /** 模型操作结果列表（YAML 用 models 数组写法时回填；YAML 用 model 单数写法时该字段为空，请读 Model）。model 与 models 在同一 YAML 内互斥；多 models 允许同时携带 metrics（通过 model_ref 归属）/ dimensions（与 model 解耦） */
+  Models?: YamlDetail[];
+  /** 实体操作结果列表（YAML 用 entities 数组写法时回填；YAML 用 entity 单数写法时该字段为空）。entity 与 entities 在同一 YAML 内互斥，不会同时出现 */
+  Entities?: YamlDetail[];
+  /** 异步任务ID(Async=true时返回,同步为0) */
+  TaskId?: string;
+  /** 任务状态 PENDING/RUNNING/SUCCESS/FAILED */
+  TaskStatus?: string;
+  /** 错误摘要(仅FAILED时非空) */
+  ErrorMessage?: string;
+  /** Force级联下线时因无权限等原因被跳过下线的对象明细（design §3.6）。整体仍Success，这些对象未下线并在此逐项列出（含可读Reason）。同步/预算内异步等价响应均回填此字段。 */
+  SkippedOfflineItems?: SemanticSkippedOfflineItem[];
+}
+
+/** YAML操作汇总 */
+declare interface YamlSummary {
+  /** 总数 */
+  TotalItems?: number;
+  /** 成功 */
+  SuccessCount?: number;
+  /** 失败 */
+  FailedCount?: number;
+  /** 操作类型 */
+  OperationType?: string;
+}
+
 declare interface AddConsoleUsersRequest {
   /** 用户 UIN 列表，单次最多100个 */
   UserUins: string[];
@@ -4510,6 +5014,20 @@ declare interface DeleteSchemaResponse {
   RequestId?: string;
 }
 
+declare interface DeleteSemanticModelRequest {
+  /** YAML */
+  YamlContent: string;
+  /** 工作空间ID */
+  WorkspaceId: string;
+}
+
+declare interface DeleteSemanticModelResponse {
+  /** 返回结果 */
+  Data?: YamlOpRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteTableRequest {
   /** 数据目录名 */
   CatalogName: string;
@@ -4618,6 +5136,62 @@ declare interface DeleteWorkspaceRoleRequest {
 declare interface DeleteWorkspaceRoleResponse {
   /** 删除工作空间角色结果 */
   Data?: DeleteWorkspaceRoleResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DisableSemanticModelRequest {
+  /** YAML */
+  YamlContent: string;
+  /** 工作空间ID */
+  WorkspaceId: string;
+}
+
+declare interface DisableSemanticModelResponse {
+  /** 返回结果 */
+  Data?: YamlOpRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface EnableSemanticModelRequest {
+  /** YAML */
+  YamlContent: string;
+  /** 工作空间ID */
+  WorkspaceId: string;
+}
+
+declare interface EnableSemanticModelResponse {
+  /** 返回结果 */
+  Data?: YamlOpRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ExportSemanticModelRequest {
+  /** 工作空间ID */
+  WorkspaceId: string;
+  /** 语义模型 ID，可通过 ListSemanticModels 接口获取 */
+  SemanticModelId?: string;
+  /** 指标 ID，可通过 ListMetrics 接口获取 */
+  MetricId?: string;
+  /** 维度 ID，可通过 ListDimensions 接口获取 */
+  DimensionId?: string;
+  /** 语义模型名称 */
+  SemanticModelName?: string;
+  /** 指标名称 */
+  MetricName?: string;
+  /** 维度名称 */
+  DimensionName?: string;
+  /** 实体 ID，可通过 wedata 云 API 的 ListEntities 接口获取，也可改传 EntityName（实体英文名称） */
+  EntityId?: string;
+  /** 实体名称 */
+  EntityName?: string;
+}
+
+declare interface ExportSemanticModelResponse {
+  /** 返回结果 */
+  Data?: ExportYamlRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4830,6 +5404,22 @@ declare interface GetSchemaRequest {
 declare interface GetSchemaResponse {
   /** schema详情 */
   Data?: GetSchemaRsp | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface GetSemanticModelRequest {
+  /** 工作空间ID */
+  WorkspaceId: string;
+  /** 模型ID，可通过ListSemanticModel接口获取 */
+  Id?: string;
+  /** 模型名称 */
+  Name?: string;
+}
+
+declare interface GetSemanticModelResponse {
+  /** 返回结果 */
+  Data?: GetSemanticModelRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5456,6 +6046,48 @@ declare interface ListSchemasRequest {
 declare interface ListSchemasResponse {
   /** 操作结果 */
   Data?: ListSchemasRsp | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ListSemanticModelsRequest {
+  /** 工作空间ID */
+  WorkspaceId: string;
+  /** 模型ID列表，通过ListSemanticModels接口获取 */
+  IdList?: string[];
+  /** 关键词 */
+  KeyWord?: string;
+  /** 负责人列表 */
+  OwnerList?: string[];
+  /** 更新人列表 */
+  UpdateUserList?: string[];
+  /** 开始更新时间 */
+  StartUpdateTime?: string;
+  /** 结束更新时间 */
+  EndUpdateTime?: string;
+  /** 元数据状态列表 */
+  MetadataStatusList?: number[];
+  /** 排序方式 */
+  OrderByUpdateTime?: string;
+  /** 页码页码，从 1 开始 */
+  PageNumber?: number;
+  /** 每页大小每页返回条数，取值范围 [10, 200]，默认 10 */
+  PageSize?: number;
+  /** 数据源 ID 筛选，关联 t_source.datasource_id（不传=不参与筛选），可通过ListConnections接口获取 */
+  DatasourceId?: string;
+  /** 筛选未关联任何数据源的语义模型（DatasourceId 为空且 FilterNullDatasource=true 时生效） */
+  FilterNullDatasource?: boolean;
+  /** 目录来源筛选，可选，取值: METALAKE / SETATS（非法取值报 InvalidParameterValue）。按语义模型主表（main_source_id 对应 t_source 行）的 table_type 过滤，与 SemanticModelVO.CatalogSource 归一规则一致：SETATS 仅匹配主表非直连且 table_type = 'SETATS' 的模型；METALAKE 匹配主表非直连且 table_type 非 'SETATS'（含存量空/脏 table_type 兜底）的模型；直连主表 / 无主表（含主表为逻辑视图）的模型不匹配任何 CatalogSource 筛选值。不传或空串表示不参与筛选 */
+  CatalogSource?: string;
+  /** 仅筛选未关联任何业务域的语义模型，默认 false。模型标签未命中任何存活业务域标签。true 时忽略 DomainIdList（两者互斥） */
+  OrphanOnly?: boolean;
+  /** 业务域 ID 列表，按业务域筛选。传入后通过业务域关联的标签反查命中的语义模型 ID 集合，与入参的 IdList 取并集进行查询。业务域 ID 可通过 wedata 云 API 的 ListOntologyDomains 接口获取 */
+  DomainIdList?: number[];
+}
+
+declare interface ListSemanticModelsResponse {
+  /** 返回结果 */
+  Data?: ListSemanticModelsRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6633,6 +7265,8 @@ declare interface Databuddy {
   DeleteScheduledTask(data: DeleteScheduledTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteScheduledTaskResponse>;
   /** 删除schema {@link DeleteSchemaRequest} {@link DeleteSchemaResponse} */
   DeleteSchema(data: DeleteSchemaRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteSchemaResponse>;
+  /** 删除语义模型 {@link DeleteSemanticModelRequest} {@link DeleteSemanticModelResponse} */
+  DeleteSemanticModel(data: DeleteSemanticModelRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteSemanticModelResponse>;
   /** 删除table {@link DeleteTableRequest} {@link DeleteTableResponse} */
   DeleteTable(data: DeleteTableRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteTableResponse>;
   /** 删除标签 {@link DeleteTagsRequest} {@link DeleteTagsResponse} */
@@ -6647,6 +7281,12 @@ declare interface Databuddy {
   DeleteWorkspace(data: DeleteWorkspaceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteWorkspaceResponse>;
   /** 删除工作空间角色 {@link DeleteWorkspaceRoleRequest} {@link DeleteWorkspaceRoleResponse} */
   DeleteWorkspaceRole(data: DeleteWorkspaceRoleRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteWorkspaceRoleResponse>;
+  /** 下线语义模型 {@link DisableSemanticModelRequest} {@link DisableSemanticModelResponse} */
+  DisableSemanticModel(data: DisableSemanticModelRequest, config?: AxiosRequestConfig): AxiosPromise<DisableSemanticModelResponse>;
+  /** 上线语义模型 {@link EnableSemanticModelRequest} {@link EnableSemanticModelResponse} */
+  EnableSemanticModel(data: EnableSemanticModelRequest, config?: AxiosRequestConfig): AxiosPromise<EnableSemanticModelResponse>;
+  /** 导出语义模型 {@link ExportSemanticModelRequest} {@link ExportSemanticModelResponse} */
+  ExportSemanticModel(data: ExportSemanticModelRequest, config?: AxiosRequestConfig): AxiosPromise<ExportSemanticModelResponse>;
   /** 获取分析空间详情 {@link GetAnalysisSpaceRequest} {@link GetAnalysisSpaceResponse} */
   GetAnalysisSpace(data: GetAnalysisSpaceRequest, config?: AxiosRequestConfig): AxiosPromise<GetAnalysisSpaceResponse>;
   /** 根据资产查询标签列表 {@link GetAssetTagsRequest} {@link GetAssetTagsResponse} */
@@ -6671,6 +7311,8 @@ declare interface Databuddy {
   GetQueryRun(data: GetQueryRunRequest, config?: AxiosRequestConfig): AxiosPromise<GetQueryRunResponse>;
   /** 查询schema详情 {@link GetSchemaRequest} {@link GetSchemaResponse} */
   GetSchema(data: GetSchemaRequest, config?: AxiosRequestConfig): AxiosPromise<GetSchemaResponse>;
+  /** 查询语义模型详情 {@link GetSemanticModelRequest} {@link GetSemanticModelResponse} */
+  GetSemanticModel(data: GetSemanticModelRequest, config?: AxiosRequestConfig): AxiosPromise<GetSemanticModelResponse>;
   /** 查询会话任务运行状态 {@link GetSessionStatusRequest} {@link GetSessionStatusResponse} */
   GetSessionStatus(data?: GetSessionStatusRequest, config?: AxiosRequestConfig): AxiosPromise<GetSessionStatusResponse>;
   /** 查询table详情 {@link GetTableRequest} {@link GetTableResponse} */
@@ -6737,6 +7379,8 @@ declare interface Databuddy {
   ListSchemaNames(data: ListSchemaNamesRequest, config?: AxiosRequestConfig): AxiosPromise<ListSchemaNamesResponse>;
   /** 查询schema列表 {@link ListSchemasRequest} {@link ListSchemasResponse} */
   ListSchemas(data: ListSchemasRequest, config?: AxiosRequestConfig): AxiosPromise<ListSchemasResponse>;
+  /** 查询语义模型列表 {@link ListSemanticModelsRequest} {@link ListSemanticModelsResponse} */
+  ListSemanticModels(data: ListSemanticModelsRequest, config?: AxiosRequestConfig): AxiosPromise<ListSemanticModelsResponse>;
   /** 获取数据表名称列表 {@link ListTableNamesRequest} {@link ListTableNamesResponse} */
   ListTableNames(data: ListTableNamesRequest, config?: AxiosRequestConfig): AxiosPromise<ListTableNamesResponse>;
   /** 查询table列表 {@link ListTablesRequest} {@link ListTablesResponse} */

@@ -464,10 +464,14 @@ declare interface NodeOverview {
   ClusterId?: string;
   /** 节点实例ID。 */
   InstanceId?: string | null;
+  /** 节点内网IP。 */
+  PrivateIp?: string | null;
   /** 节点所在可用区信息。 */
   Zone?: string | null;
   /** 节点状态。SUBMITTED：已完成提交。CREATING：创建中。CREATED：完成创建。INITING：初始化中。INIT_FAILED：初始化失败。RUNNING：运行中。DELETING：销毁中。 */
   NodeState?: string | null;
+  /** 节点巡检健康态(集群一致性巡检落库核销, 独立于 NodeState 生命周期态)。HEALTHY：健康。ABNORMAL：异常。UNKNOWN：未知(从未被巡检覆盖/新加入节点)。 */
+  HealthStatus?: string | null;
   /** 镜像ID。 */
   ImageId?: string | null;
   /** 节点所属队列名称。 */

@@ -2569,6 +2569,8 @@ declare interface CreateCloneInstanceRequest {
   FourthZone?: string;
   /** 是否使用最新小版本号进行克隆。枚举值：1： 是0： 否默认值：0默认和源实例的小版本号对齐 */
   UseLatestMinorVersion?: number;
+  /** 支持半同步自定义降级 */
+  SemiSyncAutoDegrade?: boolean;
 }
 
 declare interface CreateCloneInstanceResponse {
@@ -2693,6 +2695,8 @@ declare interface CreateDBInstanceHourRequest {
   FourthZone?: string;
   /** 弹性扩容参数（如果不传，则不开启） */
   AutoStrategy?: AutoStrategy;
+  /** 支持半同步自定义降级 */
+  SemiSyncAutoDegrade?: boolean;
 }
 
 declare interface CreateDBInstanceHourResponse {
@@ -2795,6 +2799,8 @@ declare interface CreateDBInstanceRequest {
   FourthZone?: string;
   /** 弹性扩容参数（如果不传，则不开启） */
   AutoStrategy?: AutoStrategy;
+  /** 支持半同步自定义降级 */
+  SemiSyncAutoDegrade?: boolean;
 }
 
 declare interface CreateDBInstanceResponse {
@@ -3648,6 +3654,8 @@ declare interface DescribeDBFeaturesResponse {
   CurrentSubVersion?: string;
   /** 可供升级的内核版本。 */
   TargetSubVersion?: string;
+  /** 单点故障时是否自动从半同步降级成异步 */
+  SemiSyncAuto?: boolean;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5035,6 +5043,8 @@ declare interface ModifyDBInstanceModesRequest {
   Mode: string;
   /** 数据同步方式，可选值：0-异步复制，1-半同步复制，2-强同步复制。 */
   ProtectMode?: number;
+  /** 支持半同步自定义降级 */
+  SemiSyncAutoDegrade?: boolean;
 }
 
 declare interface ModifyDBInstanceModesResponse {
@@ -5743,6 +5753,8 @@ declare interface UpgradeDBInstanceRequest {
   DataCheckSensitive?: string;
   /** 备库 3 的可用区信息，默认为空，购买四节点主实例时可指定该参数。 */
   FourthZone?: string;
+  /** 支持半同步自定义降级 */
+  SemiSyncAutoDegrade?: boolean;
 }
 
 declare interface UpgradeDBInstanceResponse {

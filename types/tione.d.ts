@@ -210,6 +210,8 @@ declare interface CosPathInfo {
   Region: string | null;
   /** 路径列表，目前只支持单个 */
   Paths: string[] | null;
+  /** COSFS 自定义挂载参数，用于覆盖 cosfs2 默认配置。 */
+  MountParams?: string;
 }
 
 /** 定时扩缩任务 */

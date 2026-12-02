@@ -462,6 +462,8 @@ declare interface ExplorationEventItem {
   PageUrl?: string;
   /** 归一化页面 URL */
   NormalizedPageUrl?: string;
+  /** 来源页 URL；无来源页时省略 */
+  Referrer?: string | null;
   /** 页面标题 */
   PageTitle?: string;
   /** 平台 */

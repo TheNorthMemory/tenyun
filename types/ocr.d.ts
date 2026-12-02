@@ -4793,8 +4793,10 @@ declare interface QuestionSplitOCRRequest {
   EnableImageCrop?: boolean;
   /** 是否只返回检测框，默认false */
   EnableOnlyDetectBorder?: boolean;
-  /** false: 使用当前默认模型(结构化信息更全面，但手写答案坐标精度一般) true: 使用多模态推理模型，推理效果更强（题目框选、手写答案坐标定位能力更优，但不返回题目选项和题目类型信息）API默认false, demo默认使用的是true */
+  /** false: 使用当前默认模型(结构化信息更全面，但手写答案坐标精度一般)true: 使用多模态推理模型，推理效果更强（题目框选、手写答案坐标定位能力更优，但不返回题目选项和题目类型信息）API默认false, demo默认使用的是true */
   UseNewModel?: boolean;
+  /** 是否开启单题跨栏检测，默认falsetrue:开启，跨栏检测耗时更长（+10s）false:关闭 */
+  AllowCrossColumn?: boolean;
 }
 
 declare interface QuestionSplitOCRResponse {
@@ -5393,7 +5395,7 @@ declare interface SubmitMarkEssayAgentJobRequest {
   PdfPageNumber?: number;
   /** 批改信息输出配置，当key对应为1表示开启配置开关。 当key为StructureAndContent value为1 表示SentenceSuggest返回篇章结构和内容信息，默认只返回词汇、语句 */
   QuestionConfigMap?: string;
-  /** agent支持的类型枚举,不同类型输出结果不一样，默认为00:表示中英文作文批改Agent1:表示教辅试卷题库拆录Agent(支持拆录含解析与答案的教辅（解析、答案可与正文分置首尾，或与试题混排）、多页成套标准答案试卷及带有手写批注痕迹的试题) */
+  /** agent支持的类型枚举,不同类型输出结果不一样，默认为00:表示中英文作文批改Agent1:表示教辅试卷题库拆录Agent(支持拆录含解析与答案的教辅（解析、答案可与正文分置首尾，或与试题混排）、多页成套标准答案试卷及带有手写批注痕迹的试题)2:表示教辅试卷题库拆录Agent(带坐标版)，在AgentType=1基础上支持返回每页图片、题目坐标、插图坐标、选择题选项拆分 */
   AgentType?: number;
   /** 需要识别的页码范围（目前只有AgentType=1支持），单次调用最多支持100页。 参数格式：1-10 示例值：1-2 */
   PageRange?: string;
@@ -6065,7 +6067,7 @@ declare interface Ocr {
   SmartStructuralOCR(data?: SmartStructuralOCRRequest, config?: AxiosRequestConfig): AxiosPromise<SmartStructuralOCRResponse>;
   /** 异步文档抽取Agent(创建任务) {@link SubmitExtractDocAgentJobRequest} {@link SubmitExtractDocAgentJobResponse} */
   SubmitExtractDocAgentJob(data?: SubmitExtractDocAgentJobRequest, config?: AxiosRequestConfig): AxiosPromise<SubmitExtractDocAgentJobResponse>;
-  /** 智能教育SuperAgent（提交任务） {@link SubmitMarkEssayAgentJobRequest} {@link SubmitMarkEssayAgentJobResponse} */
+  /** 教育SuperAgent（提交任务） {@link SubmitMarkEssayAgentJobRequest} {@link SubmitMarkEssayAgentJobResponse} */
   SubmitMarkEssayAgentJob(data?: SubmitMarkEssayAgentJobRequest, config?: AxiosRequestConfig): AxiosPromise<SubmitMarkEssayAgentJobResponse>;
   /** 异步多模态文档解析（创建任务） {@link SubmitMultimodalDocParseJobRequest} {@link SubmitMultimodalDocParseJobResponse} */
   SubmitMultimodalDocParseJob(data: SubmitMultimodalDocParseJobRequest, config?: AxiosRequestConfig): AxiosPromise<SubmitMultimodalDocParseJobResponse>;

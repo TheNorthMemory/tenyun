@@ -1492,7 +1492,7 @@ declare interface CreateSubdomainValidateTXTValueRequest {
 declare interface CreateSubdomainValidateTXTValueResponse {
   /** 需要添加 TXT 记录的主域名。 */
   Domain?: string;
-  /** 需要添加 TXT 记录的主机记录。 */
+  /** 需要添加 TXT 记录的主机记录。新增规范参数，建议优先使用SubDomain参数 */
   Subdomain?: string;
   /** 需要添加记录类型。 */
   RecordType?: string;
@@ -1502,6 +1502,8 @@ declare interface CreateSubdomainValidateTXTValueResponse {
   ParentDomain?: string;
   /** 需要添加 TXT 记录的主机记录。新增规范参数，建议优先使用SubDomain参数 */
   SubDomain?: string;
+  /** TXT 记录到期时间参数格式：时间格式：Y-m-d H:i */
+  ExpireTime?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

@@ -410,7 +410,7 @@ declare interface DeviceActiveResult {
   ModelId?: string | null;
   /** SN信息 */
   Sn?: string;
-  /** 设备激活状态，0：激活成功；50011：系统错误；50012：产品不存在；50013：设备不存在；50014：产品无权限；50015：不是音视频产品；50016：SN格式错误；50017：激活码类型错误；50018：激活次数限频；50019：激活码不足；50020：SN已暂停； */
+  /** 设备激活结果（错误码）枚举值：0： 激活成功50011： 系统错误50012： 产品不存在50013： 设备不存在50014： 产品无权限50015： 不是音视频产品50016： SN格式错误50017： 激活码类型错误50018： 激活次数限频50019： 激活码不足50020： SN已暂停 */
   ErrCode?: number;
   /** 错误信息 */
   ErrMessage?: string;
@@ -2221,11 +2221,11 @@ declare interface WXIoTDeviceInfo {
 }
 
 declare interface ActivateTWeCallLicenseRequest {
-  /** TWecall类型：0-体验套餐；1-基础版；3-高级版； */
+  /** 微信通话(TWeCall)激活码规格：0-体验套餐；1-基础版；3-高级版；5-纯音频枚举值：0： 体验套餐1： 基础版2： 高级版5： 纯音频 */
   PkgType: number;
   /** 参数已弃用，不用传参 */
   MiniProgramAppId?: string;
-  /** 设备列表 */
+  /** 待激活的微信通话服务设备列表。每一个Sn必须是在平台创建的产品ID_设备名称的组合 */
   DeviceList?: TWeCallInfo[];
 }
 

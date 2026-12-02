@@ -56,6 +56,8 @@ declare interface AIAgentCredential {
 declare interface AIAgentCredentialLocation {
   /** 实例 ID */
   InstanceID?: string;
+  /** 实例名称 */
+  InstanceName?: string;
   /** 容器 ID */
   ContainerID?: string;
   /** 凭据所在路径 */
@@ -6840,6 +6842,8 @@ declare interface HitRules {
 declare interface HostAutoScaleConfig {
   /** 主机自动扩容开关枚举值：ON：开启OFF：关闭补充说明：不传则不修改；映射底层自动加购开关 auto_repurchase_switch */
   Switch?: string;
+  /** 主机自动扩容模式枚举值：AUTO_REPURCHASE： 预付费自动加购POSTPAY_ELASTIC： 后付费弹性 */
+  Mode?: string;
   /** 扩容版本枚举值：PRO：专业版ULTIMATE：旗舰版补充说明：不传则不修改 */
   ProtectType?: string;
   /** 扩容资产范围枚举值：ALL： 全部资产BY_TAG： 按标签扩容 */
@@ -21454,6 +21458,8 @@ declare interface DescribeEdrAlertCountForAssetRequest {
   InstanceIds?: string[];
   /** 筛选条件列表，与DescribeEdrAlertList保持一致。支持的Name取值及对应Values枚举：Status - string - 是否必填：否 - 告警状态。Values取值：PENDING（待处理）、WHITELISTED（已加白）、PROCESSED（已处理）、IGNORED（已忽略）Level - string - 是否必填：否 - 告警等级。Values取值：CRITICAL（严重）、HIGH（高危）、MEDIUM（中危）、LOW（低危）、INFO（提示）DetectMode - string - 是否必填：否 - 检测模式。Values取值：PRECISE（精准）、BALANCED（均衡）、DEEP（深度）AlertCategory - string - 是否必填：否 - 告警大类。Values取值：VIRUS_TROJAN（病毒木马）、ABNORMAL_LOGIN（异常登录）、HOST_BEHAVIOR（主机行为）、NETWORK_BEHAVIOR（网络行为）、AI_LINK_ENGINE（AI关联引擎）AlertSubType - string - 是否必填：否 - 告警子类型。Values取值：MALWARE_FILE（恶意文件）、MALWARE_PROCESS（恶意进程）、RISK_LOGIN（异常登录）、BRUTE_FORCE（密码破解）、DNS（恶意请求）、BASH（高危命令）、PRIV_ESCALATION（本地提权）、REVERSE_SHELL（反弹Shell）、NET_ATTACK（网络攻击）、VUL_DEFENCE（漏洞防御）、MEMORY_SHELL_INJECT（内存马注入）、MEMORY_SHELL_SCAN（内存马扫描）、MULTI_BEHAVIOR_ATTACK（多行为攻击）AttackStage - string - 是否必填：否 - ATT&amp;CK攻击阶段。Values取值：TA0001~TA0011、TA0040、TA0042、TA0043，空字符串表示未分类AlertSource - string - 是否必填：否 - 告警来源。Values取值：HOST（主机）StartTime - string - 是否必填：否 - 起始时间，格式YYYY-MM-DD HH:MM:SS，不传默认近180天EndTime - string - 是否必填：否 - 结束时间，格式YYYY-MM-DD HH:MM:SS，不传默认当前时间 */
   Filters?: EDRFilters[];
+  /** 返回内容模式，可选，不传等价于 FULL枚举值：FULL： 返回 TotalCount 与四个大类计数，全局模式另含 InstancesCountTOTAL_ONLY： 只有 InstanceId 与 TotalCount 有值，其余计数字段恒为 0 */
+  ResponseMode?: string;
 }
 
 declare interface DescribeEdrAlertCountForAssetResponse {

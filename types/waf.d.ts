@@ -240,6 +240,8 @@ declare interface AfterPayInstanceInfo {
   DedicatedIPCount?: number;
   /** 标签结构体 */
   TagInfos?: TagInfo[];
+  /** RCE QPS扩展包 */
+  RCEExtendPkg?: RCEExtendPkg;
 }
 
 /** 免鉴权信息 */
