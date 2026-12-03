@@ -82,7 +82,7 @@ declare interface CaCertificateItem {
   CaCn?: string;
   /** 证书内容 */
   CaCertificate?: string;
-  /** 证书序列号 */
+  /** CA证书ID号 */
   CaSn?: string;
   /** 证书格式，当前仅支持 PEM 格式 */
   Format?: string;
@@ -112,11 +112,11 @@ declare interface DeviceCertificateBackupHistoryItem {
   ClientId?: string;
   /** 设备证书 */
   DeviceCertificate?: string;
-  /** 设备证书SN序列号，用于唯一标识一个设备证书 */
+  /** 设备证书ID号，用于唯一标识一个设备证书 */
   DeviceCertificateSn?: string;
   /** 设备证书Cn */
   DeviceCertificateCn?: string;
-  /** 签发该证书的CA证书的序列号 */
+  /** 签发该证书的CA证书的ID号 */
   CaSn?: string;
   /** 证书格式，当前仅支持PEM */
   Format?: string;
@@ -146,11 +146,11 @@ declare interface DeviceCertificateItem {
   ClientId?: string;
   /** 设备证书 */
   DeviceCertificate?: string;
-  /** 设备证书SN序列号，用于唯一标识一个设备证书 */
+  /** 设备证书ID号，用于唯一标识一个设备证书 */
   DeviceCertificateSn?: string;
   /** 设备证书Cn */
   DeviceCertificateCn?: string;
-  /** 签发该证书的CA证书的序列号 */
+  /** 签发该证书的CA证书的ID号 */
   CaSn?: string;
   /** 证书格式，当前仅支持PEM */
   Format?: string;
@@ -166,7 +166,7 @@ declare interface DeviceCertificateItem {
   CreatedTime?: number;
   /** 更新时间，毫秒级时间戳 。 */
   UpdateTime?: number;
-  /** 证书来源：API, 手动注册 JITP 自动注册 */
+  /** 证书来源：API, 手动注册JITP 自动注册 */
   CertificateSource?: string;
   /** 证书失效日期，毫秒级时间戳 。 */
   NotAfterTime?: number;
@@ -613,9 +613,9 @@ declare interface VpcInfo {
 }
 
 declare interface ActivateCaCertificateRequest {
-  /** 腾讯云MQTT实例ID，从 [DescribeInstanceList](https://cloud.tencent.com/document/api/1778/111029)接口或控制台获得。 */
+  /** 腾讯云MQTT实例ID，从 DescribeInstanceList接口或控制台获得。 */
   InstanceId: string;
-  /** CA证书的SN序列号，可以从 [DescribeCaCertificates](https://cloud.tencent.com/document/api/1778/116206)接口、控制台、证书文件中获得。 */
+  /** CA证书的ID号，可以从 DescribeCaCertificates接口、控制台、证书文件中获得。 */
   CaSn: string;
 }
 
@@ -625,9 +625,9 @@ declare interface ActivateCaCertificateResponse {
 }
 
 declare interface ActivateDeviceCertificateRequest {
-  /** 腾讯云MQTT实例ID，从 [DescribeInstanceList](https://cloud.tencent.com/document/api/1778/111029)接口或控制台获得。 */
+  /** 腾讯云MQTT实例ID，从 DescribeInstanceList接口或控制台获得。 */
   InstanceId: string;
-  /** 设备证书的SN序列号，可以从 [DescribeDeviceCertificates](https://cloud.tencent.com/document/api/1778/116206)接口、控制台、证书文件中获得。 */
+  /** 设备证书的ID号，可以从 DescribeDeviceCertificates接口、控制台、证书文件中获得。 */
   DeviceCertificateSn: string;
 }
 
@@ -939,9 +939,9 @@ declare interface CreateUserResponse {
 }
 
 declare interface DeactivateCaCertificateRequest {
-  /** 实例ID，从 [DescribeInstanceList](https://cloud.tencent.com/document/api/1778/111029)接口或控制台获得。 */
+  /** 实例ID，从 DescribeInstanceList接口或控制台获得。 */
   InstanceId: string;
-  /** 证书序列号，可以从 [DescribeCaCertificates](https://cloud.tencent.com/document/api/1778/116206)接口、控制台、证书文件中获得。 */
+  /** CA证书ID号，可以从 DescribeCaCertificates接口、控制台、证书文件中获得。 */
   CaSn: string;
 }
 
@@ -951,9 +951,9 @@ declare interface DeactivateCaCertificateResponse {
 }
 
 declare interface DeactivateDeviceCertificateRequest {
-  /** 腾讯云MQTT实例ID，从 [DescribeInstanceList](https://cloud.tencent.com/document/api/1778/111029)接口或控制台获得。 */
+  /** 腾讯云MQTT实例ID，从 DescribeInstanceList接口或控制台获得。 */
   InstanceId: string;
-  /** 设备证书的SN序列号，可以从 [DescribeDeviceCertificates](https://cloud.tencent.com/document/api/1778/116206)接口、控制台、设备证书文件中获得。 */
+  /** 设备证书的ID号，可以从 DescribeDeviceCertificates接口、控制台、设备证书文件中获得。 */
   DeviceCertificateSn: string;
 }
 
@@ -999,9 +999,9 @@ declare interface DeleteBlockRuleResponse {
 }
 
 declare interface DeleteCaCertificateRequest {
-  /** 实例ID，从 [DescribeInstanceList](https://cloud.tencent.com/document/api/1778/111029)接口或控制台获得。 */
+  /** 实例ID，从 DescribeInstanceList接口或控制台获得。 */
   InstanceId: string;
-  /** CA证书序列号，可以从 [DescribeCaCertificates](https://cloud.tencent.com/document/api/1778/116206)接口、控制台、证书文件中获得。 */
+  /** CA证书ID号，可以从 DescribeCaCertificates接口、控制台、证书文件中获得。 */
   CaSn: string;
 }
 
@@ -1027,7 +1027,7 @@ declare interface DeleteClientSubscriptionResponse {
 declare interface DeleteDeviceCertificateRequest {
   /** 集群id */
   InstanceId: string;
-  /** 设备证书序列号 */
+  /** 设备证书ID号 */
   DeviceCertificateSn: string;
 }
 
@@ -1145,9 +1145,9 @@ declare interface DescribeBlockRuleListResponse {
 }
 
 declare interface DescribeCaCertificateRequest {
-  /** CA证书的SN序列号，可以从 [DescribeCaCertificates](https://cloud.tencent.com/document/api/1778/116206)接口、控制台、证书文件中获得。 */
+  /** CA证书的ID号，可以从 DescribeCaCertificates接口、控制台、证书文件中获得。 */
   CaSn: string;
-  /** 腾讯云MQTT实例ID，从 [DescribeInstanceList](https://cloud.tencent.com/document/api/1778/111029)接口或控制台获得。 */
+  /** 腾讯云MQTT实例ID，从 DescribeInstanceList接口或控制台获得。 */
   InstanceId: string;
 }
 
@@ -1164,7 +1164,7 @@ declare interface DescribeCaCertificateResponse {
   LastInactivationTime?: number;
   /** CA证书状态 ACTIVE：激活INACTIVE：未激活 */
   Status?: string;
-  /** 证书序列号 */
+  /** CA证书ID号 */
   CaSn?: string;
   /** 证书的CN（Common Name），证书中用于标识主体的名称，通常是域名或组织名称 */
   CaCn?: string;
@@ -1235,9 +1235,9 @@ declare interface DescribeDeviceCertificateBackupHistoryRequest {
   InstanceId: string;
   /** 目标集群的集群ID */
   Destination: string;
-  /** CA证书的SN */
+  /** CA证书的ID号 */
   CaSn?: string;
-  /** 设备证书的SN */
+  /** 设备证书的ID号 */
   DeviceCertificateSn?: string;
   /** 同步发生开始时间（毫秒级时间戳） */
   ModificationTimeStart?: number;
@@ -1255,9 +1255,9 @@ declare interface DescribeDeviceCertificateBackupHistoryResponse {
 }
 
 declare interface DescribeDeviceCertificateRequest {
-  /** 设备证书的SN序列号，用于唯一标识一个设备证书。 */
+  /** 设备证书的ID号，用于唯一标识一个设备证书。 */
   DeviceCertificateSn: string;
-  /** 腾讯云MQTT实例ID，从 [DescribeInstanceList](https://cloud.tencent.com/document/api/1778/111029)接口或控制台获得。 */
+  /** 腾讯云MQTT实例ID，从 DescribeInstanceList接口或控制台获得。 */
   InstanceId: string;
 }
 
@@ -1286,7 +1286,7 @@ declare interface DescribeDeviceCertificateResponse {
   Format?: string;
   /** 客户端id */
   ClientId?: string;
-  /** 证书来源 API：手动注册 JITP：自动注册 */
+  /** 证书来源API：手动注册JITP：自动注册 */
   CertificateSource?: string;
   /** 证书生效开始时间，毫秒级时间戳 。 */
   NotBeforeTime?: number;
@@ -1297,9 +1297,9 @@ declare interface DescribeDeviceCertificateResponse {
 }
 
 declare interface DescribeDeviceCertificatesRequest {
-  /** 腾讯云MQTT实例ID，从 [DescribeInstanceList](https://cloud.tencent.com/document/api/1778/111029)接口或控制台获得。 */
+  /** 腾讯云MQTT实例ID，从 DescribeInstanceList接口或控制台获得。 */
   InstanceId: string;
-  /** 支持搜索参数ClientId：客户端id，根据实际业务使用获取CaSn：所属的CA证书SN序列号 可以从 [查询集群CA证书列表](https://cloud.tencent.com/document/api/1778/116206) 或者实际业务使用获取DeviceCertificateSn：设备证书SN序列号 可从[查询设备证书详情](https://cloud.tencent.com/document/api/1778/113748) 获取DeviceCertificateCn：设备证书CN 可从[查询设备证书详情](https://cloud.tencent.com/document/api/1778/113748) 获取OrganizationalUnit：证书OUNotAfterEnd：过期时间小于等于指定时间的证书NotAfterStart：过期时间大于等于指定时间的证书Status：设备证书状态 ACTIVE（激活）； INACTIVE（未激活）REVOKED（吊销）；PENDING_ACTIVATION（注册待激活） */
+  /** 支持搜索参数ClientId：客户端id，根据实际业务使用获取CaSn：所属的CA证书ID号 可以从 查询集群CA证书列表 或者实际业务使用获取DeviceCertificateSn：设备证书ID号 可从查询设备证书详情 获取DeviceCertificateCn：设备证书CN 可从查询设备证书详情 获取OrganizationalUnit：证书OUNotAfterEnd：过期时间小于等于指定时间的证书NotAfterStart：过期时间大于等于指定时间的证书Status：设备证书状态 ACTIVE（激活）； INACTIVE（未激活）REVOKED（吊销）；PENDING_ACTIVATION（注册待激活） */
   Filters?: Filter[];
   /** 分页limit，默认20，最大100 */
   Limit?: number;
@@ -2150,16 +2150,16 @@ declare interface RegisterCaCertificateRequest {
 declare interface RegisterCaCertificateResponse {
   /** mqtt实例ID */
   InstanceId?: string;
-  /** ca 证书的序列号 */
+  /** CA证书的ID号 */
   CaSn?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
 
 declare interface RegisterDeviceCertificateRequest {
-  /** 腾讯云MQTT实例ID，从 [DescribeInstanceList](https://cloud.tencent.com/document/api/1778/111029)接口或控制台获得。 */
+  /** 腾讯云MQTT实例ID，从 DescribeInstanceList接口或控制台获得。 */
   InstanceId: string;
-  /** 设备证书内容，可参考 [使用 CA 证书生成服务端/客户端证书](https://cloud.tencent.com/document/product/1778/114817) 生成 */
+  /** 设备证书内容，可参考 使用 CA 证书生成服务端/客户端证书 生成 */
   DeviceCertificate: string;
   /** 关联的CA证书SN */
   CaSn: string;
@@ -2167,16 +2167,16 @@ declare interface RegisterDeviceCertificateRequest {
   ClientId?: string;
   /** 证书格式，默认为PEM，当前仅支持PEM格式 */
   Format?: string;
-  /** 客户端证书状态，默认激活状态（ACTIVE）ACTIVE：激活 INACTIVE：未激活 */
+  /** 客户端证书状态，默认激活状态（ACTIVE）ACTIVE：激活INACTIVE：未激活 */
   Status?: string;
 }
 
 declare interface RegisterDeviceCertificateResponse {
-  /** 腾讯云MQTT实例ID，从 [DescribeInstanceList](https://cloud.tencent.com/document/api/1778/111029)接口或控制台获得。 */
+  /** 腾讯云MQTT实例ID，从 DescribeInstanceList接口或控制台获得。 */
   InstanceId?: string;
-  /** 关联的CA证书SN */
+  /** 关联的CA证书ID号 */
   CaSn?: string;
-  /** 设备证书的SN */
+  /** 设备证书的ID号 */
   DeviceCertificateSn?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -2185,7 +2185,7 @@ declare interface RegisterDeviceCertificateResponse {
 declare interface RevokedDeviceCertificateRequest {
   /** 集群id */
   InstanceId: string;
-  /** 设备证书序列号 */
+  /** 设备证书ID号 */
   DeviceCertificateSn: string;
 }
 

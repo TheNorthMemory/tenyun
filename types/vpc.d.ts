@@ -324,6 +324,8 @@ declare interface CCN {
   PolicyBasedRoutingFlag?: boolean;
   /** 服务等级模式枚举值：0： 云联网模式1： 地域间模式 */
   ServiceLevelMode?: number;
+  /** 后付费计费状态枚举值：NORMAL： 正常ISOLATED： 隔离 */
+  PostpaidBillingStatus?: string;
 }
 
 /** 云联网（CCN）关联实例（Instance）对象 */
@@ -8248,6 +8250,32 @@ declare interface DescribeVpnGatewaySslClientsResponse {
   RequestId?: string;
 }
 
+declare interface DescribeVpnGatewaySslServerLogsRequest {
+  /** SSL-VPN-SERVER实例ID。形如：vpns-f49l6u0z。 */
+  SslVpnServerId: string;
+  /** 查询SSL-VPN-SERVER日志的开始时间；查询的起始时间，Unix 时间戳，单位：毫秒（ms）。 */
+  StartTime: number;
+  /** 查询SSL-VPN-SERVER日志的结束时间；Unix 时间戳，单位：毫秒（ms）u200b，需晚于 StartTime。 */
+  EndTime: number;
+  /** 偏移量 */
+  Offset?: number;
+  /** 请求对象个数 */
+  Limit?: number;
+  /** 时区信息，IANA 时区格式默认值：Asia/Shanghai */
+  Timezone?: string;
+}
+
+declare interface DescribeVpnGatewaySslServerLogsResponse {
+  /** 日志数量 */
+  TotalCount?: number;
+  /** 日志 */
+  Logs?: string[];
+  /** 时区信息，IANA 时区格式 */
+  Timezone?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeVpnGatewaySslServersRequest {
   /** 偏移量。 */
   Offset?: number;
@@ -9027,11 +9055,11 @@ declare interface ModifyCcnAttributeRequest {
   CcnName?: string;
   /** CCN描述信息，最大长度不能超过100个字节，限制：CcnName和CcnDescription必须至少选择一个参数输入，否则报错。 */
   CcnDescription?: string;
-  /** 是否开启等价路由功能。`False` 不开启，`True` 开启。 */
+  /** 是否开启等价路由功能。False 不开启，True 开启。 */
   RouteECMPFlag?: boolean;
-  /** 是否开启路由重叠功能。`False` 不开启，`True` 开启。 */
+  /** 是否开启路由重叠功能。False 不开启，True 开启。 */
   RouteOverlapFlag?: boolean;
-  /** 是否开启qos功能。`False` 不开启，`True` 开启。 */
+  /** 是否开启qos功能。False 不开启，True 开启。 */
   TrafficMarkingPolicyFlag?: boolean;
   /** 是否切换为混合计费 */
   MixedBillingFlag?: boolean;
@@ -11233,6 +11261,8 @@ declare interface Vpc {
   DescribeVpnGatewayRoutes(data: DescribeVpnGatewayRoutesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVpnGatewayRoutesResponse>;
   /** 查询SSL-VPN-CLIENT 列表 {@link DescribeVpnGatewaySslClientsRequest} {@link DescribeVpnGatewaySslClientsResponse} */
   DescribeVpnGatewaySslClients(data?: DescribeVpnGatewaySslClientsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVpnGatewaySslClientsResponse>;
+  /** 查询SSL-VPN-SERVER日志 {@link DescribeVpnGatewaySslServerLogsRequest} {@link DescribeVpnGatewaySslServerLogsResponse} */
+  DescribeVpnGatewaySslServerLogs(data: DescribeVpnGatewaySslServerLogsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVpnGatewaySslServerLogsResponse>;
   /** 查询SSL-VPN SERVER 列表 {@link DescribeVpnGatewaySslServersRequest} {@link DescribeVpnGatewaySslServersResponse} */
   DescribeVpnGatewaySslServers(data?: DescribeVpnGatewaySslServersRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVpnGatewaySslServersResponse>;
   /** 查询VPN网关 {@link DescribeVpnGatewaysRequest} {@link DescribeVpnGatewaysResponse} */

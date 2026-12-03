@@ -11661,6 +11661,12 @@ declare namespace V20210820 {
     TaskType?: TaskTypeOpsDto | null;
     /** 资源组id */
     ResourceGroup?: string | null;
+    /** Serverless 资源规格（CU） */
+    ServerlessResourceSpec?: string | null;
+    /** Serverless 镜像 ID */
+    ServerlessImageId?: string | null;
+    /** Serverless 镜像名称，按镜像 ID 查询执行平台最新值 */
+    ServerlessImageName?: string | null;
   }
 
   /** 调度实例详情 */

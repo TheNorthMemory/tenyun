@@ -3690,6 +3690,8 @@ declare interface SREInstance {
   MaxCapacityLimitEnabled?: boolean;
   /** 维护窗口 */
   MaintenanceWindow?: MaintenanceWindow[];
+  /** 标签信息 */
+  TagInfos?: InstanceTagInfo[];
 }
 
 /** 微服务网关选择器 */
@@ -3864,6 +3866,30 @@ declare interface VpcInfo {
   IntranetAddress?: string;
   /** 负载均衡均衡接入点子网ID */
   LbSubnetId?: string;
+}
+
+/** zk的系统参数描述 */
+declare interface ZooKeeperConfigInfo {
+  /** 参数名称 */
+  ConfigName?: string;
+  /** 当前运行参数值 */
+  CurrentValue?: string;
+  /** 配置的类型说明 */
+  ConfigType?: string | null;
+  /** 配置类型的限制描述 */
+  ConfigTypeLimit?: string | null;
+  /** 默认运行参数值 */
+  DefaultValue?: string | null;
+  /** 参数描述说明 */
+  Desc?: string | null;
+  /** true表示只读，不支持修改 */
+  ReadOnly?: boolean | null;
+  /** 对应的分组:zoo、sasl、env */
+  GroupName?: string | null;
+  /** 依赖的配置项，需要同时满足 */
+  DependencyConfigs?: string | null;
+  /** 分组中文显示名称 */
+  GroupNameDesc?: string | null;
 }
 
 /** Zookeeper的地域额外信息记录 */
@@ -4487,37 +4513,37 @@ declare interface CreateConfigFileResponse {
 }
 
 declare interface CreateEngineRequest {
-  /** 引擎类型。参考值：- zookeeper- nacos- consul- apollo- eureka- polaris */
+  /** 引擎类型。参考值：zookeepernacosconsulapolloeurekapolaris */
   EngineType: string;
   /** 引擎的开源版本。每种引擎支持的开源版本不同，请参考产品文档或者控制台购买页 */
   EngineVersion: string;
-  /** 引擎的产品版本。参考值：- STANDARD： 标准版- PROFESSIONAL: 专业版（Zookeeper）/企业版（PolarisMesh）引擎各版本及可选择的规格、节点数说明：apollo - STANDARD版本规格列表：1C2G、2C4G、4C8G、8C16G、16C32G节点数：1，2，3，4，5eureka - STANDARD版本规格列表：1C2G、2C4G、4C8G、8C16G、16C32G节点数：3，4，5polarismesh - STANDARD版本规格列表：NUM50、NUM100、NUM200、NUM500、NUM1000、NUM5000、NUM10000、NUM50000兼容原spec-xxxxxx形式的规格ID */
+  /** 引擎的产品版本。参考值：STANDARD： 标准版PROFESSIONAL: 专业版（Zookeeper）/企业版（PolarisMesh）引擎各版本及可选择的规格、节点数说明：apollo - STANDARD版本规格列表：1C2G、2C4G、4C8G、8C16G、16C32G节点数：1，2，3，4，5eureka - STANDARD版本规格列表：1C2G、2C4G、4C8G、8C16G、16C32G节点数：3，4，5polarismesh - STANDARD版本规格列表：NUM50、NUM100、NUM200、NUM500、NUM1000、NUM5000、NUM10000、NUM50000兼容原spec-xxxxxx形式的规格ID */
   EngineProductVersion: string;
-  /** 引擎所在地域。参考值说明：中国区 参考值：- ap-guangzhou：广州- ap-beijing：北京- ap-chengdu：成都- ap-chongqing：重庆- ap-nanjing：南京- ap-shanghai：上海- ap-hongkong：香港- ap-taipei：台北亚太区 参考值：- ap-jakarta：雅加达- ap-singapore：新加坡北美区 参考值- na-siliconvalley：硅谷- na-ashburn: 弗吉尼亚金融专区 参考值- ap-beijing-fsi：北京金融- ap-shanghai-fsi：上海金融- ap-shenzhen-fsi：深圳金融 */
+  /** 引擎所在地域。参考值说明：中国区 参考值：ap-guangzhou：广州ap-beijing：北京ap-chengdu：成都ap-chongqing：重庆ap-nanjing：南京ap-shanghai：上海ap-hongkong：香港ap-taipei：台北亚太区 参考值：ap-jakarta：雅加达ap-singapore：新加坡北美区 参考值na-siliconvalley：硅谷na-ashburn: 弗吉尼亚金融专区 参考值ap-beijing-fsi：北京金融ap-shanghai-fsi：上海金融ap-shenzhen-fsi：深圳金融 */
   EngineRegion: string;
-  /** 引擎名称。参考值：- eurek-test */
+  /** 引擎名称。参考值：eurek-test */
   EngineName: string;
-  /** 付费类型。参考值：- 0：后付费- 1：预付费（接口暂不支持创建预付费实例） */
+  /** 付费类型。参考值：0：后付费1：预付费（接口暂不支持创建预付费实例） */
   TradeType: number;
   /** 引擎的节点规格 ID。参见EngineProductVersion字段说明北极星支持的引擎规格ID与节点数对应关系：基础版：spec-c160bas1 500spec-c160bas2 1000spec-c160bas3 2000spec-c160bas4 5000spec-c160bas5 10000spec-c160bas6 20000spec-c160bas7 50000企业版：spec-c160pro50 50spec-c160pro100 100spec-c160pro200 200spec-c160pro500 500spec-c160pro1k 1000spec-c160pro5k 5000spec-c160pro10k 10000spec-c160pro20k 20000spec-c160pro50k 50000开发版：spec-c160dev1 50 */
   EngineResourceSpec?: string;
   /** 引擎的节点数量。参见EngineProductVersion字段说明 */
   EngineNodeNum?: number;
-  /** VPC ID。在 VPC 的子网内分配一个 IP 作为引擎的访问地址。参考值：- vpc-conz6aix */
+  /** VPC ID。在 VPC 的子网内分配一个 IP 作为引擎的访问地址。参考值：vpc-conz6aix */
   VpcId?: string;
-  /** 子网 ID。在 VPC 的子网内分配一个 IP 作为引擎的访问地址。参考值：- subnet-ahde9me9 */
+  /** 子网 ID。在 VPC 的子网内分配一个 IP 作为引擎的访问地址。参考值：subnet-ahde9me9 */
   SubnetId?: string;
-  /** Apollo 环境配置参数列表。参数说明：如果创建Apollo类型，此参数为必填的环境信息列表，最多可选4个环境。环境信息参数说明：- Name：环境名。参考值：prod, dev, fat, uat- EngineResourceSpec：环境内引擎的节点规格ID。参见EngineProductVersion参数说明- EngineNodeNum：环境内引擎的节点数量。参见EngineProductVersion参数说明，其中prod环境支持的节点数为2，3，4，5- StorageCapacity：配置存储空间大小，以GB为单位，步长为5.参考值：35- VpcId：VPC ID。参考值：vpc-conz6aix- SubnetId：子网 ID。参考值：subnet-ahde9me9 */
+  /** Apollo 环境配置参数列表。参数说明：如果创建Apollo类型，此参数为必填的环境信息列表，最多可选4个环境。环境信息参数说明：Name：环境名。参考值：prod, dev, fat, uatEngineResourceSpec：环境内引擎的节点规格ID。参见EngineProductVersion参数说明EngineNodeNum：环境内引擎的节点数量。参见EngineProductVersion参数说明，其中prod环境支持的节点数为2，3，4，5StorageCapacity：配置存储空间大小，以GB为单位，步长为5.参考值：35VpcId：VPC ID。参考值：vpc-conz6aixSubnetId：子网 ID。参考值：subnet-ahde9me9 */
   ApolloEnvParams?: ApolloEnvParam[];
   /** 引擎的标签列表。用户自定义的key/value形式，无参考值 */
   EngineTags?: InstanceTagInfo[];
-  /** 引擎的初始账号信息。可设置参数：- Name：控制台初始用户名- Password：控制台初始密码- Token：引擎接口的管理员 Token */
+  /** 引擎的初始账号信息。可设置参数：Name：控制台初始用户名Password：控制台初始密码Token：引擎接口的管理员 Token */
   EngineAdmin?: EngineAdmin;
   /** 预付费时长，以月为单位 */
   PrepaidPeriod?: number;
-  /** 自动续费标记，仅预付费使用。参考值：- 0：不自动续费- 1：自动续费 */
+  /** 自动续费标记，仅预付费使用。参考值：0：不自动续费1：自动续费 */
   PrepaidRenewFlag?: number;
-  /** 跨地域部署的引擎地域配置详情zk标准版没有跨地域部署，请不要填写zk专业版跨地域部署开启了固定Leader所在地域，需要满足以下条件- 固定Leader所在地域当前仅支持跨两个地域- leader地域的副本数必须是3/2 + 1，5/2+1，7/2+1，也就是 2，3，4 */
+  /** 跨地域部署的引擎地域配置详情zk标准版没有跨地域部署，请不要填写zk专业版跨地域部署开启了固定Leader所在地域，需要满足以下条件固定Leader所在地域当前仅支持跨两个地域leader地域的副本数必须是3/2 + 1，5/2+1，7/2+1，也就是 2，3，4 */
   EngineRegionInfos?: EngineRegionInfo[];
   /** zk标准版请填CLOUD_PREMIUM，zk标准版无法选择磁盘类型和磁盘容量，默认为CLOUD_PREMIUMzk专业版可以为：CLOUD_SSD,CLOUD_SSD_PLUS,CLOUD_PREMIUM */
   StorageType?: string;
@@ -4531,6 +4557,8 @@ declare interface CreateEngineRequest {
   ZoneIds?: number[];
   /** 地域特殊标签，用于区分相同地域，不通的业务属性 */
   EngineRegionTag?: string;
+  /** Zookeeper 环境配置参数列表 */
+  ZooKeeperConfigInfoList?: ZooKeeperConfigInfo[];
 }
 
 declare interface CreateEngineResponse {

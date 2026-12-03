@@ -1150,6 +1150,18 @@ declare interface DestroyPrepaidInstanceResponse {
   RequestId?: string;
 }
 
+declare interface DisableReplicaReadonlyRequest {
+  /** 实例ID。 */
+  InstanceId: string;
+}
+
+declare interface DisableReplicaReadonlyResponse {
+  /** 任务ID。 */
+  TaskId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DisassociateSecurityGroupsRequest {
   /** 数据库引擎名称：keewidb。 */
   Product: string;
@@ -1160,6 +1172,20 @@ declare interface DisassociateSecurityGroupsRequest {
 }
 
 declare interface DisassociateSecurityGroupsResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface EnableReplicaReadonlyRequest {
+  /** 实例ID。 */
+  InstanceId: string;
+  /** 只读路由策略。枚举值：master： 表示只读路由至主节点。replication： 表示只读路由至从节点。默认值为：replication。 */
+  ReadonlyPolicy?: string[];
+}
+
+declare interface EnableReplicaReadonlyResponse {
+  /** 任务ID。 */
+  TaskId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1449,8 +1475,12 @@ declare interface Keewidb {
   DestroyPostpaidInstance(data: DestroyPostpaidInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<DestroyPostpaidInstanceResponse>;
   /** 包年包月实例退还 {@link DestroyPrepaidInstanceRequest} {@link DestroyPrepaidInstanceResponse} */
   DestroyPrepaidInstance(data: DestroyPrepaidInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<DestroyPrepaidInstanceResponse>;
+  /** 禁用副本只读 {@link DisableReplicaReadonlyRequest} {@link DisableReplicaReadonlyResponse} */
+  DisableReplicaReadonly(data: DisableReplicaReadonlyRequest, config?: AxiosRequestConfig): AxiosPromise<DisableReplicaReadonlyResponse>;
   /** 安全组批量解绑云资源 {@link DisassociateSecurityGroupsRequest} {@link DisassociateSecurityGroupsResponse} */
   DisassociateSecurityGroups(data: DisassociateSecurityGroupsRequest, config?: AxiosRequestConfig): AxiosPromise<DisassociateSecurityGroupsResponse>;
+  /** 启用副本只读 {@link EnableReplicaReadonlyRequest} {@link EnableReplicaReadonlyResponse} */
+  EnableReplicaReadonly(data: EnableReplicaReadonlyRequest, config?: AxiosRequestConfig): AxiosPromise<EnableReplicaReadonlyResponse>;
   /** 修改自动备份配置 {@link ModifyAutoBackupConfigRequest} {@link ModifyAutoBackupConfigResponse} */
   ModifyAutoBackupConfig(data: ModifyAutoBackupConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAutoBackupConfigResponse>;
   /** 修改实例连接配置 {@link ModifyConnectionConfigRequest} {@link ModifyConnectionConfigResponse} */

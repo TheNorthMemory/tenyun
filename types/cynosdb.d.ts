@@ -7494,6 +7494,8 @@ declare interface ModifyClusterParamRequest {
 declare interface ModifyClusterParamResponse {
   /** 异步请求Id，用于查询结果 */
   AsyncRequestId?: string;
+  /** 任务ID */
+  TaskId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -7655,6 +7657,8 @@ declare interface ModifyInstanceParamRequest {
 
 declare interface ModifyInstanceParamResponse {
   /** 任务ID */
+  TaskId?: number;
+  /** 异步任务流ID */
   FlowId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -8494,7 +8498,9 @@ declare interface RollBackClusterRequest {
 }
 
 declare interface RollBackClusterResponse {
-  /** 任务流ID */
+  /** 任务ID */
+  TaskId?: number;
+  /** 异步任务流ID */
   FlowId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;

@@ -726,6 +726,8 @@ declare interface SessionInfo {
   Status?: string | null;
   /** 如果该会话由任务触发，则携带触发其会话的任务ID */
   TaskId?: string | null;
+  /** 会话已记录的推理等级 */
+  ThinkingLevel?: string;
 }
 
 /** 技能实体 */

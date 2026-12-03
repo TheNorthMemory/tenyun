@@ -4348,6 +4348,8 @@ declare interface ImageEnhanceConfig {
 declare interface ImageEraseConfig {
   /** 图标擦除配置。 */
   ImageEraseLogo?: ImageEraseLogoConfig | null;
+  /** 通用图像物体擦除 */
+  ImageEraseObject?: ImageEraseObjectConfig | null;
 }
 
 /** 图标擦除配置 */
@@ -4362,6 +4364,18 @@ declare interface ImageEraseLogoConfig {
   EraseStrength?: string;
   /** 擦除图像水印时，选择特定水印类型，可选值：枚举值：corner_watermark： 擦除常规定点水印tiled_watermark： 擦除全图平铺水印auto_detect_type： 自动识别水印类型擦除selected_watermark： 跳过自动擦除，按指定位置进行水印擦除 */
   WatermarkType?: string;
+}
+
+/** 图像通用物体擦除配置 */
+declare interface ImageEraseObjectConfig {
+  /** 能力配置开关，可选值：ON：开启；OFF：关闭。默认值：ON。 */
+  Switch?: string;
+  /** 涂抹擦除的mask文件输入信息 */
+  MaskInfo?: MediaInputInfo;
+  /** 不同擦除能力的模型档位，可选值：枚举值：erase-lite： 偏向擦除速度和性价比erase-flash： 偏向擦除效果 */
+  Model?: string;
+  /** 当需要进行场景化自动擦除，设定需要擦除的对象。 */
+  ErasePrompt?: string;
 }
 
 /** 图片处理编排输出配置。 */
@@ -13509,7 +13523,7 @@ declare interface StopStreamPackageLinearAssemblyChannelResponse {
 }
 
 declare interface SubmitHunyuan3DTaskRequest {
-  /** 指定模型特定版本号。默认使用系统当前所支持的3.1稳定版本枚举值：3.1： 混元v3.13.6： 混元v3.6 */
+  /** 指定模型特定版本号。默认使用系统当前所支持的3.1稳定版本枚举值：3.1： 混元v3.1 */
   ModelVersion?: string;
   /** 文生 3D 的提示词入参限制：最长 1024 utf-8 字符 */
   Prompt?: string;

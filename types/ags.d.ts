@@ -42,6 +42,18 @@ declare interface AgentBucketStorageSource {
   AccessDomain?: string;
 }
 
+/** AgentCbs 配置 */
+declare interface AgentCbsSource {
+  /** AgentCbs 数据盘容量 */
+  Capacity: string;
+}
+
+/** AgentCbs 配置 */
+declare interface AgentCbsSpec {
+  /** AgentCBS 数据盘容量。参数格式：无前导零的正整数加 Gi 后缀。入参限制：容量须符合支持的容量档位；新建模板时不得超过账号在当前地域的生效上限。 */
+  Capacity?: string;
+}
+
 /** 沙箱工具日志推送CLS相关配置 */
 declare interface CLSConfig {
   /** 沙箱工具日志推送所使用的CLS日志主题ID */
@@ -54,6 +66,22 @@ declare interface Capabilities {
   Add?: string[];
   /** 要移除的capabilities取值参考：["ALL"] */
   Drop?: string[];
+}
+
+/** CFS 存储源配置 */
+declare interface CfsSource {
+  /** CFS 文件系统 ID */
+  FileSystemId: string | null;
+  /** 已固化的 CFS 路径，不包含模板变量 */
+  Path: string | null;
+}
+
+/** CFS 存储模板；PathPattern 表达派生规则 */
+declare interface CfsSpec {
+  /** CFS 或 Agent CFS 文件系统 ID。参数格式：以 cfs- 开头。 */
+  FileSystemId: string | null;
+  /** CFS 文件系统内的路径模板。参数格式：支持 ${reuse_key} 变量，派生时替换为实际复用键。入参限制：新建存储模板时必须包含 ${reuse_key}。历史固定路径模板仍兼容。 */
+  PathPattern: string | null;
 }
 
 /** 文件存储配置 */
@@ -298,6 +326,26 @@ declare interface ComputerConfiguration {
   WAAConfiguration?: WAAConfiguration;
   /** 配置内置 OSWorld */
   OSWorldConfiguration?: OSWorldConfiguration;
+}
+
+/** COS 存储源配置 */
+declare interface CosSource {
+  /** COS 访问 Endpoint */
+  Endpoint: string | null;
+  /** COS Bucket 名称 */
+  BucketName: string | null;
+  /** 已固化的 COS Bucket 路径，不包含模板变量 */
+  BucketPath: string | null;
+}
+
+/** COS 存储模板；BucketPathPattern 表达派生规则 */
+declare interface CosSpec {
+  /** COS 访问域名。填写 default 时，系统生成默认访问域名。 */
+  Endpoint: string | null;
+  /** COS 存储桶名称。 */
+  BucketName: string | null;
+  /** COS 存储桶内的路径模板。参数格式：支持 ${reuse_key} 变量，派生时替换为实际复用键。入参限制：新建存储模板时必须包含 ${reuse_key}。历史固定路径模板仍兼容。 */
+  BucketPathPattern: string | null;
 }
 
 /** 沙箱实例对象存储挂载配置 */
@@ -966,6 +1014,16 @@ declare interface SessionState {
   CustomState?: string;
 }
 
+/** Volume 真实存储信息；Cos、Cfs 等类型字段必须且只能设置一个 */
+declare interface Storage {
+  /** 真实 COS 存储来源 */
+  Cos?: CosSource | null;
+  /** 真实 CFS 存储来源 */
+  Cfs?: CfsSource | null;
+  /** AgentCBS 配置 */
+  AgentCbs?: AgentCbsSource;
+}
+
 /** 沙箱工具中实例存储挂载配置 */
 declare interface StorageMount {
   /** 存储挂载配置名称 */
@@ -994,6 +1052,16 @@ declare interface StorageSource {
   AgentBucket?: AgentBucketStorageSource;
 }
 
+/** VolumeTemplate 存储规格；Cos、Cfs 等类型字段必须且只能设置一个 */
+declare interface StorageSpec {
+  /** COS 模板存储规格。入参限制：StorageType 为 Cos 时使用，与 Cfs、AgentCbs 互斥。 */
+  Cos?: CosSpec | null;
+  /** CFS 模板存储规格。入参限制：StorageType 为 Cfs 时使用，与 Cos、AgentCbs 互斥。 */
+  Cfs?: CfsSpec | null;
+  /** AgentCBS 模板存储规格。入参限制：StorageType 为 AgentCbs 时使用，与 Cos、Cfs 互斥。 */
+  AgentCbs?: AgentCbsSpec;
+}
+
 /** 标签 */
 declare interface Tag {
   /** 标签键 */
@@ -1010,12 +1078,76 @@ declare interface VPCConfig {
   SecurityGroupIds?: string[];
 }
 
+/** 沙箱存储 */
+declare interface Volume {
+  /** 数据卷唯一标识。参数格式：以 vol- 开头，后接 UUID 字符串。请使用接口返回的完整 ID。 */
+  VolumeId: string | null;
+  /** Volume 名称 */
+  VolumeName: string | null;
+  /** 数据卷访问模式。枚举值：ReadWriteOnce： 同一个数据卷同一时间仅允许一个沙箱实例读写挂载。ReadWriteMany： 允许多个沙箱实例同时读写挂载同一个数据卷。ReadOnlyMany： 允许多个沙箱实例同时只读挂载同一个数据卷。访问模式约束同一个数据卷的并发挂载能力。AgentCBS 数据卷使用 ReadWriteOnce。 */
+  AccessMode: string | null;
+  /** 数据卷回收策略。枚举值：Retain： 沙箱实例停止后保留数据卷。Delete： 沙箱实例停止后自动删除模板派生的 ReadWriteOnce 数据卷记录；不会删除 COS/CFS 底层数据。独立创建的数据卷使用 Retain；模板派生数据卷继承模板策略。ReadWriteMany 和 ReadOnlyMany 数据卷不会因单个实例停止而自动回收。 */
+  ReclaimPolicy: string | null;
+  /** 数据卷生命周期状态。枚举值：CREATING： 创建中。ACTIVE： 可供引用和挂载。DELETING： 删除中。DELETED： 已删除。FAILED： 创建失败。该字段不区分已挂载和未挂载；ReadWriteOnce 数据卷的当前挂载实例见 MountedInstanceId。 */
+  Status: string | null;
+  /** 数据卷存储类型。枚举值：Cos： COS 对象存储。Cfs： CFS 文件存储，包含 AgentCFS。AgentCbs： AgentCBS 数据盘。Storage 中的对应成员与该值一致。AgentCFS 使用 Cfs 类型。 */
+  StorageType: string | null;
+  /** 真实存储信息；内部类型字段与 StorageType 一致 */
+  Storage: Storage | null;
+  /** 派生数据卷的来源存储模板 ID。参数格式：volt-xxxxxxxx。仅模板派生的数据卷返回；独立创建的数据卷不返回。 */
+  VolumeTemplateId?: string | null;
+  /** 模板派生数据卷实际使用的复用键。与来源模板共同标识派生卷的复用身份，独立创建的数据卷不返回。未显式指定复用键时，ReadWriteOnce 使用系统生成的唯一键，ReadWriteMany 和 ReadOnlyMany 使用 __shared__。 */
+  ReuseKey?: string | null;
+  /** AgentCBS 数据盘容量。参数格式：正整数后接 Gi，不包含前导零。仅 AgentCbs 类型使用该字段；COS/CFS 数据卷不返回。 */
+  Capacity?: string | null;
+  /** Standalone 自有标签；派生 Volume 投影模板标签 */
+  Tags?: Tag[] | null;
+  /** 数据卷创建时间。参数格式：UTC 时间，格式为 YYYY-MM-DDTHH:mm:ssZ。 */
+  CreatedAt?: string | null;
+  /** 数据卷更新时间。参数格式：UTC 时间，格式为 YYYY-MM-DDTHH:mm:ssZ。 */
+  UpdatedAt?: string | null;
+  /** 数据卷预留的存储访问角色 ARN。当前仅保存并返回该配置，不作为数据卷存储凭证来源；实际凭证仍使用 SandboxTool.RoleArn。未配置时不返回。 */
+  StorageRoleArn?: string | null;
+  /** 当前挂载该 ReadWriteOnce 数据卷的沙箱实例 ID。未挂载或访问模式不是 ReadWriteOnce 时不返回。 */
+  MountedInstanceId?: string;
+}
+
 /** 对 Volume 的引用，其中 Name 或 Id 之一必须不为空 */
 declare interface VolumeRef {
   /** Volume 名称；服务端在当前认证 AppId 下解析为稳定 VolumeId */
   VolumeName?: string | null;
   /** 稳定 Volume ID，格式 vol-xxxxxxxx */
   VolumeId?: string | null;
+}
+
+/** 沙箱存储模板 */
+declare interface VolumeTemplate {
+  /** 存储模板 ID。参数格式：volt-xxxxxxxx。 */
+  VolumeTemplateId: string | null;
+  /** 存储模板名称。参数格式：仅支持小写字母、数字、连字符（-）和下划线（_），且必须以小写字母或数字开头。入参限制：长度为 1～128 个字符；同一账号内未删除的模板名称不可重复。 */
+  VolumeTemplateName: string | null;
+  /** 派生数据卷的访问模式。入参限制：AgentCBS 仅支持 ReadWriteOnce。枚举值：ReadWriteOnce： 同一数据卷同一时间仅允许一个沙箱实例挂载，可读写。ReadWriteMany： 支持多个沙箱实例读写。ReadOnlyMany： 支持多个沙箱实例只读挂载。 */
+  AccessMode: string | null;
+  /** 派生数据卷的回收策略。入参限制：AgentCBS 仅支持 Retain。枚举值：Retain： 实例停止后保留数据卷。Delete： 实例停止后回收其使用的派生 ReadWriteOnce 数据卷记录，不删除 COS/CFS 中的实际数据。ReadWriteMany 和 ReadOnlyMany 数据卷不随单个实例停止自动回收。 */
+  ReclaimPolicy: string | null;
+  /** 存储模板状态。枚举值：CREATING： 创建中。ACTIVE： 可用。DELETING： 删除中。FAILED： 创建失败。 */
+  Status: string | null;
+  /** 存储模板的存储规格。入参限制：Cos、Cfs、AgentCbs 必须且只能设置一个，并与 StorageType 对应。 */
+  StorageSpec: StorageSpec | null;
+  /** 存储类型。入参限制：StorageSpec 中对应类型的字段必须与本字段一致。枚举值：Cos： COS 对象存储。Cfs： CFS 文件存储。AgentCbs： AgentCBS 数据盘。Agent CFS 同样使用 Cfs 类型。 */
+  StorageType: string | null;
+  /** 派生数据卷的名称模板。参数格式：支持 ${reuse_key} 变量，不支持其他变量。新建模板的派生卷名称为“模板名称-替换复用键后的名称模板”。入参限制：最长 256 个字符。新建存储模板时必须且只能包含一次 ${reuse_key}；最终派生的数据卷名称不得超过 128 个字符。历史模板仍兼容原有命名规则。 */
+  VolumeNamePattern?: string | null;
+  /** AgentCBS 模板的兼容容量字段。参数格式：AgentCBS 容量使用无前导零的正整数加 Gi 后缀。入参限制：创建 AgentCBS 模板时应使用 StorageSpec.AgentCbs.Capacity；同时填写本字段时，两者必须一致。更新时可通过本字段调整模板容量，仅影响此后新生成的数据卷，复用已有数据卷时容量不变。COS/CFS 不使用本字段限制容量。 */
+  DefaultCapacity?: string | null;
+  /** 预留的存储访问角色 ARN。入参限制：AgentCBS 不支持填写本字段。当前不作为挂载鉴权角色的来源。COS 挂载使用沙箱工具的 RoleArn。 */
+  StorageRoleArn?: string | null;
+  /** 存储模板的资源标签。 */
+  Tags?: Tag[] | null;
+  /** 存储模板创建时间。参数格式：采用 UTC 时间，格式为 YYYY-MM-DDTHH:mm:ssZ。 */
+  CreatedAt?: string | null;
+  /** 存储模板更新时间。参数格式：采用 UTC 时间，格式为 YYYY-MM-DDTHH:mm:ssZ。 */
+  UpdatedAt?: string | null;
 }
 
 /** 对 VolumeTemplate 的引用 */
@@ -1360,6 +1492,56 @@ declare interface CreateSessionSpaceResponse {
   RequestId?: string;
 }
 
+declare interface CreateVolumeRequest {
+  /** 数据卷名称 */
+  VolumeName: string;
+  /** 访问模式：ReadWriteOnce、ReadWriteMany 或 ReadOnlyMany枚举值：ReadWriteOnce： 单实例独占读写ReadWriteMany： 多实例共享读写ReadOnlyMany： 多实例共享只读 */
+  AccessMode: string;
+  /** 存储类型，例如 Cos、Cfs、AgentBucket；StorageSpec 或 Storage 中对应类型的字段必须与该值一致；Volume 必填，模板派生 Volume 从 VolumeTemplate 继承枚举值：Cos： 使用 Cos 作为 Volume 存储后端Cfs： 使用 Cfs 作为存储后端 */
+  StorageType: string;
+  /** Volume 的真实存储信息 */
+  Storage: Storage;
+  /** 标签 */
+  Tags?: Tag[];
+  /** 幂等 Token，最长 64 字符 */
+  ClientToken?: string;
+  /** 访问底层存储使用的角色 ARN （暂未使用，目前使用沙箱工具的角色ARN） */
+  StorageRoleArn?: string;
+}
+
+declare interface CreateVolumeResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateVolumeTemplateRequest {
+  /** volume 模板名称 */
+  VolumeTemplateName: string;
+  /** 访问模式：ReadWriteOnce、ReadWriteMany 或 ReadOnlyMany枚举值：ReadWriteOnce： 单实例独占读写ReadWriteMany： 多实例共享读写ReadOnlyMany： 多实例共享只读 */
+  AccessMode: string;
+  /** 回收策略：Retain 或 Delete枚举值：Retain： 派生出的 Volume 在被沙箱使用后会保留Delete： 派生出的 Volume 在沙箱删除后会跟随删除 */
+  ReclaimPolicy: string;
+  /** 模板存储规格；内部类型字段与 StorageType 一致 */
+  StorageSpec: StorageSpec;
+  /** 存储类型，例如 Cos、Cfs、AgentBucket、AgentCBS；StorageSpec 或 Storage 中对应类型的字段必须与该值一致 */
+  StorageType: string;
+  /** 派生 Volume 名称模板，可包含 ${reuse_key} */
+  VolumeNamePattern?: string;
+  /** 预留容量字段，COS/CFS 不生效 */
+  DefaultCapacity?: string;
+  /** 访问底层存储使用的角色 ARN */
+  StorageRoleArn?: string;
+  /** 资源标签 */
+  Tags?: Tag[];
+  /** 幂等 Token，最长 64 字符 */
+  ClientToken?: string;
+}
+
+declare interface CreateVolumeTemplateResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteAPIKeyRequest {
   /** 需要删除的API密钥ID */
   KeyId: string;
@@ -1484,6 +1666,30 @@ declare interface DeleteSessionSpaceRequest {
 }
 
 declare interface DeleteSessionSpaceResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteVolumeRequest {
+  /** 稳定 Volume ID，格式 vol-xxxxxxxx */
+  VolumeId?: string;
+  /** volume 名称 和 VolumeId 二选一 */
+  VolumeName?: string;
+}
+
+declare interface DeleteVolumeResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteVolumeTemplateRequest {
+  /** 稳定 VolumeTemplate ID，格式 volt-xxxxxxxx */
+  VolumeTemplateId?: string;
+  /** Template 名称 和 VolumeTemplateId 二选一 */
+  VolumeTemplateName?: string;
+}
+
+declare interface DeleteVolumeTemplateResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2056,6 +2262,50 @@ declare interface DescribeSessionsResponse {
   RequestId?: string;
 }
 
+declare interface DescribeVolumeListRequest {
+  /** 数据卷 ID 精确过滤列表。参数格式：数据卷 ID 以 vol- 开头，请使用创建或查询接口返回的完整 ID。入参限制：最多 100 个 ID，单个 ID 最长 64 个字符。VolumeIds 非空时优先按 ID 查询，VolumeNames 不参与过滤；Filters 仍然生效。 */
+  VolumeIds?: string[];
+  /** 数据卷名称精确过滤列表，名称在当前账号内解析。入参限制：最多 100 个名称，单个名称最长 128 个字符。仅在 VolumeIds 为空时按名称查询；Filters 仍然生效。 */
+  VolumeNames?: string[];
+  /** 数据卷过滤条件。支持 volume-name（数据卷名称）、status（状态）、volume-template-id（来源存储模板 ID）、tag-key（标签键）、tag-value（标签值）及 tag:标签键（指定标签键的值）。入参限制：最多 10 个过滤条件；每个条件的 Name 最长 64 个字符，Values 为 1～10 项，单项最长 256 个字符。status 支持 CREATING、ACTIVE、DELETING、DELETED、FAILED。不同过滤名称之间为 AND；同名过滤条件的 Values 合并去重，值之间为 OR。标签过滤对独立数据卷使用自身标签，对模板派生数据卷使用模板标签。 */
+  Filters?: Filter[];
+  /** 分页偏移量，从 0 开始。默认值：0取值须为非负整数。 */
+  Offset?: number;
+  /** 单次返回的数据卷数量上限。取值范围：[1, 100]默认值：20未传入或传入 0 时按默认值 20 处理。 */
+  Limit?: number;
+}
+
+declare interface DescribeVolumeListResponse {
+  /** 当前分页中符合过滤条件且调用者有权限访问的数据卷列表。按创建时间降序排列；创建时间相同时按数据卷 ID 降序排列。无匹配数据时返回空列表。 */
+  VolumeSet?: Volume[];
+  /** 符合过滤条件且调用者有权限访问的 Volume 总数 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeVolumeTemplateListRequest {
+  /** VolumeTemplate ID 精确过滤列表，单次最多 100 个，格式为 volt-xxxxxxxx */
+  VolumeTemplateIds?: string[];
+  /** VolumeTemplate 名称精确过滤列表 */
+  VolumeTemplateNames?: string[];
+  /** 通用过滤条件；不同 Filter 之间为 AND，同一 Filter 的 Values 之间为 OR */
+  Filters?: Filter[];
+  /** 分页偏移量，从 0 开始，默认值为 0 */
+  Offset?: number;
+  /** 单次返回数量，默认值为 20，最大值为 100 */
+  Limit?: number;
+}
+
+declare interface DescribeVolumeTemplateListResponse {
+  /** 模板列表 */
+  VolumeTemplateSet?: VolumeTemplate[];
+  /** 符合过滤条件且调用者有权限访问的 VolumeTemplate 总数 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface GetSkillPackageDownloadURLRequest {
   /** 父 Registry ID。 */
   RegistryId: string;
@@ -2424,6 +2674,36 @@ declare interface UpdateSandboxToolResponse {
   RequestId?: string;
 }
 
+declare interface UpdateVolumeRequest {
+  /** 稳定 Volume ID，格式 vol-xxxxxxxx */
+  VolumeId?: string;
+  /** 标签 */
+  Tags?: Tag[];
+  /** volume 名称 和 VolumeId 二选一 */
+  VolumeName?: string;
+}
+
+declare interface UpdateVolumeResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface UpdateVolumeTemplateRequest {
+  /** 稳定 VolumeTemplate ID，格式 volt-xxxxxxxx */
+  VolumeTemplateId?: string;
+  /** 标签 */
+  Tags?: Tag[];
+  /** 默认容量 */
+  DefaultCapacity?: string;
+  /** Template 名称和VolumeTemplateId 二选一 */
+  VolumeTemplateName?: string;
+}
+
+declare interface UpdateVolumeTemplateResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 /** {@link Ags Agent 沙箱服务} */
 declare interface Ags {
   (): Versions;
@@ -2457,6 +2737,10 @@ declare interface Ags {
   CreateSession(data: CreateSessionRequest, config?: AxiosRequestConfig): AxiosPromise<CreateSessionResponse>;
   /** 创建会话空间 {@link CreateSessionSpaceRequest} {@link CreateSessionSpaceResponse} */
   CreateSessionSpace(data: CreateSessionSpaceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateSessionSpaceResponse>;
+  /** 创建 Volume {@link CreateVolumeRequest} {@link CreateVolumeResponse} */
+  CreateVolume(data: CreateVolumeRequest, config?: AxiosRequestConfig): AxiosPromise<CreateVolumeResponse>;
+  /** 创建 VolumeTemplate {@link CreateVolumeTemplateRequest} {@link CreateVolumeTemplateResponse} */
+  CreateVolumeTemplate(data: CreateVolumeTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<CreateVolumeTemplateResponse>;
   /** 删除API密钥 {@link DeleteAPIKeyRequest} {@link DeleteAPIKeyResponse} */
   DeleteAPIKey(data: DeleteAPIKeyRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAPIKeyResponse>;
   /** 删除 Deployment {@link DeleteDeploymentRequest} {@link DeleteDeploymentResponse} */
@@ -2479,6 +2763,10 @@ declare interface Ags {
   DeleteSession(data: DeleteSessionRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteSessionResponse>;
   /** 删除会话空间 {@link DeleteSessionSpaceRequest} {@link DeleteSessionSpaceResponse} */
   DeleteSessionSpace(data: DeleteSessionSpaceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteSessionSpaceResponse>;
+  /** 删除 Volume {@link DeleteVolumeRequest} {@link DeleteVolumeResponse} */
+  DeleteVolume(data?: DeleteVolumeRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteVolumeResponse>;
+  /** 删除 VolumeTemplate {@link DeleteVolumeTemplateRequest} {@link DeleteVolumeTemplateResponse} */
+  DeleteVolumeTemplate(data?: DeleteVolumeTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteVolumeTemplateResponse>;
   /** 获取API密钥列表 {@link DescribeAPIKeyListRequest} {@link DescribeAPIKeyListResponse} */
   DescribeAPIKeyList(data?: DescribeAPIKeyListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAPIKeyListResponse>;
   /** 查询 Deployment {@link DescribeDeploymentRequest} {@link DescribeDeploymentResponse} */
@@ -2531,6 +2819,10 @@ declare interface Ags {
   DescribeSessionSpaces(data?: DescribeSessionSpacesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSessionSpacesResponse>;
   /** 会话列表 {@link DescribeSessionsRequest} {@link DescribeSessionsResponse} */
   DescribeSessions(data: DescribeSessionsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSessionsResponse>;
+  /** 查询 Volume 列表 {@link DescribeVolumeListRequest} {@link DescribeVolumeListResponse} */
+  DescribeVolumeList(data?: DescribeVolumeListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVolumeListResponse>;
+  /** 查询 VolumeTemplate 列表 {@link DescribeVolumeTemplateListRequest} {@link DescribeVolumeTemplateListResponse} */
+  DescribeVolumeTemplateList(data?: DescribeVolumeTemplateListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVolumeTemplateListResponse>;
   /** 生成 Skill 包下载 URL {@link GetSkillPackageDownloadURLRequest} {@link GetSkillPackageDownloadURLResponse} */
   GetSkillPackageDownloadURL(data: GetSkillPackageDownloadURLRequest, config?: AxiosRequestConfig): AxiosPromise<GetSkillPackageDownloadURLResponse>;
   /** 生成 Skill 包上传 URL {@link GetSkillPackageUploadURLRequest} {@link GetSkillPackageUploadURLResponse} */
@@ -2567,6 +2859,10 @@ declare interface Ags {
   UpdateSandboxInstance(data: UpdateSandboxInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateSandboxInstanceResponse>;
   /** 更新沙箱工具 {@link UpdateSandboxToolRequest} {@link UpdateSandboxToolResponse} */
   UpdateSandboxTool(data: UpdateSandboxToolRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateSandboxToolResponse>;
+  /** 更新 Volume {@link UpdateVolumeRequest} {@link UpdateVolumeResponse} */
+  UpdateVolume(data?: UpdateVolumeRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateVolumeResponse>;
+  /** 更新 VolumeTemplate {@link UpdateVolumeTemplateRequest} {@link UpdateVolumeTemplateResponse} */
+  UpdateVolumeTemplate(data?: UpdateVolumeTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateVolumeTemplateResponse>;
 }
 
 export declare type Versions = ["2025-09-20"];

@@ -1430,6 +1430,26 @@ declare interface CodeToolConfig {
   Outputs?: ResponseParam[];
 }
 
+/** 消息斜杠命令 */
+declare interface CommandExecutionInfo {
+  /** 命令参数；一期为空 */
+  Args?: string;
+  /** 命令名，一期仅支持 goal */
+  Name?: string;
+  /** 命令执行状态枚举值：0： 未指定1： 执行中：创建目标后进入执行状态2： 已暂停：用户停止生成3： 已完成：模型标记目标已达成4： 已阻塞：模型标记遇到阻塞或系统熔断5： 预算耗尽：执行步数预算耗尽6： 失败：Run 执行出错或被审核中断 */
+  Status?: number;
+  /** 命令结束原因 */
+  Reason?: string;
+  /** 命令运行步数 */
+  Round?: number;
+  /** 命令开始时间（毫秒级时间戳）参数格式：YYYY-MM-DD hh:mm:ss */
+  StartTime?: string;
+  /** 命令结束时间（毫秒级时间戳）参数格式：YYYY-MM-DD hh:mm:ss */
+  EndTime?: string;
+  /** 命令耗时（毫秒） */
+  ElapsedMs?: string;
+}
+
 /** ComplexBilling */
 declare interface ComplexBilling {
   /** 复合计费列表 */
@@ -1612,6 +1632,8 @@ declare interface ConversationContent {
   EnterpriseCharts?: string | null;
   /** 文件信息 */
   File?: ConversationFileInfo | null;
+  /** MCP-APP调用信息 */
+  McpApp?: ConversationMcpApp | null;
   /** 选项卡列表 */
   OptionCardList?: string[];
   /** 选项卡列表 */
@@ -1640,8 +1662,8 @@ declare interface ConversationContent {
   WidgetAction?: ConversationWidgetAction | null;
   /** 工作流输入参数 */
   WorkflowInput?: string | null;
-  /** MCP-APP调用信息 */
-  McpApp?: ConversationMcpApp | null;
+  /** 安全输入组件 */
+  SecureInput?: ConversationSecureInput | null;
 }
 
 /** 对话体验配置 */
@@ -1692,10 +1714,10 @@ declare interface ConversationFileInfo {
   FileType: string;
   /** 文件下载链接 */
   FileUrl: string;
-  /** 文件在沙箱中的原始路径 */
-  LocalPath?: string;
   /** 文件审核状态枚举值：1： 审核中2： 审核通过3： 审核不通过 */
   AuditStatus?: number;
+  /** 文件在沙箱中的原始路径 */
+  LocalPath?: string;
 }
 
 /** MCP App 内容，供历史会话重建可交互 App */
@@ -1764,12 +1786,18 @@ declare interface ConversationMessageExtraInfo {
   CanFeedback?: boolean;
   /** 是否可以点赞点踩 */
   CanRate?: boolean;
+  /** 命令执行信息 */
+  CommandExecutionInfo?: CommandExecutionInfo[];
   /** 消息处理开始时间戳（毫秒） */
   EndTime?: string;
   /** 是否已读 */
   HasRead?: boolean;
   /** 是否大模型生成 */
   IsModelGenerated?: boolean;
+  /** 是否是子 Agent 的消息 */
+  IsSubAgent?: boolean;
+  /** 是否是 Agent Team 模式下的 teammate 成员 */
+  IsTeammate?: boolean;
   /** 用户反馈标签列表 */
   ReasonList?: string[];
   /** 回复方式 */
@@ -1778,16 +1806,14 @@ declare interface ConversationMessageExtraInfo {
   Score?: number;
   /** 子 Agent 运行 Id */
   SubAgentRunId?: string;
-  /** 是否是子 Agent 的消息 */
-  IsSubAgent?: boolean;
   /** 子 Agent 线程 ID */
   SubAgentThreadId?: string;
-  /** 是否是 Agent Team 模式下的 teammate 成员 */
-  IsTeammate?: boolean;
   /** Agent Team 模式下的 teammate 名称 */
   TeammateName?: string;
   /** 工作流节点名称 */
   WorkflowNodeName?: string;
+  /** 工具描述 */
+  ToolDescription?: string;
 }
 
 /** Question 问卷问题信息 */
@@ -1910,6 +1936,28 @@ declare interface ConversationResetInfo {
   ResetTime?: string;
   /** 最近一次重置边界；该记录及更早的记录不再作为对话上下文 */
   ResetThroughRecordId?: string;
+}
+
+/** 安全输入组件 */
+declare interface ConversationSecureInput {
+  /** 安全输入组件标题 */
+  Title?: string;
+  /** 安全输入项 */
+  ItemList?: ConversationSecureInputItem[];
+}
+
+/** 安全输入项目 */
+declare interface ConversationSecureInputItem {
+  /** 安全输入项Key */
+  Key?: string;
+  /** 安全输入项显示名称 */
+  Label?: string;
+  /** 安全输入项描述 */
+  Description?: string;
+  /** 安全输入项值 */
+  Value?: string;
+  /** 是否必填 */
+  IsRequired?: boolean;
 }
 
 /** Widget 组件内容信息 */
@@ -2360,6 +2408,12 @@ declare interface Filter {
 declare interface FinalRerankConfig {
   /** 模型名称 */
   ModelName?: string;
+}
+
+/** 定义工具的默认值 */
+declare interface FixedValue {
+  /** 固定值 */
+  Value?: string;
 }
 
 /** 生成模型配置 */
@@ -3236,6 +3290,16 @@ declare interface Operator {
   UserName?: string;
 }
 
+/** 工具入参配置 */
+declare interface ParamValueConfig {
+  /** 参数配置来源取值范围：[0, 2]默认值：1用户指定数据来源 */
+  ParamValueSource?: number;
+  /** 用户指定数据 */
+  FixedValue?: FixedValue;
+  /** 系统参数来源 */
+  SystemVariable?: SystemVariable;
+}
+
 /** 平台资源用量聚合明细（PLATFORM 域专属） */
 declare interface PlatformUsageSummary {
   /** PLATFORM 域消耗计量列表（权威字段）：按单位+label 分项列出每类计量，label 取 PlatformBizType 枚举名称字符串；典型如 unit=TIMES + label=PLATFORM_BIZ_TYPE_SECURITY_AUDIT/WEB_SEARCH/OPEN_CLAW/APP_INVOKE，unit=ITEM + label=PLATFORM_BIZ_TYPE_LONG_TERM_MEMORY */
@@ -3302,6 +3366,8 @@ declare interface PluginParam {
   Name?: string;
   /** 参数值 */
   Value?: string;
+  /** 默认值配置 */
+  DefaultValueConfig?: ParamValueConfig | null;
 }
 
 /** PluginProfile */
@@ -3744,6 +3810,8 @@ declare interface RequestParam {
   SubParams?: RequestParam[];
   /** 枚举项枚举值描述PARAM_TYPE_STRING0字符串PARAM_TYPE_INT1整数PARAM_TYPE_FLOAT2浮点数PARAM_TYPE_BOOL3布尔值PARAM_TYPE_OBJECT4对象PARAM_TYPE_ARRAY_STRING5字符串数组PARAM_TYPE_ARRAY_INT6整数数组PARAM_TYPE_ARRAY_FLOAT7浮点数数组PARAM_TYPE_ARRAY_BOOL8布尔值数组PARAM_TYPE_ARRAY_OBJECT9对象数组PARAM_TYPE_ARRAY_ARRAY20数组嵌套PARAM_TYPE_NULL99空值PARAM_TYPE_UNSPECIFIED100未指定类型，用于OneOf和AnyOf场景 */
   Type?: number;
+  /** 默认值配置 */
+  DefaultValueConfig?: ParamValueConfig | null;
 }
 
 /** 重排配置 */
@@ -3782,6 +3850,24 @@ declare interface ResourcePackageInfo {
   CloudDiskCapacity?: number;
   /** 云盘用量单位：GB */
   CloudDiskUsage?: number;
+}
+
+/** 单项计费资源的配额与用量 */
+declare interface ResourceUsage {
+  /** 最近7天即将到期的额度单位：无默认值：0 */
+  ExpiringQuota?: number;
+  /** 配额上限；未购买时为 0；IsUnlimited 为 true 时该值无意义 */
+  Quota?: number;
+  /** 计量单位，同时决定 Quota/Used 的取值范围；枚举值：RESOURCE_UNIT_COUNT(1) 个、RESOURCE_UNIT_BYTE(2) 字节、RESOURCE_UNIT_PU(3) PU（仅此单位允许小数）、RESOURCE_UNIT_QPM(4) 次/分钟、RESOURCE_UNIT_TPM(5) token/分钟、RESOURCE_UNIT_CONCURRENCY(6) 并发路数、RESOURCE_UNIT_COMPUTE_UNIT(7) 计算单元枚举项枚举值描述RESOURCE_UNIT_UNSPECIFIED0未指定RESOURCE_UNIT_COUNT1个（成员、空间、应用、共享知识库数量等）RESOURCE_UNIT_BYTE2字节（知识库容量、云盘容量）RESOURCE_UNIT_PU3PURESOURCE_UNIT_QPM4次/分钟（应用接口 QPM）RESOURCE_UNIT_TPM5token/分钟（专属 TPM）RESOURCE_UNIT_CONCURRENCY6并发路数（专属并发）RESOURCE_UNIT_COMPUTE_UNIT7计算单元（专属算力） */
+  Unit?: number;
+  /** 已用量；规格型资源（专属并发/专属 TPM/专属算力/应用接口 QPM）无用量概念，恒为 -1 */
+  Used?: number;
+  /** 计费资源类型枚举值：1： 套餐包2： PU（资源包 PU / PU 扩容包）3： 空间数量（工作空间扩容包）4： 成员数量（坐席包，基础账号）5： 知识库存储容量（知识库扩容包）6： 共享知识库数量（知识库数量扩容包）7： 应用数量（应用数量扩容包）8： 云盘存储容量（云盘容量扩容包）9： 应用接口 QPM（应用接口 QPM 并发扩容包）10： 专属并发（规格型，无用量）11： 专属 TPM（规格型，无用量）12： 专属算力/计算单元（规格型，无用量） */
+  ResourceType?: number;
+  /** 赠送额度单位：无默认值：0单位：无 */
+  SendQuota?: number;
+  /** 套餐包额度单位：无默认值：0 */
+  PlanQuota?: number;
 }
 
 /** ResponseParam */
@@ -3824,6 +3910,8 @@ declare interface SearchAdvancedConfig {
   KnowledgeType?: number;
   /** 最终返回结果数 */
   RecallCount?: number;
+  /** 图谱问题分解模型 */
+  GraphDecomposeModel?: ModelDetailInfo | null;
 }
 
 /** 检索计费信息 */
@@ -3842,6 +3930,8 @@ declare interface SearchContext {
   Domain?: number;
   /** 访客 ID */
   VisitorId?: string;
+  /** 空间 ID */
+  SpaceId?: string;
 }
 
 /** 检索过滤 */
@@ -6418,6 +6508,20 @@ declare interface DescribeResourceSummaryResponse {
   RequestId?: string;
 }
 
+declare interface DescribeResourceUsageListRequest {
+  /** 空间 ID；当前版本忽略该参数，一律按企业维度聚合返回 */
+  SpaceId?: string;
+}
+
+declare interface DescribeResourceUsageListResponse {
+  /** 各项资源的配额与用量；每条记录均带资源类型（ResourceType）与计量单位（ResourceUnit），未购买的资源配额为 0 */
+  ResourceUsage?: ResourceUsage[];
+  /** 包数量 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeSkillCategoryListRequest {
 }
 
@@ -6500,7 +6604,7 @@ declare interface DescribeSpaceListResponse {
 
 declare interface DescribeSystemVariableListRequest {
   /** 应用ID */
-  AppId: string;
+  AppId?: string;
 }
 
 declare interface DescribeSystemVariableListResponse {
@@ -7545,6 +7649,8 @@ declare interface Adp {
   DescribeReleaseSummary(data: DescribeReleaseSummaryRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeReleaseSummaryResponse>;
   /** 获取资源套餐和增值包摘要信息 {@link DescribeResourceSummaryRequest} {@link DescribeResourceSummaryResponse} */
   DescribeResourceSummary(data?: DescribeResourceSummaryRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeResourceSummaryResponse>;
+  /** 查询账号资源详情 {@link DescribeResourceUsageListRequest} {@link DescribeResourceUsageListResponse} */
+  DescribeResourceUsageList(data?: DescribeResourceUsageListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeResourceUsageListResponse>;
   /** 查询skill分类key {@link DescribeSkillCategoryListRequest} {@link DescribeSkillCategoryListResponse} */
   DescribeSkillCategoryList(data?: DescribeSkillCategoryListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSkillCategoryListResponse>;
   /** 查询Skill详情 {@link DescribeSkillDetailRequest} {@link DescribeSkillDetailResponse} */
@@ -7556,7 +7662,7 @@ declare interface Adp {
   /** 获取空间列表 {@link DescribeSpaceListRequest} {@link DescribeSpaceListResponse} */
   DescribeSpaceList(data?: DescribeSpaceListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSpaceListResponse>;
   /** 获取系统变量 {@link DescribeSystemVariableListRequest} {@link DescribeSystemVariableListResponse} */
-  DescribeSystemVariableList(data: DescribeSystemVariableListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSystemVariableListResponse>;
+  DescribeSystemVariableList(data?: DescribeSystemVariableListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSystemVariableListResponse>;
   /** 查询资源调用明细 {@link DescribeUsageDetailListRequest} {@link DescribeUsageDetailListResponse} */
   DescribeUsageDetailList(data: DescribeUsageDetailListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUsageDetailListResponse>;
   /** 查询资源用量聚合明细 {@link DescribeUsageSummaryListRequest} {@link DescribeUsageSummaryListResponse} */

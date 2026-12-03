@@ -4551,7 +4551,7 @@ declare interface MultimodalDocParseRequest {
   FileType: number;
   /** 输出格式。1：json格式2：markdown格式3：xml格式9：json+markdown+xml格式默认值：9 */
   ResultType?: number;
-  /** 是否支持子图解析。默认值：false */
+  /** 是否支持子图解析。仅输入格式为 Markdown 时生效，且子图需使用 Markdown 图片语法传入。默认值：false */
   EnableSubImg?: boolean;
   /** 需要识别的页码范围，单次调用最多支持300页。参数格式：1-10 */
   PageRange?: string;
@@ -4564,6 +4564,12 @@ declare interface MultimodalDocParseRequest {
 declare interface MultimodalDocParseResponse {
   /** 结果的临时下载地址。文件类型为zip压缩包，下载链接有效期30分钟。压缩包内包含*.md、*.json以及images文件夹。 */
   ResultUrl?: string;
+  /** 解析失败的页码列表。 */
+  FailedPages?: ReconstructDocumentFailedPage[];
+  /** 解析成功页数。 */
+  SuccessPageNum?: number;
+  /** 解析失败页数。 */
+  FailPageNum?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5031,6 +5037,8 @@ declare interface RecognizeTableAccurateOCRRequest {
   PdfPageNumber?: number;
   /** 是否使用新模型枚举值：false： 使用当前默认模型，耗时短且支持坐标返回true： 使用新模型，复杂表格识别效果更好，耗时稍长默认值：false */
   UseNewModel?: boolean;
+  /** 是否输出单元格坐标。注：仅当UseNewModel=true时支持。默认值：false */
+  EnableTableCellCoord?: boolean;
 }
 
 declare interface RecognizeTableAccurateOCRResponse {
@@ -5417,7 +5425,7 @@ declare interface SubmitMultimodalDocParseJobRequest {
   FileBase64?: string;
   /** 输出格式。1：json格式2：markdown格式3：xml格式9：json+markdown+xml格式 */
   ResultType?: number;
-  /** 是否开启子图提取，默认为 false。 */
+  /** 是否支持子图解析。仅输入格式为 Markdown 时生效，且子图需使用 Markdown 图片语法传入。默认值：false */
   EnableSubImg?: boolean;
   /** 文档的起始页码。用来指定识别的起始页码，识别的页码包含当前值，不填时默认从文档第一页开始解析。本参数与 FileEndPageNumber 可分开填写，也可只填其中一个。 */
   FileStartPageNumber?: number;

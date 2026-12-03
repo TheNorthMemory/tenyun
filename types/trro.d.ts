@@ -1049,9 +1049,9 @@ declare interface GetLicensesRequest {
   PageNum: number;
   /** 页面数量 */
   PageSize: number;
-  /** projectId */
+  /** 项目id */
   ProjectId?: string;
-  /** DeviceId */
+  /** 设备id */
   DeviceId?: string;
   /** license状态：0:未绑定；1:已绑定；2:已停服；3:已退费 */
   Status?: number;
@@ -1153,7 +1153,7 @@ declare interface ModifyPolicyRequest {
   FieldDeviceIds: string[];
   /** 修改的目标权限模式，black为黑名单，white为白名单 */
   PolicyMode: string;
-  /** 修改模式，add为新增（添加现场设备I关联），remove为删除（解除现场设备关联），set为设置（更新现场设备关联） */
+  /** 修改模式枚举值：add： 新增（添加现场设备关联）remove： 删除（解除现场设备关联）set： 更新（更新现场设备关联） */
   ModifyMode: string;
 }
 
@@ -1167,7 +1167,7 @@ declare interface ModifyPolicyResponse {
 }
 
 declare interface ModifyProjectRequest {
-  /** 目标修改项目的项目ID */
+  /** 项目ID */
   ProjectId: string;
   /** 修改后的项目名称，不填则不修改 */
   ProjectName?: string;

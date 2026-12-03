@@ -1908,6 +1908,28 @@ declare interface TableSpaceData {
   PhysicalFileSize?: number;
 }
 
+/** TaskInfo */
+declare interface TableSpaceDataRefreshTasksTaskInfo {
+  /** AsyncRequestId（字段详细说明待补充） */
+  AsyncRequestId?: number | null;
+  /** InstanceId（字段详细说明待补充） */
+  InstanceId?: string | null;
+  /** TaskStatus（字段详细说明待补充） */
+  TaskStatus?: string | null;
+  /** 底层 task_item 状态，仅 mysql TableSpace 会基于该字段做 TaskStatus 兜底。 */
+  InternalTaskStatus?: string | null;
+  /** Progress（字段详细说明待补充） */
+  Progress?: number | null;
+  /** 格式：yyyy-MM-dd HH:mm:ss。 */
+  CreateTime?: string | null;
+  /** 格式：yyyy-MM-dd HH:mm:ss。 */
+  StartTime?: string | null;
+  /** 格式：yyyy-MM-dd HH:mm:ss。 */
+  EndTime?: string | null;
+  /** Item（字段详细说明待补充） */
+  Item?: string | null;
+}
+
 /** 库表空间时序数据 */
 declare interface TableSpaceTimeSeries {
   /** 表名。 */
@@ -2482,6 +2504,26 @@ declare interface CreateSqlFilterRequest {
 declare interface CreateSqlFilterResponse {
   /** 限流任务ID。 */
   FilterId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateTableSpaceDataRefreshTaskV2Request {
+  /** 服务产品类型，mysql, cynosdb, dcdb, mariadb, postgres, mongodb, tdstore, sqlserver */
+  Product: string;
+  /** 数据库名（SchemaName）。与 TableName 同时传入时执行单库刷新（仅刷新指定表）。 */
+  TableSchema?: string;
+  /** 表名（TableName）。与 TableSchema 同时传入时执行单库刷新；支持逗号分隔多个表名， */
+  TableName?: string;
+  /** 集群 ID（dcdb 产品场景使用，与 InstanceId 二选一）。 */
+  ClusterId?: string;
+  /** InstanceId（字段详细说明待补充） */
+  InstanceId?: string;
+}
+
+declare interface CreateTableSpaceDataRefreshTaskV2Response {
+  /** AsyncRequestId（字段详细说明待补充） */
+  AsyncRequestId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4010,6 +4052,40 @@ declare interface DescribeSqlTemplateResponse {
   SqlTemplate?: string;
   /** SQL模板ID。 */
   SqlId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeTableSpaceDataRefreshTasksV2Request {
+  /** 服务产品类型，mysql, cynosdb, dcdb, mariadb, postgres, mongodb, tdstore, sqlserver */
+  Product: string;
+  /** 集群 ID（dcdb 产品场景使用，与 InstanceId 二选一）。 */
+  ClusterId?: string;
+  /** 实例 ID，可选；为空时按用户维度查询。 */
+  InstanceId?: string;
+  /** AsyncRequestIds（字段详细说明待补充） */
+  AsyncRequestIds?: number[];
+  /** TaskStatuses（字段详细说明待补充） */
+  TaskStatuses?: string[];
+  /** 任务创建时间起始（含），格式 yyyy-MM-dd HH:mm:ss。 */
+  StartTime?: string;
+  /** 任务创建时间结束（含），格式 yyyy-MM-dd HH:mm:ss。 */
+  EndTime?: string;
+  /** 默认 CreateTime。 */
+  OrderBy?: string;
+  /** 默认 DESC。 */
+  OrderDirection?: string;
+  /** 查询开始位置（偏移量），默认 0。 */
+  Offset?: number;
+  /** 列表查询数量，默认 10。 */
+  Limit?: number;
+}
+
+declare interface DescribeTableSpaceDataRefreshTasksV2Response {
+  /** 任务列表。 */
+  Tasks?: TableSpaceDataRefreshTasksTaskInfo[];
+  /** 查询结果总数量。 */
+  TotalCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5641,6 +5717,8 @@ declare interface Dbbrain {
   CreateSecurityAuditLogExportTask(data: CreateSecurityAuditLogExportTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateSecurityAuditLogExportTaskResponse>;
   /** 创建实例SQL限流任务 {@link CreateSqlFilterRequest} {@link CreateSqlFilterResponse} */
   CreateSqlFilter(data: CreateSqlFilterRequest, config?: AxiosRequestConfig): AxiosPromise<CreateSqlFilterResponse>;
+  /** 创建表空间数据刷新任务V2 {@link CreateTableSpaceDataRefreshTaskV2Request} {@link CreateTableSpaceDataRefreshTaskV2Response} */
+  CreateTableSpaceDataRefreshTaskV2(data: CreateTableSpaceDataRefreshTaskV2Request, config?: AxiosRequestConfig): AxiosPromise<CreateTableSpaceDataRefreshTaskV2Response>;
   /** 开启自治功能 {@link CreateUserAutonomyProfileRequest} {@link CreateUserAutonomyProfileResponse} */
   CreateUserAutonomyProfile(data: CreateUserAutonomyProfileRequest, config?: AxiosRequestConfig): AxiosPromise<CreateUserAutonomyProfileResponse>;
   /** 删除审计日志文件 {@link DeleteAuditLogFileRequest} {@link DeleteAuditLogFileResponse} */
@@ -5769,6 +5847,8 @@ declare interface Dbbrain {
   DescribeSqlFilters(data: DescribeSqlFiltersRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSqlFiltersResponse>;
   /** 查询SQL模板 {@link DescribeSqlTemplateRequest} {@link DescribeSqlTemplateResponse} */
   DescribeSqlTemplate(data: DescribeSqlTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSqlTemplateResponse>;
+  /** 查询表空间数据刷新任务V2 {@link DescribeTableSpaceDataRefreshTasksV2Request} {@link DescribeTableSpaceDataRefreshTasksV2Response} */
+  DescribeTableSpaceDataRefreshTasksV2(data: DescribeTableSpaceDataRefreshTasksV2Request, config?: AxiosRequestConfig): AxiosPromise<DescribeTableSpaceDataRefreshTasksV2Response>;
   /** 查询单表（单集合）空间明细（融合接口） {@link DescribeTableSpaceDataV2Request} {@link DescribeTableSpaceDataV2Response} */
   DescribeTableSpaceDataV2(data: DescribeTableSpaceDataV2Request, config?: AxiosRequestConfig): AxiosPromise<DescribeTableSpaceDataV2Response>;
   /** 获取Top库在指定时间段内的每日空间统计信息 {@link DescribeTopSpaceSchemaTimeSeriesRequest} {@link DescribeTopSpaceSchemaTimeSeriesResponse} */

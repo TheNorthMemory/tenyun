@@ -856,6 +856,8 @@ declare interface RecordPlanOptData {
 declare interface RecordPlaybackUrl {
   /** hls回放url */
   Hls?: string;
+  /** flv播放地址 */
+  Flv?: string;
 }
 
 /** 取回任务通道信息 */
@@ -930,8 +932,10 @@ declare interface RecordTimeLine {
   Begin?: number;
   /** 时间片段结束时间，UTC秒数，例如：1662114146 */
   End?: number;
-  /** 对应时间片段的播放url */
+  /** 对应时间片段的hls播放url */
   HlsUrl?: string;
+  /** 对应时间片段的flv播放url */
+  FlvUrl?: string;
 }
 
 /** 设备地址返回结果 */
@@ -1756,6 +1760,24 @@ declare interface CallISAPIRequest {
 declare interface CallISAPIResponse {
   /** 返回数据 */
   Data?: ISAPIOutputData;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ControlCloudRecordRequest {
+  /** 通道 ID。 */
+  ChannelId: string;
+  /** 录像会话 ID，取自 Flv 回放地址中的 session 查询参数。参数格式：https://domain/playback/{ChannelId}/record.flv?starttime=1727164597&amp;endtime=1727164770&amp;session={SessionId}&amp;token=**** */
+  Session: string;
+  /** 录像控制操作。取值：play（播放）、pause（暂停）、stop（关闭）。 */
+  ControlAction: string;
+  /** 跳转位置，单位为秒，表示相对录像开始时间的偏移量。取值范围：≥ 0；0 表示从录像开始时间播放。仅当 ControlAction 为 play 时生效，且不可与 Scale 同时传入。 */
+  Position?: number;
+  /** 播放倍速。可选值：0.25、0.5、1、2、4、8。仅当 ControlAction 为 play 时生效，且不可与 Position 同时传入。 */
+  Scale?: number;
+}
+
+declare interface ControlCloudRecordResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3085,6 +3107,8 @@ declare interface Iss {
   BatchOperateDevice(data: BatchOperateDeviceRequest, config?: AxiosRequestConfig): AxiosPromise<BatchOperateDeviceResponse>;
   /** ISAPI 透传异步回调 {@link CallISAPIRequest} {@link CallISAPIResponse} */
   CallISAPI(data: CallISAPIRequest, config?: AxiosRequestConfig): AxiosPromise<CallISAPIResponse>;
+  /** 云端录像回放控制 {@link ControlCloudRecordRequest} {@link ControlCloudRecordResponse} */
+  ControlCloudRecord(data: ControlCloudRecordRequest, config?: AxiosRequestConfig): AxiosPromise<ControlCloudRecordResponse>;
   /** ptz 控制 {@link ControlDevicePTZRequest} {@link ControlDevicePTZResponse} */
   ControlDevicePTZ(data: ControlDevicePTZRequest, config?: AxiosRequestConfig): AxiosPromise<ControlDevicePTZResponse>;
   /** 预置位操作 {@link ControlDevicePresetRequest} {@link ControlDevicePresetResponse} */

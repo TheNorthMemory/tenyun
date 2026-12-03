@@ -3501,10 +3501,30 @@ declare interface CreateLiveTranscodeTemplateRequest {
   IsAdaptiveBitRate?: number;
   /** 自适应码率，子转码模板信息，当 IsAdaptiveBitRate 为 1 时有效。 */
   AdaptiveChildren?: ChildTemplateInfo[];
+  /** HLS 分片类型。可选值：ts、fmp4、空字符串。注：编码方式为 H.265 时生效；非 H.265 时可将该字段设置为空字符串。 */
+  HlsContainerFormat?: string;
+  /** 编码标签。可选值：hvc1、hev1、空字符串。注：HLS 分片类型选择 fmp4 时生效；非 fmp4 时可将该字段设置为空字符串。 */
+  HlsMp4VideoCodecTag?: string;
+  /** 人脸模糊功能。0 或不传：关闭。1：开启。 */
+  OpenFaceBlur?: number;
+  /** 响度。 */
+  Loudness?: number;
+  /** 直播字幕模板 Id 。 */
+  SubtitleTemplateId?: number;
   /** 是否智能降码，1 表示智能降码。如果设置了智能降码，AiTransCode = 1、Height = 0、VideoBitrate = 0、AdaptBitratePercent、AudienceThreshold 必须传递。 */
   AudienceDrivenTranscode?: number;
   /** 智能降码人数阈值，当 AudienceDrivenTranscode = 1 时需要传递。取值范围：[100, 1000000] */
   AudienceThreshold?: number;
+  /** 音频采样率，控制音频采样频率单位：Hz仅支持枚举值 44100、48000，0表示不配置该项 */
+  AudioSampleRate?: number;
+  /** 音频声道数单位：路1=单声道，2=双声道 */
+  AudioChannels?: number;
+  /** 是否透传 SEI 信息 0=否，1=是 */
+  PassthroughSEI?: number;
+  /** 无人观看时停止时长阈值单位：秒取之范围为15 ~ 86400，0表示不配置该项；只支持普通转码跟极速高清模版 自适应码率模版不支持转码停止时长。 */
+  IdleStopTime?: number;
+  /** 视频码率上限取值范围：[101, 2000]单位：kbps */
+  MaxVideoBitrate?: number;
 }
 
 declare interface CreateLiveTranscodeTemplateResponse {
@@ -3796,6 +3816,16 @@ declare interface DeleteCasterRequest {
 }
 
 declare interface DeleteCasterResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteCustomDictTemplateRequest {
+  /** 字幕模板 ID 。 */
+  TemplateId: number;
+}
+
+declare interface DeleteCustomDictTemplateResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4100,6 +4130,16 @@ declare interface DeleteScreenshotTaskRequest {
 }
 
 declare interface DeleteScreenshotTaskResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteSubtitleTemplateRequest {
+  /** 字幕模板 ID 。 */
+  TemplateId: number;
+}
+
+declare interface DeleteSubtitleTemplateResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -7119,10 +7159,30 @@ declare interface ModifyLiveTranscodeTemplateRequest {
   IsAdaptiveBitRate?: number;
   /** 自适应码率，子转码模板信息，当 IsAdaptiveBitRate 为 1 时有效。 */
   AdaptiveChildren?: ChildTemplateInfo[];
+  /** HLS 分片类型。可选值：ts、fmp4。注：编码方式为 H.265 时生效。 */
+  HlsContainerFormat?: string;
+  /** 编码标签。可选值：hvc1、hev1。注：HLS 分片类型选择 fmp4 时生效。 */
+  HlsMp4VideoCodecTag?: string;
+  /** 人脸模糊功能。0 或不传：关闭。1：开启。 */
+  OpenFaceBlur?: number;
+  /** 响度。 */
+  Loudness?: number;
+  /** 直播字幕模板 Id 。 */
+  SubtitleTemplateId?: number;
   /** 是否智能降码，1 表示智能降码。 */
   AudienceDrivenTranscode?: number;
   /** 智能降码人数阈值，当 AudienceDrivenTranscode = 1 时生效。 取值范围：[100, 1000000]。 */
   AudienceThreshold?: number;
+  /** 音频采样率单位：Hz仅支持枚举值 44100、48000，0表示不配置该项 */
+  AudioSampleRate?: number;
+  /** 音频声道：1/2单位：路 */
+  AudioChannels?: number;
+  /** 是否透传 SEI 信息0=否，1=是 */
+  PassthroughSEI?: number;
+  /** 无人观看时停止时长阈值单位：秒范围为15 ~ 86400，0表示不配置该项；只支持普通转码跟极速高清模版 自适应码率模版不支持转码停止时长。 */
+  IdleStopTime?: number;
+  /** 视频码率上限：101 ~ 2000kbps，0表示不配置该项单位：kbps */
+  MaxVideoBitrate?: number;
 }
 
 declare interface ModifyLiveTranscodeTemplateResponse {
@@ -7819,6 +7879,8 @@ declare interface Live {
   DeleteCasterMarkWordInfo(data: DeleteCasterMarkWordInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCasterMarkWordInfoResponse>;
   /** 删除导播台推流信息 {@link DeleteCasterOutputInfoRequest} {@link DeleteCasterOutputInfoResponse} */
   DeleteCasterOutputInfo(data: DeleteCasterOutputInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCasterOutputInfoResponse>;
+  /** 删除自定义词库模板 {@link DeleteCustomDictTemplateRequest} {@link DeleteCustomDictTemplateResponse} */
+  DeleteCustomDictTemplate(data: DeleteCustomDictTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCustomDictTemplateResponse>;
   /** 删除数字人直播间克隆形象 {@link DeleteLiveAvatarCloneFigureRequest} {@link DeleteLiveAvatarCloneFigureResponse} */
   DeleteLiveAvatarCloneFigure(data: DeleteLiveAvatarCloneFigureRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteLiveAvatarCloneFigureResponse>;
   /** 删除数字人直播间 {@link DeleteLiveAvatarRoomRequest} {@link DeleteLiveAvatarRoomResponse} */
@@ -7871,6 +7933,8 @@ declare interface Live {
   DeleteRecordTask(data: DeleteRecordTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteRecordTaskResponse>;
   /** 删除截图任务 {@link DeleteScreenshotTaskRequest} {@link DeleteScreenshotTaskResponse} */
   DeleteScreenshotTask(data: DeleteScreenshotTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteScreenshotTaskResponse>;
+  /** 删除字幕模板 {@link DeleteSubtitleTemplateRequest} {@link DeleteSubtitleTemplateResponse} */
+  DeleteSubtitleTemplate(data: DeleteSubtitleTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteSubtitleTemplateResponse>;
   /** 查询AIGC任务详情 {@link DescribeAIGCTaskStatusRequest} {@link DescribeAIGCTaskStatusResponse} */
   DescribeAIGCTaskStatus(data: DescribeAIGCTaskStatusRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGCTaskStatusResponse>;
   /** 查询某个时间点所有流的下行播放数据 {@link DescribeAllStreamPlayInfoListRequest} {@link DescribeAllStreamPlayInfoListResponse} */

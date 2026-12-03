@@ -24,6 +24,22 @@ declare interface CertificateInfo {
   Status?: string;
 }
 
+/** 转发规则CORS跨域配置 */
+declare interface CorsConfig {
+  /** 允许的访问来源列表，支持*或单个或多个值，单个值需以http://或https://开头 */
+  AllowOrigin?: string[];
+  /** 允许的 HTTP 方法，取值：GET，POST，PUT，DELETE，HEAD，OPTIONS，PATCH。 */
+  AllowMethods?: string[];
+  /** 允许跨域的Header列表，支持*或单个、多个值，单个值允许大小写字母、数字，不在首尾的下划线（_）和短划线（-），最大长度 32 个字符 */
+  AllowHeaders?: string[];
+  /** 允许暴露的 Header，支持*或单个或多个值，单个值允许大小写字母、数字，不在首尾的下划线（_）和短划线（-），最大长度32 个字符 */
+  ExposeHeaders?: string[];
+  /** 否允许携带凭证信息。枚举值：on： 是off： 否 */
+  AllowCredentials?: string;
+  /** 预检请求最大缓存时间取值范围：[0, 2592000]单位：秒 */
+  MaxAge?: number;
+}
+
 /** 监听器默认规则动作 */
 declare interface DefaultAction {
   /** 转发目标组配置。创建监听器时转发动作中的目标组配置仅支持单个目标组。 */
@@ -392,7 +408,7 @@ declare interface RemoveHTTPHeaderInfo {
 declare interface RuleAction {
   /** 转发动作执行顺序，不能重复，按从小到大顺序执行。取值范围：1 ~ 50000。 */
   Order: number;
-  /** 转发动作类型。取值：TargetGroup：转发至目标组。Redirect：重定向。FixedResponse：返回固定内容。Rewrite：重写。InsertHeader：写入HTTP Header。RemoveHeader：删除HTTP Header。转发动作必选包含TargetGroup,Redirect,FixedResponse其中一个，并且执行顺序放在最后。 */
+  /** 转发动作类型。转发动作必选包含TargetGroup,Redirect,FixedResponse其中一个，并且执行顺序放在最后。枚举值：TargetGroup： 转发至目标组Redirect： 重定向FixedResponse： 返回固定内容Rewrite： 重写InsertHeader： 写入HTTP HeaderRemoveHeader： 删除HTTP HeaderCors： 跨域 */
   Type: string;
   /** 固定响应内容配置。 */
   FixedResponseConfig?: FixedResponseInfo;
@@ -406,6 +422,8 @@ declare interface RuleAction {
   RewriteConfig?: HTTPRewriteInfo;
   /** 转发目标组配置。 */
   TargetGroupConfig?: TargetGroupConfig;
+  /** CORS跨域配置 */
+  CorsConfig?: CorsConfig;
 }
 
 /** 转发规则条件 */

@@ -14,12 +14,52 @@ declare interface AccessRule {
   ActionTypeName?: string[];
 }
 
+/** 调试推理结果 */
+declare interface AdjustmentInferenceResult {
+  /** 推理状态 */
+  Status?: string;
+  /** 推理错误信息 */
+  Error?: string;
+  /** 待评测模型的回答，JSON字符串列表 */
+  Responses?: string[];
+}
+
+/** 调试打分结果 */
+declare interface AdjustmentJudgeResult {
+  /** 当前数据集某一条数据打分状态 */
+  Status?: string;
+  /** 打分各节点详情 */
+  PipelineDetailedResults?: PipelineDetailedResults;
+  /** 打分失败的具体原因 */
+  Error?: string;
+}
+
 /** 聚合后的公共算法版本 */
 declare interface AggregatePublicAlgoVersion {
   /** 用于聚合的系列名字 */
   GroupName?: string | null;
   /** 算法公共版本列表 */
   PublicAlgoVersions?: PublicAlgoVersion[] | null;
+}
+
+/** 聚合指标内容 */
+declare interface AggregatedMetric {
+  /** 聚合指标名称 */
+  Name?: string;
+  /** 聚合方式 */
+  Method?: string;
+  /** 聚合指标所包含的评测指标 */
+  DetailedMetrics?: DetailedMetric[];
+}
+
+/** 聚合指标配置 */
+declare interface AggregatedMetricConfig {
+  /** 聚合指标配置Id */
+  AggregatedMetricConfigId?: string;
+  /** 聚合指标配置名称 */
+  Name?: string;
+  /** 聚合指标 */
+  AggregatedMetrics?: AggregatedMetric[];
 }
 
 /** 描述标注任务详细信息 */
@@ -122,6 +162,128 @@ declare interface AuthTokenLimit {
   Max?: number;
 }
 
+/** 评测第三方服务鉴权HTTP Header信息 */
+declare interface AuthorizationHTTPHeader {
+  /** 鉴权HTTP Header名称 */
+  Key?: string;
+  /** 鉴权HTTP Header值 */
+  Value?: string;
+}
+
+/** 评测基线标准 */
+declare interface Baseline {
+  /** 基线标准ID，编辑时需要填写 */
+  BaselineId?: string;
+  /** 类别/来源：SUPPLIER(供应商)、OTHERS(其他) */
+  Source?: string;
+  /** 基线标准名称，不超过60个字符，仅支持中英文、数字、下划线、短横、英文句号和空格，只能以中英文、数字开头 */
+  Name?: string;
+  /** 类型：CAPABILITY(功能)、EFFICIENCY(性能)、QUALITY(效果) */
+  Category?: string;
+  /** 创建者信息 */
+  Creator?: UserBriefInfo;
+  /** 负责人列表 */
+  AdministratorList?: UserBriefInfo[];
+  /** 备注，最大长度512 */
+  Description?: string;
+  /** 更新时间 */
+  UpdateTime?: string;
+  /** 模型名称，不超过60个字符，仅支持中英文、数字、下划线、短横、英文句号和空格，只能以中英文、数字开头 */
+  ModelName?: string;
+  /** 供应商名称，当Source为SUPPLIER时不为空，不超过60个字符，仅支持中英文、数字、下划线、短横、英文句号和空格，只能以中英文、数字开头 */
+  SupplierName?: string;
+  /** 评测任务ID */
+  TaskId?: string;
+  /** 评测集基线指标的列表 */
+  EvaluationSetBaselineList?: EvaluationSetBaseline[];
+  /** 创建时间 */
+  CreateTime?: string;
+  /** 模型版本；历史数据允许为空 */
+  Version?: string;
+  /** 模型卡型；历史数据允许为空 */
+  GPUType?: string;
+  /** 配置管理中的模型 ID；与 SupplierId 同时非空表示 MANAGED，手工录入或历史数据允许为空 */
+  EvaluationModelInfoId?: string;
+  /** 配置管理中的供应商 ID；与 EvaluationModelInfoId 同时非空表示 MANAGED MANAGED 时后端使用配置覆盖 SupplierName、ModelName、Version 和 GPUType */
+  SupplierId?: string;
+}
+
+/** 基线对比概览中的基线摘要 */
+declare interface BaselineComparisonBrief {
+  /** 基线ID */
+  BaselineId?: string;
+  /** 基线名称 */
+  Name?: string;
+  /** 基线类别，只会是 QUALITY 或 EFFICIENCY；CAPABILITY 基线不参与对比 */
+  Category?: string;
+  /** 基线更新时间 */
+  UpdateTime?: string;
+}
+
+/** 基线对比中的评测项选项，含是否为已选基线的共同评测项及其指标选项 */
+declare interface BaselineComparisonEvaluationSetOption {
+  /** 效果基线的键为 Category + EvaluationSetId，性能基线额外包含 ConfigName */
+  Key?: ComparisonEvaluationSetKey;
+  /** 是否为共同评测集；交集按评测类型分别计算 QUALITY 评测集在全部已选 QUALITY 基线中都存在即为共同，EFFICIENCY 同理 不做跨类型交集：已选基线可以同时含效果和性能基线，跨类型求交必然为空 */
+  IsCommon?: boolean;
+  /** 每个评测类型默认选中该类型下第一个共同评测集 该类型没有共同评测集时不设默认项，由前端手工选择非共同项查看已有数据 */
+  DefaultSelected?: boolean;
+  /** 该评测项下的可选指标，按指标名升序 */
+  MetricOptions?: BaselineComparisonMetricOption[] | null;
+}
+
+/** 基线对比中某个评测项下的可选指标 */
+declare interface BaselineComparisonMetricOption {
+  /** 指标名称 */
+  Name?: string;
+  /** 指标单位，基线对比中恒为空：基线只保存指标名、值和上下偏差 性能指标的单位按既有约定包含在指标名中，例如 "TTFT(s)"，前端从指标名读取 */
+  Unit?: string;
+  /** 恒为 true：可用指标即默认选中的指标，与所在评测集是否被默认选中无关 这样用户手工切到非共同评测集时前端仍有默认指标可用 */
+  DefaultSelected?: boolean;
+}
+
+/** 基线对比概览中按模型身份聚合的基线列表 */
+declare interface BaselineComparisonModelSummary {
+  /** 模型身份 */
+  Model?: ComparisonModelIdentity;
+  /** 该模型身份下的可对比基线，按更新时间降序、基线ID升序 */
+  Baselines?: BaselineComparisonBrief[] | null;
+}
+
+/** 基线指标 */
+declare interface BaselineMetric {
+  /** 基线指标名，仅支持中英文、数字、下划线、短横，只能以中英文、数字开头，最大长度256 */
+  Name?: string;
+  /** 指标值 */
+  Value?: number;
+  /** 上偏差 */
+  UpperDeviation?: number;
+  /** 下偏差 */
+  LowerDeviation?: number;
+}
+
+/** 内置的评测数据集 */
+declare interface BuiltInEvaluationDataset {
+  /** 内置评测集 ID */
+  Id?: string;
+  /** 内置评测集名称 */
+  Name?: string;
+  /** 内置评测集简介 */
+  Description?: string;
+  /** 内置评测集样例 */
+  Samples?: BuiltInEvaluationDatasetItem[];
+  /** 评测指标简介 */
+  MetricIntros?: MetricIntro[];
+}
+
+/** 内置评测集数据 */
+declare interface BuiltInEvaluationDatasetItem {
+  /** 内置数据集原始题目文本 */
+  Content?: string;
+  /** 标准答案 */
+  GT?: string;
+}
+
 /** CBS存储配置 */
 declare interface CBSConfig {
   /** 存储大小 */
@@ -158,6 +320,34 @@ declare interface CamTag {
   Value: string;
 }
 
+/** 模型性能评测容量探测模式配置 */
+declare interface CapacityProbingConfig {
+  /** 测试方式，取值为 `BY_DURATION`（按时间）或 `BY_REQUEST_COUNT`（按请求数量） */
+  TestMethod?: string;
+  /** 起始并发数 */
+  StartConcurrency?: number;
+  /** 递增步长 */
+  ConcurrencyIncrement?: number;
+  /** 梯度时长（秒），每个梯度持续的时间 */
+  StepDurationInSeconds?: number;
+  /** 输入长度（Token 数） */
+  InputTokenNumber?: number;
+  /** 输出长度（Token 数） */
+  OutputTokenNumber?: number;
+  /** 预热配置 */
+  WarmupConfig?: WarmupConfig;
+  /** 终止条件 */
+  StoppingCondition?: EvaluationStoppingCondition;
+  /** 发送策略，`WAITING` 表示等待 worker 收到响应，`CONTINUOUS` 表示不等待持续发送 */
+  SendingStrategy?: string;
+  /** 目标 TPM，单位为万 TPM，例如 20 表示 200000 TPM */
+  TargetTPM?: number;
+  /** TPM 探测比例，例如 [0.5, 0.75, 1, 1.2] 表示探测达到 50%、75%、100%、120% 目标 TPM 时的性能表现 */
+  TPMProbeRatios?: number[];
+  /** 达到目标 TPM 后的持续压测时长（秒） */
+  TargetTPMInSeconds?: number;
+}
+
 /** 对话结果 */
 declare interface Choice {
   /** 对话结果 */
@@ -168,12 +358,452 @@ declare interface Choice {
   Index?: number;
 }
 
+/** 镜像 CLS AnonymousInfo（日志主题免鉴权配置） */
+declare interface ClsAnonymousInfo {
+  /** 操作列表，支持 trackLog 和 realtimeProducer */
+  Operations?: string[] | null;
+  /** 条件列表 */
+  Conditions?: ClsConditionInfo[] | null;
+}
+
+/** 镜像 CLS Column（统计分析结果列属性） */
+declare interface ClsColumn {
+  /** 列的名字 */
+  Name?: string;
+  /** 列的属性 */
+  Type?: string;
+}
+
+/** 镜像 CLS ConditionInfo（免鉴权条件） */
+declare interface ClsConditionInfo {
+  /** 条件属性，目前只支持 VpcID */
+  Attributes?: string;
+  /** 条件规则，1:等于，2:不等于 */
+  Rule?: number;
+  /** 对应条件属性的值 */
+  ConditionValue?: string;
+}
+
+/** 镜像 CLS Filter */
+declare interface ClsFilter {
+  /** 需要过滤的字段 */
+  Key?: string;
+  /** 需要过滤的值 */
+  Values?: string[] | null;
+}
+
+/** 镜像 CLS HighLightItem（高亮） */
+declare interface ClsHighLightItem {
+  /** 高亮的日志字段名称 */
+  Key?: string;
+  /** 高亮的关键词 */
+  Values?: string[] | null;
+}
+
+/** 镜像 CLS HistogramInfo */
+declare interface ClsHistogramInfo {
+  /** 统计周期内的日志条数 */
+  Count?: number;
+  /** 按 period 取整后的 unix timestamp，单位毫秒 */
+  BTime?: number;
+}
+
+/** 镜像 CLS LogInfo（一条原始日志） */
+declare interface ClsLogInfo {
+  /** 日志时间，单位 ms */
+  Time?: number;
+  /** 日志主题 ID */
+  TopicId?: string;
+  /** 日志主题名称 */
+  TopicName?: string;
+  /** 日志来源 IP */
+  Source?: string;
+  /** 日志文件名称 */
+  FileName?: string;
+  /** 日志上报请求包的 ID */
+  PkgId?: string;
+  /** 请求包内日志的 ID */
+  PkgLogId?: string;
+  /** 符合检索条件的关键词，用于高亮 */
+  HighLights?: ClsHighLightItem[] | null;
+  /** 日志内容的 Json 序列化字符串 */
+  LogJson?: string;
+  /** 日志来源主机名称 */
+  HostName?: string;
+  /** 原始日志（仅在日志创建索引异常时有值） */
+  RawLog?: string;
+  /** 日志创建索引异常原因（仅在日志创建索引异常时有值） */
+  IndexStatus?: string;
+}
+
+/** 镜像 CLS LogItem（分析结果 KV） */
+declare interface ClsLogItem {
+  /** 日志 Key */
+  Key?: string;
+  /** 日志 Value */
+  Value?: string;
+}
+
+/** 镜像 CLS LogItems */
+declare interface ClsLogItems {
+  /** 分析结果返回的 KV 数据对 */
+  Data?: ClsLogItem[] | null;
+}
+
+/** 镜像 CLS LogsetInfo（日志集） */
+declare interface ClsLogsetInfo {
+  /** 日志集 ID */
+  LogsetId?: string;
+  /** 日志集名称 */
+  LogsetName?: string;
+  /** 创建时间，格式 YYYY-MM-DD HH:MM:SS */
+  CreateTime?: string;
+  /** 非空则表示创建该日志集的服务方 Uin */
+  AssumerUin?: number;
+  /** 云产品标识 */
+  AssumerName?: string;
+  /** 日志集绑定的标签 */
+  Tags?: ClsTag[] | null;
+  /** 日志集下日志主题的数目 */
+  TopicCount?: number;
+  /** 非空则表示创建该日志集的服务方角色 */
+  RoleName?: string;
+  /** 日志集下指标主题的数目 */
+  MetricTopicCount?: number;
+}
+
+/** 镜像 CLS MultiTopicSearchInformation */
+declare interface ClsMultiTopicSearchInformation {
+  /** 要检索分析的日志主题 ID */
+  TopicId?: string;
+  /** 透传上次接口返回的 Context 值 */
+  Context?: string;
+}
+
+/** 镜像 CLS SearchLogErrors */
+declare interface ClsSearchLogErrors {
+  /** 日志主题 ID */
+  TopicId?: string;
+  /** 错误信息 */
+  ErrorMsg?: string;
+  /** 错误码 */
+  ErrorCodeStr?: string;
+}
+
+/** 镜像 CLS SearchLogInfos */
+declare interface ClsSearchLogInfos {
+  /** 日志主题 ID */
+  TopicId?: string;
+  /** 日志存储生命周期 */
+  Period?: number;
+  /** 透传本次接口返回的 Context 值 */
+  Context?: string;
+}
+
+/** 镜像 CLS SearchLogTopics（多日志主题检索信息） */
+declare interface ClsSearchLogTopics {
+  /** 多日志主题检索对应的错误信息 */
+  Errors?: ClsSearchLogErrors[] | null;
+  /** 多日志主题检索各日志主题信息 */
+  Infos?: ClsSearchLogInfos[] | null;
+}
+
+/** 镜像 CLS Tag */
+declare interface ClsTag {
+  /** 标签键 */
+  Key?: string;
+  /** 标签值 */
+  Value?: string;
+}
+
+/** 镜像 CLS TopicExtendInfo（日志主题扩展信息） */
+declare interface ClsTopicExtendInfo {
+  /** 日志主题免鉴权配置信息 */
+  AnonymousAccess?: ClsAnonymousInfo;
+}
+
+/** 镜像 CLS TopicInfo（日志/指标主题） */
+declare interface ClsTopicInfo {
+  /** 日志集 ID */
+  LogsetId?: string;
+  /** 主题 ID */
+  TopicId?: string;
+  /** 主题名称 */
+  TopicName?: string;
+  /** 主题分区个数 */
+  PartitionCount?: number;
+  /** 主题是否开启索引 */
+  Index?: boolean;
+  /** 非空则表示创建该日志主题的服务方 Uin */
+  AssumerUin?: number;
+  /** 云产品标识 */
+  AssumerName?: string;
+  /** 创建时间，格式 yyyy-MM-dd HH:mm:ss */
+  CreateTime?: string;
+  /** 主题是否开启采集 */
+  Status?: boolean;
+  /** 主题绑定的标签信息 */
+  Tags?: ClsTag[] | null;
+  /** 非空则表示创建该日志主题的服务方使用的角色 */
+  RoleName?: string;
+  /** 该主题是否开启自动分裂 */
+  AutoSplit?: boolean;
+  /** 开启自动分裂时允许的最大分区数 */
+  MaxSplitPartitions?: number;
+  /** 主题的存储类型，hot/cold */
+  StorageType?: string;
+  /** 生命周期，单位天 */
+  Period?: number;
+  /** 云产品二级标识 */
+  SubAssumerName?: string;
+  /** 主题描述 */
+  Describes?: string;
+  /** 日志沉降标准存储生命周期，0 为未开启 */
+  HotPeriod?: number;
+  /** kms-cls 服务秘钥 id */
+  KeyId?: string;
+  /** 主题类型，0:日志主题，1:指标主题 */
+  BizType?: number;
+  /** 免鉴权开关 */
+  IsWebTracking?: boolean;
+  /** 日志主题扩展信息 */
+  Extends?: ClsTopicExtendInfo;
+  /** 异步迁移任务 ID */
+  TopicAsyncTaskID?: string;
+  /** 异步迁移状态 */
+  MigrationStatus?: number;
+  /** 异步迁移完成后预计生效日期 */
+  EffectiveDate?: string;
+  /** 是否开启记录公网来源 ip 和服务端接收时间 */
+  IsSourceFrom?: boolean;
+  /** 当前计费模式 */
+  BillingMode?: number;
+  /** 异步任务成功后的新计费模式 */
+  NewBillingMode?: number;
+}
+
 /** 代码仓库配置 */
 declare interface CodeRepoConfig {
   /** 代码仓库Id */
   Id: string;
   /** 代码仓下载目标地址 */
   TargetPath: string;
+}
+
+/** 指定某个分组使用哪个执行记录作为当前对比对象 */
+declare interface ComparisonCurrentTaskSelection {
+  /** 模型身份 */
+  Model?: ComparisonModelIdentity;
+  /** 评测类别，QUALITY 为效果评测、EFFICIENCY 为性能评测 */
+  Category?: string;
+  /** 评测模板ID，与模型身份、评测类别共同定位一个对比分组 */
+  EvaluationTemplateId?: string;
+  /** 该分组使用的执行记录ID；必须落在该分组的候选执行记录里，否则报参数错误 */
+  TaskId?: string;
+  /** 必须使用 Context 为当前 TaskId 返回的值，从 0 开始 */
+  ModelIndex?: number;
+}
+
+/** 对比中定位评测项的键；效果评测为类别加评测项ID，性能评测额外包含压测配置名称 */
+declare interface ComparisonEvaluationSetKey {
+  /** 评测类别，QUALITY 为效果评测、EFFICIENCY 为性能评测 */
+  Category?: string;
+  /** 评测项ID */
+  EvaluationSetId?: string;
+  /** 评测项名称，仅用于展示 同一评测项在不同历史基线中保存了不同名称时，取更新时间最新的基线中的名称 */
+  EvaluationSetName?: string;
+  /** 压测配置名称，用于区分同一评测集下的不同压测配置 性能评测填写；效果评测恒为空。历史数据没有配置名称时为空，按空配置参与比较 */
+  ConfigName?: string;
+}
+
+/** 任务报告对比的评测项选项，含是否为共同评测项及其指标选项 */
+declare interface ComparisonEvaluationSetOption {
+  /** 效果评测的键为 Category 加评测项ID，性能评测额外包含压测配置名称 */
+  Key?: ComparisonEvaluationSetKey;
+  /** 该评测项下的可选指标 */
+  MetricOptions?: ComparisonMetricOption[] | null;
+  /** 是否为共同评测集：该评测类型下全部已选模型的 CurrentTask 都存在这个评测集键 交集按评测类型分别计算，不跨类型求交，否则混选效果和性能基线时必然为空 */
+  IsCommon?: boolean;
+  /** 每个评测类型默认选中该类型下第一个共同评测集 该类型没有共同评测集时不设默认项，由前端手工选择非共同项查看已有数据 */
+  DefaultSelected?: boolean;
+}
+
+/** 单个评测项下的对比指标结果 */
+declare interface ComparisonEvaluationSetResult {
+  /** 该组指标所属的评测项 */
+  EvaluationSet?: ComparisonEvaluationSetKey;
+  /** 该评测项下的指标取值 */
+  Metrics?: ComparisonMetricResult[] | null;
+}
+
+/** 查询对比结果时指定的评测项及其指标名称 */
+declare interface ComparisonEvaluationSetSelection {
+  /** 评测项键；其中 Category 必须与执行记录的评测类别一致，否则报参数错误 */
+  EvaluationSet?: ComparisonEvaluationSetKey;
+  /** 该评测项下要查询的指标名称；只返回请求指标与该评测项候选指标的交集 */
+  MetricNames?: string[] | null;
+}
+
+/** 任务报告对比中某个评测项下的可选指标 */
+declare interface ComparisonMetricOption {
+  /** 指标名称 */
+  Name?: string;
+  /** 指标单位；效果指标取落库结果里的单位，性能指标按既有约定含在指标名中，此时为空 */
+  Unit?: string;
+}
+
+/** 基线对比的扁平指标点，一条记录表示某基线在某评测项某指标上的取值 */
+declare interface ComparisonMetricPoint {
+  /** 该指标点来自哪条基线 */
+  BaselineId?: string;
+  /** 该基线的模型身份 */
+  Model?: ComparisonModelIdentity;
+  /** 该指标点所属的评测项 */
+  EvaluationSet?: ComparisonEvaluationSetKey;
+  /** 指标名称 */
+  MetricName?: string;
+  /** 指标值；IsInvalid 为 true 时是零值，不能当作真实值 0 */
+  Value?: number;
+  /** 指标单位，基线对比中恒为空，单位按既有约定包含在 MetricName 中 */
+  Unit?: string;
+  /** 值是否缺失 true: 该基线在这个评测集下没有这个指标，Value 为零值，不能当作真实值 0 false: Value 是基线中保存的真实值 */
+  IsInvalid?: boolean;
+}
+
+/** 单个指标的对比取值；缺失时 IsInvalid 为 true 且取值为零值 */
+declare interface ComparisonMetricResult {
+  /** 指标名称 */
+  MetricName?: string;
+  /** 指标值；IsInvalid 为 true 时是零值，不能当作真实值 0 */
+  Value?: number;
+  /** 指标单位；性能指标按既有约定含在指标名中，此时为空 */
+  Unit?: string;
+  /** 值是否缺失 true: 请求的指标在结果中不存在，或性能结果文件缺失，Value 为零值 false: Value 是结果中的真实值 */
+  IsInvalid?: boolean;
+}
+
+/** 模型对比中的模型身份；供应商、模型名称、版本、卡型四个字段按原值共同确定一个模型 */
+declare interface ComparisonModelIdentity {
+  /** 供应商名称，取基线中保存的快照，不读取配置管理中的模型当前值 */
+  SupplierName?: string;
+  /** 模型名称 */
+  ModelName?: string;
+  /** 模型版本，历史基线为空时按空值参与匹配，不与非空值合并 */
+  Version?: string;
+  /** 模型卡型，历史基线为空时按空值参与匹配，不与非空值合并 */
+  GPUType?: string;
+}
+
+/** 显式模板模式下某个模型身份选中的评测模板 */
+declare interface ComparisonModelTemplateSelection {
+  /** 模型身份 */
+  Model?: ComparisonModelIdentity;
+  /** 显式选择；空列表表示该模型明确不选择任何模板 */
+  EvaluationTemplateIds?: string[] | null;
+}
+
+/** 初始化模式下返回的模型身份及其关联的全部评测模板 */
+declare interface ComparisonModelTemplates {
+  /** 模型身份 */
+  Model?: ComparisonModelIdentity;
+  /** 该模型身份关联的全部评测模板 */
+  Templates?: ComparisonTemplateBrief[] | null;
+}
+
+/** 按模型身份、评测类别和评测模板划分的对比分组，含当前执行记录与全部候选执行记录 */
+declare interface ComparisonTaskGroup {
+  /** 模型身份 */
+  Model?: ComparisonModelIdentity;
+  /** 评测类别，QUALITY 为效果评测、EFFICIENCY 为性能评测 */
+  Category?: string;
+  /** 该分组使用的评测模板 */
+  Template?: ComparisonTemplateBrief;
+  /** 当前用于对比的执行记录；请求未指定时取该分组排序第一的执行记录 */
+  CurrentTask?: ComparisonTaskOption;
+  /** 当前分组全部有权限、状态为 COMPLETED 的 execution 元信息 */
+  Tasks?: ComparisonTaskOption[] | null;
+}
+
+/** 可选执行记录的元信息；同一模型在不同执行记录中的模型下标可以不同 */
+declare interface ComparisonTaskOption {
+  /** 执行记录ID */
+  TaskId?: string;
+  /** 该执行记录所属的逻辑任务ID */
+  MainTaskId?: string;
+  /** 是该 TaskId 中的模型下标，从 0 开始 同一模型在不同 execution 中的下标可以不同，前端必须原样回传，不能跨 execution 复用 与其它接口响应中从 1 开始的 ModelIndex 不是同一口径 */
+  ModelIndex?: number;
+  /** 该执行记录中这个下标对应的模型身份 */
+  Model?: ComparisonModelIdentity;
+  /** 评测类别，QUALITY 为效果评测、EFFICIENCY 为性能评测 */
+  Category?: string;
+  /** 该执行记录使用的评测模板ID */
+  EvaluationTemplateId?: string;
+  /** 评测模板名称快照，查不到时为空，由前端退回展示模板ID */
+  EvaluationTemplateName?: string;
+  /** 任务名称 */
+  TaskName?: string;
+  /** 执行记录结束时间 */
+  EndTime?: string;
+  /** 逻辑任务内的执行序号，从 1 开始 */
+  ExecutionSeq?: number;
+}
+
+/** 单个执行记录中单个模型的对比结果 */
+declare interface ComparisonTaskResult {
+  /** 执行记录ID */
+  TaskId?: string;
+  /** 该执行记录所属的逻辑任务ID */
+  MainTaskId?: string;
+  /** 该执行记录中的模型下标，从 0 开始，与请求原样对应 */
+  ModelIndex?: number;
+  /** 该下标对应的模型身份 */
+  Model?: ComparisonModelIdentity;
+  /** 按评测项组织的指标结果 */
+  EvaluationSetResults?: ComparisonEvaluationSetResult[] | null;
+}
+
+/** 查询对比结果时指定的执行记录、模型下标与评测项指标范围 */
+declare interface ComparisonTaskSelection {
+  /** 执行记录ID */
+  TaskId?: string;
+  /** 必须原样使用 Context 为当前 TaskId 返回的值，不能由前端计算或跨 execution 复用 从 0 开始，与其它接口响应中从 1 开始的 ModelIndex 不是同一口径 */
+  ModelIndex?: number;
+  /** 该模型要查询的评测项与指标范围 */
+  EvaluationSetSelections?: ComparisonEvaluationSetSelection[] | null;
+}
+
+/** 模型对比中的评测模板摘要 */
+declare interface ComparisonTemplateBrief {
+  /** 评测模板ID */
+  EvaluationTemplateId?: string;
+  /** 评测模板名称，取任务创建时的名称快照；模板改名或删除后仍按创建时的名称展示 */
+  Name?: string;
+  /** 评测类别，QUALITY 为效果评测、EFFICIENCY 为性能评测 */
+  Category?: string;
+}
+
+/** 模型性能评测多并发模式配置 */
+declare interface ConcurrencyTestConfig {
+  /** 测试方式，取值为 `BY_DURATION`（按时间）或 `BY_REQUEST_COUNT`（按请求数量），默认 `BY_DURATION` */
+  TestMethod?: string;
+  /** 并发数 */
+  Concurrency?: number[];
+  /** 上下文上限长度 */
+  ContextLength?: number;
+  /** 输入长度（Token 数） */
+  InputTokenNumber?: number;
+  /** 输出长度（Token 数） */
+  OutputTokenNumber?: number;
+  /** 评测持续时间（秒），TestMethod 为 `BY_DURATION` 时生效 */
+  DurationInSeconds?: number;
+  /** 请求数（与并发数对应），TestMethod 为 `BY_REQUEST_COUNT` 时生效 */
+  RequestNumber?: number[];
+  /** 预热配置 */
+  WarmupConfig?: WarmupConfig;
+  /** 终止条件 */
+  StoppingCondition?: EvaluationStoppingCondition;
+  /** 发送策略，`WAITING` 表示等待 worker 收到响应，`CONTINUOUS` 表示不等待持续发送 */
+  SendingStrategy?: string;
 }
 
 /** 容器信息 */
@@ -228,6 +858,18 @@ declare interface CronScaleJob {
   MaxReplicas?: number | null;
   /** 例外时间，Cron表达式，在对应时间内不执行任务。最多支持3条。 */
   ExcludeDates?: string[] | null;
+}
+
+/** 跨账号拉取配置 */
+declare interface CrossAccountConfig {
+  /** 跨账号拉取时，被拉取日志所属账号的主账号 Uin */
+  Uin?: string;
+  /** 跨账号拉取时使用的角色名称 */
+  RoleName?: string;
+  /** 角色 ARN */
+  RoleArn?: string;
+  /** 外部 ID */
+  ExternalId?: string;
 }
 
 /** 跨租户弹性网卡下Pod调用信息 */
@@ -472,6 +1114,32 @@ declare interface DatasetInfo {
   IsCfsUpdated?: boolean | null;
 }
 
+/** 数据集名称-指标配置ID */
+declare interface DatasetNameWithDatasetMetricsId {
+  /** 数据集名称 */
+  DatasetName?: string;
+  /** 指标配置ID */
+  DatasetMetricsId?: string;
+}
+
+/** DatasetProgress */
+declare interface DatasetProgress {
+  /** 数据集配置 */
+  DatasetCFSConfig?: SimpleCFSConfig | null;
+  /** 已标注数量 */
+  ScoredCount?: number | null;
+  /** 总数 */
+  TotalCount?: number | null;
+}
+
+/** DatasetWithResults */
+declare interface DatasetWithResults {
+  /** 评测集路径信息 */
+  DatasetCFSConfig?: SimpleCFSConfig | null;
+  /** 评测输出配置 */
+  Outputs?: EvaluationOutput[];
+}
+
 /** 默认内网调用信息 */
 declare interface DefaultInnerCallInfo {
   /** 可以进行调用的VPC-ID */
@@ -484,6 +1152,14 @@ declare interface DefaultInnerCallInfo {
 declare interface DefaultNginxGatewayCallInfo {
   /** host */
   Host?: string | null;
+}
+
+/** 聚合指标所包含的数据集及其对应的评测指标 */
+declare interface DetailedMetric {
+  /** 数据集名称 */
+  DatasetName?: string;
+  /** 评测指标名称 */
+  MetricNames?: string[];
 }
 
 /** 设备对应的镜像信息 */
@@ -518,6 +1194,460 @@ declare interface EnvVar {
   IsPrivate?: boolean;
 }
 
+/** EvalFilter */
+declare interface EvalFilter {
+  /** 过滤字段名称 */
+  Name?: string | null;
+  /** 过滤字段取值 */
+  Values?: string[] | null;
+  /** 是否开启反向查询 */
+  Negative?: boolean | null;
+  /** 是否开启模糊匹配 */
+  Fuzzy?: boolean | null;
+}
+
+/** EvalModel */
+declare interface EvalModel {
+  /** 模型通过CFS路径指定 */
+  ModelCFSConfig?: SimpleCFSConfig;
+  /** 内置大模型 */
+  PublicAlgo?: PublicAlgo;
+  /** 推理超参 */
+  InferParam?: string;
+  /** 推理服务启动参数 */
+  ModelServiceCommand?: string;
+  /** 推理服务环境变量 */
+  ModelServiceEnvs?: EvaluationModelServiceEnv[];
+  /** 评测脚本环境变量 */
+  EvaluationFrameworkEnvs?: EvaluationFrameworkEnv[];
+  /** 评测 system prompt */
+  SystemPrompt?: string;
+  /** 模型名称（如果有） */
+  Name?: string;
+  /** 模型服务调用信息 */
+  ModelServiceAPIInfo?: ModelServiceAPIInfo;
+  /** 第三方API调用信息 */
+  ThirdPartyAPIInfo?: ThirdPartyAPIInfo;
+  /** 数据源 */
+  PublicDataSource?: PublicDataSourceFS;
+  /** GooseFSx文件系统配置 */
+  GooseFSx?: GooseFSx;
+  /** COS物料 */
+  CosPathInfo?: CosPathInfo;
+  /** 评测集中推理结果作为模型的输出 */
+  InferredResultsAsModel?: InferredResultsAsModel;
+  /** 指标复用的配置 */
+  MetricsReuseSpecs?: MetricsReuseSpec[];
+  /** 推理服务的镜像 */
+  ModelServiceImageInfo?: ImageInfo;
+  /** GooseFS配置 */
+  GooseFSSource?: GooseFS;
+  /** 本模型在本次评测中关联的基线标准 ID；填写时校验基线是否存在 */
+  BaselineIdList?: string[];
+  /** 供应商名称；MANAGED 模式可不传，由后端从配置覆盖 */
+  SupplierName?: string;
+  /** GooseFSx 客户端集群 ID；PublicDataSource 底层为 GooseFSx 时填写，与训练保持一致 */
+  GooseFSxClientClusterId?: string;
+  /** 模型版本；历史数据和非页面调用允许为空 */
+  Version?: string;
+  /** 模型卡型；历史数据和非页面调用允许为空 */
+  GPUType?: string;
+  /** 模型信息来源；空字符串兼容历史调用；MANAGED 仅支持效果评测和性能评测 */
+  ModelSource?: string;
+  /** 配置管理中的模型 ID；MANAGED 时与 SupplierId 同时必填 */
+  EvaluationModelInfoId?: string;
+  /** 配置管理中的供应商 ID；MANAGED 时与 EvaluationModelInfoId 同时必填 MANAGED 模式下，后端使用配置覆盖 Name、Version、GPUType、SupplierName 和 ThirdPartyAPIInfo */
+  SupplierId?: string;
+}
+
+/** 待评测模型服务的模型配置（名称、版本、卡型） */
+declare interface EvalModelInfo {
+  /** 模型名称 */
+  Name?: string;
+  /** 模型版本 */
+  Version?: string;
+  /** 模型部署使用的卡型 */
+  GPUType?: string;
+  /** 模型描述 */
+  Description?: string;
+  /** 创建响应和查询响应返回；单独修改模型时必填 */
+  ModelInfoId?: string;
+  /** 查询响应返回；单独修改模型时用于校验所属供应商 */
+  SupplierId?: string;
+  /** 创建者 */
+  Creator?: UserBriefInfo;
+  /** 更新时间 */
+  UpdateTime?: string;
+  /** 创建时间 */
+  CreateTime?: string;
+}
+
+/** COS临时Credential */
+declare interface EvaluationCOSCredential {
+  /** 临时SecretId */
+  TempSecretId?: string;
+  /** 临时SecretKey */
+  TempSecretKey?: string;
+  /** 临时token */
+  Token?: string;
+  /** 有效期时长 */
+  ExpiredTime?: number;
+  /** 有效期开始时间 */
+  StartTime?: number;
+  /** 过期时间 */
+  Expiration?: string;
+}
+
+/** 任务报告对比的模型列表项，按模型身份聚合模板任务的统计与模板清单 */
+declare interface EvaluationComparisonModelSummary {
+  /** 模型身份 */
+  Model?: ComparisonModelIdentity;
+  /** 该模型身份出现过的评测类别，去重 */
+  Categories?: string[] | null;
+  /** 按 MainTaskId 去重后的逻辑任务数 */
+  TaskCount?: number;
+  /** latest execution 状态为 COMPLETED 的逻辑任务数 */
+  CompletedTaskCount?: number;
+  /** 该模型身份下已完成执行记录的最近结束时间 */
+  LatestEvaluationTime?: string;
+  /** 该模型身份关联过的评测模板，按评测类别加模板ID去重，名称取最近一次快照 */
+  Templates?: ComparisonTemplateBrief[] | null;
+}
+
+/** 评测按数据集返回的数量 */
+declare interface EvaluationCountByDataset {
+  /** 数据集名称 */
+  DatasetName?: string;
+  /** 总数量 */
+  TotalCount?: number;
+}
+
+/** 评测任务配置 */
+declare interface EvaluationCustomSpec {
+  /** ID */
+  SpecId?: string;
+  /** 名称 */
+  Name?: string;
+  /** 创建者主账号 */
+  Uin?: string;
+  /** 创建者子账号 */
+  SubUin?: string;
+  /** 创建者名称 */
+  SubUinName?: string;
+  /** 创建时间（RFC3339） */
+  CreateTime?: string;
+  /** 更新时间（RFC3339） */
+  UpdateTime?: string;
+  /** 标签 */
+  Tags?: Tag[];
+  /** 镜像 */
+  ImageInfo?: ImageInfo;
+  /** 启动命令 */
+  StartCommand?: string;
+  /** 环境变量 */
+  Envs?: EvaluationFrameworkEnv[];
+  /** 挂载配置 */
+  MountSpecs?: EvaluationMountSpec[];
+  /** 用户备注 */
+  Description?: string;
+  /** 资源所属工作空间 ID，默认空间为 "0"；仅列表查询返回，创建与编辑时忽略本字段 */
+  TiProjectId?: string;
+}
+
+/** 评测内置数据集类别 */
+declare interface EvaluationDatasetCategoryEntry {
+  /** 评测集类别 */
+  Category?: string;
+  /** 内置客观评测集 */
+  ObjectiveDatasets?: BuiltInEvaluationDataset[];
+  /** 子类别 */
+  Entries?: EvaluationDatasetCategoryEntry[];
+}
+
+/** 评测任务的模型下数据集是否已评测的状态 */
+declare interface EvaluationDatasetDetailedStatus {
+  /** 数据集名称 */
+  DatasetName?: string;
+  /** 数据集索引，从1开始 */
+  DatasetIndex?: number;
+  /** 评测状态，和ObjevalEvent保持一致 */
+  Status?: string;
+}
+
+/** 评测时间附属信息 */
+declare interface EvaluationEventAttachment {
+  /** 附属信息类别 */
+  Type?: string;
+  /** 客观评测指标 */
+  ObjectiveMetrics?: ObjectiveMetric[];
+  /** 如果 Type == `JudgedMetrics`，则返回自动评测指标数组 */
+  JudgedMetrics?: JudgedMetric[];
+}
+
+/** 评测文件 */
+declare interface EvaluationFile {
+  /** 评测文件名 */
+  Name?: string;
+}
+
+/** 评测脚本运行环境变量 */
+declare interface EvaluationFrameworkEnv {
+  /** 环境变量名 */
+  Name?: string;
+  /** 环境变量值 */
+  Value?: string;
+}
+
+/** 评测指标的定义 */
+declare interface EvaluationMetricConfig {
+  /** 指标名 */
+  Name?: string;
+  /** 打分节点 */
+  Pipeline?: PipelineItem[];
+}
+
+/** 评测任务的模型是否已评测的状态 */
+declare interface EvaluationModelDetailedStatus {
+  /** 模型名 */
+  ModelName?: string;
+  /** 模型索引，从1开始 */
+  ModelIndex?: number;
+  /** 该模型的评测状态，和ObjevalEvent保持一致 */
+  Status?: string;
+  /** 模型下数据集的评测状态 */
+  DatasetStatuses?: EvaluationDatasetDetailedStatus[];
+}
+
+/** 评测任务相关的评测指标 */
+declare interface EvaluationModelMetrics {
+  /** 评测任务相关的评测指标 */
+  ModelMetrics?: ModelMetrics[];
+}
+
+/** 评测用于创建在线服务的环境变量 */
+declare interface EvaluationModelServiceEnv {
+  /** 环境变量名 */
+  Name?: string;
+  /** 环境变量值 */
+  Value?: string;
+}
+
+/** 模型视图中的非敏感供应商摘要 */
+declare interface EvaluationModelSupplierBrief {
+  /** 供应商 ID */
+  SupplierId?: string;
+  /** 供应商名称 */
+  Name?: string;
+  /** 供应商服务地址 */
+  URL?: string;
+  /** 调用对话补全的 Path */
+  PathSuffix?: string;
+  /** 供应商负责人列表 */
+  AdministratorList?: UserBriefInfo[] | null;
+}
+
+/** 按模型维度展示的配置管理记录 */
+declare interface EvaluationModelView {
+  /** 模型配置 */
+  ModelInfo?: EvalModelInfo;
+  /** 该模型所属供应商的非敏感摘要 */
+  Supplier?: EvaluationModelSupplierBrief;
+}
+
+/** 评测挂载路径配置 */
+declare interface EvaluationMountSpec {
+  /** 挂载路径 */
+  MappingPath?: string;
+  /** 类型 */
+  Type?: string;
+  /** 数据源 */
+  PublicDataSource?: PublicDataSourceFS;
+  /** GooseFSx配置 */
+  GooseFSx?: GooseFSx;
+  /** 数据集配置 */
+  PublicDataset?: DataSetConfig;
+  /** COS配置 */
+  CosPathInfo?: CosPathInfo;
+  /** GooseFS配置 */
+  GooseFSSource?: GooseFS;
+  /** 用于 PublicDataset 和 PublicDataSource 中底层为 GooseFSx 的情况 */
+  GooseFSxClientClusterId?: string;
+  /** 是否只读 */
+  ReadOnly?: boolean;
+}
+
+/** 大模型评测输出配置 */
+declare interface EvaluationOutput {
+  /** 输出配置的类型，例如"": CFS"PUBLIC_DATA_SOURCE": 数据源"GOOSEFSX": GooseFSx"COS": COS */
+  Type?: string;
+  /** 相关输出底层配置的ID */
+  Id?: string;
+  /** 相关输出底层配置的路径 */
+  Path?: string;
+  /** 当Type填COS时，填写本字段 */
+  CosPathInfo?: CosPathInfo;
+  /** GooseFS配置 */
+  GooseFSSource?: GooseFS;
+  /** GooseFSx 配置 */
+  GooseFSx?: GooseFSx;
+  /** GooseFSx 客户端集群 ID，输出到公有数据源且底层为 GooseFSx 时填写 */
+  GooseFSxClientClusterId?: string;
+}
+
+/** 评测资源结构体 */
+declare interface EvaluationResource {
+  /** 计费与资源 */
+  ChargeType?: string;
+  /** 计费与资源 */
+  ResourceGroupId?: string;
+  /** 资源组名称 */
+  ResourceGroupName?: string;
+  /** 计费与资源 */
+  Resources?: ResourceInfo;
+  /** 资源类型 */
+  InstanceType?: string;
+  /** 后付费资源信息 */
+  InstanceTypeAlias?: string;
+  /** 单副本下的实例数，仅在部署类型为DIST时生效，默认1 */
+  InstancePerReplicas?: number;
+  /** 部署类型 */
+  DeployType?: string;
+  /** 资源组类型 */
+  ResourceGroupSWType?: string;
+  /** 资源供应属性；SupplyType: TIDE 潮汐 / SPOT 竞价 / 空 */
+  ResourceSupplyAttribute?: ResourceSupplyAttribute;
+}
+
+/** 评测项 */
+declare interface EvaluationSet {
+  /** 评测集ID */
+  EvaluationSetId?: string;
+  /** 评测模式 */
+  Mode?: string;
+  /** 名称 */
+  Name?: string;
+  /** 评测集 */
+  Dataset?: SimpleCFSConfig;
+  /** 创建者 */
+  Creator?: UserBriefInfo;
+  /** 负责人 */
+  AdministratorList?: UserBriefInfo[];
+  /** 备注 */
+  Description?: string;
+  /** 评测集标签 */
+  KeywordList?: string[];
+  /** 更新时间 */
+  UpdateTime?: string;
+  /** 创建时间 */
+  CreateTime?: string;
+  /** 来源 */
+  Source?: string;
+  /** 资源说明，示例：推荐 CPU 4核、内存 8G */
+  ResourceRemark?: string;
+  /** 类型 */
+  Category?: string;
+  /** 用于记录性能评测的评测项中用户关注的指标 */
+  PerformanceEvaluationMetricNameList?: MetricIntro[];
+  /** 数据集就绪状态；CLS 日志数据回放评测项创建后，日志数据在后台异步拉取，本字段反映拉取进度 "PULLING": 数据集拉取中（尚未就绪） "READY": 数据集已就绪 "FAILED": 数据集拉取失败 */
+  DatasetStatus?: string;
+  /** DatasetStatus 为 `FAILED` 时的失败原因 */
+  DatasetFailureReason?: string;
+}
+
+/** 评测集的基线标准 */
+declare interface EvaluationSetBaseline {
+  /** 评测项ID */
+  EvaluationSetId?: string;
+  /** 评测项名称，不超过60个字符，仅支持中英文、数字、下划线、短横、英文句号和空格，只能以中英文、数字开头 */
+  Name?: string;
+  /** 基线指标列表，至少1个元素；每个元素的名称不重复，且名称集合等于对应评测项的Dataset.MetricNames */
+  BaselineMetricList?: BaselineMetric[];
+  /** 压测配置名称，取 PerformanceEvaluationConfig.Name 性能基线用于区分同一评测项下的多组压测配置，例如“并发10-短文本”和“并发50-长文本” 【后端校验】1. Category 为 EFFICIENCY 以外的基线必须为空; 2. 历史性能基线为空时按空配置参与对比 */
+  ConfigName?: string;
+}
+
+/** 评测项变更的部分 */
+declare interface EvaluationSetReference {
+  /** 评测项ID */
+  EvaluationSetId?: string;
+  /** 针对评测项进行了修改的部分 */
+  Dataset?: SimpleCFSConfig;
+  /** 评测项来源 */
+  Source?: string;
+}
+
+/** 模型性能评测停止条件 */
+declare interface EvaluationStoppingCondition {
+  /** 最大并发数，达到后停止（容量探测模式下生效） */
+  MaxConcurrency?: number;
+  /** 最大运行时长（秒），达到后停止 */
+  MaxDurationInSeconds?: number;
+  /** 最大失败率（0~1），达到后停止，例如 0.1 表示 10% */
+  MaxFailureRate?: number;
+  /** token 最低生成速度，单位为 token/s，达到后停止 */
+  MinOutputThroughput?: number;
+  /** 其他终止条件列表，采用 key-value 结构，满足任一条件即触发停止 */
+  Conditions?: StoppingConditionItem[] | null;
+}
+
+/** EvaluationSummary */
+declare interface EvaluationSummary {
+  /** 任务id */
+  TaskId?: string | null;
+  /** 评测类型 */
+  EvaluationType?: string | null;
+  /** 创建时间 */
+  CreateTime?: string | null;
+  /** 客观评测指标 */
+  ObjectiveMetrics?: ObjectiveMetric[] | null;
+  /** 主观评测指标 */
+  SubjectiveMetrics?: SubjectiveMetric[] | null;
+  /** 评测名称 */
+  TaskName?: string | null;
+}
+
+/** 评测列表顶部的逻辑任务统计；统计单位是逻辑任务的 latest execution，不受列表筛选和分页影响 */
+declare interface EvaluationTaskStatistics {
+  /** 权限范围内的逻辑任务总数 */
+  TotalTaskCount?: number;
+  /** latest execution 状态为 COMPLETED 的逻辑任务数 */
+  CompletedTaskCount?: number;
+  /** latest execution 状态为 EVALUATING 的逻辑任务数 */
+  EvaluatingTaskCount?: number;
+  /** latest execution 由评测模板创建的逻辑任务数 */
+  TemplateTaskCount?: number;
+}
+
+/** 评测模板 */
+declare interface EvaluationTemplate {
+  /** 评测模板ID */
+  EvaluationTemplateId?: string;
+  /** 类型：CAPABILITY(功能)、EFFICIENCY(性能)、QUALITY(效果) */
+  Category?: string;
+  /** 评测模板名称，不超过60个字符，仅支持中英文、数字、下划线、短横、英文句号和空格，只能以中英文、数字开头 */
+  Name?: string;
+  /** 【入参】评测模板对评测集的引用，以及独立出来可修改的部分 */
+  EvaluationSetReferenceList?: EvaluationSetReference[];
+  /** 【出参】评测项列表 */
+  EvaluationSetList?: EvaluationSet[];
+  /** 创建者信息 */
+  Creator?: UserBriefInfo;
+  /** 负责人列表 */
+  AdministratorList?: UserBriefInfo[];
+  /** 备注，最大长度512 */
+  Description?: string;
+  /** 更新时间 */
+  UpdateTime?: string;
+  /** 重复运行次数 */
+  Repetition?: number;
+  /** 创建时间 */
+  CreateTime?: string;
+  /** 评测配置 */
+  PerformanceEvaluationConfigList?: PerformanceEvaluationConfig[];
+  /** 评测使用资源 */
+  JobResource?: EvaluationResource;
+}
+
 /** K8s的Event */
 declare interface Event {
   /** 事件的id */
@@ -542,6 +1672,22 @@ declare interface Event {
 declare interface ExecAction {
   /** 执行命令列表 */
   Command?: string[];
+}
+
+/** 逻辑任务下的一次执行记录摘要 */
+declare interface ExecutionRecord {
+  /** 执行记录 ID（execution id）；切换详情及调用具体能力时使用 */
+  TaskId?: string;
+  /** 逻辑任务内的执行序号，从 1 开始 */
+  ExecutionSeq?: number;
+  /** 本次执行创建/启动时间，RFC3339 */
+  CreateTime?: string;
+  /** 本次执行进入终态的时间，RFC3339；未终态时为空 */
+  EndTime?: string;
+  /** 本次执行状态，枚举值与同类型列表项 Status 一致 */
+  Status?: string;
+  /** 是否为该逻辑任务下最新 execution（冗余展示字段） */
+  IsLatest?: boolean;
 }
 
 /** 暴露网络配置 */
@@ -786,6 +1932,12 @@ declare interface InferTemplateGroup {
   InferTemplates: InferTemplate[] | null;
 }
 
+/** 评测集中推理结果作为模型输出的评测集集合 */
+declare interface InferredResultsAsModel {
+  /** 包含推理结果的评测集名称 */
+  RelatedDatasetNames?: string[];
+}
+
 /** 私有连接通道信息 */
 declare interface IngressPrivateLinkInfo {
   /** 用户VpcId */
@@ -862,6 +2014,88 @@ declare interface IntranetCallInfo {
   PrivateLinkInfosV2?: PrivateLinkInfo[] | null;
 }
 
+/** 裁判模型配置 */
+declare interface JudgeModel {
+  /** 裁判模型名 */
+  Name?: string;
+  /** 裁判模型API来源：MS：在线服务URL：第三方URL */
+  Source?: string;
+  /** 在线服务调用信息 */
+  ModelServiceAPIInfo?: ModelServiceAPIInfo;
+  /** 第三方URL调用信息 */
+  ThirdPartyAPIInfo?: ThirdPartyAPIInfo;
+  /** 裁判模型的调用参数，JSON */
+  GenerationParams?: string;
+  /** 裁判模型打分模板内容 */
+  JudgeTemplateContent?: string;
+  /** 调用裁判员模型的SystemPrompt */
+  SystemPrompt?: string;
+  /** 如果用户从页面创建，本字段记录了打分模板是从哪个内置/自定义打分模板创建的 */
+  TemplateId?: string;
+}
+
+/** 裁判模型打分详情 */
+declare interface JudgeModelDetail {
+  /** Prompt输入 */
+  Prompt?: string;
+  /** 对应需求单区域3节点1的“模型评价” */
+  Response?: string;
+  /** 错误信息 */
+  Error?: string;
+  /** 裁判模型名称 */
+  JudgeName?: string;
+}
+
+/** 打分模板输入提示 */
+declare interface JudgeTemplateHint {
+  /** 提示字段 */
+  Hint?: string;
+  /** 提示描述 */
+  Description?: string;
+}
+
+/** 裁判模型打分模板信息 */
+declare interface JudgeTemplateInfo {
+  /** 名称 */
+  Name?: string;
+  /** 打分模板ID */
+  TemplateId?: string;
+  /** 模板类型 */
+  NodeType?: string;
+  /** 模板内容 */
+  Content?: string;
+}
+
+/** 模型的回答与打分详情 */
+declare interface JudgedDetail {
+  /** 待评测模型的输入，JSON字符串。例如：```json{ "messages":[ {"role":"system","content":"xxx"}, {"role":"user","content":"1+1=?"}, {"role":"assistant","content":"2"}, {"role":"user","content":"1+2=?"}, {"role":"assistant","content":"3"}], "seed":123}``` */
+  Request?: string;
+  /** 裁判模型打分详情 */
+  PipelineDetailedResults?: PipelineDetailedResults;
+  /** 待评测模型的回答，JSON字符串列表 */
+  Responses?: string[];
+}
+
+/** 指标 */
+declare interface JudgedMetric {
+  /** 指标名 */
+  Name?: string;
+  /** 指标值 */
+  Value?: number;
+  /** 值是否无效 */
+  IsInvalid?: boolean;
+  /** 单位 */
+  Unit?: string;
+}
+
+/** 指标和权重 */
+declare interface JudgedMetricAndWeight {
+  /** 模型在该数据集下的一个评测指标 */
+  Metric?: JudgedMetric;
+  /** 该指标的权重 */
+  Weight?: number;
+}
+
 /** 描述label详细信息 */
 declare interface LabelValue {
   /** 标签名称 */
@@ -902,6 +2136,62 @@ declare interface LogIdentity {
   PkgLogId?: string;
 }
 
+/** 评测日志参数 */
+declare interface LogParam {
+  /** 查询用字段 */
+  Service?: string | null;
+  /** 查询用字段 */
+  ServiceId?: string | null;
+  /** 查询用字段 */
+  InstanceType?: string | null;
+  /** 查询用字段 */
+  InstanceId?: string | null;
+  /** 查询起始时间 */
+  StartTime?: string | null;
+}
+
+/** CLS 日志数据拉取配置 */
+declare interface LogPullConfig {
+  /** 拉取方式 */
+  PullMode?: string;
+  /** 跨账号拉取配置 【后端校验】 PullMode == CROSS_ACCOUNT 时必填 */
+  CrossAccountConfig?: CrossAccountConfig;
+  /** 日志时间范围起始，RFC3339 格式，如 2026-04-01T10:00:00+08:00 */
+  LogStartTime?: string;
+  /** 日志时间范围结束，RFC3339 格式，如 2026-04-01T11:00:00+08:00 */
+  LogEndTime?: string;
+  /** 筛选条件，JSON 格式的字符串，用于过滤需要拉取的日志 */
+  FilterQuery?: string;
+  /** 日志集 ID（CLS LogSet） */
+  LogSetId?: string;
+  /** 日志主题 ID（CLS LogTopic） */
+  LogTopicId?: string;
+  /** 拉取到的日志总条数 */
+  LogTotalNumber?: string;
+  /** CLS 日志所在地域（如 'ap-guangzhou' 广州、'ap-shanghai' 上海） */
+  Region?: string;
+}
+
+/** CLS 日志数据回放模式配置 */
+declare interface LogReplayConfig {
+  /** 预热比例，范围 [0, 1]，例如 0.1 表示用前 10% 的回放数据进行预热 */
+  WarmupRatio?: number;
+  /** 回放模式 "BY_TIMESTAMP": 按时间戳回放，按日志原始时间间隔还原真实流量节奏 "BY_CONCURRENCY": 多并发回放，以固定并发回放日志请求 "BY_SESSION_ID": 按 session id 回放，按会话粒度组织并回放请求 */
+  ReplayMode?: string;
+  /** 数据集中 session id 对应的字段名 */
+  SessionIdField?: string;
+  /** 数据集中时间戳对应的字段名 */
+  TimestampField?: string;
+  /** 数据集中请求体对应的字段名 */
+  RequestBodyField?: string;
+  /** 并发上限 */
+  MaxConcurrency?: number;
+  /** 终止条件 */
+  StoppingCondition?: EvaluationStoppingCondition;
+  /** 动态控制并发的配置，JSON 格式的字符串 根据运行时指标动态调整并发，目前仅支持 ttft、tpm 两类指标，填写示例：{"ttft": 2.0, "tpm": 100000} */
+  DynamicConcurrencyControl?: string;
+}
+
 /** 物料信息 */
 declare interface MaterialInfo {
   /** 存储类型 */
@@ -934,6 +2224,14 @@ declare interface Message {
   MultiModalContents?: MultiModalContent[];
 }
 
+/** 多并发模式，在模型下，选指标的哪个并发作为最终结果 */
+declare interface MetricConcurrencyConfig {
+  /** 指标名 */
+  Name?: string;
+  /** 选定的并发数 */
+  Concurrency?: number;
+}
+
 /** 指标数据 */
 declare interface MetricData {
   /** 训练任务id */
@@ -950,6 +2248,42 @@ declare interface MetricData {
   TotalSteps?: number | null;
   /** 数据点。数组元素为不同指标的数据。数组长度不超过10。 */
   Points?: DataPoint[] | null;
+}
+
+/** 评测指标简介 */
+declare interface MetricIntro {
+  /** 指标名称 */
+  Name?: string;
+  /** 指标简介 */
+  Description?: string;
+  /** 指标单位 */
+  Unit?: string;
+}
+
+/** 评测数据集-评测指标分数范围 */
+declare interface MetricScoreRange {
+  /** 评测指标名称 */
+  Name?: string;
+  /** 该评测指标下最小评分值 */
+  Min?: number;
+  /** 该评测指标下最大评分值 */
+  Max?: number;
+}
+
+/** 评测复用指标的配置 */
+declare interface MetricsReuseSpec {
+  /** 评测ID */
+  TaskId?: string;
+  /** 评测名称 */
+  TaskName?: string;
+  /** 被复用的模型名称 */
+  ModelName?: string;
+  /** 被复用的数据集名称 */
+  DatasetName?: string;
+  /** 用户复用的指标 */
+  Attachments?: EvaluationEventAttachment[];
+  /** 性能评测复用：复用该任务下该模型的哪个压测配置（PerformanceEvaluationConfig.Name）的全部结果 */
+  PerformanceEvaluationConfigName?: string;
 }
 
 /** 模型加速任务 */
@@ -1054,6 +2388,30 @@ declare interface ModelAccelerateVersion {
   ModelCosPath: CosPathInfo | null;
 }
 
+/** 模型-数据集-指标 */
+declare interface ModelDatasetMetrics {
+  /** 评测集索引，从1开始 */
+  DatasetIndex?: number;
+  /** 该模型在该数据集上的分数 */
+  DatasetScore?: number;
+  /** 该分数是否无效 */
+  IsScoreInvalid?: boolean;
+  /** 这个评测集占模型总分的权重，0~1的数字 */
+  DatasetWeight?: number;
+  /** 该模型在该数据集下的所有指标和权重 */
+  MetricsAndWeights?: JudgedMetricAndWeight[];
+  /** 失败的错误码 */
+  FailureCode?: string;
+  /** 失败的错误信息 */
+  FailureReason?: string;
+  /** 透传对应模型、对应数据集的（Subject 为 `MODEL_DATASET`） Event 的 Status */
+  Status?: string;
+  /** 数据集名称 */
+  DatasetName?: string;
+  /** 数据集类型 */
+  DatasetType?: string;
+}
+
 /** 模型描述信息 */
 declare interface ModelInfo {
   /** 模型版本id, DescribeTrainingModelVersion查询模型接口时的id自动学习类型的模型填写自动学习的任务id */
@@ -1090,6 +2448,68 @@ declare interface ModelInputInfo {
   ModelInputType: string | null;
   /** input数据尺寸 */
   ModelInputDimension: string[] | null;
+}
+
+/** 模型名为的模型，指标选哪些并发作为最终结果 */
+declare interface ModelMetricConclusionConfig {
+  /** 模型名称 */
+  ModelName?: string;
+  /** 该模型下的压测配置结论 */
+  ModelPerfConfigList?: ModelPerfConfig[];
+}
+
+/** 模型的指标 */
+declare interface ModelMetrics {
+  /** 模型索引，从1开始 */
+  ModelIndex?: number;
+  /** 该模型在所有数据集下的所有指标 */
+  DatasetScores?: ModelDatasetMetrics[];
+  /** 模型的分数 */
+  ModelScore?: number;
+  /** 该分数是否**无效** */
+  IsScoreInvalid?: boolean;
+  /** 模型名称 */
+  ModelName?: string;
+  /** 模型完成第一个评测集的时间 */
+  FirstCompletionTime?: string;
+}
+
+/** 性能评测中模型的压测配置结论 */
+declare interface ModelPerfConfig {
+  /** 压测配置名称，对应 PerformanceEvaluationConfig.Name */
+  ConfigName?: string;
+  /** 各指标选定的并发 */
+  MetricConcurrencyConfigList?: MetricConcurrencyConfig[];
+}
+
+/** ModelProgress */
+declare interface ModelProgress {
+  /** 模型 */
+  Model?: EvalModel | null;
+  /** 已标注数量 */
+  ScoredCount?: number | null;
+  /** 总数 */
+  TotalCount?: number | null;
+  /** 人工标注得分 */
+  Score?: number | null;
+}
+
+/** 评测在线服务API调用信息 */
+declare interface ModelServiceAPIInfo {
+  /** 服务组ID */
+  ServiceGroupId?: string;
+  /** 服务组名称 */
+  ServiceGroupName?: string;
+  /** 服务ID */
+  ServiceId?: string;
+  /** 服务版本 */
+  ServiceVersion?: string;
+  /** URL前缀 */
+  URLPrefix?: string;
+  /** 路径后缀 */
+  PathSuffix?: string;
+  /** 鉴权Token */
+  AuthToken?: string;
 }
 
 /** 模型来源 */
@@ -1346,6 +2766,196 @@ declare interface NumOrPercent {
   Value?: number;
 }
 
+/** Evaluation */
+declare interface ObjectiveEvaluation {
+  /** 任务ID */
+  TaskId?: string | null;
+  /** 评测名称 */
+  Name?: string | null;
+  /** 进度 */
+  Progress?: number | null;
+  /** 状态 */
+  Status?: string | null;
+  /** 失败原因 */
+  FailureReason?: string | null;
+  /** 创建时间 */
+  CreateTime?: string | null;
+  /** 计费与资源 */
+  ChargeType?: string | null;
+  /** 计费与资源 */
+  ResourceGroupId?: string | null;
+  /** 计费与资源 */
+  Resources?: ResourceInfo | null;
+  /** 资源类型 */
+  InstanceType?: string | null;
+  /** 资源组名称 */
+  ResourceGroupName?: string | null;
+  /** 错误码 */
+  FailureCode?: string | null;
+  /** 计费信息 */
+  BillingInfo?: string | null;
+  /** 计费状态 */
+  BusinessStatus?: string | null;
+  /** 评测的模型列表 */
+  Models?: EvalModel[] | null;
+  /** 评测集 */
+  Datasets?: SimpleCFSConfig[] | null;
+  /** 评测的开源数据集 */
+  EvaluationSuites?: string[] | null;
+  /** 标签 */
+  Tags?: Tag[] | null;
+  /** 资源组类型 */
+  ResourceGroupSWType?: string;
+  /** 已运行时长（秒） */
+  DurationInSeconds?: number;
+  /** 部署类型 */
+  DeployType?: string;
+  /** 单副本下的实例数，仅在部署类型为DIST时生效，默认1 */
+  InstancePerReplicas?: number;
+  /** Uin */
+  Uin?: string;
+  /** SubUin */
+  SubUin?: string;
+  /** SubUinName */
+  SubUinName?: string;
+  /** Region */
+  Region?: string;
+  /** 评测进度详情 */
+  Events?: ObjevalEvent[];
+  /** 后付费资源信息 */
+  InstanceTypeAlias?: string;
+  /** TRAIN */
+  CreateSource?: string;
+  /** 评测进度 */
+  JudgingProgress?: number;
+  /** 模型第一个评测集完成的时间 */
+  FirstCompletionTime?: string;
+  /** 评测模式 */
+  Mode?: string;
+  /** 评测脚本资源 */
+  JobResource?: EvaluationResource;
+  /** 评测模板，当 Mode == EVALUATION_TEMPLATE 时返回 */
+  EvaluationTemplate?: EvaluationTemplate;
+  /** 逻辑任务 ID；CAM / 标签资源 ID，规则与 TaskId 一致 */
+  MainTaskId?: string;
+  /** 逻辑任务内的执行序号，从 1 开始 */
+  ExecutionSeq?: number;
+  /** 本次 execution 进入终态的时间，RFC3339；未终态时为空 */
+  EndTime?: string;
+  /** 是否为该逻辑任务下最新 execution（冗余展示字段） */
+  IsLatest?: boolean;
+  /** 同逻辑任务下全部 execution 摘要；仅当列表请求 DetailLevel 为 RECORD_BRIEF 时返回，按 ExecutionSeq 降序（最新在前） */
+  ExecutionRecords?: ExecutionRecord[] | null;
+  /** 资源供应属性；SupplyType: TIDE 潮汐 / SPOT 竞价 / 空 */
+  ResourceSupplyAttribute?: ResourceSupplyAttribute;
+  /** 资源所属工作空间 ID，默认空间为 "0" */
+  TiProjectId?: string;
+}
+
+/** 自动评测复用候选 */
+declare interface ObjectiveEvaluationReuseCandidate {
+  /** 逻辑任务 ID */
+  MainTaskId?: string;
+  /** 执行记录 ID（execution id） */
+  TaskId?: string;
+  /** 逻辑任务名称 */
+  TaskName?: string;
+  /** 命中的模型名 */
+  ModelName?: string;
+  /** 命中的数据集名 */
+  DatasetName?: string;
+  /** execution 状态 */
+  Status?: string;
+  /** execution 创建时间，RFC3339 */
+  CreateTime?: string;
+  /** execution 完成时间，RFC3339；未终态时为空 */
+  EndTime?: string;
+  /** execution 序号 */
+  ExecutionSeq?: number;
+  /** 是否为当前逻辑任务的最新 execution */
+  IsLatest?: boolean;
+  /** 该 execution 在该模型和数据集下可复用的指标 */
+  Attachments?: EvaluationEventAttachment[] | null;
+}
+
+/** ObjectiveMetric */
+declare interface ObjectiveMetric {
+  /** 数据集文件路径 */
+  DatasetFilepath?: string | null;
+  /** 指标名称 */
+  Name?: string | null;
+  /** 指标值 */
+  Value?: number | null;
+  /** 客观评测集 */
+  EvaluationSuite?: string | null;
+  /** 指标单位 */
+  Unit?: string | null;
+}
+
+/** 客观评测对比表格数据点 */
+declare interface ObjevalCompMetric {
+  /** 当前数据是哪个任务评出来的（ID） */
+  TaskId?: string | null;
+  /** 当前数据是哪个任务评出来的（任务名） */
+  TaskName?: string | null;
+  /** 当前数据是任务的哪个模型评出来的：行名 */
+  Model?: EvalModel | null;
+  /** 当前数据是任务的哪个开源数据集评出来的：列名 */
+  EvaluationSuite?: string | null;
+  /** 当前数据的值 */
+  Value?: number | null;
+}
+
+/** 客观评测对比数据 */
+declare interface ObjevalCompResult {
+  /** 当前是哪个指标对应的数据 */
+  MetricName?: string | null;
+  /** 客观评测对比表格数据点 */
+  ObjevalCompMetrics?: ObjevalCompMetric[] | null;
+}
+
+/** 评测详细进度 */
+declare interface ObjevalEvent {
+  /** // Subject 事件主题：// MODEL_DEPLOYMENT: 模型部署 -> 列表页// MODEL: 评测当前模型 -> 结果页// MODEL_DATASET: 评测当前数据集 -> 列表页 + 结果页 */
+  Subject?: string;
+  /** 状态 */
+  Status?: string;
+  /** 关于哪个模型（从 1 开始） */
+  ModelIndex?: number;
+  /** 关于哪个评测集（从 1 开始） */
+  DatasetIndex?: number;
+  /** 进度的总量 */
+  TotalCount?: number;
+  /** 进度的已完成量 */
+  FinishedCount?: number;
+  /** 事件开始时间 */
+  StartTime?: string;
+  /** 事件结束时间 */
+  EndTime?: string;
+  /** 已持续时长（秒） */
+  DurationInSeconds?: number;
+  /** 预估剩余时长（秒） */
+  RemainingDurationInSeconds?: number;
+  /** 评测时间附属信息 */
+  Attachments?: EvaluationEventAttachment[];
+  /** 评测集 */
+  Dataset?: SimpleCFSConfig;
+  /** 客观评测用户自定义评测集裁判员模型打分进度 */
+  JudgedCount?: number;
+  /** 推理失败数量 */
+  InferenceFailureCount?: number;
+  /** 打分失败数量 */
+  JudgingFailureCount?: number;
+  /** 评测运行的模式 */
+  JobMode?: string;
+  /** 评测相关的模型 */
+  Model?: EvalModel;
+  /** 失败原因错误码；Status 为 PENDING 时可能承载排队原因对应的错误码；空字符串表示无 */
+  FailureCode?: string;
+  /** 失败原因；Status 为 PENDING 时可能承载排队原因；空字符串表示无 */
+  FailureReason?: string;
+}
+
 /** 操作者信息 */
 declare interface OperatorInfo {
   /** 操作者子账号 UIN */
@@ -1364,6 +2974,214 @@ declare interface Option {
   Name: string;
   /** 指标值 */
   Value: number;
+}
+
+/** 单个模型在单个压测配置下的评测结果 */
+declare interface PerformanceConfigMetrics {
+  /** 压测配置名称 */
+  ConfigName?: string;
+  /** 该配置下的评测状态枚举值：COMPLETED： 配置任务完成 */
+  Status?: string;
+  /** 失败时的错误码 */
+  FailureCode?: string;
+  /** 失败后的详细错误信息 */
+  FailureReason?: string;
+  /** 该配置的评测模式枚举值：CONCURRENCY_TEST： 多并发压测 */
+  Mode?: string;
+  /** 各阶段（并发数/梯度）的指标结果 */
+  StageMetrics?: PerformanceStageMetrics[];
+  /** 配置压测执行时长 */
+  DurationInSeconds?: number;
+  /** 仅 LOG_REPLAY 模式有值：本次回放结果与 CLS 原始日志记录值的聚合对比 */
+  ReplayComparison?: ReplayComparison;
+}
+
+/** 模型性能评测任务结构体 */
+declare interface PerformanceEvaluation {
+  /** 任务ID */
+  TaskId?: string;
+  /** 任务名称 */
+  Name?: string;
+  /** 模型配置 */
+  Models?: EvalModel[];
+  /** 任务描述 */
+  Description?: string;
+  /** 压测配置 */
+  PerformanceEvaluationConfigList?: PerformanceEvaluationConfig[];
+  /** 任务资源 */
+  JobResource?: EvaluationResource;
+  /** 评测配置模版ID */
+  EvaluationTemplateId?: string;
+  /** 评测状态枚举值：FAILED： 评测失败 */
+  Status?: string;
+  /** 运行时长单位：秒 */
+  DurationInSeconds?: number;
+  /** 失败原因 */
+  FailureReason?: string;
+  /** 失败错误码 */
+  FailureCode?: string;
+  /** 创建时间参数格式：2026-04-23 12:23:10 */
+  CreateTime?: string;
+  /** 更新时间参数格式：2026-04-23 12:23:10 */
+  UpdateTime?: string;
+  /** 评测事件详情 */
+  Events?: ObjevalEvent[];
+  /** 日志查询参数 */
+  LogParams?: LogParam[];
+  /** 用户uin */
+  Uin?: string;
+  /** 用户subuin */
+  SubUin?: string;
+  /** 用户subuin名称 */
+  SubUinName?: string;
+  /** 地域 */
+  Region?: string;
+  /** 评测模式枚举值：EVALUATION_TEMPLATE： 从评测模板创建 */
+  Mode?: string;
+  /** 计费详情 */
+  BillingInfo?: string;
+  /** 计费状态 */
+  BusinessStatus?: string;
+  /** 逻辑任务 ID；CAM / 标签资源 ID，规则与 TaskId 一致 */
+  MainTaskId?: string;
+  /** 逻辑任务内的执行序号，从 1 开始 */
+  ExecutionSeq?: number;
+  /** 本次 execution 进入终态的时间，RFC3339；未终态时为空 */
+  EndTime?: string;
+  /** 是否为该逻辑任务下最新 execution（冗余展示字段） */
+  IsLatest?: boolean;
+  /** 同逻辑任务下全部 execution 摘要；详情接口返回，列表仅当请求 DetailLevel 为 RECORD_BRIEF 时返回，按 ExecutionSeq 降序（最新在前） */
+  ExecutionRecords?: ExecutionRecord[] | null;
+}
+
+/** 模型性能评测配置 */
+declare interface PerformanceEvaluationConfig {
+  /** 性能评测配置名称 */
+  Name?: string;
+  /** 性能评测模式 */
+  Mode?: string;
+  /** 多并发模式配置 */
+  ConcurrencyTestConfig?: ConcurrencyTestConfig;
+  /** 容量探测配置 */
+  CapacityProbeConfig?: CapacityProbingConfig;
+  /** 指标名列表 */
+  ObservedMetrics?: string[];
+  /** 评测集 */
+  EvaluationSet?: EvaluationSet;
+  /** 评测集来源 */
+  DatasetSource?: string;
+  /** Tokenizer路径 */
+  TokenizerPath?: string;
+  /** 推理超参 */
+  InferenceParams?: string;
+  /** CLS 日志数据回放模式配置 【后端校验】Mode = LOG_REPLAY 时必填 */
+  LogReplayConfig?: LogReplayConfig;
+}
+
+/** 模型性能评测指标组 */
+declare interface PerformanceEvaluationMetricGroup {
+  /** 指标组名称，例如 `TTFT（首Token耗时）` */
+  Name?: string;
+  /** 指标简介，包含指标名、介绍和指标单位 */
+  MetricIntros?: MetricIntro[];
+}
+
+/** 性能评测复用候选 */
+declare interface PerformanceEvaluationReuseCandidate {
+  /** 逻辑任务 ID */
+  MainTaskId?: string;
+  /** 执行记录 ID（execution id） */
+  TaskId?: string;
+  /** 逻辑任务名称 */
+  TaskName?: string;
+  /** 命中的模型名 */
+  ModelName?: string;
+  /** 命中的数据集名 */
+  DatasetName?: string;
+  /** execution 状态 */
+  Status?: string;
+  /** execution 创建时间，RFC3339 */
+  CreateTime?: string;
+  /** execution 完成时间，RFC3339；未终态时为空 */
+  EndTime?: string;
+  /** execution 序号 */
+  ExecutionSeq?: number;
+  /** 是否为当前逻辑任务的最新 execution */
+  IsLatest?: boolean;
+  /** 该 execution 在该模型和数据集下可复用的指标 */
+  Metrics?: JudgedMetric[] | null;
+}
+
+/** 模型性能评测指标 */
+declare interface PerformanceModelMetrics {
+  /** 模型名称 */
+  ModelName?: string;
+  /** 该模型在各压测配置下的指标结果 */
+  ConfigMetrics?: PerformanceConfigMetrics[];
+}
+
+/** 性能评测单个阶段（并发数/梯度）的评测结果 */
+declare interface PerformanceStageMetrics {
+  /** 并发数 */
+  Concurrency?: number;
+  /** 评测配置并发阶段下标 */
+  StageIndex?: number;
+  /** 评测状态枚举值：FAILED： 失败 */
+  Status?: string;
+  /** 性能指标列表 */
+  Metrics?: JudgedMetric[];
+  /** 时序数据 */
+  TimeSeriesMetrics?: PerformanceTimeSeriesPoint[];
+  /** 负载阶段 */
+  Load?: number;
+  /** 开始时间参数格式：2026-04-23 12:23:10 */
+  StartTime?: string;
+  /** 结束时间参数格式：2026-04-23 12:23:10 */
+  EndTime?: string;
+}
+
+/** 性能评测时序数据点 */
+declare interface PerformanceTimeSeriesPoint {
+  /** 数据点时间戳，RFC3339 格式，如 `2026-04-01T10:00:30+08:00` */
+  Timestamp?: string;
+  /** 距离评测开始的秒数 */
+  ElapsedSeconds?: number;
+  /** 该时刻的各项指标值 */
+  Metrics?: JudgedMetric[];
+}
+
+/** 针对当前评测集、当前评测指标的某一条数据的打分详情 */
+declare interface PipelineDetailedResults {
+  /** 分数 */
+  Score?: number;
+  /** 裁判模型打分详情 */
+  PipelineItemResults?: PipelineItemResult[];
+}
+
+/** 裁判模型打分阶段。之所以使用 Type 区别类型，而不是使用不同的数据结构，是为了便于算法人员批量配置。 */
+declare interface PipelineItem {
+  /** PREPROCESS 前处理 JUDGE_MODEL 裁判员模型POSTPROCESS 后处理 */
+  Type?: string;
+  /** （前处理/后处理的）脚本内容 */
+  FileContent?: string;
+  /** 裁判模型配置 */
+  JudgeModel?: JudgeModel;
+  /** 处理脚本模板ID */
+  TemplateId?: string;
+}
+
+/** 针对当前评测集、当前评测指标的某一条数据的每个阶段处理过程 */
+declare interface PipelineItemResult {
+  /** Type 步骤类型- PREPROCESS： 前处理- JUDGE_MODEL：裁判模型打分- POSTPROCESS：后处理 */
+  Type?: string;
+  /** 前处理详情 */
+  PreProcessDetail?: PreProcessDetail;
+  /** 裁判模型打分详情 */
+  JudgeModelDetail?: JudgeModelDetail;
+  /** 后处理详情 */
+  PostProcessDetail?: PostProcessDetail;
+  /** 该结果是否是平台默认添加的步骤而产生的 */
+  IsDefault?: boolean;
 }
 
 /** 平台镜像信息详情 */
@@ -1462,6 +3280,22 @@ declare interface PodSSHInfo {
   Port?: number;
   /** ssh访问命令 */
   LoginCommand?: string;
+}
+
+/** 评测后处理步骤详情 */
+declare interface PostProcessDetail {
+  /** 结果 */
+  Result?: string;
+  /** 错误信息 */
+  Error?: string;
+}
+
+/** 评测前处理步骤详情 */
+declare interface PreProcessDetail {
+  /** 结果 */
+  Result?: string;
+  /** 错误信息 */
+  Error?: string;
 }
 
 /** 预制镜像详情 */
@@ -1566,6 +3400,18 @@ declare interface ProbeAction {
   ActionType?: string;
 }
 
+/** PublicAlgo */
+declare interface PublicAlgo {
+  /** Llama3 系列模型 */
+  GroupName?: string | null;
+  /** llama_3_8b_chat-v1 */
+  PublicAlgoVersionId?: string | null;
+  /** v1 */
+  Version?: string | null;
+  /** llama_3_8b_chat */
+  PublicAlgoGroupId?: string | null;
+}
+
 /** 公共算法版本信息 */
 declare interface PublicAlgoVersion {
   /** 公共算法版本Id */
@@ -1650,6 +3496,12 @@ declare interface RepairTaskInfo {
   TaskDetail?: string;
   /** 产品类型，支持取值： // // - CVM：云服务器 // - CDH：专用宿主机 // - CPM2.0：裸金属云服务器 */
   Product?: string;
+}
+
+/** LOG_REPLAY 回放结果与 CLS 原始日志的聚合对比 */
+declare interface ReplayComparison {
+  /** 扁平化的对比指标，Name 编码「<指标> <维度> <统计量>」，例如： "Output Tokens Diff P90"、"Latency Replay Mean"、"TTFT Reference Max" 指标：Output Tokens / Input Tokens / Latency / TTFT / TPOT / Cache Hit Rate 维度：Replay（回放）/ Reference（CLS 原始）/ Diff（差值） 统计量：Count / Mean / Min / Max / AbsMean（仅 Diff）/ P10 / P50 / P75 / P90 / P95 / P99 */
+  Metrics?: JudgedMetric[] | null;
 }
 
 /** Notebook资源参数 */
@@ -1802,6 +3654,18 @@ declare interface ResourceSupplyAttribute {
   ClusterType?: string;
 }
 
+/** ResponseScore */
+declare interface ResponseScore {
+  /** model 1 */
+  Key?: string | null;
+  /** 回答 */
+  Response?: string | null;
+  /** 是否打分 */
+  IsScored?: boolean | null;
+  /** 打分 */
+  Score?: number | null;
+}
+
 /** 角色简要信息 */
 declare interface RoleBriefInfo {
   /** 角色id */
@@ -1884,6 +3748,24 @@ declare interface SchemaInfo {
   Name: string;
   /** 数据类型 */
   Type: string;
+}
+
+/** ScoreInfo */
+declare interface ScoreInfo {
+  /** 评测集的提示 */
+  Prompt?: string | null;
+  /** 评测集的标准响应 */
+  StandardResponse?: string | null;
+  /** 打分 */
+  ResponseScores?: ResponseScore[] | null;
+}
+
+/** 评测调试时，单条数据和相关信息 */
+declare interface ScoringInput {
+  /** 数据集的一条输入 */
+  Data?: string;
+  /** 该数据的推理结果 */
+  Responses?: string[];
 }
 
 /** 描述在线服务 */
@@ -2200,6 +4082,44 @@ declare interface SidecarSpec {
   ImageInfo?: ImageInfo;
 }
 
+/** 评测CFS数据结构 */
+declare interface SimpleCFSConfig {
+  /** cfs的实例的ID */
+  Id: string;
+  /** 存储的路径 */
+  Path: string;
+  /** 评测集类型 */
+  Type?: string;
+  /** 评测集名称 */
+  Name?: string;
+  /** 本评测集使用时的推理参数 */
+  InferParam?: string;
+  /** 裁判模型打分代码环境变量 */
+  JudgingFrameworkEnvs?: EvaluationFrameworkEnv[];
+  /** 数据集-指标配置的ID（非内置评测集必传） */
+  DatasetMetricsId?: string;
+  /** 本数据集已配置的指标的指标名：后端返回用 */
+  MetricNames?: string[];
+  /** COS物料 */
+  CosPathInfo?: CosPathInfo;
+  /** 评测集包含推理结果的模型名称 */
+  InferredForModels?: string[];
+  /** 自定义评测任务配置 */
+  CustomSpec?: EvaluationCustomSpec;
+  /** 待评测的文件名，为空默认为评测目录下所有文件 */
+  FileRelativePaths?: string[];
+  /** GooseFS配置 */
+  GooseFSSource?: GooseFS;
+  /** GooseFSx 配置 */
+  GooseFSx?: GooseFSx;
+  /** GooseFSx 客户端集群 ID */
+  GooseFSxClientClusterId?: string;
+  /** CLS 日志数据拉取配置 【后端校验】Type = `CLS_LOG` 时必填；拉取结果保存到本 Input 的 CosPathInfo */
+  LogPullConfig?: LogPullConfig;
+  /** CLS 日志数据拉取目标存储类型 【后端校验】Type = `CLS_LOG` 时必填 */
+  LogPullTargetStorageType?: string;
+}
+
 /** 智能路由完整对象（挂在 ServiceGroup 的 44 号） */
 declare interface SmartRouter {
   /** 智能路由开关状态（true=已开启，false=未开启/已停止） */
@@ -2340,6 +4260,14 @@ declare interface StatefulSetCondition {
   LastUpdateTime?: string | null;
 }
 
+/** 单条终止条件（key-value 结构） */
+declare interface StoppingConditionItem {
+  /** 指标名，达到对应 Value 阈值后停止，常见取值： "MaxTTFT": 最大 TTFT（秒） "MaxTPOT": 最大 TPOT（秒） "MaxE2E": 最大 E2E（秒） */
+  Key?: string;
+  /** 该指标对应的阈值 */
+  Value?: number;
+}
+
 /** 存储额外配置 */
 declare interface StorageExtraConf {
   /** cfs的存储类型 // HP:通用性能型 // SD:通用标准型 // TP:turbo性能型 // TB:turbo标准型 // THP:吞吐型 */
@@ -2366,6 +4294,170 @@ declare interface SubAccountInfo {
   EnableRootLogin?: boolean;
   /** 更新时间 */
   UpdateTime?: string;
+}
+
+/** 主观评测对比表格数据点 */
+declare interface SubevalCompMetric {
+  /** 当前数据是哪个任务评出来的（ID） */
+  TaskId?: string | null;
+  /** 当前数据是哪个任务评出来的（任务名） */
+  TaskName?: string | null;
+  /** 当前数据是任务的哪个模型评出来的：行名 */
+  Model?: EvalModel | null;
+  /** 当前数据是任务的哪个CFS的数据集评出来的：列名 */
+  Dataset?: SimpleCFSConfig | null;
+  /** 当前数据的值 */
+  Value?: number | null;
+}
+
+/** 主观评测对比数据 */
+declare interface SubevalCompResult {
+  /** 当前是哪个指标对应的数据 */
+  MetricName?: string | null;
+  /** 主观评测对比表格数据点 */
+  SubevalCompMetrics?: SubevalCompMetric[] | null;
+}
+
+/** Evaluation */
+declare interface SubjectiveEvaluation {
+  /** 任务ID */
+  TaskId?: string | null;
+  /** 评测名称 */
+  Name?: string | null;
+  /** 进度 */
+  Progress?: number | null;
+  /** 状态 */
+  Status?: string | null;
+  /** 失败原因 */
+  FailureReason?: string | null;
+  /** 创建时间 */
+  CreateTime?: string | null;
+  /** 计费与资源 */
+  ChargeType?: string | null;
+  /** 计费与资源 */
+  ResourceGroupId?: string | null;
+  /** 计费与资源 */
+  Resources?: ResourceInfo | null;
+  /** 资源类型 */
+  InstanceType?: string | null;
+  /** 资源组名称 */
+  ResourceGroupName?: string | null;
+  /** 错误码 */
+  FailureCode?: string | null;
+  /** 计费信息 */
+  BillingInfo?: string | null;
+  /** 计费状态 */
+  BusinessStatus?: string | null;
+  /** 评测的模型列表 */
+  Models?: EvalModel[] | null;
+  /** 评测集 */
+  Datasets?: SimpleCFSConfig[] | null;
+  /** 标签 */
+  Tags?: Tag[] | null;
+  /** 资源组类型 */
+  ResourceGroupSWType?: string;
+  /** 部署类型 */
+  DeployType?: string;
+  /** 单副本下的实例数，仅在部署类型为DIST时生效，默认1 */
+  InstancePerReplicas?: number;
+  /** Uin */
+  Uin?: string;
+  /** SubUin */
+  SubUin?: string;
+  /** SubUinName */
+  SubUinName?: string;
+  /** Region */
+  Region?: string;
+  /** 后付费资源信息 */
+  InstanceTypeAlias?: string;
+  /** 已运行时长（秒） */
+  DurationInSeconds?: number;
+  /** 估算剩余时长如果EndTime存在且不为空，则 DurationInSeconds := time.Now() - StartTime否则为估算剩余时长 */
+  RemainingDurationInSeconds?: number;
+  /** 评测进度详情 */
+  Events?: ObjevalEvent[];
+  /** 模型第一个评测集完成的时间 */
+  FirstCompletionTime?: string;
+  /** 逻辑任务 ID；CAM / 标签资源 ID，规则与 TaskId 一致 */
+  MainTaskId?: string;
+  /** 逻辑任务内的执行序号，从 1 开始 */
+  ExecutionSeq?: number;
+  /** 本次 execution 进入终态的时间，RFC3339；未终态时为空 */
+  EndTime?: string;
+  /** 是否为该逻辑任务下最新 execution（冗余展示字段） */
+  IsLatest?: boolean;
+  /** 同逻辑任务下全部 execution 摘要；仅当列表请求 DetailLevel 为 RECORD_BRIEF 时返回，按 ExecutionSeq 降序（最新在前） */
+  ExecutionRecords?: ExecutionRecord[] | null;
+  /** 资源供应属性；SupplyType: TIDE 潮汐 / SPOT 竞价 / 空 */
+  ResourceSupplyAttribute?: ResourceSupplyAttribute;
+  /** 资源所属工作空间 ID，默认空间为 "0" */
+  TiProjectId?: string;
+}
+
+/** 评测详细进度 */
+declare interface SubjectiveEvaluationEvent {
+  /** // Subject 事件主题：// MODEL_DEPLOYMENT: 模型部署 -> 列表页// MODEL: 评测当前模型 -> 结果页// MODEL_DATASET: 评测当前数据集 -> 列表页 + 结果页 */
+  Subject?: string;
+  /** 状态 */
+  Status?: string;
+  /** 关于哪个模型（从 1 开始） */
+  ModelIndex?: number;
+  /** 关于哪个评测集（从 1 开始） */
+  DatasetIndex?: number;
+  /** 进度的总量 */
+  TotalCount?: number;
+  /** 进度的已完成量 */
+  FinishedCount?: number;
+  /** 事件开始时间 */
+  StartTime?: string;
+  /** 事件结束时间 */
+  EndTime?: string;
+  /** 已持续时长（秒） */
+  DurationInSeconds?: number;
+  /** 预估剩余时长（秒） */
+  RemainingDurationInSeconds?: number;
+  /** 评测时间附属信息 */
+  Attachments?: EvaluationEventAttachment[];
+  /** 评测集 */
+  Dataset?: SimpleCFSConfig;
+  /** 模型 */
+  Model?: EvalModel;
+  /** 任务模式 */
+  JobMode?: string;
+  /** 失败原因错误码；Status 为 PENDING 时可能承载排队原因对应的错误码；空字符串表示无 */
+  FailureCode?: string;
+  /** 失败原因；Status 为 PENDING 时可能承载排队原因；空字符串表示无 */
+  FailureReason?: string;
+}
+
+/** SubjectiveMetric */
+declare interface SubjectiveMetric {
+  /** 指标值 */
+  Value?: number | null;
+}
+
+/** 待评测模型服务的供应商配置；查询响应只返回 AuthorizationHTTPHeader.Key，不返回 Value */
+declare interface Supplier {
+  /** 供应商名称 */
+  Name?: string;
+  /** 供应商服务地址 */
+  URL?: string;
+  /** 调用对话补全的 Path 自1.9.9.4起本参数生效 */
+  PathSuffix?: string;
+  /** 查询响应仅返回 Key，不返回 Value。 修改时 Key 非空且 Value 为空表示保留原 Value，Key 与 Value 都为空表示清空鉴权。 */
+  AuthorizationHTTPHeader?: AuthorizationHTTPHeader;
+  /** 负责人列表 */
+  AdministratorList?: UserBriefInfo[] | null;
+  /** 该供应商下的模型配置列表，至少一个元素 */
+  ModelInfoList?: EvalModelInfo[] | null;
+  /** 创建响应和查询响应返回；修改供应商时必填 */
+  SupplierId?: string;
+  /** 创建者 */
+  Creator?: UserBriefInfo;
+  /** 更新时间 */
+  UpdateTime?: string;
+  /** 创建时间 */
+  CreateTime?: string;
 }
 
 /** tcp socket 健康探针检查行为 */
@@ -2398,6 +4490,16 @@ declare interface TagFilter {
   TagKey?: string;
   /** 多个标签值 */
   TagValues?: string[];
+}
+
+/** 评测第三方模型API信息 */
+declare interface ThirdPartyAPIInfo {
+  /** 第三方URL */
+  URL?: string;
+  /** 评测第三方服务鉴权HTTP Header信息 */
+  AuthorizationHTTPHeader?: AuthorizationHTTPHeader;
+  /** 调用对话补全的 Path */
+  PathSuffix?: string;
 }
 
 /** 训练超参 */
@@ -2666,6 +4768,16 @@ declare interface UserBriefInfo {
   SubUinName?: string | null;
 }
 
+/** 跨账号 CLS 拉取的公共配置（PullMode / 账号配置 / 地域） */
+declare interface UserLogConfig {
+  /** 拉取模式 */
+  PullMode?: string;
+  /** 跨账号拉取配置 【后端校验】 PullMode == `CROSS_ACCOUNT` 时必填 */
+  CrossAccountConfig?: CrossAccountConfig;
+  /** 跨账号拉取的 CLS 地域 */
+  Region?: string;
+}
+
 /** 用户+角色信息 */
 declare interface UserRoleInfo {
   /** 子账号 */
@@ -2690,12 +4802,58 @@ declare interface VolumeMount {
   PublicDataSource?: PublicDataSourceFS;
 }
 
+/** 模型评测预热配置 */
+declare interface WarmupConfig {
+  /** 预热时长（秒） */
+  WarmupDurationInSeconds?: number;
+  /** 预热并发数 */
+  WarmupConcurrency?: number;
+  /** 预热数据集 */
+  WarmupDataset?: WarmupDataset;
+}
+
+/** 模型性能评测预热数据集 */
+declare interface WarmupDataset {
+  /** 预热数据来源，`INPUT` 使用 Dataset 字段，`EVALUATION_SET` 使用 EvaluationSet 字段，`RANDOM` 使用随机数据 */
+  Source?: string;
+  /** 预热数据集输入，Source 为 `INPUT` 时填写 */
+  Dataset?: SimpleCFSConfig;
+  /** 预热使用的评测项，Source 为 `EVALUATION_SET` 时填写 */
+  EvaluationSet?: EvaluationSet;
+}
+
 /** 服务的权重 */
 declare interface WeightEntry {
   /** 服务id */
   ServiceId: string;
   /** 流量权重值，ServiceGroup 下，不同服务版本根据权重比例分配流量 */
   Weight: number;
+}
+
+/** 指标和权重 */
+declare interface WeightOfMetric {
+  /** 指标名 */
+  MetricName?: string;
+  /** 指标的权重 */
+  Weight?: number;
+}
+
+/** 数据集与指标权重 */
+declare interface WeightsOfDataset {
+  /** 评测集索引，从1开始 */
+  DatasetIndex?: number;
+  /** 该评测集分数占整体分数的权重 */
+  Weight?: number;
+  /** 指标的名称和权重 */
+  MetricsWeights?: WeightOfMetric[];
+}
+
+/** 使用WhichModel来指定是哪个任务评测的第几个模型（因为多个任务可能评了同一个模型，被当作不同模型对待——见需求单评论）https://tapd.woa.com/tapd_fe/20421924/story/detail/1020421924118674103 */
+declare interface WhichModel {
+  /** 指定选的这个模型是哪个任务评测的 */
+  TaskId: string | null;
+  /** 指定选的这个模型是这个任务评测的第几个模型 */
+  ModelIndex: number | null;
 }
 
 /** 工作负载的状态 */
@@ -2780,6 +4938,34 @@ declare interface ChatCompletionResponse {
   RequestId?: string;
 }
 
+declare interface CreateAggregatedMetricConfigRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 聚合指标配置 */
+  AggregatedMetricConfig?: AggregatedMetricConfig;
+}
+
+declare interface CreateAggregatedMetricConfigResponse {
+  /** 聚合指标配置ID */
+  AggregatedMetricConfigId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateBaselineRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 基线标准 */
+  Baseline?: Baseline;
+}
+
+declare interface CreateBaselineResponse {
+  /** 基线标准ID */
+  BaselineId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateDataSourceRequest {
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
@@ -2842,6 +5028,98 @@ declare interface CreateDatasetRequest {
 declare interface CreateDatasetResponse {
   /** 数据集ID */
   DatasetId?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateEvaluationCustomSpecRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务配置 */
+  CustomSpec?: EvaluationCustomSpec;
+}
+
+declare interface CreateEvaluationCustomSpecResponse {
+  /** 用户任务配置ID */
+  SpecId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateEvaluationDatasetMetricsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** ID指标和数据集 */
+  DatasetMetricsId?: string;
+  /** 该数据集包含的指标配置 */
+  UserMetrics?: EvaluationMetricConfig[];
+}
+
+declare interface CreateEvaluationDatasetMetricsResponse {
+  /** 该数据集-指标配置的ID */
+  DatasetMetricsId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateEvaluationJudgeTemplateRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 模板名称 */
+  Name?: string;
+  /** 模板内容 */
+  Content?: string;
+  /** 模板类型，包含前处理、后处理与打分三种类型 */
+  NodeType?: string;
+}
+
+declare interface CreateEvaluationJudgeTemplateResponse {
+  /** 打分模板ID */
+  TemplateId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateEvaluationModelInfoRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 供应商及其下的模型列表；ModelInfoList 至少一个元素 */
+  Supplier?: Supplier;
+}
+
+declare interface CreateEvaluationModelInfoResponse {
+  /** 新建的供应商 ID */
+  SupplierId?: string;
+  /** 新建的模型 ID 列表，顺序与请求的 ModelInfoList 一致 */
+  ModelInfoIds?: string[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateEvaluationSetRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 评测项 */
+  EvaluationSet?: EvaluationSet;
+}
+
+declare interface CreateEvaluationSetResponse {
+  /** 评测项ID */
+  EvaluationSetId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateEvaluationTemplateRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 评测模板 */
+  EvaluationTemplate?: EvaluationTemplate;
+}
+
+declare interface CreateEvaluationTemplateResponse {
+  /** 评测模板ID */
+  EvaluationTemplateId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3104,6 +5382,94 @@ declare interface CreateNotebookResponse {
   RequestId?: string;
 }
 
+declare interface CreateObjectiveEvaluationDraftRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务ID（如果是基于已创建的草稿进行编辑，保存时需要填写TaskId） */
+  TaskId?: string;
+  /** 用户创建草稿时需要提供名称，以重名校验 */
+  Name?: string;
+  /** 草稿内容，完全由前端解析、控制的字符串，后端不作修改 */
+  Content?: string;
+  /** 标签 */
+  Tags?: Tag[];
+}
+
+declare interface CreateObjectiveEvaluationDraftResponse {
+  /** 任务ID */
+  TaskId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateObjectiveEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 名称 */
+  Name?: string;
+  /** 模型配置 */
+  Models?: EvalModel[];
+  /** 描述 */
+  Description?: string;
+  /** 创建来源 */
+  CreateSource?: string;
+  /** 计费 */
+  ChargeType?: string;
+  /** 资源 */
+  ResourceGroupId?: string;
+  /** 预付费资源 */
+  Resources?: ResourceInfo;
+  /** 资源类型 */
+  InstanceType?: string;
+  /** 资源组名称 */
+  ResourceGroupName?: string;
+  /** 资源组类型 */
+  ResourceGroupSWType?: string;
+  /** 部署类型 */
+  DeployType?: string;
+  /** 单副本下的实例数，仅在部署类型为DIST时生效，默认1 */
+  InstancePerReplicas?: number;
+  /** 标签 */
+  Tags?: Tag[];
+  /** 评测集 */
+  InputDatasets?: SimpleCFSConfig[];
+  /** 后付费资源信息 */
+  InstanceTypeAlias?: string;
+  /** 草稿->任务需填写 */
+  TaskId?: string;
+  /** 评测模式 */
+  Mode?: string;
+  /** 自定义评测模式评测集资源 */
+  JobResource?: EvaluationResource;
+  /** 评测模板 */
+  EvaluationTemplate?: EvaluationTemplate;
+  /** 评测次数 */
+  Repetition?: number;
+  /** 资源供应属性；SupplyType: TIDE 潮汐 / SPOT 竞价 / 空 */
+  ResourceSupplyAttribute?: ResourceSupplyAttribute;
+}
+
+declare interface CreateObjectiveEvaluationResponse {
+  /** 任务id */
+  TaskId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreatePerformanceEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 性能评测配置 */
+  PerformanceEvaluation?: PerformanceEvaluation;
+}
+
+declare interface CreatePerformanceEvaluationResponse {
+  /** 任务id */
+  TaskId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreatePresignedNotebookUrlRequest {
   /** Notebook ID */
   Id: string;
@@ -3130,6 +5496,50 @@ declare interface CreateRoleRequest {
 declare interface CreateRoleResponse {
   /** 角色ID */
   RoleId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateSubjectiveEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 名称 */
+  Name?: string;
+  /** 模型配置 */
+  Models?: EvalModel[];
+  /** 描述 */
+  Description?: string;
+  /** 计费 */
+  ChargeType?: string;
+  /** 资源 */
+  ResourceGroupId?: string;
+  /** 预付费资源 */
+  Resources?: ResourceInfo;
+  /** 资源类型 */
+  InstanceType?: string;
+  /** 资源组名称 */
+  ResourceGroupName?: string;
+  /** 部署类型 */
+  DeployType?: string;
+  /** 单副本下的实例数，仅在部署类型为DIST时生效，默认1 */
+  InstancePerReplicas?: number;
+  /** 标签 */
+  Tags?: Tag[];
+  /** 评测集 */
+  InputDatasets?: SimpleCFSConfig[];
+  /** 后付费资源信息 */
+  InstanceTypeAlias?: string;
+  /** 评测输出配置 */
+  Output?: EvaluationOutput;
+  /** 资源组纳管/托管类型 */
+  ResourceGroupSWType?: string;
+  /** 资源供应属性；SupplyType: TIDE 潮汐 / SPOT 竞价 / 空 */
+  ResourceSupplyAttribute?: ResourceSupplyAttribute;
+}
+
+declare interface CreateSubjectiveEvaluationResponse {
+  /** 任务id */
+  TaskId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3270,6 +5680,30 @@ declare interface CreateTrainingTaskResponse {
   RequestId?: string;
 }
 
+declare interface DeleteAggregatedMetricConfigRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 聚合指标配置ID */
+  AggregatedMetricConfigId?: string;
+}
+
+declare interface DeleteAggregatedMetricConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteBaselineRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 基线标准ID */
+  BaselineId?: string;
+}
+
+declare interface DeleteBaselineResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteDataSourceRequest {
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
@@ -3294,6 +5728,66 @@ declare interface DeleteDatasetRequest {
 declare interface DeleteDatasetResponse {
   /** 删除的datasetId */
   DatasetId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteEvaluationCustomSpecRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务配置ID */
+  SpecId?: string;
+}
+
+declare interface DeleteEvaluationCustomSpecResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteEvaluationJudgeTemplateRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 打分模板ID */
+  TemplateId?: string;
+}
+
+declare interface DeleteEvaluationJudgeTemplateResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteEvaluationModelInfoRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 待删除的供应商 ID；其下所属模型一并删除 */
+  SupplierId?: string;
+}
+
+declare interface DeleteEvaluationModelInfoResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteEvaluationSetRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 评测项ID */
+  EvaluationSetId?: string;
+}
+
+declare interface DeleteEvaluationSetResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteEvaluationTemplateRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 评测模板ID */
+  EvaluationTemplateId?: string;
+}
+
+declare interface DeleteEvaluationTemplateResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3376,6 +5870,30 @@ declare interface DeleteNotebookResponse {
   RequestId?: string;
 }
 
+declare interface DeleteObjectiveEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface DeleteObjectiveEvaluationResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeletePerformanceEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface DeletePerformanceEvaluationResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteRoleRequest {
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
@@ -3384,6 +5902,18 @@ declare interface DeleteRoleRequest {
 }
 
 declare interface DeleteRoleResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteSubjectiveEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface DeleteSubjectiveEvaluationResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3430,6 +5960,30 @@ declare interface DeleteTrainingTaskResponse {
   RequestId?: string;
 }
 
+declare interface DeleteUploadedAggregatedMetricsFileRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 已上传的文件 */
+  File?: EvaluationFile;
+}
+
+declare interface DeleteUploadedAggregatedMetricsFileResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteUploadedDatasetMetricsFileRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 已上传的文件 */
+  File?: EvaluationFile;
+}
+
+declare interface DeleteUploadedDatasetMetricsFileResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeAccessRulesRequest {
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
@@ -3446,6 +6000,50 @@ declare interface DescribeAccessRulesResponse {
   Workspaces?: Workspace[];
   /** 当前用户有哪些空间外权限 */
   OutsideAccessRules?: AccessRule[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAggregatedMetricConfigsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+}
+
+declare interface DescribeAggregatedMetricConfigsResponse {
+  /** 聚合指标配置 */
+  AggregatedMetricConfigs?: AggregatedMetricConfig[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAggregatedMetricsFilesCredentialRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+}
+
+declare interface DescribeAggregatedMetricsFilesCredentialResponse {
+  /** 临时COS目录 */
+  TempFolder?: string;
+  /** 临时COS桶 */
+  TempBucket?: string;
+  /** 临时COS凭证 */
+  TempCosCredential?: EvaluationCOSCredential;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAggregatedMetricsOutputFileRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 聚合指标对比结果内容 */
+  CSVContent?: string;
+  /** 对比结果文件名称 */
+  FileName?: string;
+}
+
+declare interface DescribeAggregatedMetricsOutputFileResponse {
+  /** 聚合指标对比结果下载链接 */
+  DownloadURL?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3472,6 +6070,68 @@ declare interface DescribeAnnotatedTaskListResponse {
   TotalCount?: number;
   /** 标注任务详情列表 */
   TaskList?: AnnotationTaskInfo[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeBaselineComparisonDataRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 已选基线；必须全部存在、全部有读取权限且类别都是 QUALITY 或 EFFICIENCY 【后端校验】任一基线不存在、无权限或类别为 CAPABILITY 时整体失败，不返回部分结果 */
+  BaselineIds?: string[];
+}
+
+declare interface DescribeBaselineComparisonDataResponse {
+  /** 按评测类型分组返回，QUALITY 在前、EFFICIENCY 在后，组内共同评测集置顶 */
+  EvaluationSets?: BaselineComparisonEvaluationSetOption[] | null;
+  /** 全部已选基线在上述评测集和指标上的原始值 雷达图、柱状图、基准模型差值和效果聚合指标由前端计算，后端不保存选择 */
+  MetricPoints?: ComparisonMetricPoint[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeBaselineComparisonOverviewRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** Filter.Name 仅支持 ModelName */
+  Filters?: Filter[];
+}
+
+declare interface DescribeBaselineComparisonOverviewResponse {
+  /** 去重后的模型身份数 */
+  ModelCount?: number;
+  /** 可对比基线数 */
+  BaselineCount?: number;
+  /** 去重后的评测集键数 */
+  EvaluationSetCount?: number;
+  /** 去重后的评测集键加指标名组合数，同名指标分属不同评测集时分别计数 */
+  MetricCount?: number;
+  /** 按模型身份聚合的基线摘要，按模型名称、供应商、版本、卡型升序 */
+  Models?: BaselineComparisonModelSummary[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeBaselineListRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 筛选条件 */
+  Filters?: Filter[];
+  /** 偏移量 */
+  Offset?: number;
+  /** 每次请求的量 */
+  Limit?: number;
+}
+
+declare interface DescribeBaselineListResponse {
+  /** 总量 */
+  TotalCount?: number;
+  /** 基线标准列表 */
+  BaselineList?: Baseline[];
+  /** 供应商列表 */
+  SupplierList?: string[];
+  /** 模型名称列表 */
+  ModelNameList?: string[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3602,6 +6262,186 @@ declare interface DescribeBuildInImagesResponse {
   RequestId?: string;
 }
 
+declare interface DescribeComparisonResultsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 指定用户选了哪些客观评测任务 */
+  ObjectiveEvaluationIds?: string[];
+  /** 指定用户选了哪些主观评测任务 */
+  SubjectiveEvaluationIds?: string[];
+  /** 指定客观评测选了哪些开源数据集 */
+  EvaluationSuites?: string[];
+  /** 指定主观评测选了哪些评测集 */
+  SubjectiveDatasets?: SimpleCFSConfig[];
+  /** 指定客观评测选了哪些模型 */
+  ModelsForObjevals?: WhichModel[];
+  /** 指定主观评测选了哪些模型 */
+  ModelsForSubevals?: WhichModel[];
+  /** 是否重置 */
+  Reset?: boolean;
+}
+
+declare interface DescribeComparisonResultsResponse {
+  /** 客观评测对比结果 */
+  ObjevalCompResults?: ObjevalCompResult[];
+  /** 主观评测对比结果 */
+  SubevalCompResults?: SubevalCompResult[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeComparisonsOutputsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 指定用户选了哪些客观评测任务 */
+  ObjectiveEvaluationIds?: string[];
+  /** 指定用户选了哪些主观评测任务 */
+  SubjectiveEvaluationIds?: string[];
+  /** 指定客观评测选了哪些开源数据集 */
+  EvaluationSuites?: string[];
+  /** 指定主观评测选了哪些评测集 */
+  SubjectiveDatasets?: SimpleCFSConfig[];
+  /** 指定客观评测选了哪些模型 */
+  ModelsForObjevals?: WhichModel[];
+  /** 指定主观评测选了哪些模型 */
+  ModelsForSubevals?: WhichModel[];
+}
+
+declare interface DescribeComparisonsOutputsResponse {
+  /** 下载链接 */
+  DownloadURL?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCrossAccountLogHistogramRequest {
+  /** 跨账号 CLS 拉取公共配置 */
+  Config?: UserLogConfig;
+  /** 要查询的日志的起始时间，Unix 时间戳，单位 ms */
+  From?: number;
+  /** 要查询的日志的结束时间，Unix 时间戳，单位 ms */
+  To?: number;
+  /** 检索分析语句 */
+  Query?: string;
+  /** 要查询的日志主题 ID */
+  TopicId?: string;
+  /** 时间间隔，单位 ms，限制 (To-From)/Interval <= 200 */
+  Interval?: number;
+  /** 检索语法规则，0:Lucene，1:CQL（默认 0） */
+  SyntaxRule?: number;
+}
+
+declare interface DescribeCrossAccountLogHistogramResponse {
+  /** 统计周期，单位 ms */
+  Interval?: number;
+  /** 命中关键字的日志总条数 */
+  TotalCount?: number;
+  /** 周期内统计结果详情 */
+  HistogramInfos?: ClsHistogramInfo[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCrossAccountLogsRequest {
+  /** 跨账号 CLS 拉取公共配置 */
+  Config?: UserLogConfig;
+  /** 要检索分析的日志的起始时间，Unix 时间戳（毫秒） */
+  From?: number;
+  /** 要检索分析的日志的结束时间，Unix 时间戳（毫秒） */
+  To?: number;
+  /** 检索分析语句，最大长度 12KB */
+  QueryString?: string;
+  /** 检索语法规则，0:Lucene，1:CQL（默认 1） */
+  QuerySyntax?: number;
+  /** 单个日志主题 ID（与 Topics 二选一） */
+  TopicId?: string;
+  /** 多日志主题列表（与 TopicId 二选一），最大 50 个 */
+  Topics?: ClsMultiTopicSearchInformation[];
+  /** 原始日志按时间排序返回，asc/desc，默认 desc */
+  Sort?: string;
+  /** 单次查询返回的原始日志条数，默认 100，最大 1000 */
+  Limit?: number;
+  /** 查询原始日志的偏移量，默认 0 */
+  Offset?: number;
+  /** 透传上次接口返回的 Context 值 */
+  Context?: string;
+  /** 统计分析采样率，默认 1（不采样） */
+  SamplingRate?: number;
+  /** true 使用新的检索结果返回方式（AnalysisRecords/Columns） */
+  UseNewAnalysis?: boolean;
+  /** 是否高亮符合检索条件的关键词 */
+  HighLight?: boolean;
+}
+
+declare interface DescribeCrossAccountLogsResponse {
+  /** 透传本次接口返回的 Context 值 */
+  Context?: string;
+  /** 符合检索条件的日志是否已全部返回 */
+  ListOver?: boolean;
+  /** 返回的是否为统计分析（SQL）结果 */
+  Analysis?: boolean;
+  /** 匹配检索条件的原始日志 */
+  Results?: ClsLogInfo[] | null;
+  /** 日志统计分析结果的列名（UseNewAnalysis 为 false 时生效） */
+  ColNames?: string[] | null;
+  /** 日志统计分析结果（UseNewAnalysis 为 false 时生效） */
+  AnalysisResults?: ClsLogItems[] | null;
+  /** 日志统计分析结果（UseNewAnalysis 为 true 时生效） */
+  AnalysisRecords?: string[] | null;
+  /** 日志统计分析结果的列属性（UseNewAnalysis 为 true 时生效） */
+  Columns?: ClsColumn[] | null;
+  /** 本次统计分析使用的采样率 */
+  SamplingRate?: number;
+  /** 多日志主题检索时，各日志主题的基本信息 */
+  Topics?: ClsSearchLogTopics;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCrossAccountLogsetsRequest {
+  /** 跨账号 CLS 拉取公共配置 */
+  Config?: UserLogConfig;
+  /** 过滤条件，支持 logsetName/logsetId/tagKey 等 */
+  Filters?: ClsFilter[];
+  /** 分页的偏移量，默认值为 0 */
+  Offset?: number;
+  /** 分页单页的限制数目，默认值为 20，最大值 100 */
+  Limit?: number;
+}
+
+declare interface DescribeCrossAccountLogsetsResponse {
+  /** 分页的总数目 */
+  TotalCount?: number;
+  /** 日志集列表 */
+  Logsets?: ClsLogsetInfo[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCrossAccountTopicsRequest {
+  /** 跨账号 CLS 拉取公共配置 */
+  Config?: UserLogConfig;
+  /** 过滤条件，支持 topicName/logsetName/topicId/logsetId/tagKey 等 */
+  Filters?: ClsFilter[];
+  /** 分页的偏移量，默认值为 0 */
+  Offset?: number;
+  /** 分页单页限制数目，默认值为 20，最大值 100 */
+  Limit?: number;
+  /** 控制 Filters 相关字段是否精确匹配 */
+  PreciseSearch?: number;
+  /** 主题类型，0:日志主题（默认），1:指标主题 */
+  BizType?: number;
+}
+
+declare interface DescribeCrossAccountTopicsResponse {
+  /** 主题列表 */
+  Topics?: ClsTopicInfo[] | null;
+  /** 总数目 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeDataSourceRequest {
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
@@ -3642,6 +6482,22 @@ declare interface DescribeDataSourcesResponse {
   RequestId?: string;
 }
 
+declare interface DescribeDatasetMetricsFilesCredentialRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+}
+
+declare interface DescribeDatasetMetricsFilesCredentialResponse {
+  /** 临时COS目录 */
+  TempFolder?: string;
+  /** 临时COS桶 */
+  TempBucket?: string;
+  /** 临时COS凭证 */
+  TempCosCredential?: EvaluationCOSCredential;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeDatasetsRequest {
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
@@ -3674,6 +6530,334 @@ declare interface DescribeDatasetsResponse {
   DatasetIdNums?: number | null;
   /** 若开启了CFSChecking，则检查CFS是否准备完毕。若CFS未准备完毕，则返回true，并且TotalCount为0，DatasetGroups为空。 */
   CFSNotReady?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationBuiltInDatasetsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+}
+
+declare interface DescribeEvaluationBuiltInDatasetsResponse {
+  /** 内置的客观评测集 */
+  ObjevalEntries?: EvaluationDatasetCategoryEntry[];
+  /** 内置性能评测集配置 */
+  BuiltInEvaluationDatasetList?: BuiltInEvaluationDataset[];
+  /** 性能评测配置 */
+  PerformanceEvaluationConfigList?: PerformanceEvaluationConfig[];
+  /** 性能评测指标组 */
+  PerformanceEvaluationMetricGroupList?: PerformanceEvaluationMetricGroup[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationComparisonContextRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 初始化模式使用；与 ModelTemplateSelections 必须且只能填写一个 */
+  Models?: ComparisonModelIdentity[];
+  /** 显式模板模式使用；与 Models 必须且只能填写一个 */
+  ModelTemplateSelections?: ComparisonModelTemplateSelection[];
+  /** 可选；未指定的分组使用最新 completed execution */
+  CurrentTasks?: ComparisonCurrentTaskSelection[];
+}
+
+declare interface DescribeEvaluationComparisonContextResponse {
+  /** 各模型身份关联的评测模板清单 */
+  ModelTemplates?: ComparisonModelTemplates[] | null;
+  /** 按模型身份、评测类别和评测模板划分的对比分组 */
+  TaskGroups?: ComparisonTaskGroup[] | null;
+  /** 评测项选项，只针对各分组的 CurrentTask 计算 按评测类别分组返回，QUALITY 在前、EFFICIENCY 在后，组内共同评测项置顶 */
+  EvaluationSets?: ComparisonEvaluationSetOption[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationComparisonModelListRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 评测类别，QUALITY 为效果评测、EFFICIENCY 为性能评测、BOTH 为两类都要 */
+  Category?: string;
+  /** Filter.Name 支持 ModelName、EvaluationTemplateId；筛选在服务端聚合与分页之前生效， TotalCount 同样是筛选后的总数 */
+  Filters?: Filter[];
+  /** 偏移量，作用于聚合后的模型身份 */
+  Offset?: number;
+  /** 返回数量，作用于聚合后的模型身份 */
+  Limit?: number;
+}
+
+declare interface DescribeEvaluationComparisonModelListResponse {
+  /** 权限范围内的顶部逻辑任务统计，不受当前列表筛选和分页影响 */
+  Statistics?: EvaluationTaskStatistics;
+  /** 筛选后去重的模型身份总数 */
+  TotalCount?: number;
+  /** 模型列表 */
+  Models?: EvaluationComparisonModelSummary[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationComparisonResultsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 上限 20：性能结果需要按 execution 下载并解压结果文件，无上限会打死接口 */
+  Selections?: ComparisonTaskSelection[];
+}
+
+declare interface DescribeEvaluationComparisonResultsResponse {
+  /** 每个执行记录加模型下标一项 */
+  Results?: ComparisonTaskResult[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationCustomSpecListRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 过滤 */
+  Filters?: Filter[];
+  /** 偏移量 */
+  Offset?: number;
+  /** 获取量 */
+  Limit?: number;
+  /** 标签过滤 */
+  TagFilters?: TagFilter[];
+}
+
+declare interface DescribeEvaluationCustomSpecListResponse {
+  /** 任务配置 */
+  CustomSpecList?: EvaluationCustomSpec[];
+  /** 总量 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationDatasetMetricsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 数据集-指标配置ID */
+  DatasetMetricsId?: string;
+}
+
+declare interface DescribeEvaluationDatasetMetricsResponse {
+  /** 该数据集包含的指标配置 */
+  UserMetrics?: EvaluationMetricConfig[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationJudgeAdjustmentAsyncResponseRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 调试推理任务ID */
+  InferenceId?: string;
+}
+
+declare interface DescribeEvaluationJudgeAdjustmentAsyncResponseResponse {
+  /** 调试推理结果 */
+  AdjustmentInferenceResults?: AdjustmentInferenceResult[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationJudgeAdjustmentAsyncScoreRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 调试打分任务ID */
+  AdjustmentId?: string;
+}
+
+declare interface DescribeEvaluationJudgeAdjustmentAsyncScoreResponse {
+  /** 调试打分结果 */
+  AdjustmentJudgeResults?: AdjustmentJudgeResult[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationJudgeAdjustmentResponseRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 调试推理待评测模型配置详情 */
+  Model?: EvalModel;
+  /** 调试推理数据 */
+  Data?: string[];
+  /** 数据集详情 */
+  Dataset?: SimpleCFSConfig;
+}
+
+declare interface DescribeEvaluationJudgeAdjustmentResponseResponse {
+  /** 调试推理任务ID */
+  InferenceId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationJudgeAdjustmentScoreRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 调试评测指标配置 */
+  UserMetrics?: EvaluationMetricConfig;
+  /** 调试打分数据+推理结果组合的列表 */
+  ScoringInputs?: ScoringInput[];
+  /** 数据集详情 */
+  Dataset?: SimpleCFSConfig;
+}
+
+declare interface DescribeEvaluationJudgeAdjustmentScoreResponse {
+  /** 调试打分任务ID */
+  AdjustmentId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationJudgeTemplateContentRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 打分模板ID */
+  TemplateId?: string;
+  /** 打分模板类型：BUILT_IN 内置 USER 用户创建 */
+  Type?: string;
+}
+
+declare interface DescribeEvaluationJudgeTemplateContentResponse {
+  /** 打分模板内容 */
+  Content?: string;
+  /** 相关联的模板信息 */
+  RelatedTemplateInfos?: JudgeTemplateInfo[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationJudgeTemplateListRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 模板类型 */
+  NodeType?: string;
+}
+
+declare interface DescribeEvaluationJudgeTemplateListResponse {
+  /** 内置打分模板信息 */
+  BuiltInTemplates?: JudgeTemplateInfo[];
+  /** 用户打分模板信息 */
+  UserTemplates?: JudgeTemplateInfo[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationModelInfoListRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 查询视图：BY_SUPPLIER 按供应商聚合，BY_MODEL 按模型记录平铺 */
+  Mode?: string;
+  /** Filter.Name: - Supplier 供应商名称 - ModelName 模型名称 - SupplierId 供应商ID - ModelInfoId 模型ID */
+  Filters?: Filter[];
+  /** 分页偏移量，默认 0 */
+  Offset?: number;
+  /** 分页大小，取值范围 (0, 1000] */
+  Limit?: number;
+}
+
+declare interface DescribeEvaluationModelInfoListResponse {
+  /** BY_SUPPLIER 模式按供应商计数，BY_MODEL 模式按模型记录计数 */
+  TotalCount?: number;
+  /** 供应商视图；仅在 BY_SUPPLIER 模式返回；AuthorizationHTTPHeader.Value 永不返回 */
+  SupplierList?: Supplier[] | null;
+  /** 模型视图；仅在 BY_MODEL 模式返回 */
+  ModelList?: EvaluationModelView[] | null;
+  /** 当前项目历史录入过的卡型候选，不是固定枚举 */
+  GPUTypeHistoryList?: string[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationPathNameRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 要查询的物料类型 */
+  MaterialType?: string;
+  /** CFS信息 */
+  CFSConfig?: SimpleCFSConfig;
+}
+
+declare interface DescribeEvaluationPathNameResponse {
+  /** 名称 */
+  Name?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationSetListRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 筛选条件 */
+  Filters?: Filter[];
+  /** 偏移量 */
+  Offset?: number;
+  /** 每次请求的量 */
+  Limit?: number;
+  /** 来源 */
+  Source?: string;
+}
+
+declare interface DescribeEvaluationSetListResponse {
+  /** 总量 */
+  TotalCount?: number;
+  /** 评测项列表 */
+  EvaluationSetList?: EvaluationSet[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationSummariesRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 训练ID */
+  TrainTaskId?: string;
+  /** 训练实例ID */
+  TrainInstanceId?: string;
+}
+
+declare interface DescribeEvaluationSummariesResponse {
+  /** 评测结果 */
+  EvaluationSummaries?: EvaluationSummary[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationTemplateListRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 筛选条件 */
+  Filters?: Filter[];
+  /** 偏移量 */
+  Offset?: number;
+  /** 每次请求的量 */
+  Limit?: number;
+}
+
+declare interface DescribeEvaluationTemplateListResponse {
+  /** 总量 */
+  TotalCount?: number;
+  /** 评测模板列表 */
+  EvaluationTemplateList?: EvaluationTemplate[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeEvaluationsMetricsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务ID */
+  TaskIds?: string[];
+  /** 聚合指标页面前端保存的信息 */
+  SavedSpec?: string;
+}
+
+declare interface DescribeEvaluationsMetricsResponse {
+  /** 所有任务相关联的评测指标 */
+  EvaluationModelMetrics?: EvaluationModelMetrics[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3740,6 +6924,118 @@ declare interface DescribeInferTemplatesRequest {
 declare interface DescribeInferTemplatesResponse {
   /** 模板列表 */
   FrameworkTemplates: InferTemplateGroup[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeJudgeTemplateHintsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+}
+
+declare interface DescribeJudgeTemplateHintsResponse {
+  /** 打分模板输入提示 */
+  Hints?: JudgeTemplateHint[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeJudgedDatumRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务ID */
+  TaskId?: string;
+  /** 评测集索引，从1开始 */
+  DatasetIndex?: number;
+  /** Name: Status // - ALL:全部 // - FAILED:失败 // - SUCCEEDED:成功 */
+  Filters?: Filter[];
+  /** 第几条（由于是offset故从0开始） */
+  Offset?: number;
+  /** 评测指标分数范围筛选条件 */
+  MetricScoreRangeFilter?: MetricScoreRange;
+}
+
+declare interface DescribeJudgedDatumResponse {
+  /** 数据类型BUILT_IN_OBJDS: 内置客观评测集：返回BuiltInEvaluationDatasetItem字段USER: 用户评测集：返回Data字段 */
+  Type?: string;
+  /** 在框1的“数据预览”里，按需求展示成：role为user的列表元素 [role:user] 1+1=? [role:user] 1+2=?在框2里，展示每个字段，并且messages不做过滤，格式类似框1 */
+  Data?: string;
+  /** 内置评测集数据 */
+  BuiltInEvaluationDatasetItem?: BuiltInEvaluationDatasetItem;
+  /** 本数据集最多包含多少条数据（后续传入的 DatumIndex 需要小于等于该值） */
+  TotalCount?: number;
+  /** 失败条数 */
+  FailedCount?: number;
+  /** 该条数据实际为第几条数据，用于进一步请求打分详情 */
+  DatumIndex?: number;
+  /** 评测指标分数范围筛选条件 */
+  MetricScoreRangeList?: MetricScoreRange[];
+  /** 分数范围过滤后的数据总数 */
+  FilteredTotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeJudgedDatumScoringDetailRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务ID */
+  TaskId?: string;
+  /** 选择的模型的名称 */
+  ModelNames?: string[];
+  /** 评测集索引，从1开始 */
+  DatasetIndex?: number;
+  /** 该条数据是第几条，从1开始 */
+  DatumIndex?: number;
+  /** 评测指标名 */
+  MetricName?: string;
+}
+
+declare interface DescribeJudgedDatumScoringDetailResponse {
+  /** 模型输出与打分详情 */
+  Details?: JudgedDetail[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLLMAPIConnectivityRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 评测第三方url及鉴权信息 */
+  ThirdPartyAPIInfo?: ThirdPartyAPIInfo;
+  /** 评测时所需推理参数 */
+  InferParam?: string;
+  /** 模型名称 */
+  ModelName?: string;
+  /** 配置管理模式的供应商 ID；与 ModelInfoId 同时填写，后端读取保存的鉴权信息 */
+  SupplierId?: string;
+  /** 配置管理模式的模型 ID；与 SupplierId 同时填写 */
+  ModelInfoId?: string;
+}
+
+declare interface DescribeLLMAPIConnectivityResponse {
+  /** 访问状态 */
+  Status?: string;
+  /** 针对Status进一步说明 */
+  Message?: string;
+  /** 提示内容，前端进一步提示 */
+  Hint?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLatestComparisonEvaluationsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+}
+
+declare interface DescribeLatestComparisonEvaluationsResponse {
+  /** 所选的客观评测列表 */
+  ObjectiveEvaluations?: ObjectiveEvaluation[];
+  /** 所选的主观评测列表 */
+  SubjectiveEvaluations?: SubjectiveEvaluation[];
+  /** 保存的聚合指标页面信息 */
+  SavedSpec?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4032,6 +7328,296 @@ declare interface DescribeNotebooksResponse {
   RequestId?: string;
 }
 
+declare interface DescribeObjectiveEvaluationDraftRequest {
+  /** 任务ID */
+  TaskId: string;
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+}
+
+declare interface DescribeObjectiveEvaluationDraftResponse {
+  /** 评测名称 */
+  Name?: string;
+  /** 草稿内容 */
+  Content?: string;
+  /** 该任务的Tag */
+  Tags?: Tag[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeObjectiveEvaluationMetricsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务ID */
+  TaskId?: string;
+}
+
+declare interface DescribeObjectiveEvaluationMetricsResponse {
+  /** 所有模型在所有数据集下的所有指标及权重 */
+  ModelMetrics?: ModelMetrics[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeObjectiveEvaluationOutputsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface DescribeObjectiveEvaluationOutputsResponse {
+  /** 下载链接 */
+  EvaluationCosUrl?: string;
+  /** 评测名称 */
+  Name?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeObjectiveEvaluationProgressRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface DescribeObjectiveEvaluationProgressResponse {
+  /** 评测进度 */
+  Progress?: number;
+  /** 评测进度详情 */
+  Events?: ObjevalEvent[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeObjectiveEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface DescribeObjectiveEvaluationResponse {
+  /** 模型 */
+  Models?: EvalModel[] | null;
+  /** 评测集 */
+  Datasets?: SimpleCFSConfig[] | null;
+  /** 评测名称 */
+  Name?: string;
+  /** 状态 */
+  Status?: string;
+  /** 日志查询参数 */
+  LogParams?: LogParam[] | null;
+  /** 标签 */
+  Tags?: Tag[] | null;
+  /** 描述 */
+  Description?: string;
+  /** 计费 */
+  ChargeType?: string;
+  /** 资源 */
+  ResourceGroupId?: string;
+  /** 预付费资源 */
+  Resources?: ResourceInfo | null;
+  /** 资源类型 */
+  InstanceType?: string;
+  /** 资源组名称 */
+  ResourceGroupName?: string;
+  /** 部署类型 */
+  DeployType?: string;
+  /** 单副本下的实例数，仅在部署类型为DIST时生效，默认1 */
+  InstancePerReplicas?: number;
+  /** Uin */
+  Uin?: string;
+  /** SubUin */
+  SubUin?: string;
+  /** SubUinName */
+  SubUinName?: string;
+  /** Region */
+  Region?: string;
+  /** 纳管类型信息 */
+  ResourceGroupSWType?: string;
+  /** 创建时间，RFC3339 */
+  CreateTime?: string;
+  /** 后付费资源信息 */
+  InstanceTypeAlias?: string;
+  /** TRAIN */
+  CreateSource?: string;
+  /** 评测任务创建时的版本，决定评测任务可展示的内容 */
+  Functionality?: string;
+  /** 模型-评测集详细状态，同ObjevalEvent */
+  DetailedStatuses?: EvaluationModelDetailedStatus[];
+  /** 评测模式 */
+  Mode?: string;
+  /** 评测脚本资源 */
+  JobResource?: EvaluationResource;
+  /** 评测模板 */
+  EvaluationTemplate?: EvaluationTemplate;
+  /** 逻辑任务 ID；CAM / 标签资源 ID，规则与 TaskId 一致 */
+  MainTaskId?: string;
+  /** 当前 execution 序号 */
+  ExecutionSeq?: number;
+  /** 当前 execution 进入终态的时间，RFC3339 */
+  EndTime?: string;
+  /** 当前 execution 是否为最新 */
+  IsLatest?: boolean;
+  /** 同逻辑任务下全部 execution，按 ExecutionSeq 降序（最新在前），供详情页切换 */
+  ExecutionRecords?: ExecutionRecord[] | null;
+  /** 资源供应属性；SupplyType: TIDE 潮汐 / SPOT 竞价 / 空 */
+  ResourceSupplyAttribute?: ResourceSupplyAttribute;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeObjectiveEvaluationReuseCandidatesRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** TaskId 永远表示精确 execution id；复用候选查询不使用 TaskId/MainTaskId 作为筛选条件 Filter.Name: Status DatasetName ModelName Mode 复用候选按 execution × model × dataset 维度匹配，且按逻辑任务聚合统计 TotalTaskCount */
+  Filters?: Filter[];
+  /** 标签过滤条件 */
+  TagFilters?: TagFilter[];
+  /** 分页偏移量 */
+  Offset?: number;
+  /** 分页大小 */
+  Limit?: number;
+}
+
+declare interface DescribeObjectiveEvaluationReuseCandidatesResponse {
+  /** 命中的逻辑任务总数（MainTaskId 去重后） */
+  TotalTaskCount?: number;
+  /** 按数据集聚合的逻辑任务数量 */
+  CountsByDataset?: EvaluationCountByDataset[] | null;
+  /** 当前页的 execution 候选，供用户选择具体 execution 复用 */
+  Candidates?: ObjectiveEvaluationReuseCandidate[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeObjectiveEvaluationsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 过滤 */
+  Filters?: Filter[];
+  /** Offset */
+  Offset?: number;
+  /** Limit */
+  Limit?: number;
+  /** 标签过滤 */
+  TagFilters?: TagFilter[];
+  /** 列表返回粒度 todo(wenxinglai): 后端目前仅校验 DetailLevel；RECORD_BRIEF / RECORD_DETAIL 的差异化返回暂未实现 空字符串或 `NONE`：仅返回每个逻辑任务的 latest execution（默认） `RECORD_BRIEF`：同时返回 ExecutionRecords `RECORD_DETAIL`：同时返回评测详情（TODO：暂未实现，预留枚举值） */
+  DetailLevel?: string;
+}
+
+declare interface DescribeObjectiveEvaluationsResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 评测列表 */
+  Evaluations?: ObjectiveEvaluation[];
+  /** 权限范围内的顶部逻辑任务统计，不受当前列表筛选和分页影响 */
+  Statistics?: EvaluationTaskStatistics;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribePerformanceEvaluationListRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 过滤条件 */
+  Filters?: Filter[];
+  /** 分页 */
+  Offset?: number;
+  /** 查询任务数量 */
+  Limit?: number;
+  /** 标签过滤条件 */
+  TagFilters?: TagFilter[];
+}
+
+declare interface DescribePerformanceEvaluationListResponse {
+  /** 任务总数 */
+  TotalCount?: number;
+  /** 任务详情 */
+  PerformanceEvaluationList?: PerformanceEvaluation[];
+  /** 逻辑数据任务 */
+  Statistics?: EvaluationTaskStatistics;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribePerformanceEvaluationMetricsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务ID */
+  TaskId?: string;
+  /** 为 true 时跳过时序数据，响应不返回 TimeSeriesMetrics */
+  SkipTimeSeriesMetrics?: boolean;
+  /** 为 true 时结合各配置的 ObservedMetrics 过滤，只返回被观察的指标； 某配置 ObservedMetrics 为空时该配置不过滤（返回全量） */
+  FilterObservedMetrics?: boolean;
+}
+
+declare interface DescribePerformanceEvaluationMetricsResponse {
+  /** 模型压测结果 */
+  ModelMetrics?: PerformanceModelMetrics[];
+  /** 模型压测结论 */
+  ModelMetricConclusionConfigList?: ModelMetricConclusionConfig[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribePerformanceEvaluationOutputsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface DescribePerformanceEvaluationOutputsResponse {
+  /** 下载链接 */
+  EvaluationCosUrl?: string;
+  /** 评测名称 */
+  Name?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribePerformanceEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 执行记录 ID（execution id），指定要查看的 execution */
+  TaskId?: string;
+}
+
+declare interface DescribePerformanceEvaluationResponse {
+  /** 性能评测详情 */
+  PerformanceEvaluation?: PerformanceEvaluation;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribePerformanceEvaluationReuseCandidatesRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** Filter.Name: - Status - ConfigName 压测配置名称（PerformanceEvaluationConfig.Name） - ModelName 复用候选按 execution × model × config 维度匹配，且按逻辑任务聚合统计 TotalTaskCount */
+  Filters?: Filter[];
+  /** 标签过滤条件 */
+  TagFilters?: TagFilter[];
+  /** 分页偏移量 */
+  Offset?: number;
+  /** 分页大小 */
+  Limit?: number;
+}
+
+declare interface DescribePerformanceEvaluationReuseCandidatesResponse {
+  /** 命中的逻辑任务总数（MainTaskId 去重后） */
+  TotalTaskCount?: number;
+  /** 按压测配置名称聚合的逻辑任务数量（字段名沿用通用结构） */
+  CountsByDataset?: EvaluationCountByDataset[] | null;
+  /** 当前页的 execution 候选，供用户选择具体 execution 复用 */
+  Candidates?: PerformanceEvaluationReuseCandidate[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribePlatformImagesRequest {
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
@@ -4178,6 +7764,36 @@ declare interface DescribeRolesResponse {
   RequestId?: string;
 }
 
+declare interface DescribeScoringDetailRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+  /** 过滤 */
+  Filters?: EvalFilter[];
+  /** 不包含筛选条件的绝对序号——这是总体的第几条: 从1开始 */
+  Index?: number;
+  /** 基于Index和Filters的上一条、下一条 */
+  Direction?: string;
+}
+
+declare interface DescribeScoringDetailResponse {
+  /** TaskId */
+  TaskId?: string;
+  /** 用户请求时的过滤器 */
+  Filters?: EvalFilter[] | null;
+  /** 此刻各数据集的打分情况 */
+  DatasetProgress?: DatasetProgress[] | null;
+  /** 返回的是第几条 */
+  Index?: number;
+  /** prompt、response和打分 */
+  ScoreInfo?: ScoreInfo | null;
+  /** Tip 提示 */
+  Tip?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeSubAccountLinuxUserInfosRequest {
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
@@ -4194,6 +7810,134 @@ declare interface DescribeSubAccountLinuxUserInfosResponse {
   SubAccountList?: SubAccountInfo[];
   /** 总数（配合分页使用） */
   TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeSubjectiveEvaluationOutputsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface DescribeSubjectiveEvaluationOutputsResponse {
+  /** 下载链接 */
+  EvaluationCosUrl?: string;
+  /** 评测名称 */
+  Name?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeSubjectiveEvaluationProgressRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface DescribeSubjectiveEvaluationProgressResponse {
+  /** 评测进度 */
+  Progress?: number;
+  /** 评测详细进度 */
+  Events?: SubjectiveEvaluationEvent[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeSubjectiveEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface DescribeSubjectiveEvaluationResponse {
+  /** 模型与标注、得分 */
+  ModelProgress?: ModelProgress[] | null;
+  /** 评测集及其对应推理结果信息 */
+  DatasetAndResults?: DatasetWithResults[] | null;
+  /** 评测名称 */
+  Name?: string;
+  /** 评测状态 */
+  Status?: string;
+  /** 日志查询参数 */
+  LogParams?: LogParam[] | null;
+  /** 标签 */
+  Tags?: Tag[];
+  /** 描述 */
+  Description?: string;
+  /** 计费 */
+  ChargeType?: string;
+  /** 资源 */
+  ResourceGroupId?: string;
+  /** 预付费资源 */
+  Resources?: ResourceInfo | null;
+  /** 资源类型 */
+  InstanceType?: string;
+  /** 资源组名称 */
+  ResourceGroupName?: string;
+  /** 部署类型 */
+  DeployType?: string;
+  /** 单副本下的实例数，仅在部署类型为DIST时生效，默认1 */
+  InstancePerReplicas?: number;
+  /** Uin */
+  Uin?: string;
+  /** SubUin */
+  SubUin?: string;
+  /** SubUinName */
+  SubUinName?: string;
+  /** Region */
+  Region?: string;
+  /** 模型 */
+  Models?: EvalModel[] | null;
+  /** 评测集 */
+  Datasets?: SimpleCFSConfig[] | null;
+  /** 纳管类型信息 */
+  ResourceGroupSWType?: string;
+  /** 创建时间，RFC3339 */
+  CreateTime?: string;
+  /** 后付费资源信息 */
+  InstanceTypeAlias?: string;
+  /** 评测输出配置 */
+  Output?: EvaluationOutput;
+  /** 逻辑任务 ID；CAM / 标签资源 ID，规则与 TaskId 一致 */
+  MainTaskId?: string;
+  /** 当前 execution 序号 */
+  ExecutionSeq?: number;
+  /** 当前 execution 进入终态的时间，RFC3339 */
+  EndTime?: string;
+  /** 当前 execution 是否为最新 */
+  IsLatest?: boolean;
+  /** 同逻辑任务下全部 execution，按 ExecutionSeq 降序（最新在前），供详情页切换 */
+  ExecutionRecords?: ExecutionRecord[] | null;
+  /** 资源供应属性；SupplyType: TIDE 潮汐 / SPOT 竞价 / 空 */
+  ResourceSupplyAttribute?: ResourceSupplyAttribute;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeSubjectiveEvaluationsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 过滤 */
+  Filters?: Filter[];
+  /** Offset */
+  Offset?: number;
+  /** Limit */
+  Limit?: number;
+  /** 标签过滤 */
+  TagFilters?: TagFilter[];
+  /** 列表返回粒度 todo(wenxinglai): 后端目前仅校验 DetailLevel；RECORD_BRIEF / RECORD_DETAIL 的差异化返回暂未实现 空字符串或 `NONE`：仅返回每个逻辑任务的 latest execution（默认） `RECORD_BRIEF`：同时返回 ExecutionRecords `RECORD_DETAIL`：同时返回评测详情（TODO：暂未实现，预留枚举值） */
+  DetailLevel?: string;
+}
+
+declare interface DescribeSubjectiveEvaluationsResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 评测列表 */
+  Evaluations?: SubjectiveEvaluation[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4298,6 +8042,60 @@ declare interface DescribeTrainingTasksResponse {
   TrainingTaskSet?: TrainingTaskSetItem[];
   /** 数量 */
   TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeUploadedAggregatedMetricsConfigRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+}
+
+declare interface DescribeUploadedAggregatedMetricsConfigResponse {
+  /** 聚合指标配置情况 */
+  AggregatedMetricConfigs?: AggregatedMetricConfig[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeUploadedAggregatedMetricsFilesRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+}
+
+declare interface DescribeUploadedAggregatedMetricsFilesResponse {
+  /** 打分配置文件 */
+  JudgeConfig?: EvaluationFile;
+  /** 其他文件 */
+  Related?: EvaluationFile[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeUploadedDatasetMetricsConfigRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 用户已选择的数据集名称 */
+  DatasetNames?: string[];
+}
+
+declare interface DescribeUploadedDatasetMetricsConfigResponse {
+  /** 指标配置情况 */
+  DatasetMetricsIds?: DatasetNameWithDatasetMetricsId[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeUploadedDatasetMetricsFilesRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+}
+
+declare interface DescribeUploadedDatasetMetricsFilesResponse {
+  /** 打分配置文件 */
+  JudgeConfig?: EvaluationFile;
+  /** 其他文件 */
+  Related?: EvaluationFile[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4414,6 +8212,62 @@ declare interface EnableTrainingTaskClsConfigRequest {
 }
 
 declare interface EnableTrainingTaskClsConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyBaselineRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 基线标准 */
+  Baseline?: Baseline;
+}
+
+declare interface ModifyBaselineResponse {
+  /** 基线标准ID */
+  BaselineId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyEvaluationModelInfoRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 按供应商维度编辑时填写；与 ModelInfo 必须且只能填写一个 */
+  Supplier?: Supplier;
+  /** 单独编辑模型时填写；与 Supplier 必须且只能填写一个 */
+  ModelInfo?: EvalModelInfo;
+}
+
+declare interface ModifyEvaluationModelInfoResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyEvaluationSetRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 评测项 */
+  EvaluationSet?: EvaluationSet;
+}
+
+declare interface ModifyEvaluationSetResponse {
+  /** 评测项ID */
+  EvaluationSetId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyEvaluationTemplateRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 评测模板 */
+  EvaluationTemplate?: EvaluationTemplate;
+}
+
+declare interface ModifyEvaluationTemplateResponse {
+  /** 评测模板ID */
+  EvaluationTemplateId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4612,6 +8466,130 @@ declare interface ModifyNotebookTagsResponse {
   RequestId?: string;
 }
 
+declare interface ModifyObjectiveEvaluationMetricsWeightsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务ID */
+  TaskId?: string;
+  /** 数据集与指标权重 */
+  DatasetWeights?: WeightsOfDataset[];
+}
+
+declare interface ModifyObjectiveEvaluationMetricsWeightsResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyObjectiveEvaluationNameRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务ID */
+  TaskId?: string;
+  /** 任务名称 */
+  Name?: string;
+}
+
+declare interface ModifyObjectiveEvaluationNameResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyObjectiveEvaluationRequest {
+  /** 任务ID */
+  TaskId: string;
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 名称 */
+  Name?: string;
+  /** 评测集 */
+  InputDatasets?: SimpleCFSConfig[];
+  /** 模型配置 */
+  Models?: EvalModel[];
+  /** 描述 */
+  Description?: string;
+  /** 创建来源 */
+  CreateSource?: string;
+  /** 计费 */
+  ChargeType?: string;
+  /** 资源 */
+  ResourceGroupId?: string;
+  /** 预付费资源 */
+  Resources?: ResourceInfo;
+  /** 资源类型 */
+  InstanceType?: string;
+  /** 资源组名称 */
+  ResourceGroupName?: string;
+  /** 部署类型 */
+  DeployType?: string;
+  /** 单副本下的实例数，仅在部署类型为DIST时生效，默认1 */
+  InstancePerReplicas?: number;
+  /** 标签 */
+  Tags?: Tag[];
+  /** 后付费资源信息 */
+  InstanceTypeAlias?: string;
+  /** 评测脚本资源 */
+  JobResource?: EvaluationResource;
+  /** 评测模式 */
+  Mode?: string;
+  /** 资源组类型 */
+  ResourceGroupSWType?: string;
+  /** 评测模板 */
+  EvaluationTemplate?: EvaluationTemplate;
+  /** 评测次数（默认为1） */
+  Repetition?: number;
+  /** 资源供应属性；SupplyType: TIDE 潮汐 / SPOT 竞价 / 空 */
+  ResourceSupplyAttribute?: ResourceSupplyAttribute;
+}
+
+declare interface ModifyObjectiveEvaluationResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyObjevalTagsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 评测ID */
+  TaskId?: string;
+  /** 标签 */
+  Tags?: Tag[];
+}
+
+declare interface ModifyObjevalTagsResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyPerformanceEvaluationConclusionConfigRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务ID */
+  TaskId?: string;
+  /** 性能评测模型整体结论 */
+  ModelMetricConclusionConfigList?: ModelMetricConclusionConfig[];
+}
+
+declare interface ModifyPerformanceEvaluationConclusionConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyPerformanceEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 压测配置 */
+  PerformanceEvaluation?: PerformanceEvaluation;
+  /** 接口修改内容 */
+  ModificationField?: PerformanceEvaluation;
+}
+
+declare interface ModifyPerformanceEvaluationResponse {
+  /** 任务id */
+  TaskId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyRoleAccessRulesRequest {
 }
 
@@ -4664,6 +8642,78 @@ declare interface ModifyServiceGroupWeightsRequest {
 declare interface ModifyServiceGroupWeightsResponse {
   /** 更新权重后的服务组信息 */
   ServiceGroup?: ServiceGroup | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifySubevalTagsRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 评测ID */
+  TaskId?: string;
+  /** 标签 */
+  Tags?: Tag[];
+}
+
+declare interface ModifySubevalTagsResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifySubjectiveEvaluationNameRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务ID */
+  TaskId?: string;
+  /** 任务名称 */
+  Name?: string;
+}
+
+declare interface ModifySubjectiveEvaluationNameResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifySubjectiveEvaluationRequest {
+  /** 任务ID */
+  TaskId: string;
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 名称 */
+  Name?: string;
+  /** 评测集 */
+  InputDatasets?: SimpleCFSConfig[];
+  /** 模型配置 */
+  Models?: EvalModel[];
+  /** 评测输出配置 */
+  Output?: EvaluationOutput;
+  /** 描述 */
+  Description?: string;
+  /** 计费 */
+  ChargeType?: string;
+  /** 资源 */
+  ResourceGroupId?: string;
+  /** 预付费资源 */
+  Resources?: ResourceInfo;
+  /** 资源类型 */
+  InstanceType?: string;
+  /** 资源组名称 */
+  ResourceGroupName?: string;
+  /** 部署类型 */
+  DeployType?: string;
+  /** 单副本下的实例数，仅在部署类型为DIST时生效，默认1 */
+  InstancePerReplicas?: number;
+  /** 标签 */
+  Tags?: Tag[];
+  /** 后付费资源信息 */
+  InstanceTypeAlias?: string;
+  /** 资源组软件类型 */
+  ResourceGroupSWType?: string;
+  /** 资源供应属性；SupplyType: TIDE 潮汐 / SPOT 竞价 / 空 */
+  ResourceSupplyAttribute?: ResourceSupplyAttribute;
+}
+
+declare interface ModifySubjectiveEvaluationResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4774,6 +8824,42 @@ declare interface StopNotebookResponse {
   RequestId?: string;
 }
 
+declare interface StopObjectiveEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface StopObjectiveEvaluationResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface StopPerformanceEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface StopPerformanceEvaluationResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface StopSubjectiveEvaluationRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+}
+
+declare interface StopSubjectiveEvaluationResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface StopTrainingTaskRequest {
   /** 训练任务ID */
   Id: string;
@@ -4782,6 +8868,28 @@ declare interface StopTrainingTaskRequest {
 }
 
 declare interface StopTrainingTaskResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface SubmitEvaluationScoreRequest {
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+  /** 任务id */
+  TaskId?: string;
+  /** 总体的第几条 */
+  Index?: number;
+  /** 打分 */
+  Scores?: number[];
+}
+
+declare interface SubmitEvaluationScoreResponse {
+  /** 任务id */
+  TaskId?: string;
+  /** 总体的第几条 */
+  Index?: number;
+  /** 打分 */
+  Scores?: number[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5553,10 +9661,26 @@ declare interface Tione {
   (): Versions;
   /** 与大模型聊天 {@link ChatCompletionRequest} {@link ChatCompletionResponse} */
   ChatCompletion(data: ChatCompletionRequest, config?: AxiosRequestConfig): AxiosPromise<ChatCompletionResponse>;
+  /** 创建聚合指标配置 {@link CreateAggregatedMetricConfigRequest} {@link CreateAggregatedMetricConfigResponse} */
+  CreateAggregatedMetricConfig(data?: CreateAggregatedMetricConfigRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAggregatedMetricConfigResponse>;
+  /** 创建基线标准 {@link CreateBaselineRequest} {@link CreateBaselineResponse} */
+  CreateBaseline(data?: CreateBaselineRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBaselineResponse>;
   /** 创建数据源 {@link CreateDataSourceRequest} {@link CreateDataSourceResponse} */
   CreateDataSource(data?: CreateDataSourceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateDataSourceResponse>;
   /** 创建数据集 {@link CreateDatasetRequest} {@link CreateDatasetResponse} */
   CreateDataset(data: CreateDatasetRequest, config?: AxiosRequestConfig): AxiosPromise<CreateDatasetResponse>;
+  /** 创建评测任务配置 {@link CreateEvaluationCustomSpecRequest} {@link CreateEvaluationCustomSpecResponse} */
+  CreateEvaluationCustomSpec(data?: CreateEvaluationCustomSpecRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEvaluationCustomSpecResponse>;
+  /** 创建评测的数据集指标配置 {@link CreateEvaluationDatasetMetricsRequest} {@link CreateEvaluationDatasetMetricsResponse} */
+  CreateEvaluationDatasetMetrics(data?: CreateEvaluationDatasetMetricsRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEvaluationDatasetMetricsResponse>;
+  /** 创建评测打分模板 {@link CreateEvaluationJudgeTemplateRequest} {@link CreateEvaluationJudgeTemplateResponse} */
+  CreateEvaluationJudgeTemplate(data?: CreateEvaluationJudgeTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEvaluationJudgeTemplateResponse>;
+  /** 创建待评测模型服务配置 {@link CreateEvaluationModelInfoRequest} {@link CreateEvaluationModelInfoResponse} */
+  CreateEvaluationModelInfo(data?: CreateEvaluationModelInfoRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEvaluationModelInfoResponse>;
+  /** 创建评测项 {@link CreateEvaluationSetRequest} {@link CreateEvaluationSetResponse} */
+  CreateEvaluationSet(data?: CreateEvaluationSetRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEvaluationSetResponse>;
+  /** 创建评测模板 {@link CreateEvaluationTemplateRequest} {@link CreateEvaluationTemplateResponse} */
+  CreateEvaluationTemplate(data?: CreateEvaluationTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEvaluationTemplateResponse>;
   /** 创建日志下载任务 {@link CreateExportRequest} {@link CreateExportResponse} */
   CreateExport(data: CreateExportRequest, config?: AxiosRequestConfig): AxiosPromise<CreateExportResponse>;
   /** 创建模型服务 {@link CreateModelServiceRequest} {@link CreateModelServiceResponse} */
@@ -5569,18 +9693,40 @@ declare interface Tione {
   CreateNotebook(data: CreateNotebookRequest, config?: AxiosRequestConfig): AxiosPromise<CreateNotebookResponse>;
   /** 保存镜像 {@link CreateNotebookImageRequest} {@link CreateNotebookImageResponse} */
   CreateNotebookImage(data: CreateNotebookImageRequest, config?: AxiosRequestConfig): AxiosPromise<CreateNotebookImageResponse>;
+  /** 创建客观评测 {@link CreateObjectiveEvaluationRequest} {@link CreateObjectiveEvaluationResponse} */
+  CreateObjectiveEvaluation(data?: CreateObjectiveEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<CreateObjectiveEvaluationResponse>;
+  /** 创建客观评测草稿 {@link CreateObjectiveEvaluationDraftRequest} {@link CreateObjectiveEvaluationDraftResponse} */
+  CreateObjectiveEvaluationDraft(data?: CreateObjectiveEvaluationDraftRequest, config?: AxiosRequestConfig): AxiosPromise<CreateObjectiveEvaluationDraftResponse>;
+  /** 创建性能评测 {@link CreatePerformanceEvaluationRequest} {@link CreatePerformanceEvaluationResponse} */
+  CreatePerformanceEvaluation(data?: CreatePerformanceEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<CreatePerformanceEvaluationResponse>;
   /** 生成Notebook访问链接 {@link CreatePresignedNotebookUrlRequest} {@link CreatePresignedNotebookUrlResponse} */
   CreatePresignedNotebookUrl(data: CreatePresignedNotebookUrlRequest, config?: AxiosRequestConfig): AxiosPromise<CreatePresignedNotebookUrlResponse>;
   /** 创建权限角色 {@link CreateRoleRequest} {@link CreateRoleResponse} */
   CreateRole(data?: CreateRoleRequest, config?: AxiosRequestConfig): AxiosPromise<CreateRoleResponse>;
+  /** 创建主观评测 {@link CreateSubjectiveEvaluationRequest} {@link CreateSubjectiveEvaluationResponse} */
+  CreateSubjectiveEvaluation(data?: CreateSubjectiveEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<CreateSubjectiveEvaluationResponse>;
   /** 导入模型 {@link CreateTrainingModelRequest} {@link CreateTrainingModelResponse} */
   CreateTrainingModel(data: CreateTrainingModelRequest, config?: AxiosRequestConfig): AxiosPromise<CreateTrainingModelResponse>;
   /** 创建模型训练任务 {@link CreateTrainingTaskRequest} {@link CreateTrainingTaskResponse} */
   CreateTrainingTask(data: CreateTrainingTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateTrainingTaskResponse>;
+  /** 删除聚合指标配置 {@link DeleteAggregatedMetricConfigRequest} {@link DeleteAggregatedMetricConfigResponse} */
+  DeleteAggregatedMetricConfig(data?: DeleteAggregatedMetricConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAggregatedMetricConfigResponse>;
+  /** 删除基线标准 {@link DeleteBaselineRequest} {@link DeleteBaselineResponse} */
+  DeleteBaseline(data?: DeleteBaselineRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteBaselineResponse>;
   /** 删除数据源 {@link DeleteDataSourceRequest} {@link DeleteDataSourceResponse} */
   DeleteDataSource(data?: DeleteDataSourceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDataSourceResponse>;
   /** 删除数据集 {@link DeleteDatasetRequest} {@link DeleteDatasetResponse} */
   DeleteDataset(data: DeleteDatasetRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDatasetResponse>;
+  /** 删除评测任务配置 {@link DeleteEvaluationCustomSpecRequest} {@link DeleteEvaluationCustomSpecResponse} */
+  DeleteEvaluationCustomSpec(data?: DeleteEvaluationCustomSpecRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEvaluationCustomSpecResponse>;
+  /** 删除评测打分模板 {@link DeleteEvaluationJudgeTemplateRequest} {@link DeleteEvaluationJudgeTemplateResponse} */
+  DeleteEvaluationJudgeTemplate(data?: DeleteEvaluationJudgeTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEvaluationJudgeTemplateResponse>;
+  /** 删除待评测模型服务配置 {@link DeleteEvaluationModelInfoRequest} {@link DeleteEvaluationModelInfoResponse} */
+  DeleteEvaluationModelInfo(data?: DeleteEvaluationModelInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEvaluationModelInfoResponse>;
+  /** 删除评测项 {@link DeleteEvaluationSetRequest} {@link DeleteEvaluationSetResponse} */
+  DeleteEvaluationSet(data?: DeleteEvaluationSetRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEvaluationSetResponse>;
+  /** 删除评测模板 {@link DeleteEvaluationTemplateRequest} {@link DeleteEvaluationTemplateResponse} */
+  DeleteEvaluationTemplate(data?: DeleteEvaluationTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEvaluationTemplateResponse>;
   /** 删除日志下载任务 {@link DeleteExportRequest} {@link DeleteExportResponse} */
   DeleteExport(data: DeleteExportRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteExportResponse>;
   /** 删除模型服务 {@link DeleteModelServiceRequest} {@link DeleteModelServiceResponse} */
@@ -5593,18 +9739,40 @@ declare interface Tione {
   DeleteMountLimit(data?: DeleteMountLimitRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteMountLimitResponse>;
   /** 删除Notebook {@link DeleteNotebookRequest} {@link DeleteNotebookResponse} */
   DeleteNotebook(data: DeleteNotebookRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteNotebookResponse>;
+  /** 删除客观评测接口 {@link DeleteObjectiveEvaluationRequest} {@link DeleteObjectiveEvaluationResponse} */
+  DeleteObjectiveEvaluation(data?: DeleteObjectiveEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteObjectiveEvaluationResponse>;
+  /** 删除性能评测接口 {@link DeletePerformanceEvaluationRequest} {@link DeletePerformanceEvaluationResponse} */
+  DeletePerformanceEvaluation(data?: DeletePerformanceEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<DeletePerformanceEvaluationResponse>;
   /** 删除权限角色 {@link DeleteRoleRequest} {@link DeleteRoleResponse} */
   DeleteRole(data?: DeleteRoleRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteRoleResponse>;
+  /** 删除主观评测接口 {@link DeleteSubjectiveEvaluationRequest} {@link DeleteSubjectiveEvaluationResponse} */
+  DeleteSubjectiveEvaluation(data?: DeleteSubjectiveEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteSubjectiveEvaluationResponse>;
   /** 删除模型 {@link DeleteTrainingModelRequest} {@link DeleteTrainingModelResponse} */
   DeleteTrainingModel(data: DeleteTrainingModelRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteTrainingModelResponse>;
   /** 删除模型版本 {@link DeleteTrainingModelVersionRequest} {@link DeleteTrainingModelVersionResponse} */
   DeleteTrainingModelVersion(data: DeleteTrainingModelVersionRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteTrainingModelVersionResponse>;
   /** 删除训练任务 {@link DeleteTrainingTaskRequest} {@link DeleteTrainingTaskResponse} */
   DeleteTrainingTask(data: DeleteTrainingTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteTrainingTaskResponse>;
+  /** 删除已上传的聚合指标配置文件 {@link DeleteUploadedAggregatedMetricsFileRequest} {@link DeleteUploadedAggregatedMetricsFileResponse} */
+  DeleteUploadedAggregatedMetricsFile(data?: DeleteUploadedAggregatedMetricsFileRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteUploadedAggregatedMetricsFileResponse>;
+  /** 删除已上传的指标配置文件 {@link DeleteUploadedDatasetMetricsFileRequest} {@link DeleteUploadedDatasetMetricsFileResponse} */
+  DeleteUploadedDatasetMetricsFile(data?: DeleteUploadedDatasetMetricsFileRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteUploadedDatasetMetricsFileResponse>;
   /** 列取权限角色的访问规则列表 {@link DescribeAccessRulesRequest} {@link DescribeAccessRulesResponse} */
   DescribeAccessRules(data?: DescribeAccessRulesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAccessRulesResponse>;
+  /** 获取聚合指标配置 {@link DescribeAggregatedMetricConfigsRequest} {@link DescribeAggregatedMetricConfigsResponse} */
+  DescribeAggregatedMetricConfigs(data?: DescribeAggregatedMetricConfigsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAggregatedMetricConfigsResponse>;
+  /** 获取聚合指标配置文件上传密钥 {@link DescribeAggregatedMetricsFilesCredentialRequest} {@link DescribeAggregatedMetricsFilesCredentialResponse} */
+  DescribeAggregatedMetricsFilesCredential(data?: DescribeAggregatedMetricsFilesCredentialRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAggregatedMetricsFilesCredentialResponse>;
+  /** 下载聚合指标对比结果文件 {@link DescribeAggregatedMetricsOutputFileRequest} {@link DescribeAggregatedMetricsOutputFileResponse} */
+  DescribeAggregatedMetricsOutputFile(data?: DescribeAggregatedMetricsOutputFileRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAggregatedMetricsOutputFileResponse>;
   /** 查询标注任务列表 {@link DescribeAnnotatedTaskListRequest} {@link DescribeAnnotatedTaskListResponse} */
   DescribeAnnotatedTaskList(data: DescribeAnnotatedTaskListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAnnotatedTaskListResponse>;
+  /** 查询基线对比数据 {@link DescribeBaselineComparisonDataRequest} {@link DescribeBaselineComparisonDataResponse} */
+  DescribeBaselineComparisonData(data?: DescribeBaselineComparisonDataRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBaselineComparisonDataResponse>;
+  /** 查询基线对比概览 {@link DescribeBaselineComparisonOverviewRequest} {@link DescribeBaselineComparisonOverviewResponse} */
+  DescribeBaselineComparisonOverview(data?: DescribeBaselineComparisonOverviewRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBaselineComparisonOverviewResponse>;
+  /** 获取基线标准列表 {@link DescribeBaselineListRequest} {@link DescribeBaselineListResponse} */
+  DescribeBaselineList(data?: DescribeBaselineListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBaselineListResponse>;
   /** 查询资源组节点列表 {@link DescribeBillingResourceGroupRequest} {@link DescribeBillingResourceGroupResponse} */
   DescribeBillingResourceGroup(data: DescribeBillingResourceGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBillingResourceGroupResponse>;
   /** 查询资源组绑定的工作空间列表 {@link DescribeBillingResourceGroupAttachedWorkspacesRequest} {@link DescribeBillingResourceGroupAttachedWorkspacesResponse} */
@@ -5619,18 +9787,78 @@ declare interface Tione {
   DescribeBillingSpecsPrice(data: DescribeBillingSpecsPriceRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBillingSpecsPriceResponse>;
   /** 获取内置镜像列表 {@link DescribeBuildInImagesRequest} {@link DescribeBuildInImagesResponse} */
   DescribeBuildInImages(data?: DescribeBuildInImagesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBuildInImagesResponse>;
+  /** 对比大模型评测 {@link DescribeComparisonResultsRequest} {@link DescribeComparisonResultsResponse} */
+  DescribeComparisonResults(data?: DescribeComparisonResultsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeComparisonResultsResponse>;
+  /** 下载评测对比结果 {@link DescribeComparisonsOutputsRequest} {@link DescribeComparisonsOutputsResponse} */
+  DescribeComparisonsOutputs(data?: DescribeComparisonsOutputsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeComparisonsOutputsResponse>;
+  /** 获取跨账号日志数量直方图 {@link DescribeCrossAccountLogHistogramRequest} {@link DescribeCrossAccountLogHistogramResponse} */
+  DescribeCrossAccountLogHistogram(data?: DescribeCrossAccountLogHistogramRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCrossAccountLogHistogramResponse>;
+  /** 跨账号检索分析日志 {@link DescribeCrossAccountLogsRequest} {@link DescribeCrossAccountLogsResponse} */
+  DescribeCrossAccountLogs(data?: DescribeCrossAccountLogsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCrossAccountLogsResponse>;
+  /** 获取跨账号日志集列表 {@link DescribeCrossAccountLogsetsRequest} {@link DescribeCrossAccountLogsetsResponse} */
+  DescribeCrossAccountLogsets(data?: DescribeCrossAccountLogsetsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCrossAccountLogsetsResponse>;
+  /** 获取跨账号日志主题列表 {@link DescribeCrossAccountTopicsRequest} {@link DescribeCrossAccountTopicsResponse} */
+  DescribeCrossAccountTopics(data?: DescribeCrossAccountTopicsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCrossAccountTopicsResponse>;
   /** 获取数据源详情 {@link DescribeDataSourceRequest} {@link DescribeDataSourceResponse} */
   DescribeDataSource(data?: DescribeDataSourceRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDataSourceResponse>;
   /** 获取数据源列表 {@link DescribeDataSourcesRequest} {@link DescribeDataSourcesResponse} */
   DescribeDataSources(data?: DescribeDataSourcesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDataSourcesResponse>;
+  /** 获取上传指标配置COS临时目录凭证 {@link DescribeDatasetMetricsFilesCredentialRequest} {@link DescribeDatasetMetricsFilesCredentialResponse} */
+  DescribeDatasetMetricsFilesCredential(data?: DescribeDatasetMetricsFilesCredentialRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDatasetMetricsFilesCredentialResponse>;
   /** 查询数据集列表 {@link DescribeDatasetsRequest} {@link DescribeDatasetsResponse} */
   DescribeDatasets(data?: DescribeDatasetsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDatasetsResponse>;
+  /** 获取内置评测集 {@link DescribeEvaluationBuiltInDatasetsRequest} {@link DescribeEvaluationBuiltInDatasetsResponse} */
+  DescribeEvaluationBuiltInDatasets(data?: DescribeEvaluationBuiltInDatasetsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationBuiltInDatasetsResponse>;
+  /** 查询任务报告对比的上下文 {@link DescribeEvaluationComparisonContextRequest} {@link DescribeEvaluationComparisonContextResponse} */
+  DescribeEvaluationComparisonContext(data?: DescribeEvaluationComparisonContextRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationComparisonContextResponse>;
+  /** 查询任务报告对比的模型列表 {@link DescribeEvaluationComparisonModelListRequest} {@link DescribeEvaluationComparisonModelListResponse} */
+  DescribeEvaluationComparisonModelList(data?: DescribeEvaluationComparisonModelListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationComparisonModelListResponse>;
+  /** 查询任务报告对比结果 {@link DescribeEvaluationComparisonResultsRequest} {@link DescribeEvaluationComparisonResultsResponse} */
+  DescribeEvaluationComparisonResults(data?: DescribeEvaluationComparisonResultsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationComparisonResultsResponse>;
+  /** 获取评测任务配置 {@link DescribeEvaluationCustomSpecListRequest} {@link DescribeEvaluationCustomSpecListResponse} */
+  DescribeEvaluationCustomSpecList(data?: DescribeEvaluationCustomSpecListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationCustomSpecListResponse>;
+  /** 获取指标配置详情 {@link DescribeEvaluationDatasetMetricsRequest} {@link DescribeEvaluationDatasetMetricsResponse} */
+  DescribeEvaluationDatasetMetrics(data?: DescribeEvaluationDatasetMetricsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationDatasetMetricsResponse>;
+  /** 获取指标调试待评测服务推理异步结果 {@link DescribeEvaluationJudgeAdjustmentAsyncResponseRequest} {@link DescribeEvaluationJudgeAdjustmentAsyncResponseResponse} */
+  DescribeEvaluationJudgeAdjustmentAsyncResponse(data?: DescribeEvaluationJudgeAdjustmentAsyncResponseRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationJudgeAdjustmentAsyncResponseResponse>;
+  /** 获取指标调试的异步打分结果 {@link DescribeEvaluationJudgeAdjustmentAsyncScoreRequest} {@link DescribeEvaluationJudgeAdjustmentAsyncScoreResponse} */
+  DescribeEvaluationJudgeAdjustmentAsyncScore(data?: DescribeEvaluationJudgeAdjustmentAsyncScoreRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationJudgeAdjustmentAsyncScoreResponse>;
+  /** 获取指标调试待评测服务推理异步请求 {@link DescribeEvaluationJudgeAdjustmentResponseRequest} {@link DescribeEvaluationJudgeAdjustmentResponseResponse} */
+  DescribeEvaluationJudgeAdjustmentResponse(data?: DescribeEvaluationJudgeAdjustmentResponseRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationJudgeAdjustmentResponseResponse>;
+  /** 获取指标调试异步打分请求 {@link DescribeEvaluationJudgeAdjustmentScoreRequest} {@link DescribeEvaluationJudgeAdjustmentScoreResponse} */
+  DescribeEvaluationJudgeAdjustmentScore(data?: DescribeEvaluationJudgeAdjustmentScoreRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationJudgeAdjustmentScoreResponse>;
+  /** 获取评测打分模板内容 {@link DescribeEvaluationJudgeTemplateContentRequest} {@link DescribeEvaluationJudgeTemplateContentResponse} */
+  DescribeEvaluationJudgeTemplateContent(data?: DescribeEvaluationJudgeTemplateContentRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationJudgeTemplateContentResponse>;
+  /** 获取评测打分模板名称列表 {@link DescribeEvaluationJudgeTemplateListRequest} {@link DescribeEvaluationJudgeTemplateListResponse} */
+  DescribeEvaluationJudgeTemplateList(data?: DescribeEvaluationJudgeTemplateListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationJudgeTemplateListResponse>;
+  /** 查询待评测模型服务配置 {@link DescribeEvaluationModelInfoListRequest} {@link DescribeEvaluationModelInfoListResponse} */
+  DescribeEvaluationModelInfoList(data?: DescribeEvaluationModelInfoListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationModelInfoListResponse>;
+  /** 查询评测相关路径的名称 {@link DescribeEvaluationPathNameRequest} {@link DescribeEvaluationPathNameResponse} */
+  DescribeEvaluationPathName(data?: DescribeEvaluationPathNameRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationPathNameResponse>;
+  /** 获取评测项列表 {@link DescribeEvaluationSetListRequest} {@link DescribeEvaluationSetListResponse} */
+  DescribeEvaluationSetList(data?: DescribeEvaluationSetListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationSetListResponse>;
+  /** 获取评测结果 {@link DescribeEvaluationSummariesRequest} {@link DescribeEvaluationSummariesResponse} */
+  DescribeEvaluationSummaries(data?: DescribeEvaluationSummariesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationSummariesResponse>;
+  /** 获取评测模板列表 {@link DescribeEvaluationTemplateListRequest} {@link DescribeEvaluationTemplateListResponse} */
+  DescribeEvaluationTemplateList(data?: DescribeEvaluationTemplateListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationTemplateListResponse>;
+  /** 获取评测任务对应的所有评测指标 {@link DescribeEvaluationsMetricsRequest} {@link DescribeEvaluationsMetricsResponse} */
+  DescribeEvaluationsMetrics(data?: DescribeEvaluationsMetricsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEvaluationsMetricsResponse>;
   /** 获取事件 {@link DescribeEventsRequest} {@link DescribeEventsResponse} */
   DescribeEvents(data: DescribeEventsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEventsResponse>;
   /** 查询日志下载任务详情 {@link DescribeExportRequest} {@link DescribeExportResponse} */
   DescribeExport(data: DescribeExportRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeExportResponse>;
   /** @deprecated 查询推理镜像模板 {@link DescribeInferTemplatesRequest} {@link DescribeInferTemplatesResponse} */
   DescribeInferTemplates(data?: DescribeInferTemplatesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeInferTemplatesResponse>;
+  /** 获取打分模板输入提示 {@link DescribeJudgeTemplateHintsRequest} {@link DescribeJudgeTemplateHintsResponse} */
+  DescribeJudgeTemplateHints(data?: DescribeJudgeTemplateHintsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeJudgeTemplateHintsResponse>;
+  /** 获取评测后单条评测数据集内容 {@link DescribeJudgedDatumRequest} {@link DescribeJudgedDatumResponse} */
+  DescribeJudgedDatum(data?: DescribeJudgedDatumRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeJudgedDatumResponse>;
+  /** 获取评测后单条评测结果详情 {@link DescribeJudgedDatumScoringDetailRequest} {@link DescribeJudgedDatumScoringDetailResponse} */
+  DescribeJudgedDatumScoringDetail(data?: DescribeJudgedDatumScoringDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeJudgedDatumScoringDetailResponse>;
+  /** 评测前模型服务API连通性检测 {@link DescribeLLMAPIConnectivityRequest} {@link DescribeLLMAPIConnectivityResponse} */
+  DescribeLLMAPIConnectivity(data?: DescribeLLMAPIConnectivityRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLLMAPIConnectivityResponse>;
+  /** 获取最近的对比评测任务记录 {@link DescribeLatestComparisonEvaluationsRequest} {@link DescribeLatestComparisonEvaluationsResponse} */
+  DescribeLatestComparisonEvaluations(data?: DescribeLatestComparisonEvaluationsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLatestComparisonEvaluationsResponse>;
   /** 获取日志 {@link DescribeLogsRequest} {@link DescribeLogsResponse} */
   DescribeLogs(data: DescribeLogsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogsResponse>;
   /** 查询模型优化任务详情 {@link DescribeModelAccelerateTaskRequest} {@link DescribeModelAccelerateTaskResponse} */
@@ -5657,6 +9885,30 @@ declare interface Tione {
   DescribeNotebook(data: DescribeNotebookRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeNotebookResponse>;
   /** Notebook列表 {@link DescribeNotebooksRequest} {@link DescribeNotebooksResponse} */
   DescribeNotebooks(data?: DescribeNotebooksRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeNotebooksResponse>;
+  /** 获取客观评测详情接口 {@link DescribeObjectiveEvaluationRequest} {@link DescribeObjectiveEvaluationResponse} */
+  DescribeObjectiveEvaluation(data?: DescribeObjectiveEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeObjectiveEvaluationResponse>;
+  /** 获取客观评测草稿 {@link DescribeObjectiveEvaluationDraftRequest} {@link DescribeObjectiveEvaluationDraftResponse} */
+  DescribeObjectiveEvaluationDraft(data: DescribeObjectiveEvaluationDraftRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeObjectiveEvaluationDraftResponse>;
+  /** 获取评测后整体指标 {@link DescribeObjectiveEvaluationMetricsRequest} {@link DescribeObjectiveEvaluationMetricsResponse} */
+  DescribeObjectiveEvaluationMetrics(data?: DescribeObjectiveEvaluationMetricsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeObjectiveEvaluationMetricsResponse>;
+  /** 获取客观评测模型推理输出 {@link DescribeObjectiveEvaluationOutputsRequest} {@link DescribeObjectiveEvaluationOutputsResponse} */
+  DescribeObjectiveEvaluationOutputs(data?: DescribeObjectiveEvaluationOutputsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeObjectiveEvaluationOutputsResponse>;
+  /** 获取客观评测推理进度 {@link DescribeObjectiveEvaluationProgressRequest} {@link DescribeObjectiveEvaluationProgressResponse} */
+  DescribeObjectiveEvaluationProgress(data?: DescribeObjectiveEvaluationProgressRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeObjectiveEvaluationProgressResponse>;
+  /** 获取自动评测复用已有结果的执行记录候选结果 {@link DescribeObjectiveEvaluationReuseCandidatesRequest} {@link DescribeObjectiveEvaluationReuseCandidatesResponse} */
+  DescribeObjectiveEvaluationReuseCandidates(data?: DescribeObjectiveEvaluationReuseCandidatesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeObjectiveEvaluationReuseCandidatesResponse>;
+  /** 获取客观评测任务列表 {@link DescribeObjectiveEvaluationsRequest} {@link DescribeObjectiveEvaluationsResponse} */
+  DescribeObjectiveEvaluations(data?: DescribeObjectiveEvaluationsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeObjectiveEvaluationsResponse>;
+  /** 获取性能评测详情 {@link DescribePerformanceEvaluationRequest} {@link DescribePerformanceEvaluationResponse} */
+  DescribePerformanceEvaluation(data?: DescribePerformanceEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePerformanceEvaluationResponse>;
+  /** 获取性能评测任务列表 {@link DescribePerformanceEvaluationListRequest} {@link DescribePerformanceEvaluationListResponse} */
+  DescribePerformanceEvaluationList(data?: DescribePerformanceEvaluationListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePerformanceEvaluationListResponse>;
+  /** 获取性能评测整体结果 {@link DescribePerformanceEvaluationMetricsRequest} {@link DescribePerformanceEvaluationMetricsResponse} */
+  DescribePerformanceEvaluationMetrics(data?: DescribePerformanceEvaluationMetricsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePerformanceEvaluationMetricsResponse>;
+  /** 获取性能评测结果下载链接 {@link DescribePerformanceEvaluationOutputsRequest} {@link DescribePerformanceEvaluationOutputsResponse} */
+  DescribePerformanceEvaluationOutputs(data?: DescribePerformanceEvaluationOutputsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePerformanceEvaluationOutputsResponse>;
+  /** 获取性能评测复用已有结果的执行记录候选结果 {@link DescribePerformanceEvaluationReuseCandidatesRequest} {@link DescribePerformanceEvaluationReuseCandidatesResponse} */
+  DescribePerformanceEvaluationReuseCandidates(data?: DescribePerformanceEvaluationReuseCandidatesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePerformanceEvaluationReuseCandidatesResponse>;
   /** 查询平台镜像信息 {@link DescribePlatformImagesRequest} {@link DescribePlatformImagesResponse} */
   DescribePlatformImages(data?: DescribePlatformImagesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePlatformImagesResponse>;
   /** 查询预制镜像列表 {@link DescribePresetImageListRequest} {@link DescribePresetImageListResponse} */
@@ -5669,8 +9921,18 @@ declare interface Tione {
   DescribeRoleUsers(data: DescribeRoleUsersRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRoleUsersResponse>;
   /** 查询权限角色列表 {@link DescribeRolesRequest} {@link DescribeRolesResponse} */
   DescribeRoles(data?: DescribeRolesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRolesResponse>;
+  /** 获取打分页面的信息接口 {@link DescribeScoringDetailRequest} {@link DescribeScoringDetailResponse} */
+  DescribeScoringDetail(data?: DescribeScoringDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeScoringDetailResponse>;
   /** 批量查询子账号Linux用户信息 {@link DescribeSubAccountLinuxUserInfosRequest} {@link DescribeSubAccountLinuxUserInfosResponse} */
   DescribeSubAccountLinuxUserInfos(data?: DescribeSubAccountLinuxUserInfosRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSubAccountLinuxUserInfosResponse>;
+  /** 获取主观评测详情接口 {@link DescribeSubjectiveEvaluationRequest} {@link DescribeSubjectiveEvaluationResponse} */
+  DescribeSubjectiveEvaluation(data?: DescribeSubjectiveEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSubjectiveEvaluationResponse>;
+  /** 获取主观评测模型推理输出 {@link DescribeSubjectiveEvaluationOutputsRequest} {@link DescribeSubjectiveEvaluationOutputsResponse} */
+  DescribeSubjectiveEvaluationOutputs(data?: DescribeSubjectiveEvaluationOutputsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSubjectiveEvaluationOutputsResponse>;
+  /** 获取主观评测推理进度接口 {@link DescribeSubjectiveEvaluationProgressRequest} {@link DescribeSubjectiveEvaluationProgressResponse} */
+  DescribeSubjectiveEvaluationProgress(data?: DescribeSubjectiveEvaluationProgressRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSubjectiveEvaluationProgressResponse>;
+  /** 获取主观评测任务列表 {@link DescribeSubjectiveEvaluationsRequest} {@link DescribeSubjectiveEvaluationsResponse} */
+  DescribeSubjectiveEvaluations(data?: DescribeSubjectiveEvaluationsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSubjectiveEvaluationsResponse>;
   /** 查询模型版本 {@link DescribeTrainingModelVersionRequest} {@link DescribeTrainingModelVersionResponse} */
   DescribeTrainingModelVersion(data: DescribeTrainingModelVersionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeTrainingModelVersionResponse>;
   /** 模型版本列表 {@link DescribeTrainingModelVersionsRequest} {@link DescribeTrainingModelVersionsResponse} */
@@ -5683,6 +9945,14 @@ declare interface Tione {
   DescribeTrainingTaskPods(data: DescribeTrainingTaskPodsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeTrainingTaskPodsResponse>;
   /** 模型训练任务列表 {@link DescribeTrainingTasksRequest} {@link DescribeTrainingTasksResponse} */
   DescribeTrainingTasks(data?: DescribeTrainingTasksRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeTrainingTasksResponse>;
+  /** 获取已上传文件解析后的聚合指标配置 {@link DescribeUploadedAggregatedMetricsConfigRequest} {@link DescribeUploadedAggregatedMetricsConfigResponse} */
+  DescribeUploadedAggregatedMetricsConfig(data?: DescribeUploadedAggregatedMetricsConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUploadedAggregatedMetricsConfigResponse>;
+  /** 获取已上传的聚合指标配置文件 {@link DescribeUploadedAggregatedMetricsFilesRequest} {@link DescribeUploadedAggregatedMetricsFilesResponse} */
+  DescribeUploadedAggregatedMetricsFiles(data?: DescribeUploadedAggregatedMetricsFilesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUploadedAggregatedMetricsFilesResponse>;
+  /** 获取已上传文件解析后的指标配置 {@link DescribeUploadedDatasetMetricsConfigRequest} {@link DescribeUploadedDatasetMetricsConfigResponse} */
+  DescribeUploadedDatasetMetricsConfig(data?: DescribeUploadedDatasetMetricsConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUploadedDatasetMetricsConfigResponse>;
+  /** 获取已上传的指标配置文件 {@link DescribeUploadedDatasetMetricsFilesRequest} {@link DescribeUploadedDatasetMetricsFilesResponse} */
+  DescribeUploadedDatasetMetricsFiles(data?: DescribeUploadedDatasetMetricsFilesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUploadedDatasetMetricsFilesResponse>;
   /** 查询工作空间详情 {@link DescribeWorkspaceRequest} {@link DescribeWorkspaceResponse} */
   DescribeWorkspace(data?: DescribeWorkspaceRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeWorkspaceResponse>;
   /** 查询空间成员列表 {@link DescribeWorkspaceMembersRequest} {@link DescribeWorkspaceMembersResponse} */
@@ -5695,6 +9965,14 @@ declare interface Tione {
   DescribeWorkspaces(data?: DescribeWorkspacesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeWorkspacesResponse>;
   /** 开启CLS日志投递 {@link EnableTrainingTaskClsConfigRequest} {@link EnableTrainingTaskClsConfigResponse} */
   EnableTrainingTaskClsConfig(data: EnableTrainingTaskClsConfigRequest, config?: AxiosRequestConfig): AxiosPromise<EnableTrainingTaskClsConfigResponse>;
+  /** 编辑基线标准 {@link ModifyBaselineRequest} {@link ModifyBaselineResponse} */
+  ModifyBaseline(data?: ModifyBaselineRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyBaselineResponse>;
+  /** 编辑待评测模型服务配置 {@link ModifyEvaluationModelInfoRequest} {@link ModifyEvaluationModelInfoResponse} */
+  ModifyEvaluationModelInfo(data?: ModifyEvaluationModelInfoRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyEvaluationModelInfoResponse>;
+  /** 编辑评测项 {@link ModifyEvaluationSetRequest} {@link ModifyEvaluationSetResponse} */
+  ModifyEvaluationSet(data?: ModifyEvaluationSetRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyEvaluationSetResponse>;
+  /** 编辑评测模板 {@link ModifyEvaluationTemplateRequest} {@link ModifyEvaluationTemplateResponse} */
+  ModifyEvaluationTemplate(data?: ModifyEvaluationTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyEvaluationTemplateResponse>;
   /** 更新模型服务 {@link ModifyModelServiceRequest} {@link ModifyModelServiceResponse} */
   ModifyModelService(data: ModifyModelServiceRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyModelServiceResponse>;
   /** 在线服务修改 AuthToken {@link ModifyModelServiceAuthTokenRequest} {@link ModifyModelServiceAuthTokenResponse} */
@@ -5705,6 +9983,18 @@ declare interface Tione {
   ModifyNotebook(data: ModifyNotebookRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyNotebookResponse>;
   /** 修改Notebook标签 {@link ModifyNotebookTagsRequest} {@link ModifyNotebookTagsResponse} */
   ModifyNotebookTags(data: ModifyNotebookTagsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyNotebookTagsResponse>;
+  /** 编辑客观评测 {@link ModifyObjectiveEvaluationRequest} {@link ModifyObjectiveEvaluationResponse} */
+  ModifyObjectiveEvaluation(data: ModifyObjectiveEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyObjectiveEvaluationResponse>;
+  /** 修改评测整体指标权重 {@link ModifyObjectiveEvaluationMetricsWeightsRequest} {@link ModifyObjectiveEvaluationMetricsWeightsResponse} */
+  ModifyObjectiveEvaluationMetricsWeights(data?: ModifyObjectiveEvaluationMetricsWeightsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyObjectiveEvaluationMetricsWeightsResponse>;
+  /** 修改客观评测名称 {@link ModifyObjectiveEvaluationNameRequest} {@link ModifyObjectiveEvaluationNameResponse} */
+  ModifyObjectiveEvaluationName(data?: ModifyObjectiveEvaluationNameRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyObjectiveEvaluationNameResponse>;
+  /** 修改客观评测标签 {@link ModifyObjevalTagsRequest} {@link ModifyObjevalTagsResponse} */
+  ModifyObjevalTags(data?: ModifyObjevalTagsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyObjevalTagsResponse>;
+  /** 编辑性能评测 {@link ModifyPerformanceEvaluationRequest} {@link ModifyPerformanceEvaluationResponse} */
+  ModifyPerformanceEvaluation(data?: ModifyPerformanceEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPerformanceEvaluationResponse>;
+  /** 编辑性能评测任务最终指标配置 {@link ModifyPerformanceEvaluationConclusionConfigRequest} {@link ModifyPerformanceEvaluationConclusionConfigResponse} */
+  ModifyPerformanceEvaluationConclusionConfig(data?: ModifyPerformanceEvaluationConclusionConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPerformanceEvaluationConclusionConfigResponse>;
   /** 修改自定义角色 {@link ModifyRoleRequest} {@link ModifyRoleResponse} */
   ModifyRole(data?: ModifyRoleRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRoleResponse>;
   /** 修改自定义角色的权限规则 {@link ModifyRoleAccessRulesRequest} {@link ModifyRoleAccessRulesResponse} */
@@ -5713,6 +10003,12 @@ declare interface Tione {
   ModifyRoleUserGrant(data?: ModifyRoleUserGrantRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRoleUserGrantResponse>;
   /** 更新推理服务组流量分配 {@link ModifyServiceGroupWeightsRequest} {@link ModifyServiceGroupWeightsResponse} */
   ModifyServiceGroupWeights(data: ModifyServiceGroupWeightsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyServiceGroupWeightsResponse>;
+  /** 修改主观评测标签 {@link ModifySubevalTagsRequest} {@link ModifySubevalTagsResponse} */
+  ModifySubevalTags(data?: ModifySubevalTagsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySubevalTagsResponse>;
+  /** 编辑主观评测 {@link ModifySubjectiveEvaluationRequest} {@link ModifySubjectiveEvaluationResponse} */
+  ModifySubjectiveEvaluation(data: ModifySubjectiveEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySubjectiveEvaluationResponse>;
+  /** 修改主观评测名称 {@link ModifySubjectiveEvaluationNameRequest} {@link ModifySubjectiveEvaluationNameResponse} */
+  ModifySubjectiveEvaluationName(data?: ModifySubjectiveEvaluationNameRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySubjectiveEvaluationNameResponse>;
   /** 更新训练任务调度策略 {@link ModifyTrainingTaskSchedulingPolicyRequest} {@link ModifyTrainingTaskSchedulingPolicyResponse} */
   ModifyTrainingTaskSchedulingPolicy(data: ModifyTrainingTaskSchedulingPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyTrainingTaskSchedulingPolicyResponse>;
   /** 更新用户权限配置 {@link ModifyUserGrantRequest} {@link ModifyUserGrantResponse} */
@@ -5729,8 +10025,16 @@ declare interface Tione {
   StopModelAccelerateTask(data: StopModelAccelerateTaskRequest, config?: AxiosRequestConfig): AxiosPromise<StopModelAccelerateTaskResponse>;
   /** 停止Notebook {@link StopNotebookRequest} {@link StopNotebookResponse} */
   StopNotebook(data: StopNotebookRequest, config?: AxiosRequestConfig): AxiosPromise<StopNotebookResponse>;
+  /** 停止客观评测 {@link StopObjectiveEvaluationRequest} {@link StopObjectiveEvaluationResponse} */
+  StopObjectiveEvaluation(data?: StopObjectiveEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<StopObjectiveEvaluationResponse>;
+  /** 停止性能评测 {@link StopPerformanceEvaluationRequest} {@link StopPerformanceEvaluationResponse} */
+  StopPerformanceEvaluation(data?: StopPerformanceEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<StopPerformanceEvaluationResponse>;
+  /** 停止主观评测接口 {@link StopSubjectiveEvaluationRequest} {@link StopSubjectiveEvaluationResponse} */
+  StopSubjectiveEvaluation(data?: StopSubjectiveEvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<StopSubjectiveEvaluationResponse>;
   /** 停止模型训练任务 {@link StopTrainingTaskRequest} {@link StopTrainingTaskResponse} */
   StopTrainingTask(data: StopTrainingTaskRequest, config?: AxiosRequestConfig): AxiosPromise<StopTrainingTaskResponse>;
+  /** 对在线服务的回复进行打分接口 {@link SubmitEvaluationScoreRequest} {@link SubmitEvaluationScoreResponse} */
+  SubmitEvaluationScore(data?: SubmitEvaluationScoreRequest, config?: AxiosRequestConfig): AxiosPromise<SubmitEvaluationScoreResponse>;
   /** 更新数据源 {@link UpdateDataSourceRequest} {@link UpdateDataSourceResponse} */
   UpdateDataSource(data?: UpdateDataSourceRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateDataSourceResponse>;
   /** 更新挂载限制 {@link UpdateMountLimitRequest} {@link UpdateMountLimitResponse} */

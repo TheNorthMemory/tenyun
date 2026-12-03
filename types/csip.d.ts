@@ -2994,6 +2994,14 @@ declare interface CloudFunctionItem {
   AccountInfo?: string;
 }
 
+/** 多云主机资产统计 */
+declare interface CloudMachineInfo {
+  /** 云服务商枚举 */
+  CloudFromEnum?: string;
+  /** 主机数量 */
+  Count?: number;
+}
+
 /** 集群基线策略 */
 declare interface ClusterBaselinePolicy {
   /** 基线策略 ID。 */
@@ -18465,6 +18473,32 @@ declare interface DescribeCWPScanIpInfoResponse {
   RequestId?: string;
 }
 
+declare interface DescribeCWPSummaryRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeCWPSummaryResponse {
+  /** 暴露机器数量 */
+  ExposedMachineCount?: number;
+  /** 未安装主机安全Agent的机器数量 */
+  UninstalledAgentCount?: number;
+  /** Agent已离线的机器数量 */
+  OfflineAgentCount?: number;
+  /** 基础版的机器数量 */
+  UnauthorizedAgentCount?: number;
+  /** 新机器数量（最近15天） */
+  NewMachineCount?: number;
+  /** 未防护机器数量 */
+  NotProtectedCount?: number;
+  /** 多云主机统计 */
+  CloudMachineInfo?: CloudMachineInfo[];
+  /** 剩余配额 */
+  LeftQuota?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeCWPTaskDurationRequest {
   /** 需要执行任务的主机数 */
   UuidCnt: number;
@@ -29332,6 +29366,8 @@ declare interface Csip {
   DescribeCWPOrderList(data?: DescribeCWPOrderListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPOrderListResponse>;
   /** 查询腾讯云扫描IP信息（CWP） {@link DescribeCWPScanIpInfoRequest} {@link DescribeCWPScanIpInfoResponse} */
   DescribeCWPScanIpInfo(data: DescribeCWPScanIpInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPScanIpInfoResponse>;
+  /** 查询主机概览 {@link DescribeCWPSummaryRequest} {@link DescribeCWPSummaryResponse} */
+  DescribeCWPSummary(data?: DescribeCWPSummaryRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPSummaryResponse>;
   /** 获取任务下发时长（CWP） {@link DescribeCWPTaskDurationRequest} {@link DescribeCWPTaskDurationResponse} */
   DescribeCWPTaskDuration(data: DescribeCWPTaskDurationRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCWPTaskDurationResponse>;
   /** 获取调用记录 {@link DescribeCallRecordRequest} {@link DescribeCallRecordResponse} */

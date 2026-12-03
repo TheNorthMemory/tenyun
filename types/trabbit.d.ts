@@ -116,6 +116,10 @@ declare interface RabbitMQClusterInfo {
   MaxRedeliverCount?: number;
   /** 消费超时时间，单位min */
   ConsumerTimeout?: number;
+  /** 存储加密是否开启 */
+  StoreEncryptEnabled?: boolean;
+  /** 开启的情况下使用的kmskeyid */
+  KmsKeyId?: string;
 }
 
 /** RabbitMQ集群规格信息 */
@@ -300,6 +304,12 @@ declare interface RabbitMQServerlessAccessInfo {
   PublicDataStreamStatus?: string;
   /** 公网CLB实例ID */
   PublicClbId?: string;
+  /** tls端口绑定的clb */
+  TlsPublicClbId?: string;
+  /** tls公网接入点 */
+  TlsPublicAccessEndpoint?: string;
+  /** tls公网接入点状态 */
+  TlsPublicDataStreamStatus?: string;
 }
 
 /** 接入点 */
@@ -366,6 +376,8 @@ declare interface RabbitMQServerlessInstance {
   ServerlessExt?: string;
   /** 实例标签列表 */
   Tags?: RabbitMQServerlessTag[];
+  /** 公网TLS接入点 */
+  TlsPublicAccessEndpoint?: string;
 }
 
 /** 键值对 */
@@ -1002,6 +1014,8 @@ declare interface DescribeRabbitMQServerlessQueueDetailResponse {
   Policy?: string;
   /** 扩展参数 key-value */
   Arguments?: string;
+  /** 消费超时时间单位：分默认值：30 */
+  ConsumerTimeout?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1071,7 +1085,7 @@ declare interface DescribeRabbitMQServerlessVirtualHostRequest {
   Filters?: Filter;
   /** 排序依据的字段：MessageHeapCount - 消息堆积数；MessageRateInOut - 生产消费速率之和；MessageRateIn - 生产速率；MessageRateOut - 消费速率； */
   SortElement?: string;
-  /** 排序顺序，ascend 或 descend */
+  /** 排序顺序，asc或 desc */
   SortOrder?: string;
 }
 
@@ -1181,6 +1195,10 @@ declare interface ModifyRabbitMQServerlessQueueRequest {
   DeadLetterExchange?: string;
   /** DeadLetterRoutingKey参数。只能包含字母、数字、"."、"-"，"@"，"_" */
   DeadLetterRoutingKey?: string;
+  /** 投递次数取值范围：[1, 16]默认值：16 */
+  DeliveryLimit?: number;
+  /** 消费超时时间取值范围：[30, 720]单位：分 */
+  ConsumerTimeout?: number;
 }
 
 declare interface ModifyRabbitMQServerlessQueueResponse {

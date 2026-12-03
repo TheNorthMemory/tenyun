@@ -945,7 +945,7 @@ declare namespace V20180717 {
     ResultSet: AiRecognitionTaskAsrWordsResultItem[];
     /** 语音关键词识别结果集文件 URL。文件的内容为 JSON，数据结构与 ResultSet 字段一致。 （文件不会永久存储，到达ResultSetFileUrlExpireTime 时间点后文件将被删除）。 */
     ResultSetFileUrl: string;
-    /** 语音关键词识别结果集文件 URL 失效时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/266/11732)。 */
+    /** 语音关键词识别结果集文件 URL 失效时间，使用 ISO 日期格式。 */
     ResultSetFileUrlExpireTime: string;
   }
 

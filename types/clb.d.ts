@@ -3143,10 +3143,14 @@ declare interface CreateModelRequest {
   CMRPrivateNetworkTunnelId?: string;
   /** 健康检查配置 */
   HealthCheckConfigs?: ServiceProviderHealthCheckConfigItemInput[];
-  /** 模型输出模态枚举值：chat： 文本embedding： 向量video： 视频rerank： 重排序 */
+  /** 模型输出模态枚举值：chat： 文本embedding： 向量video： 视频rerank： 重排序realtime： 实时语音realtime 使用单端点接入，必须提供 ApiBase 和 EndpointPath；EndpointPath 以 / 开头且不超过 64 字符。不支持 ApiBases、InputModalities、HealthCheckMaxTokens 或 HealthCheckProtocol。 */
   Capability?: string;
   /** 请求后缀 */
   EndpointPath?: string;
+  /** 连接方式。可选值：Public（沿用原有接入方式）、IntranetAccess（内网接入 / Intranet Access）。内网接入当前仅适用于TokenHub按量服务，不支持Token Plan。内网地址及文本请求路径由平台确定，不传ApiBase、HostHeader、VerifySSL或私网管道参数。不传默认Public。AccessType继续按原接入类型填写，内网接入使用PublicCustom；内网文本不传ApiBases或EndpointPath。IntranetAccess时必须同时传IntranetSite。 */
+  ConnectionType?: string;
+  /** 内网接入站点，用于标识用户选择的账号站点及地域。仅ConnectionType=IntranetAccess时必填；ConnectionType=Public时不允许传入。支持中英文输入，取值须与下列文案之一完全一致（英文 / 中文等价）：Mainland Account (Guangzhou) - Pay-as-you-go / 国内站（广州）· 按量计费：国内站账号，广州地域Mainland Account (Singapore) - Pay-as-you-go / 国内站（新加坡）· 按量计费：国内站账号，新加坡地域International Account (Guangzhou) - Pay-as-you-go / 国际站（广州）· 按量计费：国际站账号，广州地域International Account (Singapore) - Pay-as-you-go / 国际站（新加坡）· 按量计费：国际站账号，新加坡地域服务端将中英文输入统一映射为同一站点及地域，并据此确定内网目标；不再按主账号站点或模型路由实例地域推断。取值不在上述范围内，或该站点地域未配置内网目标时，返回InvalidParameter。 */
+  IntranetSite?: string;
 }
 
 declare interface CreateModelResponse {
