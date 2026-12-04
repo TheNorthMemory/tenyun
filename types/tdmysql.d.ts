@@ -1084,7 +1084,7 @@ declare interface CreateDBInstancesRequest {
   /** 创建实例个数，上限为10 */
   InstanceCount: number;
   /** 创建实例区域 */
-  Zone: string;
+  Zone?: string;
   /** 全能型副本数量 */
   FullReplications?: number;
   /** 创建实例版本，默认使用当前最新版本 */
@@ -1444,6 +1444,10 @@ declare interface DescribeDBInstanceDetailResponse {
   SSLStatus?: string;
   /** 字符集的排序规则 */
   Collation?: string;
+  /** 过期时间 */
+  OfflineTime?: string;
+  /** 全部 hybrid 节点磁盘购买规格之和，单位 GB；等于 Disk × StorageNodeNum单位：GB */
+  InstanceTotalDisk?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1786,6 +1790,28 @@ declare interface DescribeMaintenanceWindowResponse {
   RequestId?: string;
 }
 
+declare interface DescribePasswordComplexityRequest {
+  /** 实例id */
+  InstanceId: string;
+}
+
+declare interface DescribePasswordComplexityResponse {
+  /** 实例id */
+  InstanceId?: string;
+  /** 是否开启密码复杂度 */
+  Enable?: boolean;
+  /** 大写和小写字符的最小长度 */
+  MixedCaseCount?: number;
+  /** 数字字符的最小长度 */
+  NumberCount?: number;
+  /** 特殊字符的最小长度 */
+  SpecialCharCount?: number;
+  /** 密码的最小长度 */
+  Length?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeSaleInfoRequest {
   /** 灾备主实例地域 */
   SrcRegion?: string;
@@ -1927,6 +1953,8 @@ declare interface ExpandInstanceRequest {
   PrimaryAZ?: string;
   /** 全能型副本数，取值范围包括1-3 */
   FullReplications?: number;
+  /** 切换时间：0 立即执行（默认）；1 维护时间内执行闪断动作取值范围：[0, 1]单位：无 */
+  WaitSwitch?: number;
 }
 
 declare interface ExpandInstanceResponse {
@@ -1987,6 +2015,8 @@ declare interface ModifyDBInstanceRequest {
   PrimaryAZ?: string;
   /** 全功能型副本数，取值范围1-3 */
   FullReplications?: number;
+  /** 切换时间：0 立即执行（默认）；1 维护时间内执行（闪断动作仅在实例维护窗口内发起） */
+  WaitSwitch?: number;
 }
 
 declare interface ModifyDBInstanceResponse {
@@ -2118,6 +2148,8 @@ declare interface ModifyInstanceNetworkRequest {
 }
 
 declare interface ModifyInstanceNetworkResponse {
+  /** 异步任务id */
+  FlowId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2152,6 +2184,28 @@ declare interface ModifyMaintenanceWindowRequest {
 }
 
 declare interface ModifyMaintenanceWindowResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyPasswordComplexityRequest {
+  /** 实例名 */
+  InstanceId: string;
+  /** 是否开启密码复杂度 */
+  Enable: boolean;
+  /** 大写和小写字符最小个数取值范围：[1, 16] */
+  MixedCaseCount?: number;
+  /** 数字字符最小长度取值范围：[1, 16] */
+  NumberCount?: number;
+  /** 特殊字符最小长度取值范围：[1, 16] */
+  SpecialCharCount?: number;
+  /** 密码最小长度取值范围：[8, 64] */
+  Length?: number;
+}
+
+declare interface ModifyPasswordComplexityResponse {
+  /** 任务id */
+  FlowId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2227,6 +2281,8 @@ declare interface UpgradeInstanceRequest {
   StorageNodeMem?: number;
   /** 磁盘类型，需要修改磁盘类型时传 */
   StorageType?: string;
+  /** 切换时间：0 立即执行（默认）；1 维护时间内执行闪断动作取值范围：[0, 1]单位：无 */
+  WaitSwitch?: number;
 }
 
 declare interface UpgradeInstanceResponse {
@@ -2297,6 +2353,8 @@ declare interface Tdmysql {
   DescribeInstanceSSLStatus(data: DescribeInstanceSSLStatusRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeInstanceSSLStatusResponse>;
   /** 查询维护时间窗口 {@link DescribeMaintenanceWindowRequest} {@link DescribeMaintenanceWindowResponse} */
   DescribeMaintenanceWindow(data: DescribeMaintenanceWindowRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeMaintenanceWindowResponse>;
+  /** 查询密码复杂度 {@link DescribePasswordComplexityRequest} {@link DescribePasswordComplexityResponse} */
+  DescribePasswordComplexity(data: DescribePasswordComplexityRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePasswordComplexityResponse>;
   /** 查询可用售卖地域 {@link DescribeSaleInfoRequest} {@link DescribeSaleInfoResponse} */
   DescribeSaleInfo(data?: DescribeSaleInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSaleInfoResponse>;
   /** 查询慢日志列表 {@link DescribeSlowLogsRequest} {@link DescribeSlowLogsResponse} */
@@ -2339,6 +2397,8 @@ declare interface Tdmysql {
   ModifyInstanceSSLStatus(data: ModifyInstanceSSLStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyInstanceSSLStatusResponse>;
   /** 更新维护时间窗口 {@link ModifyMaintenanceWindowRequest} {@link ModifyMaintenanceWindowResponse} */
   ModifyMaintenanceWindow(data: ModifyMaintenanceWindowRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyMaintenanceWindowResponse>;
+  /** 修改密码复杂度 {@link ModifyPasswordComplexityRequest} {@link ModifyPasswordComplexityResponse} */
+  ModifyPasswordComplexity(data: ModifyPasswordComplexityRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPasswordComplexityResponse>;
   /** 修改用户权限 {@link ModifyUserPrivilegesRequest} {@link ModifyUserPrivilegesResponse} */
   ModifyUserPrivileges(data: ModifyUserPrivilegesRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyUserPrivilegesResponse>;
   /** 重置DbaAdmin权限 {@link ResetDbaAdminPrivilegesRequest} {@link ResetDbaAdminPrivilegesResponse} */

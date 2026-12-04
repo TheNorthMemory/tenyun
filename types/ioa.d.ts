@@ -1886,6 +1886,16 @@ declare interface DeleteAccountGroupResponse {
   RequestId?: string;
 }
 
+declare interface DeleteBusinessResourceRequest {
+  /** 删除的业务资源id数组(只支持32位) */
+  ServiceId: number[];
+}
+
+declare interface DeleteBusinessResourceResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteDeliveryServerRequest {
   /** 服务器id */
   ID?: number;
@@ -2687,6 +2697,8 @@ declare interface Ioa {
   DeleteAccountGroup(data?: DeleteAccountGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAccountGroupResponse>;
   /** 删除账户组资源 {@link DeleteAccountGroupResourcesRequest} {@link DeleteAccountGroupResourcesResponse} */
   DeleteAccountGroupResources(data: DeleteAccountGroupResourcesRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAccountGroupResourcesResponse>;
+  /** 删除业务资源 {@link DeleteBusinessResourceRequest} {@link DeleteBusinessResourceResponse} */
+  DeleteBusinessResource(data: DeleteBusinessResourceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteBusinessResourceResponse>;
   /** 删除转发服务器 {@link DeleteDeliveryServerRequest} {@link DeleteDeliveryServerResponse} */
   DeleteDeliveryServer(data?: DeleteDeliveryServerRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDeliveryServerResponse>;
   /** 删除转发策略 {@link DeleteDeliveryStrategyRequest} {@link DeleteDeliveryStrategyResponse} */

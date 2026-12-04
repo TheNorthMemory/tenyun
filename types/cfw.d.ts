@@ -804,7 +804,7 @@ declare interface EdgeIpInfo {
   IsRegionEip?: number;
   /** EIP 所关联的VPC */
   VpcId?: string;
-  /** 0: 该地域暂未支持串行1: 该用户未在该地域配置串行带宽2: 该用户已在该地域配置串行带宽，可以开启串行开关3. 该地域可以支持串行，但是未部署公共集群 */
+  /** 0: 该地域暂未支持串行1: 该用户未在该地域配置串行带宽2: 该用户已在该地域配置串行带宽，可以开启串行开关该地域可以支持串行，但是未部署公共集群 */
   IsSerialRegion?: number;
   /** 0: 不是公网CLB 可以开启串行开关1: 是公网CLB 不可以开启串行开关 */
   IsPublicClb?: number;
@@ -830,6 +830,8 @@ declare interface EdgeIpInfo {
   OverUsedStatus?: number;
   /** 0 都不支持1 支持旁路2 支持串行3 旁路串行都支持 */
   SwitchSupportType?: number;
+  /** 资产状态展示枚举值：0： 资产状态未同步1： 资产状态已同步 */
+  EipChecked?: number;
 }
 
 /** 边界防火墙公网IP开关列表 */

@@ -75,7 +75,7 @@ declare interface EvaluationResponse {
 /** {@link Hcm 数学作业批改} */
 declare interface Hcm {
   (): Versions;
-  /** 速算题目批改接口 {@link EvaluationRequest} {@link EvaluationResponse} */
+  /** @deprecated 速算题目批改接口 {@link EvaluationRequest} {@link EvaluationResponse} */
   Evaluation(data: EvaluationRequest, config?: AxiosRequestConfig): AxiosPromise<EvaluationResponse>;
 }
 

@@ -15391,6 +15391,172 @@ declare namespace V20210820 {
     ProjectStatus?: number | null;
   }
 
+  /** 表的元数据信息 */
+  interface TableMetaNoColumn {
+    /** 表的全局唯一ID */
+    TableId?: string | null;
+    /** 表名称 */
+    TableName?: string | null;
+    /** 责任人 */
+    TableOwnerName?: string | null;
+    /** 数据源全局唯一ID */
+    DatasourceId?: number | null;
+    /** 所属集群名称 */
+    ClusterName?: string | null;
+    /** 数据源名 */
+    DatasourceName?: string | null;
+    /** 数据库名 */
+    DatabaseName?: string | null;
+    /** 表路径 */
+    TablePath?: string | null;
+    /** 表中文名 */
+    TableNameCn?: string | null;
+    /** 元数据租户ID */
+    MetastoreId?: number | null;
+    /** 技术类型，可用值:HIVE,MYSQL,KAFKA, HBASE */
+    MetastoreType?: string | null;
+    /** 表描述 */
+    Description?: string | null;
+    /** 列分隔符 */
+    ColumnSeparator?: string | null;
+    /** 存储格式 */
+    StorageFormat?: string | null;
+    /** 存储量，字节数 */
+    StorageSize?: number | null;
+    /** 表类型，如hive MANAGED_TABLE;EXTERNAL_TABLE */
+    TableType?: string | null;
+    /** 创建时间 */
+    CreateTime?: string | null;
+    /** 最近数据变更时间 */
+    ModifyTime?: string | null;
+    /** 最近DDL变更时间 */
+    DdlModifyTime?: string | null;
+    /** 数据最后访问时间 */
+    LastAccessTime?: string | null;
+    /** 所属项目英文名 */
+    ProjectName?: string | null;
+    /** 所属数据目录id（可能多个） */
+    BizCatalogIds?: string[] | null;
+    /** 所属数据目录（可能多个） */
+    BizCatalogNames?: string[] | null;
+    /** true已收藏/false表示未收藏状态 */
+    HasFavorite?: boolean | null;
+    /** 存储量，已转为适合的单位展示 */
+    StorageSizeWithUnit?: string | null;
+    /** 数据源引擎的实例ID：如EMR集群实例ID/数据源实例ID */
+    InstanceId?: string | null;
+    /** 数据来源技术类型：HIVE/MYSQL/HBASE/KAFKA等 */
+    TechnologyType?: string | null;
+    /** 表英文名 */
+    TableNameEn?: string | null;
+    /** 项目Id */
+    ProjectId?: string | null;
+    /** Kafka Topic 分区数 */
+    Partitions?: string | null;
+    /** Kafka Topic 副本数 */
+    ReplicationFactor?: string | null;
+    /** 所属项目英中文名 */
+    ProjectDisplayName?: string | null;
+    /** 数据最后修改时间 */
+    DataModifyTime?: string | null;
+    /** 集群ID */
+    ClusterId?: string | null;
+    /** 当前用户是否有管理员权限 */
+    HasAdminAuthority?: boolean | null;
+    /** 数据源展示名称 */
+    DatasourceDisplayName?: string | null;
+    /** 数据库ID */
+    DatabaseId?: string | null;
+    /** 租户下对表的收藏总次数 */
+    FavoriteCount?: number | null;
+    /** 租户下对表的点赞总次数 */
+    LikeCount?: number | null;
+    /** true已点赞/false表示未点赞状态 */
+    HasLike?: boolean | null;
+    /** 表的资产评分 */
+    TablePropertyScore?: TablePropertyScore | null;
+    /** 表的热度值 */
+    TableHeat?: TableHeat | null;
+    /** 数据源ownerProjectId */
+    OwnerProjectId?: string | null;
+    /** 表负责人ID */
+    TableOwnerId?: string | null;
+    /** 系统源-CLUSTER, DB-自定义源 */
+    DataSourceCategory?: string | null;
+    /** 表采集类型TABLE, VIEW, MANAGED_TABLE(Hive管理表), EXTERNAL_TABLE(Hive外部表), VIRTUAL_VIEW(虚拟视图), MATERIALIZED_VIEW(物化视图), LATERAL_VIEW, INDEX_TABLE(索引表), END_SELECT(查询结构), INSTANCE(中间临时表类型(数据血缘)), CDW(CDW表类型) */
+    MetaCrawlType?: string | null;
+    /** 是否视图 */
+    IsView?: boolean | null;
+    /** 存储位置 */
+    Location?: string | null;
+    /** 生命周期 */
+    LifeCycleTime?: number | null;
+    /** 判断是否是分区表1 是 0否 */
+    IsPartitionTable?: number | null;
+    /** 分区字段 key */
+    PartitionColumns?: string[] | null;
+    /** 分区时间格式：yyyy-MM-dd */
+    DateFormat?: string | null;
+    /** 生命周期-分区保留天数【分区保留策略时有效】 */
+    PartitionExpireDays?: number | null;
+    /** 表附属信息 */
+    TableProperties?: TableMetaProperty[] | null;
+    /** 环境，取值 prod或者 dev */
+    Environment?: string | null;
+    /** 数据库模式 */
+    Schema?: string | null;
+    /** 关联数据眼信息 */
+    CollectDatasourceList?: GovDatasourceInfo[] | null;
+    /** 采集任务id */
+    CollectJobId?: string | null;
+    /** 采集任务名称 */
+    CollectJobName?: string | null;
+    /** 数据源urn */
+    Urn?: string | null;
+    /** 是否有修改业务权限 */
+    HasBizPermission?: boolean | null;
+    /** 引擎侧创建人 */
+    OwnerByEngine?: string | null;
+    /** 用户无映射账户，请先完成账户映射后再来申请。 */
+    ErrorTips?: string | null;
+    /** 是否支持select or ddl */
+    IfSupportCreateAndDDL?: CreateAndDDLSupport | null;
+    /** 资产来源 历史默认值都是CRAWLER */
+    DataFromType?: string | null;
+    /** 引擎侧责任人 */
+    EngineOwner?: string | null;
+    /** 数据分层UUID */
+    DataLayerUuid?: string | null;
+    /** 数据分层名称 */
+    DataLayerName?: string | null;
+    /** 字段数量 */
+    ColumnCount?: number | null;
+    /** 权限标记 */
+    TablePermissionFlag?: boolean | null;
+    /** 资产状态 */
+    AssetStatus?: number | null;
+    /** 资产等级 */
+    AssetLevel?: number | null;
+    /** 资产code */
+    AssetCode?: string | null;
+    /** 审批状态 */
+    AssetAuditStatus?: string | null;
+    /** 发布时间 */
+    PublishedTime?: string | null;
+    /** 标签列表 */
+    TagInfoList?: LabelTag[] | null;
+    /** 标签值选择列表 */
+    LabelValueSelections?: LabelValueSelection[] | null;
+    /** 命名空间 - 对应TC-Catalog */
+    Namespace?: string | null;
+    /** Catalog来源 */
+    MetaFrom?: string | null;
+    /** 引擎侧创建者 */
+    EngineCreator?: string | null;
+    /** 项目状态：0：禁用，1：启用，-3:禁用中，2：启用中 */
+    ProjectStatus?: number | null;
+  }
+
   /** 表附加信息 */
   interface TableMetaProperty {
     /** 属性的key */
@@ -21585,6 +21751,26 @@ declare namespace V20210820 {
     RequestId?: string;
   }
 
+  interface DescribeTableMetasWithoutColumnRequest {
+    /** 分页页码 */
+    PageNumber?: number;
+    /** 分页大小 */
+    PageSize?: number;
+    /** 过滤字段:dbName-数据库名称bizCatalogIds-资产目录IDDataLayerUuid-数仓分层IDownerAccount-负责人IDassetStatus-资产状态：1-已上架 0-未上架assetLevel-资产等级：40-核心30-重要 20-一般 10-临时 msTypes-数据源类型：例如TENCENT_MYSQL-腾讯云MySQL，数据源类型ID可参考[ { "DisplayName": "TCHouse-P", "Id": "TCHOUSE_P" }, { "DisplayName": "Iceberg", "Id": "ICEBERG" }, { "DisplayName": "Hive", "Id": "HIVE" }, { "DisplayName": "HBase", "Id": "HBASE" }, { "DisplayName": "DLC", "Id": "DLC" }, { "DisplayName": "腾讯云MySQL", "Id": "TENCENT_MYSQL" }, { "DisplayName": "TCHouse-D", "Id": "TCHOUSE_D" }, { "DisplayName": "TCHouse-C", "Id": "TCHOUSE_C" }, { "DisplayName": "EMR StarRocks", "Id": "EMR_STARROCKS" }, { "DisplayName": "Doris", "Id": "DORIS" }, { "DisplayName": "MySQL", "Id": "MYSQL" }, { "DisplayName": "Oracle", "Id": "ORACLE" }, { "DisplayName": "PostgreSQL", "Id": "POSTGRE" }, { "DisplayName": "SQL Server", "Id": "SQLSERVER" }, { "DisplayName": "TDSQL PostgreSQL", "Id": "TDSQL_POSTGRE" }, { "DisplayName": "Greenplum", "Id": "GREENPLUM" }, { "DisplayName": "StarRocks", "Id": "STARROCKS" }, { "DisplayName": "ClickHouse", "Id": "CLICKHOUSE" }, { "DisplayName": "INFLUXDB", "Id": "INFLUXDB" }, { "DisplayName": "达梦DM", "Id": "DM" }, { "DisplayName": "OceanBase", "Id": "OCEANBASE" }, { "DisplayName": "TDSQL MySQL", "Id": "TDSQL_MYSQL" }, { "DisplayName": "GaussDB", "Id": "GAUSSDB" }]projectIds-归属项目IDkeyword-关键字，支持表名/表中文名/数据库名 */
+    Filters?: Filter[];
+    /** 排序字段 */
+    OrderFields?: OrderField[];
+  }
+
+  interface DescribeTableMetasWithoutColumnResponse {
+    /** 表元数据 */
+    TableMetas?: TableMetaNoColumn[] | null;
+    /** 总条数 */
+    TotalCount?: number | null;
+    /** 唯一请求 ID，每次请求都会返回。 */
+    RequestId?: string;
+  }
+
   interface DescribeTablePartitionsRequest {
     /** 表ID */
     TableId: string;
@@ -25471,6 +25657,8 @@ declare interface Wedata {
   DescribeTableMeta(data: V20210820.DescribeTableMetaRequest, config: AxiosRequestConfig & V20210820.VersionHeader): AxiosPromise<V20210820.DescribeTableMetaResponse>;
   /** 获取表元数据list {@link V20210820.DescribeTableMetasRequest} {@link V20210820.DescribeTableMetasResponse} */
   DescribeTableMetas(data: V20210820.DescribeTableMetasRequest, config: AxiosRequestConfig & V20210820.VersionHeader): AxiosPromise<V20210820.DescribeTableMetasResponse>;
+  /** 获取不带字段信息的表元数据list {@link V20210820.DescribeTableMetasWithoutColumnRequest} {@link V20210820.DescribeTableMetasWithoutColumnResponse} */
+  DescribeTableMetasWithoutColumn(data: V20210820.DescribeTableMetasWithoutColumnRequest, config: AxiosRequestConfig & V20210820.VersionHeader): AxiosPromise<V20210820.DescribeTableMetasWithoutColumnResponse>;
   /** 查询表的分区详情信息 {@link V20210820.DescribeTablePartitionsRequest} {@link V20210820.DescribeTablePartitionsResponse} */
   DescribeTablePartitions(data: V20210820.DescribeTablePartitionsRequest, config: AxiosRequestConfig & V20210820.VersionHeader): AxiosPromise<V20210820.DescribeTablePartitionsResponse>;
   /** 查询表质量详情 {@link V20210820.DescribeTableQualityDetailsRequest} {@link V20210820.DescribeTableQualityDetailsResponse} */

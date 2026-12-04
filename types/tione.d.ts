@@ -3726,6 +3726,8 @@ declare interface SSHConfig {
 declare interface SchedulePolicy {
   /** 任务优先级，取值 p0~p9，p0 最高、p9 最低 */
   PriorityClass?: string | null;
+  /** 异常重启次数取值范围：[0, 100] */
+  BackOffLimit?: number | null;
 }
 
 /** 定时的事务和行为 */
@@ -5657,6 +5659,8 @@ declare interface CreateTrainingTaskRequest {
   DataSource?: string;
   /** 回调地址，用于创建/启动/停止训练任务的异步回调。回调格式&amp;内容详见：[TI-ONE接口回调说明] */
   CallbackUrl?: string;
+  /** 配置调度策略 */
+  SchedulePolicy?: SchedulePolicy;
   /** 编码后的任务启动命令，与StartCmdInfo同时配置时，仅当前参数生效 */
   EncodedStartCmdInfo?: EncodedStartCmdInfo;
   /** 代码仓库配置 */

@@ -74,6 +74,32 @@ declare interface AIGWChangeSummary {
   Compatible?: number;
 }
 
+/** 通用返回结果 */
+declare interface AIGWCommonResult {
+  /** 是否成功 */
+  Success?: boolean;
+}
+
+/** AI 网关消费者组配额配置参考，仅为建议，不阻止保存。 */
+declare interface AIGWConsumerGroupAIQuotaAllocationResult {
+  /** 下级分支有效组织配额及本组全部直属成员的已启用配额配置合计。自定义和同步组织均不按 IsPrimary 筛选；按各分支第一层有效预算边界累计，中间节点无有效配额时继续向下展开，同一资源规则只计一次。不包含本组自身规则，不是实际用量。 */
+  AllocatedQuota?: number;
+  /** 建议可配置总限额。自定义和同步组织均按全部父路径寻找同类型、同周期的最近有效配额祖先，扣除各祖先其他分支和直属成员的有效分配后，取各路径建议值的最小值。排除当前子树原占用，仍能从其他分支到达的共享资源继续计入并去重。所有父路径均无有效祖先配额时省略，表示无上级限额约束；0 表示建议空间耗尽。不是可追加量，不作为保存校验。 */
+  SuggestedQuotaLimit?: number;
+}
+
+/** AI 网关消费者组关联配额列表及完整关系范围的告警统计。 */
+declare interface AIGWConsumerGroupAIQuotaListResult {
+  /** 筛选后、分页前的规则总数。 */
+  TotalCount?: number;
+  /** 分页配额明细，空结果为 []。 */
+  DataList?: AIGWQuotaRelationListItem[];
+  /** 关系范围及 QuotaType / PeriodUnit 筛选后的告警统计，不受 AlarmLevels 或分页影响。 */
+  AlarmStatistics?: AIGWQuotaAlarmStatistics;
+  /** 当前组织目录版本的不透明摘要，仅用于诊断，不是保存参数或并发锁。 */
+  OrganizationRevision?: string;
+}
+
 /** AI 网关中消费者组简要信息 */
 declare interface AIGWConsumerGroupBrief {
   /** 消费者组名称 */
@@ -128,6 +154,40 @@ declare interface AIGWCustomHeaderCredentialConfig {
   HeaderName?: string;
   /** Header值 */
   HeaderValue?: string;
+}
+
+/** ES的配置 */
+declare interface AIGWESConfig {
+  /** ip地址 */
+  Host: string;
+  /** 端口 */
+  Port: number;
+  /** ES用户名 */
+  Username: string;
+  /** ES密码 */
+  Password: string;
+  /** ES推理模型Id */
+  ModelId: string;
+  /** ES 配置ID */
+  ESConfigId?: string;
+  /** ES 配置名称 */
+  ESConfigName?: string;
+}
+
+/** 精确缓存配置 */
+declare interface AIGWExactCacheConfig {
+  /** 开启精确缓存 */
+  Enable?: boolean;
+  /** 缓存超时时间 */
+  TTL?: number;
+  /** 缓存策略 */
+  CacheKeyStrategy?: string;
+  /** 缓存维度枚举值：OnlyMessage： 仅消息MessageWithTool： 消息和工具 */
+  CacheKeyDimension?: string;
+  /** 最大对话深度 */
+  MaxChainDepth?: number;
+  /** redis配置 */
+  RedisConfig?: AIGWRedisConfig;
 }
 
 /** 降级服务元素 */
@@ -286,6 +346,58 @@ declare interface AIGWKVMatch {
   Value: string;
   /** 操作类型 */
   Operator: string;
+}
+
+/** 模型API 缓存配置 */
+declare interface AIGWLLMCacheConfig {
+  /** 网关实例ID */
+  GatewayId?: string;
+  /** 资源类型枚举值：ModelAPI： 模型API */
+  ResourceType?: string;
+  /** 资源ID */
+  ResourceId?: string;
+  /** 资源名称 */
+  ResourceName?: string;
+  /** 是否启用 */
+  Enable?: boolean;
+  /** 精确缓存配置 */
+  ExactCache?: AIGWExactCacheConfig;
+  /** 语义缓存配置 */
+  SemanticCache?: AIGWSemanticCacheConfig;
+  /** 开启缓存隔离 */
+  EnableCacheIsolation?: boolean;
+  /** 缓存隔离维度 */
+  CacheIsolationDimension?: string;
+  /** 仅缓存成功请求 */
+  CacheOnlySuccess?: boolean;
+  /** 缓存header标识 */
+  CacheHeaderIndicator?: boolean;
+  /** 缓存类型列表 */
+  CacheTypes?: string[];
+  /** 创建时间参数格式：yyyy-MM-dd HH-mm-ss */
+  CreateTime?: string;
+  /** 修改时间参数格式：yyyy-MM-dd HH-mm-ss */
+  ModifyTime?: string;
+}
+
+/** 分页返回缓存测试配置 */
+declare interface AIGWLLMCacheConfigList {
+  /** 数据列表 */
+  DataList?: AIGWLLMCacheConfig[];
+  /** 总数 */
+  TotalCount?: number;
+}
+
+/** 缓存配置信息汇总 */
+declare interface AIGWLLMCacheConfigStatistics {
+  /** 启用的总数 */
+  EnabledCount?: number;
+  /** 精确缓存数量 */
+  ExactCacheCount?: number;
+  /** 语义缓存数量 */
+  SemanticCacheCount?: number;
+  /** 缓存配置总数 */
+  TotalCount?: number;
 }
 
 /** AI网关LLM健康检查配置 */
@@ -762,6 +874,14 @@ declare interface AIGWModelScope {
   MagRefs?: string[];
 }
 
+/** 修改配额接口响应结构 */
+declare interface AIGWModifyAIQuotaResult {
+  /** 修改是否成功枚举值：true： 修改成功false： 修改失败 */
+  Success?: boolean;
+  /** Source字段是否发生修改枚举值：true： Source字段发生修改false： Source字段未发生修改ConsumerGroup 规则始终返回 false。 */
+  SourceChanged?: boolean;
+}
+
 /** 资源端 OAuth2 认证插件配置 */
 declare interface AIGWOAuthAuthPluginConfig {
   /** 取token的头部名称 */
@@ -892,6 +1012,18 @@ declare interface AIGWQuota {
   SecretKeyCount?: number;
 }
 
+/** AI 网关配额告警统计。统计维度支持消费者和消费者组，计数单位为已启用的配额规则条数。 当配额规则的作用域（Scope）为指定子资源（Specified）时，该规则的告警级别取其所有子资源中的最高告警级别，并以此级别计入对应的告警统计。 */
+declare interface AIGWQuotaAlarmStatistics {
+  /** 超限个数 */
+  ExceededCount?: number;
+  /** 临近限制个数 */
+  NearLimitCount?: number;
+  /** 预警个数 */
+  WarningCount?: number;
+  /** 预警总数 */
+  TotalAlarmCount?: number;
+}
+
 /** AI 网关配额详情 */
 declare interface AIGWQuotaDetail {
   /** id */
@@ -948,6 +1080,54 @@ declare interface AIGWQuotaList {
   DataList?: AIGWQuota[];
 }
 
+/** AI 网关关联配额规则明细，含资源信息、实际用量及与当前组的关系。 */
+declare interface AIGWQuotaRelationListItem {
+  /** Id */
+  Id?: string;
+  /** 资源类型：Consumer（消费者）或 ConsumerGroup（消费者组 / 组织节点）。 */
+  ResourceType?: string;
+  /** 资源 ID。Consumer 传消费者 ID；ConsumerGroup 传组织视图中的消费者组 UUID，与 ConsumerGroupId 相同，不使用旧 cg-* ID、组织外部 ID或 Kong 内部消费者组 UUID。 */
+  ResourceId?: string;
+  /** 资源名字如消费者名字 */
+  ResourceName?: string;
+  /** 配额类型枚举值：RequestCount： 请求数TotalToken： 总 tokenCost： 成本 */
+  QuotaType?: string;
+  /** 配额周期：Day（日）、Week（周）、Month（月）、Year（年）、Unlimit（不按周期重置，不表示额度无限）。 */
+  PeriodUnit?: string;
+  /** 配额 */
+  QuotaLimit?: number;
+  /** 启用 */
+  Enabled?: boolean;
+  /** 创建时间参数格式：YYYY-MM-DD hh:mm:ss */
+  CreateTime?: string;
+  /** 更新时间参数格式：YYYY-MM-DD hh:mm:ss */
+  ModifyTime?: string;
+  /** 规则来源：Manual（手动）、Default（消费者默认规则）、DefaultPolicy（默认策略模板）。ConsumerGroup 本期仅支持 Manual。 */
+  Source?: string;
+  /** 超限行为：Consumer 支持 Reject（拒绝请求）或 AllowOverage（允许超支）；ConsumerGroup 仅支持 Reject。 */
+  ExceedAction?: string;
+  /** 缓存是否计入限额枚举值：Full： 全量计入Exclude： 不计入网关缓存命中部分 */
+  CacheHitStat?: string;
+  /** 消费者组完整层级路径。仅 ResourceType=ConsumerGroup 返回，未知时为空字符串；Consumer 行省略。 */
+  ConsumerGroupPath?: string;
+  /** 消费者组是否有效。仅 ResourceType=ConsumerGroup 返回；组不存在或非 active 时为 false。与配额规则 Enabled 区分，字段省略与 false 含义不同。 */
+  ConsumerGroupActive?: boolean;
+  /** 兼容用量字段。Cost 为向下取整的整数元；TotalToken 单位为 token；RequestCount 单位为次。精确显示优先使用 UsedExact。 仅支持用量查询的实际规则返回；旧 Consumer 网关和 DefaultPolicy 模板可省略。 */
+  Used?: number;
+  /** 精确使用量。Cost 单位为元，保留 1e-7 元精度；TotalToken 单位为 token；RequestCount 单位为次。旧版插件不提供精确值时省略，调用方可回退使用 Used；该值已换算为业务单位，前端无需再次换算。 仅支持用量查询的实际规则返回；旧 Consumer 网关和 DefaultPolicy 模板可省略。 */
+  UsedExact?: number | null;
+  /** 使用率 仅支持用量查询的实际规则返回；旧 Consumer 网关和 DefaultPolicy 模板可省略。 */
+  UsageRate?: number;
+  /** 预警级别枚举值：Normal： 正常Warning： 预警NearLimit： 临近超限Exceeded： 超限 仅支持用量查询的实际规则返回；旧 Consumer 网关和 DefaultPolicy 模板可省略。 */
+  AlarmLevel?: string;
+  /** 关联消费者密钥数量。ConsumerGroup 规则固定为 0。 */
+  SecretKeyCount?: number;
+  /** 规则所属资源与当前组的关系：Self、Ancestor、Descendant、DirectConsumer。 */
+  RelationType?: string;
+  /** 确定性组织路径中的目录层级，不是相对当前组的距离。直属消费者取当前组层级。 */
+  Depth?: number;
+}
+
 /** 配额规则中，某资源对象的指定子资源信息。如资源对象“模型服务”的“指定模型服务”的信息。当Scope=Specified 必填（1~50 项，msvc_id 不重复，QuotaLimit>0）；Scope=All 必须为空。 */
 declare interface AIGWQuotaSubItem {
   /** 子资源 ID（如：模型服务 ID） */
@@ -984,6 +1164,24 @@ declare interface AIGWRerankMaxDocumentsConfig {
 declare interface AIGWRouteModelServiceConfig {
   /** 模型服务名字 */
   ModelServiceName?: string;
+}
+
+/** 语义缓存配置 */
+declare interface AIGWSemanticCacheConfig {
+  /** 开启语义缓存 */
+  Enable?: boolean;
+  /** 语义相似度 */
+  SimilarityThreshold?: number;
+  /** 最大token距离 */
+  MaxTokenDistance?: number;
+  /** 缓存超时时间单位：秒 */
+  TTL?: number;
+  /** vdb 配置 */
+  VDBConfig?: AIGWVDBConfig;
+  /** 语义缓存配置类型枚举值：ES： ESVDB： VDB */
+  VectorStoreType?: string;
+  /** ES 配置信息 */
+  ESConfig?: AIGWESConfig;
 }
 
 /** AI GW Sensitive Word Route */
@@ -1070,6 +1268,24 @@ declare interface AIGWUpstreamTLSConfig {
   ClientCertId?: string;
   /** 信任的 CA 证书 ID 列表 */
   UpstreamCACertIds?: string[];
+}
+
+/** vdb 配置信息 */
+declare interface AIGWVDBConfig {
+  /** 请求地址 */
+  Host?: string;
+  /** API key */
+  ApiKey?: string;
+  /** vdb 数据库 */
+  Database?: string;
+  /** vdb 账号 */
+  Account?: string;
+  /** 向量数据库类型枚举值：ExternalVDB： 固定为外部VDB集群 */
+  Type?: string;
+  /** VDB 引用ID */
+  VDBConfigId?: string;
+  /** VDB 引用配置名称 */
+  VDBConfigName?: string;
 }
 
 /** 新建消费者时为消费者自动绑定API密钥时自动生成密钥的参数体。仅当 SecretBindType="AutoGenerate" 时必填，其他分支禁止携带，否则返回 InvalidParameterValue.CreateError。 */
@@ -2510,6 +2726,36 @@ declare interface AddCloudNativeAPIGatewayConsumerInGroupResponse {
   RequestId?: string;
 }
 
+declare interface ApplyCloudNativeAPIGatewayLLMCacheRequest {
+  /** 网关实例ID */
+  GatewayId: string;
+  /** 资源类型枚举值：ModelAPI： 模型API */
+  ResourceType: string;
+  /** 资源ID */
+  ResourceId: string;
+  /** 是否开启 */
+  Enable: boolean;
+  /** 精确缓存配置 */
+  ExactCache?: AIGWExactCacheConfig;
+  /** 语义缓存配置 */
+  SemanticCache?: AIGWSemanticCacheConfig;
+  /** 是否开启缓存隔离 */
+  EnableCacheIsolation?: boolean;
+  /** 缓存隔离维度枚举值：Consumer：按消费者隔离ConsumerGroup：按消费者组隔离 */
+  CacheIsolationDimension?: string;
+  /** 只缓存成功的请求 */
+  CacheOnlySuccess?: boolean;
+  /** 缓存请求头 */
+  CacheHeaderIndicator?: boolean;
+}
+
+declare interface ApplyCloudNativeAPIGatewayLLMCacheResponse {
+  /** 是否创建成功 */
+  Result?: AIGWCommonResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface BindCloudNativeAPIGatewaySecretKeyRequest {
   /** 网关实例id */
   GatewayId: string;
@@ -2523,6 +2769,26 @@ declare interface BindCloudNativeAPIGatewaySecretKeyRequest {
 
 declare interface BindCloudNativeAPIGatewaySecretKeyResponse {
   /** 结果 */
+  Result?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CheckCloudNativeAPIGatewayAIQuotaConflictRequest {
+  /** 实例id */
+  GatewayId: string;
+  /** 资源类型枚举值：Consumer： 消费者ConsumerGroup： 消费者组 / 组织节点ModelService： 模型服务 */
+  ResourceType: string;
+  /** 配额类型枚举值：RequestCount： 请求数TotalToken： 总tokenCost： 成本 */
+  QuotaType: string;
+  /** 配额周期：Day（日）、Week（周）、Month（月）、Year（年）、Unlimit（不按周期重置，不表示额度无限）。 */
+  PeriodUnit: string;
+  /** 资源 ID。Consumer 传消费者 ID；ResourceType=ConsumerGroup 时填写组织节点 UUID。 */
+  ResourceId: string;
+}
+
+declare interface CheckCloudNativeAPIGatewayAIQuotaConflictResponse {
+  /** 是否冲突 */
   Result?: boolean;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -2616,6 +2882,44 @@ declare interface CreateAIGWCustomGuardrailPolicyRequest {
 declare interface CreateAIGWCustomGuardrailPolicyResponse {
   /** 接口业务结果，位于完整云 API 响应 Response.Result。存在 Success 时仍须单独判断；Response.RequestId 是本次云 API 请求标识。 */
   Result?: CreateAIGWCustomGuardrailPolicyResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateCloudNativeAPIGatewayAIQuotaRequest {
+  /** 网关实例 id */
+  GatewayId: string;
+  /** 资源类型枚举值：Consumer： 消费者ConsumerGroup： 消费者组 / 组织节点ModelService： 模型服务 */
+  ResourceType: string;
+  /** 配额类型枚举值：RequestCount： 请求数TotalToken： token总数Cost： 成本 */
+  QuotaType: string;
+  /** 配额周期枚举值：Day： 天Week： 周Month： 月Year： 年 */
+  PeriodUnit: string;
+  /** 消费者 ID。ResourceType=ConsumerGroup 时填写组织节点 UUID。 */
+  ResourceId: string;
+  /** 启动 */
+  Enabled: boolean;
+  /** 配额 */
+  QuotaLimit: number;
+  /** 配额超限行为枚举值：Reject： 拒绝请求AllowOverage： 允许超支Scope=Specified场景，强制为Reject */
+  ExceedAction?: string;
+  /** 缓存是否计入 */
+  CacheHitStat?: string;
+  /** Consumer粒度下某配额资源的子资源范围枚举值：All： 某配额资源的全部子资源Specified： 某配额资源的指定子资源Scope 切换时必传（All / Specified）；不传表示不切换 */
+  Scope?: string;
+  /** Consumer粒度下的配额资源类型枚举值：ModelService： 模型服务默认值：ModelService */
+  SubResourceType?: string;
+  /** Consumer粒度下的配额资源的子资源信息列表 */
+  SubResources?: AIGWQuotaSubItem[];
+  /** 是否设置超量百分比，仅 Consumer 的 AllowOverage 场景可用；ConsumerGroup 必须为 false。 */
+  SetExceedPercentage?: boolean;
+  /** 超量百分比，仅 Consumer 开启 SetExceedPercentage 时设置，范围 1～100；ConsumerGroup 不支持超量百分比。 */
+  ExceedPercentage?: number;
+}
+
+declare interface CreateCloudNativeAPIGatewayAIQuotaResponse {
+  /** 创建结果 */
+  Result?: CNAPIGwCreateCommonResult;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3004,6 +3308,18 @@ declare interface DeleteAIGWCustomGuardrailPolicyResponse {
   RequestId?: string;
 }
 
+declare interface DeleteCloudNativeAPIGatewayAIQuotaRequest {
+  /** 网关实例Id */
+  GatewayId: string;
+  /** 配额id */
+  Id: string;
+}
+
+declare interface DeleteCloudNativeAPIGatewayAIQuotaResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteCloudNativeAPIGatewayAIServiceSourceRequest {
   /** 实例 ID */
   GatewayId: string;
@@ -3056,6 +3372,20 @@ declare interface DeleteCloudNativeAPIGatewayIPRestrictionRequest {
 }
 
 declare interface DeleteCloudNativeAPIGatewayIPRestrictionResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteCloudNativeAPIGatewayLLMCacheRequest {
+  /** 网关实例ID */
+  GatewayId: string;
+  /** 资源类型枚举值：ModelAPI： 模型API */
+  ResourceType: string;
+  /** 资源ID */
+  ResourceId: string;
+}
+
+declare interface DeleteCloudNativeAPIGatewayLLMCacheResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3154,6 +3484,50 @@ declare interface DeleteCloudNativeAPIGatewaySecretKeyRequest {
 }
 
 declare interface DeleteCloudNativeAPIGatewaySecretKeyResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAIGWConsumerGroupAIQuotaAllocationRequest {
+  /** 网关实例Id */
+  GatewayId: string;
+  /** 当前消费者组的组织 UUID，与 ResourceType=ConsumerGroup 配额的 ResourceId 相同。 */
+  ConsumerGroupId: string;
+  /** 配额类型：RequestCount、TotalToken、Cost。 */
+  QuotaType: string;
+  /** 配额周期：Day（日）、Week（周）、Month（月）、Year（年）、Unlimit（不按周期重置，不表示额度无限）。 */
+  PeriodUnit: string;
+}
+
+declare interface DescribeAIGWConsumerGroupAIQuotaAllocationResponse {
+  /** 查询消费者组配额分配建议结果 */
+  Result?: AIGWConsumerGroupAIQuotaAllocationResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAIGWConsumerGroupAIQuotaListRequest {
+  /** 网关实例Id */
+  GatewayId: string;
+  /** 当前消费者组的组织 UUID，与 ResourceType=ConsumerGroup 配额的 ResourceId 相同。 */
+  ConsumerGroupId: string;
+  /** 关系范围。CurrentAndAncestors：当前组及沿全部父边可达的祖先；DescendantsAndDirectConsumers：沿全部子边可达的所有后代组，以及本组存在且未软删除的全部直属消费者，不含后代组成员。自定义和同步组织均不按 IsPrimary 筛选，重复资源按类型和 UUID 去重。 */
+  RelationType: string;
+  /** 每页规则数，必填，范围 1～100。 */
+  Limit?: number;
+  /** 可选，RequestCount、TotalToken、Cost；省略查询全部类型。 */
+  QuotaType?: string;
+  /** 配额周期：Day（日）、Week（周）、Month（月）、Year（年）、Unlimit（不按周期重置，不表示额度无限）。 可选，省略查询全部周期。 */
+  PeriodUnit?: string;
+  /** 告警等级过滤，可选 Normal、Warning、NearLimit、Exceeded，最多 4 项。仅过滤列表，不影响全范围 AlarmStatistics。 */
+  AlarmLevels?: string[];
+  /** 分页偏移量，可选，默认 0，不能小于 0。 */
+  Offset?: number;
+}
+
+declare interface DescribeAIGWConsumerGroupAIQuotaListResponse {
+  /** 查询消费者组关联配额列表结果 */
+  Result?: AIGWConsumerGroupAIQuotaListResult;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3376,6 +3750,50 @@ declare interface DescribeCloudNativeAPIGatewayIPRestrictionRequest {
 declare interface DescribeCloudNativeAPIGatewayIPRestrictionResponse {
   /** 出参 */
   Result?: DescribeKongIpRestrictionResult | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayLLMCacheListRequest {
+  /** 网关实例ID */
+  GatewayId: string;
+  /** 分页偏移量 */
+  Offset?: number;
+  /** 分页大小 */
+  Limit?: number;
+}
+
+declare interface DescribeCloudNativeAPIGatewayLLMCacheListResponse {
+  /** 请求结果 */
+  Result?: AIGWLLMCacheConfigList;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayLLMCacheOverviewRequest {
+  /** 网关实例 */
+  GatewayId: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayLLMCacheOverviewResponse {
+  /** AI缓存配置汇总信息 */
+  Result?: AIGWLLMCacheConfigStatistics;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayLLMCacheRequest {
+  /** 网关实例ID */
+  GatewayId: string;
+  /** 资源类型枚举值：ModelAPI： 模型API */
+  ResourceType: string;
+  /** 资源ID */
+  ResourceId: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayLLMCacheResponse {
+  /** AI缓存配置 */
+  Result?: AIGWLLMCacheConfig;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3821,7 +4239,7 @@ declare interface ModifyAIGWLLMModelAPIIPRestrictionRequest {
   GatewayId: string;
   /** 模型 API ID */
   ModelAPIId: string;
-  /** 是否启用 IP 黑白名单 */
+  /** 是否启用 IP 黑白名单。省略时默认启用；传 false 表示关闭。启用时须同时传入 RestrictionType 和 AddressList。 */
   Enable?: boolean;
   /** 限制类型枚举值：whiteList： 白名单blackList： 黑名单 */
   RestrictionType?: string;
@@ -3832,6 +4250,42 @@ declare interface ModifyAIGWLLMModelAPIIPRestrictionRequest {
 declare interface ModifyAIGWLLMModelAPIIPRestrictionResponse {
   /** 结果 */
   Result?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyCloudNativeAPIGatewayAIQuotaRequest {
+  /** 网关实例Id */
+  GatewayId: string;
+  /** 配额id */
+  Id: string;
+  /** 配额类型枚举值：RequestCount： 请求数TotalToken： token 数Cost： 成本 */
+  QuotaType: string;
+  /** 配额周期单位枚举值：Day： 天Week： 周Month： 月 */
+  PeriodUnit: string;
+  /** 配额 */
+  QuotaLimit: number;
+  /** 启用 */
+  Enabled: boolean;
+  /** 配额超限行为枚举值：Reject： 拒绝请求AllowOverage： 允许超支 */
+  ExceedAction?: string;
+  /** 缓存是否计入 */
+  CacheHitStat?: string;
+  /** 某资源的子资源范围枚举值：All： 某资源的全部子资源Specified： 某资源的指定子资源默认值：AllScope 切换时必传（All / Specified）；不传表示不切换 */
+  Scope?: string;
+  /** 资源名称枚举值：ModelService： 模型服务 */
+  SubResourceType?: string;
+  /** 子资源信息 */
+  SubResources?: AIGWQuotaSubItem[];
+  /** 是否设置超量百分比，仅 Consumer 的 AllowOverage 场景可用；ConsumerGroup 必须为 false。 */
+  SetExceedPercentage?: boolean;
+  /** 超量百分比，仅 Consumer 开启 SetExceedPercentage 时设置，范围 1～100；ConsumerGroup 不支持超量百分比。 */
+  ExceedPercentage?: number;
+}
+
+declare interface ModifyCloudNativeAPIGatewayAIQuotaResponse {
+  /** 修改配额响应结果 */
+  Result?: AIGWModifyAIQuotaResult;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4315,8 +4769,12 @@ declare interface Cngw {
   AddCloudNativeAPIGatewayConsumerGroupAuth(data: AddCloudNativeAPIGatewayConsumerGroupAuthRequest, config?: AxiosRequestConfig): AxiosPromise<AddCloudNativeAPIGatewayConsumerGroupAuthResponse>;
   /** AI网关添加消费者到消费者组 {@link AddCloudNativeAPIGatewayConsumerInGroupRequest} {@link AddCloudNativeAPIGatewayConsumerInGroupResponse} */
   AddCloudNativeAPIGatewayConsumerInGroup(data: AddCloudNativeAPIGatewayConsumerInGroupRequest, config?: AxiosRequestConfig): AxiosPromise<AddCloudNativeAPIGatewayConsumerInGroupResponse>;
+  /** 创建或修改模型API缓存策略 {@link ApplyCloudNativeAPIGatewayLLMCacheRequest} {@link ApplyCloudNativeAPIGatewayLLMCacheResponse} */
+  ApplyCloudNativeAPIGatewayLLMCache(data: ApplyCloudNativeAPIGatewayLLMCacheRequest, config?: AxiosRequestConfig): AxiosPromise<ApplyCloudNativeAPIGatewayLLMCacheResponse>;
   /** 绑定AI网关密钥 {@link BindCloudNativeAPIGatewaySecretKeyRequest} {@link BindCloudNativeAPIGatewaySecretKeyResponse} */
   BindCloudNativeAPIGatewaySecretKey(data: BindCloudNativeAPIGatewaySecretKeyRequest, config?: AxiosRequestConfig): AxiosPromise<BindCloudNativeAPIGatewaySecretKeyResponse>;
+  /** 检查AI网关配额配置是否冲突 {@link CheckCloudNativeAPIGatewayAIQuotaConflictRequest} {@link CheckCloudNativeAPIGatewayAIQuotaConflictResponse} */
+  CheckCloudNativeAPIGatewayAIQuotaConflict(data: CheckCloudNativeAPIGatewayAIQuotaConflictRequest, config?: AxiosRequestConfig): AxiosPromise<CheckCloudNativeAPIGatewayAIQuotaConflictResponse>;
   /** 检查MCP路由规则是否重复 {@link CheckCloudNativeAPIGatewayMCPRouteMatchRequest} {@link CheckCloudNativeAPIGatewayMCPRouteMatchResponse} */
   CheckCloudNativeAPIGatewayMCPRouteMatch(data: CheckCloudNativeAPIGatewayMCPRouteMatchRequest, config?: AxiosRequestConfig): AxiosPromise<CheckCloudNativeAPIGatewayMCPRouteMatchResponse>;
   /** 检查mcp tool版本是否存在 {@link CheckCloudNativeAPIGatewayMCPToolVersionExistRequest} {@link CheckCloudNativeAPIGatewayMCPToolVersionExistResponse} */
@@ -4325,6 +4783,8 @@ declare interface Cngw {
   CompareCloudNativeAPIGatewayMCPToolVersion(data: CompareCloudNativeAPIGatewayMCPToolVersionRequest, config?: AxiosRequestConfig): AxiosPromise<CompareCloudNativeAPIGatewayMCPToolVersionResponse>;
   /** 创建自定义安全护栏策略 {@link CreateAIGWCustomGuardrailPolicyRequest} {@link CreateAIGWCustomGuardrailPolicyResponse} */
   CreateAIGWCustomGuardrailPolicy(data: CreateAIGWCustomGuardrailPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAIGWCustomGuardrailPolicyResponse>;
+  /** 创建AI网关配额配置 {@link CreateCloudNativeAPIGatewayAIQuotaRequest} {@link CreateCloudNativeAPIGatewayAIQuotaResponse} */
+  CreateCloudNativeAPIGatewayAIQuota(data: CreateCloudNativeAPIGatewayAIQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayAIQuotaResponse>;
   /** 云原生网关新建AI服务来源 {@link CreateCloudNativeAPIGatewayAIServiceSourceRequest} {@link CreateCloudNativeAPIGatewayAIServiceSourceResponse} */
   CreateCloudNativeAPIGatewayAIServiceSource(data: CreateCloudNativeAPIGatewayAIServiceSourceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayAIServiceSourceResponse>;
   /** 创建AI网关消费者 {@link CreateCloudNativeAPIGatewayConsumerRequest} {@link CreateCloudNativeAPIGatewayConsumerResponse} */
@@ -4347,6 +4807,8 @@ declare interface Cngw {
   CreateOrModifyCloudNativeAPIGatewayIPRestriction(data: CreateOrModifyCloudNativeAPIGatewayIPRestrictionRequest, config?: AxiosRequestConfig): AxiosPromise<CreateOrModifyCloudNativeAPIGatewayIPRestrictionResponse>;
   /** 删除自定义安全护栏策略 {@link DeleteAIGWCustomGuardrailPolicyRequest} {@link DeleteAIGWCustomGuardrailPolicyResponse} */
   DeleteAIGWCustomGuardrailPolicy(data: DeleteAIGWCustomGuardrailPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAIGWCustomGuardrailPolicyResponse>;
+  /** 删除AI网关配额配置 {@link DeleteCloudNativeAPIGatewayAIQuotaRequest} {@link DeleteCloudNativeAPIGatewayAIQuotaResponse} */
+  DeleteCloudNativeAPIGatewayAIQuota(data: DeleteCloudNativeAPIGatewayAIQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayAIQuotaResponse>;
   /** 删除云原生网关AI服务来源 {@link DeleteCloudNativeAPIGatewayAIServiceSourceRequest} {@link DeleteCloudNativeAPIGatewayAIServiceSourceResponse} */
   DeleteCloudNativeAPIGatewayAIServiceSource(data: DeleteCloudNativeAPIGatewayAIServiceSourceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayAIServiceSourceResponse>;
   /** 删除AI网关消费者 {@link DeleteCloudNativeAPIGatewayConsumerRequest} {@link DeleteCloudNativeAPIGatewayConsumerResponse} */
@@ -4355,6 +4817,8 @@ declare interface Cngw {
   DeleteCloudNativeAPIGatewayConsumerGroup(data: DeleteCloudNativeAPIGatewayConsumerGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayConsumerGroupResponse>;
   /** 删除云原生网关访问控制 {@link DeleteCloudNativeAPIGatewayIPRestrictionRequest} {@link DeleteCloudNativeAPIGatewayIPRestrictionResponse} */
   DeleteCloudNativeAPIGatewayIPRestriction(data: DeleteCloudNativeAPIGatewayIPRestrictionRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayIPRestrictionResponse>;
+  /** 删除模型API缓存策略 {@link DeleteCloudNativeAPIGatewayLLMCacheRequest} {@link DeleteCloudNativeAPIGatewayLLMCacheResponse} */
+  DeleteCloudNativeAPIGatewayLLMCache(data: DeleteCloudNativeAPIGatewayLLMCacheRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayLLMCacheResponse>;
   /** 删除 LLM 模型 API {@link DeleteCloudNativeAPIGatewayLLMModelAPIRequest} {@link DeleteCloudNativeAPIGatewayLLMModelAPIResponse} */
   DeleteCloudNativeAPIGatewayLLMModelAPI(data: DeleteCloudNativeAPIGatewayLLMModelAPIRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayLLMModelAPIResponse>;
   /** 删除 LLM 模型服务 {@link DeleteCloudNativeAPIGatewayLLMModelServiceRequest} {@link DeleteCloudNativeAPIGatewayLLMModelServiceResponse} */
@@ -4369,6 +4833,10 @@ declare interface Cngw {
   DeleteCloudNativeAPIGatewayMCPToolVersion(data: DeleteCloudNativeAPIGatewayMCPToolVersionRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayMCPToolVersionResponse>;
   /** 删除AI网关密钥 {@link DeleteCloudNativeAPIGatewaySecretKeyRequest} {@link DeleteCloudNativeAPIGatewaySecretKeyResponse} */
   DeleteCloudNativeAPIGatewaySecretKey(data: DeleteCloudNativeAPIGatewaySecretKeyRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewaySecretKeyResponse>;
+  /** 查询消费者组配额分配建议 {@link DescribeAIGWConsumerGroupAIQuotaAllocationRequest} {@link DescribeAIGWConsumerGroupAIQuotaAllocationResponse} */
+  DescribeAIGWConsumerGroupAIQuotaAllocation(data: DescribeAIGWConsumerGroupAIQuotaAllocationRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGWConsumerGroupAIQuotaAllocationResponse>;
+  /** 查询消费者组关联配额列表 {@link DescribeAIGWConsumerGroupAIQuotaListRequest} {@link DescribeAIGWConsumerGroupAIQuotaListResponse} */
+  DescribeAIGWConsumerGroupAIQuotaList(data: DescribeAIGWConsumerGroupAIQuotaListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGWConsumerGroupAIQuotaListResponse>;
   /** 查询自定义安全护栏可绑定资源 {@link DescribeAIGWCustomGuardrailBindableResourcesRequest} {@link DescribeAIGWCustomGuardrailBindableResourcesResponse} */
   DescribeAIGWCustomGuardrailBindableResources(data: DescribeAIGWCustomGuardrailBindableResourcesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGWCustomGuardrailBindableResourcesResponse>;
   /** 查询自定义安全护栏能力 {@link DescribeAIGWCustomGuardrailCapabilitiesRequest} {@link DescribeAIGWCustomGuardrailCapabilitiesResponse} */
@@ -4379,7 +4847,7 @@ declare interface Cngw {
   DescribeAIGWCustomGuardrailPolicy(data: DescribeAIGWCustomGuardrailPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGWCustomGuardrailPolicyResponse>;
   /** 查询自定义安全护栏策略列表 {@link DescribeAIGWCustomGuardrailPolicyListRequest} {@link DescribeAIGWCustomGuardrailPolicyListResponse} */
   DescribeAIGWCustomGuardrailPolicyList(data: DescribeAIGWCustomGuardrailPolicyListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGWCustomGuardrailPolicyListResponse>;
-  /** 查询指定模型 API 的 IP 黑白名单配置 {@link DescribeAIGWLLMModelAPIIPRestrictionRequest} {@link DescribeAIGWLLMModelAPIIPRestrictionResponse} */
+  /** 查询模型 API 的 IP 黑白名单 {@link DescribeAIGWLLMModelAPIIPRestrictionRequest} {@link DescribeAIGWLLMModelAPIIPRestrictionResponse} */
   DescribeAIGWLLMModelAPIIPRestriction(data: DescribeAIGWLLMModelAPIIPRestrictionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGWLLMModelAPIIPRestrictionResponse>;
   /** 查询云原生网关服务和路由列表 {@link DescribeCNGWServicesWithRoutesRequest} {@link DescribeCNGWServicesWithRoutesResponse} */
   DescribeCNGWServicesWithRoutes(data: DescribeCNGWServicesWithRoutesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCNGWServicesWithRoutesResponse>;
@@ -4395,6 +4863,12 @@ declare interface Cngw {
   DescribeCloudNativeAPIGatewayConsumerGroup(data: DescribeCloudNativeAPIGatewayConsumerGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayConsumerGroupResponse>;
   /** 查询云原生网关访问控制 {@link DescribeCloudNativeAPIGatewayIPRestrictionRequest} {@link DescribeCloudNativeAPIGatewayIPRestrictionResponse} */
   DescribeCloudNativeAPIGatewayIPRestriction(data: DescribeCloudNativeAPIGatewayIPRestrictionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayIPRestrictionResponse>;
+  /** 查询模型API缓存策略 {@link DescribeCloudNativeAPIGatewayLLMCacheRequest} {@link DescribeCloudNativeAPIGatewayLLMCacheResponse} */
+  DescribeCloudNativeAPIGatewayLLMCache(data: DescribeCloudNativeAPIGatewayLLMCacheRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayLLMCacheResponse>;
+  /** 查询AI缓存策略配置列表 {@link DescribeCloudNativeAPIGatewayLLMCacheListRequest} {@link DescribeCloudNativeAPIGatewayLLMCacheListResponse} */
+  DescribeCloudNativeAPIGatewayLLMCacheList(data: DescribeCloudNativeAPIGatewayLLMCacheListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayLLMCacheListResponse>;
+  /** 查询AI缓存策略汇总配置信息 {@link DescribeCloudNativeAPIGatewayLLMCacheOverviewRequest} {@link DescribeCloudNativeAPIGatewayLLMCacheOverviewResponse} */
+  DescribeCloudNativeAPIGatewayLLMCacheOverview(data: DescribeCloudNativeAPIGatewayLLMCacheOverviewRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayLLMCacheOverviewResponse>;
   /** 查询单个LLM 模型 API {@link DescribeCloudNativeAPIGatewayLLMModelAPIRequest} {@link DescribeCloudNativeAPIGatewayLLMModelAPIResponse} */
   DescribeCloudNativeAPIGatewayLLMModelAPI(data: DescribeCloudNativeAPIGatewayLLMModelAPIRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayLLMModelAPIResponse>;
   /** 查询 LLM 模型 API 列表 {@link DescribeCloudNativeAPIGatewayLLMModelAPIsRequest} {@link DescribeCloudNativeAPIGatewayLLMModelAPIsResponse} */
@@ -4441,8 +4915,10 @@ declare interface Cngw {
   ExportAIGWCustomGuardrailHits(data: ExportAIGWCustomGuardrailHitsRequest, config?: AxiosRequestConfig): AxiosPromise<ExportAIGWCustomGuardrailHitsResponse>;
   /** 修改自定义安全护栏策略 {@link ModifyAIGWCustomGuardrailPolicyRequest} {@link ModifyAIGWCustomGuardrailPolicyResponse} */
   ModifyAIGWCustomGuardrailPolicy(data: ModifyAIGWCustomGuardrailPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAIGWCustomGuardrailPolicyResponse>;
-  /** 配置（创建或修改）模型 API 的 IP 黑白名单（PUT 覆盖语义） {@link ModifyAIGWLLMModelAPIIPRestrictionRequest} {@link ModifyAIGWLLMModelAPIIPRestrictionResponse} */
+  /** 配置（创建或修改）模型 API 的 IP 黑白名单 {@link ModifyAIGWLLMModelAPIIPRestrictionRequest} {@link ModifyAIGWLLMModelAPIIPRestrictionResponse} */
   ModifyAIGWLLMModelAPIIPRestriction(data: ModifyAIGWLLMModelAPIIPRestrictionRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAIGWLLMModelAPIIPRestrictionResponse>;
+  /** 修改AI配额配置 {@link ModifyCloudNativeAPIGatewayAIQuotaRequest} {@link ModifyCloudNativeAPIGatewayAIQuotaResponse} */
+  ModifyCloudNativeAPIGatewayAIQuota(data: ModifyCloudNativeAPIGatewayAIQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayAIQuotaResponse>;
   /** 云原生网关修改AI服务来源 {@link ModifyCloudNativeAPIGatewayAIServiceSourceRequest} {@link ModifyCloudNativeAPIGatewayAIServiceSourceResponse} */
   ModifyCloudNativeAPIGatewayAIServiceSource(data: ModifyCloudNativeAPIGatewayAIServiceSourceRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayAIServiceSourceResponse>;
   /** 修改AI网关消费者 {@link ModifyCloudNativeAPIGatewayConsumerRequest} {@link ModifyCloudNativeAPIGatewayConsumerResponse} */

@@ -74,6 +74,8 @@ declare interface LicenseData {
   DeploymentOutput?: string;
   /** License 前端展示信息。key、value 形式，比如可传入，颁发机构：XXXX 有限公司 */
   Metadata?: DisplayMetadata[];
+  /** 用量类型 */
+  DosageType?: string;
 }
 
 /** License 内容信息 */
@@ -106,6 +108,8 @@ declare interface SaleParam {
   ModuleKey?: string;
   /** 模块名称 */
   ModuleName?: string;
+  /** 规格单位 */
+  ParamUnit?: string;
 }
 
 declare interface DescribeLicenseRequest {

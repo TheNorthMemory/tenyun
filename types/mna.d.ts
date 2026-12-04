@@ -116,9 +116,9 @@ declare interface DeviceDetails {
   DeviceNetInfo?: DeviceNetInfo[];
   /** 聚合服务器地址 */
   GatewaySite?: string;
-  /** 业务下行速率 */
+  /** 业务下行速率单位：bps */
   BusinessDownRate?: number;
-  /** 业务上行速率 */
+  /** 业务上行速率单位：bps */
   BusinessUpRate?: number;
 }
 
@@ -128,15 +128,15 @@ declare interface DeviceNetInfo {
   Type?: number;
   /** 启用/禁用 */
   DataEnable?: boolean;
-  /** 上行限速 */
+  /** 上行限速，单位bps */
   UploadLimit?: string;
-  /** 下行限速 */
+  /** 下行限速，单位bps */
   DownloadLimit?: string;
-  /** 接收实时速率 */
+  /** 接收实时速率单位：bps */
   DataRx?: number;
-  /** 发送实时速率 */
+  /** 发送实时速率单位：bps */
   DataTx?: number;
-  /** 运营商类型：1: 中国移动；2: 中国电信; 3: 中国联通 */
+  /** 运营商类型：1: 中国移动；2: 中国电信;3: 中国联通 */
   Vendor?: number;
   /** 连接状态：0:无连接1:连接中2:已连接 */
   State?: number;
@@ -144,13 +144,13 @@ declare interface DeviceNetInfo {
   PublicIp?: string;
   /** 信号强度/单位：dbm */
   SignalStrength?: number;
-  /** 数据网络类型：-1 ：无效值 2：2G 3：3G 4：4G 5：5G */
+  /** 数据网络类型：-1 ：无效值2：2G3：3G4：4G5：5G */
   Rat?: number;
   /** 网卡名 */
   NetInfoName?: string;
-  /** 下行实时速率（浮点数类型代替上一版本DataRx的整型） */
+  /** 下行实时速率（浮点数类型代替上一版本DataRx的整型）单位：bps */
   DownRate?: number;
-  /** 上行实时速率（浮点数类型代替上一版本TxRate的整型） */
+  /** 上行实时速率（浮点数类型代替上一版本TxRate的整型）单位：bps */
   UpRate?: number;
 }
 
@@ -388,7 +388,7 @@ declare interface SlotNetInfo {
   NetInfoName?: string;
   /** 公网IP */
   PublicIP?: string;
-  /** 指标数据（bps/ms/%） */
+  /** 指标数据 */
   Current?: number;
 }
 
@@ -471,7 +471,7 @@ declare interface AddCustomerGatewayClusterRequest {
   ClusterName: string;
   /** 部署大区标识。最大 32 字符。例如 CN 表示中国大陆。 */
   BigArea: string;
-  /** 地域标识。最大 32 字符。例如 ap-guangzhou。 */
+  /** 地域标识。最大 32 字符，例如 ap-guangzhou，具体取值可联系产品同学获取。 */
   RegionId?: string;
 }
 
@@ -493,7 +493,7 @@ declare interface AddDeviceRequest {
   Encrypted?: boolean;
   /** 接入环境。0：公有云网关；1：自有网关；2：公有云网关和自有网关。不填默认公有云网关。具体含义：公有云网关：即该设备只能接入公有云网关（就近接入）自有网关：即该设备只能接入已经注册上线的自有网关（就近接入或固定ip接入）公有云网关和自有网关：即该设备同时可以接入公有云网关和已经注册上线的自有网关（就近接入或固定ip接入） */
   AccessScope?: number;
-  /** license付费方式： 0，月度授权 1，永久授权 若不传则默认为月度授权，永久授权设备需要调用OrderPerLicense接口支付授权费，否则设备无法使用 */
+  /** license付费方式：0，月度授权1，永久授权若不传则默认为月度授权，永久授权设备需要调用OrderPerLicense接口支付授权费，否则设备无法使用 */
   LicensePayMode?: number;
   /** 设备分组名称，非必选，预留参数，需要分组时传入GroupId */
   GroupName?: string;
@@ -1027,9 +1027,9 @@ declare interface GetGatewayListResponse {
 declare interface GetGroupDetailRequest {
   /** 分组ID */
   GroupId: string;
-  /** 每页显示记录数，PageSize、PageNumber值均为-1 时，按照1页无限制条数匹配所有设备	示例值：1 */
+  /** 每页显示记录数。PageSize、PageNumber值均为-1 时，按照1页无限制条数匹配所有设备 */
   PageSize: number;
-  /** 每页显示记录数，PageSize、PageNumber值均为-1 时，按照1页无限制条数匹配所有设备	示例值：10 */
+  /** 页码。PageSize、PageNumber值均为-1 时，按照1页无限制条数匹配所有设备 */
   PageNumber: number;
   /** 搜索关键字 */
   KeyWord?: string;
@@ -1076,7 +1076,7 @@ declare interface GetHardwareInfoRequest {
 }
 
 declare interface GetHardwareInfoResponse {
-  /** license授权有效期 0：月度授权 1：永久授权 -1：未知 */
+  /** license授权有效期0：月度授权1：永久授权-1：未知 */
   LicensePayMode?: number;
   /** 付费方 0：客户付费 1：厂商付费 */
   Payer?: number;
@@ -1120,7 +1120,7 @@ declare interface GetL3ConnListRequest {
 declare interface GetL3ConnListResponse {
   /** 互通规则列表 */
   L3ConnList?: L3ConnInfo[];
-  /** 设备总记录条数 */
+  /** 互通规则总条数 */
   Length?: number;
   /** 总页数 */
   TotalPage?: number;
@@ -1149,9 +1149,9 @@ declare interface GetMonitorDataByNameResponse {
 declare interface GetMultiFlowStatisticRequest {
   /** 设备id列表，单次最多请求10个设备 */
   DeviceIds: string[];
-  /** 1659514436 */
+  /** 开始时间 */
   BeginTime: number;
-  /** 1659515000 */
+  /** 结束时间 */
   EndTime: number;
   /** 统计流量类型（1：上行流量，2：下行流量， 3: 上下行总和） */
   Type: number;
@@ -1267,7 +1267,7 @@ declare interface GetStatisticDataRequest {
   GatewayType?: number;
   /** 设备ID列表，最多10个设备，下载多个设备流量和时使用，此时DeviceId可传"-1" */
   DeviceList?: string[];
-  /** 设备分组ID，若不指定分组则不传，按分组下载数据时使用 */
+  /** 设备分组ID，可通过查询分组列表接口获取或在控制台分组页查看。若不指定分组则不传，按分组下载数据时使用 */
   GroupId?: string;
 }
 
@@ -1431,7 +1431,7 @@ declare interface SetNotifyUrlRequest {
   NotifyUrl: string;
   /** 告警通知回调key */
   CallbackKey: string;
-  /** 流量包的告警阈值 */
+  /** 流量包的告警阈值，设置阈值时则Url和Key不能为空单位：% */
   AlarmValue?: number;
 }
 

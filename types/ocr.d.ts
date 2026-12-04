@@ -1682,6 +1682,22 @@ declare interface QrcodeResultsInfo {
   Position?: QrcodePositionObj;
 }
 
+/** 题目信息输出配置 */
+declare interface QuestionConfig {
+  /** 是否输出每道题的知识点。默认为 false。 */
+  KnowledgePoints?: boolean;
+  /** 是否输出每道题的正确答案。默认为 false。 */
+  TrueAnswer?: boolean;
+  /** 是否启用步骤级批改。默认为 false。 */
+  StepCorrection?: boolean;
+  /** 是否输出子题题干与子题插图坐标。默认为 false。 */
+  OutputSubQuestionsAndCoords?: boolean;
+  /** 是否关闭答案解析输出。默认为 false。 */
+  DisableAnswerAnalysis?: boolean;
+  /** 是否启用坐标精调。默认为 false。 */
+  UseCoordAssist?: boolean;
+}
+
 /** 试题识别结果 */
 declare interface QuestionInfo {
   /** 旋转角度 */
@@ -4744,6 +4760,54 @@ declare interface QueryEnterpriseBasicInfoResponse {
   RequestId?: string;
 }
 
+declare interface QuestionAnswerAgentRequest {
+  /** 图片的 Base64 值，不包含 data: 前缀，解码后不超过 20MB。支持 PNG、JPG、JPEG、BMP、GIF、WEBP、HEIC、HEIF、TIFF 格式。ImageBase64 与 ImageUrl 至少需传入其一，都传入时以 ImageBase64 为准。 */
+  ImageBase64?: string;
+  /** 图片的 URL 地址，最大长度 2048 字符，图片下载时间不超过 3 秒。支持格式同 ImageBase64。建议图片存储于腾讯云，可保障更高的下载速度和稳定性。 */
+  ImageUrl?: string;
+  /** 是否开启切边增强（含弯曲矫正与方向矫正）。默认为 true。关闭时不返回 ImagePreprocess 事件；开启后增强失败会自动使用原图继续处理，不影响结果返回。 */
+  EnableCropEnhance?: boolean;
+  /** 是否补齐题干与作答应答原文。默认为 false。开启后会在 Complete 事件中补齐 Question 与 Answer 的文本内容，并额外返回 Struct 阶段的 Progress 事件，处理耗时相应增加。 */
+  EnableQuestionText?: boolean;
+  /** 题目信息输出配置。当前版本暂不生效，可省略。 */
+  QuestionConfigMap?: QuestionConfig;
+}
+
+declare interface QuestionAnswerAgentResponse {
+  /** 事件类型枚举值：Progress： 处理ImagePreprocess： 图像切边增强QuestionMarking： 试题批改 */
+  EventType?: string;
+  /** 从 0 递增，用于判断丢帧 / 乱序枚举值：1： 事件处理顺序12： 事件处理顺序2 */
+  EventIndex?: string;
+  /** 标记当前处理的子阶段枚举值：ImagePreprocess： 图像切题增强Grading： 试题批改 */
+  Stage?: string;
+  /** 任务状态枚举值：Start： 开始Complete： 完成End： 结束 */
+  Status?: string;
+  /** 耗时(ms)枚举值：852： 耗时852ms */
+  DurationMs?: string;
+  /** 图片/PDF的 Url 地址。枚举值：https://ocr-demo-1254418846.cos.ap-guangzhou.myqcloud.com/general/GeneralAccurateOCR/GeneralAccurateOCR1.jpg： 图片/PDF的 Url 地址 */
+  ImageUrl?: string;
+  /** 方法名称枚举值：CropEnhance： 图像切边增强 */
+  Method?: string;
+  /** 预处理后图片宽度 */
+  Width?: string;
+  /** 预处理后图片高度 */
+  Height?: string;
+  /** 输入图片宽度 */
+  OrgWidth?: string;
+  /** 输入图片高度 */
+  OrgHeight?: string;
+  /** 旋转角度 */
+  Angle?: string;
+  /** 是否成功执行枚举值：true： 成功 */
+  Succeeded?: string;
+  /** 切题详情 */
+  QuestionInfo?: QuestionInfo;
+  /** 时间戳（毫秒，UTC）枚举值：1796283137005： 北京时间（UTC+8）：2026‑11‑02 11:32:17 */
+  Timestamp?: string;
+  /** 唯一请求 ID，每次请求都会返回。本接口为流式响应接口，当请求成功时，RequestId 会被放在 HTTP 响应的 Header "X-TC-RequestId" 中。 */
+  RequestId?: string;
+}
+
 declare interface QuestionOCRRequest {
   /** 图片的 Url 地址。支持的图片格式：PNG、JPG、JPEG，暂不支持 GIF 格式。支持的图片大小：所下载图片经 Base64 编码后不超过 10M。图片下载时间不超过 3 秒。支持的图片像素：需介于20-10000px之间。图片存储于腾讯云的 Url 可保障更高的下载速度和稳定性，建议图片存储于腾讯云。非腾讯云存储的 Url 速度和稳定性可能受一定影响。 */
   ImageUrl?: string;
@@ -5961,7 +6025,7 @@ declare interface Ocr {
   CropEnhanceImageOCR(data?: CropEnhanceImageOCRRequest, config?: AxiosRequestConfig): AxiosPromise<CropEnhanceImageOCRResponse>;
   /** 异步文档抽取Agent(查询任务) {@link DescribeExtractDocAgentJobRequest} {@link DescribeExtractDocAgentJobResponse} */
   DescribeExtractDocAgentJob(data?: DescribeExtractDocAgentJobRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeExtractDocAgentJobResponse>;
-  /** 智能教育SuperAgent（查询任务） {@link DescribeMarkEssayAgentJobRequest} {@link DescribeMarkEssayAgentJobResponse} */
+  /** 教育SuperAgent（查询任务） {@link DescribeMarkEssayAgentJobRequest} {@link DescribeMarkEssayAgentJobResponse} */
   DescribeMarkEssayAgentJob(data?: DescribeMarkEssayAgentJobRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeMarkEssayAgentJobResponse>;
   /** 异步多模态文档解析（查询任务） {@link DescribeMultimodalDocParseJobRequest} {@link DescribeMultimodalDocParseJobResponse} */
   DescribeMultimodalDocParseJob(data: DescribeMultimodalDocParseJobRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeMultimodalDocParseJobResponse>;
@@ -6033,6 +6097,8 @@ declare interface Ocr {
   QrcodeOCR(data?: QrcodeOCRRequest, config?: AxiosRequestConfig): AxiosPromise<QrcodeOCRResponse>;
   /** 营业执照核验（企业基本信息） {@link QueryEnterpriseBasicInfoRequest} {@link QueryEnterpriseBasicInfoResponse} */
   QueryEnterpriseBasicInfo(data?: QueryEnterpriseBasicInfoRequest, config?: AxiosRequestConfig): AxiosPromise<QueryEnterpriseBasicInfoResponse>;
+  /** 拍照答疑Agent {@link QuestionAnswerAgentRequest} {@link QuestionAnswerAgentResponse} */
+  QuestionAnswerAgent(data?: QuestionAnswerAgentRequest, config?: AxiosRequestConfig): AxiosPromise<QuestionAnswerAgentResponse>;
   /** 试题识别 {@link QuestionOCRRequest} {@link QuestionOCRResponse} */
   QuestionOCR(data?: QuestionOCRRequest, config?: AxiosRequestConfig): AxiosPromise<QuestionOCRResponse>;
   /** 试卷切题（仅检测） {@link QuestionSplitLayoutOCRRequest} {@link QuestionSplitLayoutOCRResponse} */

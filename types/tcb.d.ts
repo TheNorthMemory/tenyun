@@ -58,7 +58,7 @@ declare interface AIModelStatus {
 
 /** 域名访问来源配置 */
 declare interface AccessSourceSetting {
-  /** 来源类型枚举值：PUBLIC： 公网请求VPC： VPC 请求WOA： 办公网请求 */
+  /** 来源类型枚举值：PUBLIC： 公网请求VPC： VPC 请求 */
   SourceType: string;
   /** 来源请求状态枚举值：OPEN： 放通CLOSE： 拦截 */
   Action?: string;

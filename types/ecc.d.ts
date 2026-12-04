@@ -225,13 +225,13 @@ declare interface EHOCRResponse {
 /** {@link Ecc 英文作文批改} */
 declare interface Ecc {
   (): Versions;
-  /** 多图像识别批改 {@link CorrectMultiImageRequest} {@link CorrectMultiImageResponse} */
+  /** @deprecated 多图像识别批改 {@link CorrectMultiImageRequest} {@link CorrectMultiImageResponse} */
   CorrectMultiImage(data: CorrectMultiImageRequest, config?: AxiosRequestConfig): AxiosPromise<CorrectMultiImageResponse>;
-  /** 查询异步任务结果 {@link DescribeTaskRequest} {@link DescribeTaskResponse} */
+  /** @deprecated 查询异步任务结果 {@link DescribeTaskRequest} {@link DescribeTaskResponse} */
   DescribeTask(data: DescribeTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeTaskResponse>;
-  /** 纯文本英语作文批改 {@link ECCRequest} {@link ECCResponse} */
+  /** @deprecated 纯文本英语作文批改 {@link ECCRequest} {@link ECCResponse} */
   ECC(data: ECCRequest, config?: AxiosRequestConfig): AxiosPromise<ECCResponse>;
-  /** 图像识别批改 {@link EHOCRRequest} {@link EHOCRResponse} */
+  /** @deprecated 图像识别批改 {@link EHOCRRequest} {@link EHOCRResponse} */
   EHOCR(data: EHOCRRequest, config?: AxiosRequestConfig): AxiosPromise<EHOCRResponse>;
 }
 

@@ -563,7 +563,7 @@ declare interface CreateAgentRequest {
   ConnectorSet?: ConnectorRefInput[];
   /** 绑定的 OneID 企业账号 ID。非空时必须是当前主账号已在企业授权表（t_managed_agent_enterprise_authorization）中授权的租户，否则返回 UnauthorizedOperation.AccountNotAuthorized。绑定后不可修改。TrimSpace 后长度 1~64 字符 */
   AccountId?: string;
-  /**  */
+  /** 记忆开关 */
   MemoryEnabled?: boolean;
 }
 

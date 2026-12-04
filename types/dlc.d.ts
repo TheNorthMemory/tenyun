@@ -7105,6 +7105,10 @@ declare interface CreateJobDefinitionRequest {
   RunMode?: string;
   /** 计算仓库 ID。RunMode=WAREHOUSE 时必填（仓库需可启动）；RunMode=JOB 时禁止传。 */
   WarehouseId?: string;
+  /** 任务渠道标签：调用方传入则用，否则兜底 UNKNOWN。 */
+  JobSource?: string;
+  /** 任务子渠道标签：调用方传入则用，否则为空。 */
+  SourceExtra?: string;
 }
 
 declare interface CreateJobDefinitionResponse {
@@ -7117,6 +7121,10 @@ declare interface CreateJobDefinitionResponse {
 declare interface CreateJobFromDefinitionRequest {
   /** 作业定义 ID（由 CreateJobDefinition 返回）。必填。 */
   JobDefinitionId: string;
+  /** 任务渠道标签：非空则覆盖定义上的渠道，否则继承定义值。 */
+  JobSource?: string;
+  /** 任务子渠道标签：非空则覆盖定义上的子渠道，否则继承定义值。 */
+  SourceExtra?: string;
 }
 
 declare interface CreateJobFromDefinitionResponse {
@@ -7139,6 +7147,10 @@ declare interface CreateJobRequest {
   FlowId?: string;
   /** 工作流内部执行标识（长度 ≤64），同一 FlowId 下每次提交须唯一（如自增序号/UUID）。用于重复提交防重：同一账号下命中未删除的同 (FlowId, ExecutionId) 作业时返回 FailedOperation.FlowExecutionConflict。FlowId 非空时必填（SPARK_SQL 因 FlowId 必填而必填）。 */
   ExecutionId?: string;
+  /** 任务渠道标签：调用方传入则用，否则兜底 UNKNOWN。 */
+  JobSource?: string;
+  /** 任务子渠道标签：调用方传入则用，否则为空。 */
+  SourceExtra?: string;
   /** 运行模式，必填。WAREHOUSE / JOB. */
   RunMode?: string;
   /** 计算仓库 ID。RunMode=WAREHOUSE 时必填（仓库需处于 RUNNING，或 STOPPED 且 AutoStart 开启（提交后冷启动拉起））；RunMode=JOB 时必须为空。 */
@@ -9474,6 +9486,8 @@ declare interface DescribeForbiddenTableProRequest {
 }
 
 declare interface DescribeForbiddenTableProResponse {
+  /** 被禁用的表属性列表，该列表的属性不可进行增删改操作 */
+  ForbiddenTableProperties?: string[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -13482,6 +13496,10 @@ declare interface ModifyJobDefinitionRequest {
   RunMode?: string;
   /** 计算仓库 ID。仅目标 RunMode=WAREHOUSE 时可传（必填）；未传 RunMode 或目标为 JOB 时禁止传。 */
   WarehouseId?: string;
+  /** 任务渠道标签：创建后不可变，仅幂等回显（传不同值报错）。 */
+  JobSource?: string;
+  /** 任务子渠道标签：调用方传入则用，否则为空。 */
+  SourceExtra?: string;
 }
 
 declare interface ModifyJobDefinitionResponse {

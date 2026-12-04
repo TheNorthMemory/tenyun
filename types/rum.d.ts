@@ -122,6 +122,8 @@ declare interface DialExecution {
   HasMTR?: boolean;
   /** 所属用户会话 ID */
   SessionId?: string;
+  /** 执行拨测的客户端操作系统，例如 Android、iOS 或 Mac OS X。 */
+  Os?: string;
 }
 
 /** 一次目标探测结果 */
@@ -152,6 +154,8 @@ declare interface DialProbe {
   Region?: string;
   /** 目标 IP 所属运营商。与客户端运营商无关。无法解析时为未知。 */
   Operator?: string;
+  /** 目标探测状态。例如，ok 表示探测成功。 */
+  Status?: string;
 }
 
 /** 拨测目标 IP 的地区和运营商 */
@@ -5034,6 +5038,8 @@ declare interface DescribeTDEMDialExecutionDetailResponse {
   TargetIps?: string[];
   /** 每个目标的探测结果 */
   Probes?: DialProbe[];
+  /** 执行拨测的客户端操作系统，例如 Android、iOS 或 Mac OS X。 */
+  Os?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

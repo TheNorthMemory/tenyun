@@ -198,6 +198,10 @@ declare interface CompliancePackRuleForManage {
   Control?: Control[];
   /** 资源类型 */
   ResourceTypes?: string[];
+  /** 描述英文字段 */
+  DescriptionEn?: string;
+  /** 规则名称英文字段 */
+  RuleNameEn?: string;
 }
 
 /** 合规包规则信息 */
@@ -235,13 +239,19 @@ declare interface ConfigCompliancePack {
 /** 资源类型信息 */
 declare interface ConfigResource {
   /** 产品 */
-  Product: string | null;
+  Product?: string | null;
   /** 产品名 */
-  ProductName: string | null;
+  ProductName?: string | null;
   /** 资源类型 */
-  ResourceType: string | null;
+  ResourceType?: string | null;
   /** 资源类型名 */
-  ResourceTypeName: string | null;
+  ResourceTypeName?: string | null;
+  /** 跳转链接 */
+  LinkUrl?: string;
+  /** 资源类型英文字段 */
+  ResourceTypeNameEn?: string;
+  /** 产品名称英文字段 */
+  ProductNameEn?: string;
 }
 
 /** 规则详情 */
@@ -487,15 +497,19 @@ declare interface SourceConditionForManage {
 /** 系统合规包信息 */
 declare interface SystemCompliancePack {
   /** 合规包ID */
-  CompliancePackId: string;
+  CompliancePackId?: string;
   /** 名称 */
-  CompliancePackName: string;
+  CompliancePackName?: string;
   /** 描述 */
-  Description: string | null;
+  Description?: string | null;
   /** 合规包风险等级1：高风险。2：中风险。3：低风险。 */
-  RiskLevel: number;
+  RiskLevel?: number;
   /** 合规包规则信息 */
-  ConfigRules: CompliancePackRuleForManage[] | null;
+  ConfigRules?: CompliancePackRuleForManage[] | null;
+  /** 合规包英文字段 */
+  CompliancePackNameEn?: string;
+  /** 描述英文字段 */
+  DescriptionEn?: string | null;
 }
 
 /** 管理端规则详情 */
@@ -528,6 +542,12 @@ declare interface SystemConfigRule {
   ReferenceCount?: number | null;
   /** 规则类型 */
   IdentifierType?: string;
+  /** 规则名称英文字段 */
+  RuleNameEn?: string;
+  /** 标签英文字段 */
+  LabelEn?: string[];
+  /** 描述英文字段 */
+  DescriptionEn?: string;
 }
 
 /** 标签 */
@@ -549,15 +569,19 @@ declare interface TriggerType {
 /** 资源类型 */
 declare interface UserConfigResource {
   /** 产品 */
-  Product: string | null;
+  Product?: string | null;
   /** 产品名 */
-  ProductName: string | null;
+  ProductName?: string | null;
   /** 资源类型 */
-  ResourceType: string | null;
+  ResourceType?: string | null;
   /** 资源类型名 */
-  ResourceTypeName: string | null;
+  ResourceTypeName?: string | null;
   /** 更新时间 */
-  UpdateTime: string | null;
+  UpdateTime?: string | null;
+  /** 资源类型英文字段 */
+  ResourceTypeNameEn?: string;
+  /** 产品名称英文字段 */
+  ProductNameEn?: string;
 }
 
 declare interface AddAggregateCompliancePackRequest {
@@ -1084,6 +1108,10 @@ declare interface DescribeSystemCompliancePackResponse {
   RiskLevel?: number;
   /** 合规包规则列表 */
   ConfigRules?: CompliancePackRuleForManage[];
+  /** 合规包名称英文字段 */
+  CompliancePackNameEn?: string;
+  /** 描述英文字段 */
+  DescriptionEn?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

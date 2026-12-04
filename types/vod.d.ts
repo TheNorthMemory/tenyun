@@ -3767,7 +3767,7 @@ declare namespace V20180717 {
 
   /** 画面动态范围信息。 */
   interface DynamicRangeInfo {
-    /** 画面动态范围信息。可取值：SDR：Standard Dynamic Range 标准动态范围；HDR：High Dynamic Range 高动态范围。 */
+    /** 画面动态范围信息。枚举值：SDR： Standard Dynamic Range 标准动态范围HDR： High Dynamic Range 高动态范围Unknown： 无法判定视频的动态范围，例如未探测到可识别的 HDR/SDR 属性或探测失败 */
     Type?: string;
     /** 高动态范围类型，当 Type 为 HDR 时有效。目前支持的可取值：hdr10：表示 hdr10 标准；hlg：表示 hlg 标准。 */
     HDRType?: string;
