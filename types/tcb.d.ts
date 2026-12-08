@@ -974,12 +974,14 @@ declare interface HTTPServiceDomainParam {
   Extension?: HTTPServiceExtension;
 }
 
-/** HTTPService 路由扩展字段 */
+/** HTTPService 路由扩展字段，支持自定义headers、缓存配置、安全防护配置 */
 declare interface HTTPServiceExtension {
   /** 添加请求头列表 */
   HeadersHandler?: HTTPServiceHeadersHandler;
   /** HTTPService 缓存配置，仅限自定义域名配置。包含Cache 节点缓存 / MaxAge 浏览器缓存 / CacheKey 自定义缓存键 */
   Cache?: HTTPServiceCacheSet;
+  /** 安全防控配置，支持 RefererControl 防盗链、IPControl IP 黑白名单、UAControl UA 过滤三个模块 */
+  Security?: HTTPServiceSecuritySet;
 }
 
 /** HTTP访问服务路由添加header */
@@ -1014,7 +1016,7 @@ declare interface HTTPServicePathRewrite {
 declare interface HTTPServiceQPSPerClient {
   /** 客户端维度限频标识。限制当前资源被单个客户端调用的频率，客户端标识支持 用户ID（UserID） 或 客户端 IP（ClientIP）。UserID 包括 云开发用户 ID 或 微信 openid，如果请求无 UserID 信息，则不会限制。枚举值：UserID： 云开发用户 ID 或 微信 openidClientIP： 客户端ip */
   LimitBy?: string;
-  /** 限制QPS值，每秒请求次数 */
+  /** 客户端限频值，0或者-1不限制取值范围：[0, 30] */
   LimitValue?: number;
 }
 
@@ -1076,7 +1078,7 @@ declare interface HTTPServiceRouteParam {
 
 /** 云开发路由限频策略 */
 declare interface HTTPServiceRouteQPSPolicy {
-  /** QPS值，每秒请求次数 */
+  /** 总QPS限制，0 或者-1 表示不限制取值范围：[100, 100000]默认值：0 */
   QPSTotal?: number;
   /** 客户端限频配置 */
   QPSPerClient?: HTTPServiceQPSPerClient;
@@ -1084,12 +1086,46 @@ declare interface HTTPServiceRouteQPSPolicy {
 
 /** HTTPService缓存规则匹配条件（必填） */
 declare interface HTTPServiceRuleCondition {
-  /** Target 匹配对象枚举值：url_path： 请求 URI 路径（不含查询串），例：/static/logo.jpgfile_extension： 请求文件扩展名（EO 从 path 中解析），例：jpgfull_uri： 完整 URI（路径 + 查询串），例：/download?type=hd */
+  /** Target 匹配对象枚举值：URL_PATH： 请求 URI 路径（不含查询串），例：/static/logo.jpgFILE_EXTENSION： 请求文件扩展名（EO 从 path 中解析），例：jpgFULL_URI： 完整 URI（路径 + 查询串），例：/download?type=hd */
   Target?: string;
-  /** MatchType 字符串匹配类型枚举值：prefix： 前缀匹配suffix： 后缀匹配contains： 包含匹配exact： 精确匹配 */
+  /** MatchType 字符串匹配类型枚举值：PREFIX： 前缀匹配SUFFIX： 后缀匹配CONTAINS： 包含匹配EXACT： 精确匹配 */
   MatchType?: string;
   /** Values 匹配值集合，Values 内任一命中即认为条件成立（OR 语义）入参限制：单项 1~1024 字节，最多 30 条 */
   Values?: string[];
+}
+
+/** HTTPServiceSecurityRule 安全规则条目 */
+declare interface HTTPServiceSecurityRule {
+  /** 前端自定义描述，最多 128 字节 */
+  Description?: string;
+  /** 规则开关：nil/true 启用，false 禁用 */
+  Enable?: boolean;
+  /** 规则类型枚举值：BASIC： 基础防护PRECISE： 精确匹配防护默认值：BASIC */
+  RuleType?: string;
+  /** 处置动作枚举值：DENY： 拦截OBSERVE： 观察ALLOW： 放行默认值：DENY */
+  Action?: string;
+  /** 规则优先级，仅 PRECISE 支持 Priority，数值越小优先级越高；同优先级按动作顺序 OBSERVE>ALLOW>DENY取值范围：[0, 100]默认值：0 */
+  Priority?: number;
+  /** 基础防护与精确匹配统一条件结构；BASIC 仅允许 1 条，PRECISE 最多 20 条 */
+  Conditions?: HTTPServiceSecurityRuleCondition[];
+}
+
+/** HTTPService安全规则匹配条件（必填） */
+declare interface HTTPServiceSecurityRuleCondition {
+  /** Target 匹配对象枚举值：URL_PATH： 请求 URI 路径（不含查询串），例：/static/logo.jpgFULL_URI： 完整 URI（路径 + 查询串），例：/download?type=hdMETHOD： 请求方法HOST： 请求 HostCLIENT_IP： 客户端 IPREFERER： Referer 请求头，values规范：不需要 http(s):// 开头，填写形如 www.test.comUA： User-Agent 请求头HEADER： 自定义请求头 */
+  Target?: string;
+  /** Key 自定义请求头名称，仅 Target=HEADER 时必填 */
+  Key?: string;
+  /** MatchType 字符串匹配类型枚举值：EQ： 等于NE： 不等于WILDCARD_MATCH： 通配符匹配WILDCARD_NOT_MATCH： 通配符不匹配EMPTY： 为空NOT_EMPTY： 不为空EXISTS： 存在NOT_EXISTS： 不存在 */
+  MatchType?: string;
+  /** Values 匹配值集合，Values 内任一命中即认为条件成立（OR 语义）入参限制：单项 1~1024 字节，最多 30 条 */
+  Values?: string[];
+}
+
+/** HTTPServiceSecuritySet 安全防控配置（域名维度）。承载三类安全能力：RefererControl 防盗链 / IPControl IP 黑白名单 / UAControl UA 过滤。仅支持自定义域名；Rules 按数组顺序为优先级顺序，Rules[n-1] 优先级最高（命中即短路后续规则）。 */
+declare interface HTTPServiceSecuritySet {
+  /** 安全规则列表入参限制：基础最多 50 条，精确最多 5 条 */
+  Rules?: HTTPServiceSecurityRule[];
 }
 
 /** 扩缩容策略 */
@@ -3684,6 +3720,36 @@ declare interface DescribePlatformEnvUsageResponse {
   RequestId?: string;
 }
 
+declare interface DescribePlatformHTTPServiceCachePurgeTaskRequest {
+  /** 平台id */
+  PlatformId: string;
+  /** HTTPService域名 */
+  Domain: string;
+  /** 缓存类型枚举值：EO： EO缓存CDN： CDN缓存默认值：EO */
+  CacheType?: string;
+  /** 任务id，PurgeHTTPServiceCache返回的TaskId，可选 */
+  TaskId?: string;
+  /** 按刷新类型过滤枚举值：PURGE_URL： URL 刷新PURGE_PREFIX： 目录刷新PURGE_HOST： Hostname 刷新 */
+  PurgeType?: string;
+  /** 查询开始时间，TaskId为空时，默认开始时间是7天前参数格式：格式 YYYY-MM-DDTHH:mm:ss±HH:mmZ，时区为 UTC+0 */
+  StartTime?: string;
+  /** 查询结束时间，TaskId为空时，默认结束时间是当前参数格式：格式 YYYY-MM-DDTHH:mm:ss±HH:mmZ，时区为 UTC+0 */
+  EndTime?: string;
+  /** 分页偏移量。默认 0 */
+  Offset?: number;
+  /** 分页限制。默认20，最大值1000 */
+  Limit?: number;
+}
+
+declare interface DescribePlatformHTTPServiceCachePurgeTaskResponse {
+  /** 任务列表 */
+  Tasks?: HTTPServiceCachePurgeTask[];
+  /** 域名总数，分页查询使用总数判断是否已经拉取到所有数据 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribePlatformHTTPServiceRouteRequest {
   /** 平台id */
   PlatformId: string;
@@ -4237,14 +4303,14 @@ declare interface ModifyDatabaseACLResponse {
 declare interface ModifyEnvAccessControlRequest {
   /** 环境id */
   EnvId: string;
-  /** 本次要设置的来源集合入参限制：SourceType = PUBLIC 时，标识操作公网开关SourceType = VPC 时，通过配置 VPCWhiteList，开启/关闭 VPC 白名单SourceType = WOA 时，通过配置 WOAAuth，开启/关闭鉴权校验，开启鉴权时，AuthToken 字段为填 */
+  /** 本次要设置的来源集合入参限制：SourceType = PUBLIC 时，标识操作公网开关SourceType = VPC 时，通过配置 VPCWhiteList，开启/关闭 VPC 白名单 */
   Sources: AccessSourceSetting[];
 }
 
 declare interface ModifyEnvAccessControlResponse {
   /** 本次请求影响的权限数量 */
   AffectedRows?: number;
-  /** 修改之后，当前的生效的配置SourceType = PUBLIC 表示公网链路访问配置SourceType = VPC 表示 VPC 链路访问配置SourceType = WOA 表示办公网链路访问配置 */
+  /** 修改之后，当前的生效的配置SourceType = PUBLIC 表示公网链路访问配置 SourceType = VPC 表示 VPC 链路访问配置 */
   Current?: AccessSourceSetting[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -4534,6 +4600,28 @@ declare interface PurgeHTTPServiceCacheRequest {
 }
 
 declare interface PurgeHTTPServiceCacheResponse {
+  /** 需要刷新的缓存类型：TCBCDN 或 EO枚举值：EO： EO缓存CDN： CDN缓存 */
+  CacheType?: string;
+  /** 刷新任务ID */
+  TaskId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface PurgePlatformHTTPServiceCacheRequest {
+  /** 平台id */
+  PlatformId: string;
+  /** HTTPService域名 */
+  Domain: string;
+  /** Targets参数格式：Targets 刷新目标列表，语义随 PurgeType 变化入参限制：单次请求最多传 20 个 Target，单条 URL/prefix/host 最长 2048 */
+  Targets: string[];
+  /** 需要刷新的缓存类型：CDN 或 EO枚举值：EO： EO缓存CDN： CDN缓存默认值：EO */
+  CacheType?: string;
+  /** PurgeType 刷新方式（purge 粒度），TCBCDN仅支持purge_url枚举值：PURGE_URL： URL 列表（需含协议，如 https://a.com/b.jpg）PURGE_PREFIX： URL 前缀列表（需含协议，如 https://a.com/dir/），仅EO支持PURGE_HOST： Hostname 列表（可为 host 或 http(s)://host），仅EO支持默认值：PURGE_URL */
+  PurgeType?: string;
+}
+
+declare interface PurgePlatformHTTPServiceCacheResponse {
   /** 需要刷新的缓存类型：TCBCDN 或 EO枚举值：EO： EO缓存CDN： CDN缓存 */
   CacheType?: string;
   /** 刷新任务ID */
@@ -5049,6 +5137,8 @@ declare interface Tcb {
   DescribePlatformCreditsUsageDetail(data: DescribePlatformCreditsUsageDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePlatformCreditsUsageDetailResponse>;
   /** 查询平台版资源用量 {@link DescribePlatformEnvUsageRequest} {@link DescribePlatformEnvUsageResponse} */
   DescribePlatformEnvUsage(data: DescribePlatformEnvUsageRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePlatformEnvUsageResponse>;
+  /** 查询平台HTTP访问服务缓存清除任务 {@link DescribePlatformHTTPServiceCachePurgeTaskRequest} {@link DescribePlatformHTTPServiceCachePurgeTaskResponse} */
+  DescribePlatformHTTPServiceCachePurgeTask(data: DescribePlatformHTTPServiceCachePurgeTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePlatformHTTPServiceCachePurgeTaskResponse>;
   /** 查询平台HTTP访问服务路由信息 {@link DescribePlatformHTTPServiceRouteRequest} {@link DescribePlatformHTTPServiceRouteResponse} */
   DescribePlatformHTTPServiceRoute(data: DescribePlatformHTTPServiceRouteRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePlatformHTTPServiceRouteResponse>;
   /** 查询平台版资源信息 {@link DescribePlatformsRequest} {@link DescribePlatformsResponse} */
@@ -5133,6 +5223,8 @@ declare interface Tcb {
   PreviewPGUserMigrations(data: PreviewPGUserMigrationsRequest, config?: AxiosRequestConfig): AxiosPromise<PreviewPGUserMigrationsResponse>;
   /** 清除HTTP服务域名缓存 {@link PurgeHTTPServiceCacheRequest} {@link PurgeHTTPServiceCacheResponse} */
   PurgeHTTPServiceCache(data: PurgeHTTPServiceCacheRequest, config?: AxiosRequestConfig): AxiosPromise<PurgeHTTPServiceCacheResponse>;
+  /** 清除平台下HTTP服务域名缓存 {@link PurgePlatformHTTPServiceCacheRequest} {@link PurgePlatformHTTPServiceCacheResponse} */
+  PurgePlatformHTTPServiceCache(data: PurgePlatformHTTPServiceCacheRequest, config?: AxiosRequestConfig): AxiosPromise<PurgePlatformHTTPServiceCacheResponse>;
   /** 批量应用 Migrations {@link PushPGUserMigrationsRequest} {@link PushPGUserMigrationsResponse} */
   PushPGUserMigrations(data: PushPGUserMigrationsRequest, config?: AxiosRequestConfig): AxiosPromise<PushPGUserMigrationsResponse>;
   /** 释放从环境池里分配的环境 {@link ReleaseEnvRequest} {@link ReleaseEnvResponse} */

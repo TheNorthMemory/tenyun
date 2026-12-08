@@ -2068,6 +2068,8 @@ declare interface ListSemanticModelsRsp {
   DisableTotalCount?: number | null;
   /** 满足查询条件的数据总页数 */
   TotalPageNumber?: number | null;
+  /** 模型列表，与 Models 字段内容相同 */
+  Items?: SemanticModelVO[] | null;
 }
 
 /** 获取数据表名称列表响应 */
@@ -6055,8 +6057,10 @@ declare interface ListSemanticModelsRequest {
   WorkspaceId: string;
   /** 模型ID列表，通过ListSemanticModels接口获取 */
   IdList?: string[];
-  /** 关键词 */
+  /** 【已废弃，请改用 Keyword】为兼容存量调用方保留，与 Keyword 同时传时以 Keyword 为准关键词 */
   KeyWord?: string;
+  /** 关键词规范拼写，替代 KeyWord；与 KeyWord 同时传时以本字段为准 */
+  Keyword?: string;
   /** 负责人列表 */
   OwnerList?: string[];
   /** 更新人列表 */
@@ -6083,6 +6087,8 @@ declare interface ListSemanticModelsRequest {
   OrphanOnly?: boolean;
   /** 业务域 ID 列表，按业务域筛选。传入后通过业务域关联的标签反查命中的语义模型 ID 集合，与入参的 IdList 取并集进行查询。业务域 ID 可通过 wedata 云 API 的 ListOntologyDomains 接口获取 */
   DomainIdList?: number[];
+  /** 多字段排序参数列表，数组顺序即排序优先级，同一个 Name 不得重复。Name 当前仅支持 UpdateTime-按更新时间排序；Direction 取值：Asc-升序，Desc-降序。与 OrderByUpdateTime 同时传入时以 OrderBys 为准 */
+  OrderBys?: OrderBy[];
 }
 
 declare interface ListSemanticModelsResponse {

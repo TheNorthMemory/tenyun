@@ -1423,15 +1423,15 @@ declare interface CreateRecordRequest {
   RecordLine: string;
   /** 记录值，如 IP : 200.200.200.200， CNAME : cname.dnspod.com.， MX : mail.dnspod.com.。 */
   Value: string;
-  /** 域名 ID 。参数 DomainId 优先级比参数 Domain 高，如果传递参数 DomainId 将忽略参数 Domain 。 */
+  /** 域名 ID 。参数 DomainId 优先级比参数 Domain 高，如果传递参数 DomainId 将忽略参数 Domain 。取值参考：DescribeDomain */
   DomainId?: number;
   /** 主机记录，如 www，如果不传，默认为 @。 */
   SubDomain?: string;
-  /** 线路的 ID，可以通过接口DescribeRecordLineList查看当前域名允许的线路信息，英文字符串，比如：10=1。参数RecordLineId优先级高于RecordLine，如果同时传递二者，优先使用RecordLineId参数。 */
+  /** 线路的 ID，可以通过接口DescribeRecordLineList查看当前域名允许的线路信息，比如：10=1。参数RecordLineId优先级高于RecordLine，如果同时传递二者，优先使用RecordLineId参数。 */
   RecordLineId?: string;
   /** MX 优先级，当记录类型是 MX、HTTPS、SVCB 时必填，范围0-65535。取值范围：[0, 65535] */
   MX?: number;
-  /** TTL，范围1-604800，不同套餐域名最小值不同。 */
+  /** TTL，范围1-604800（单位：秒），不同套餐域名最小值不同。 */
   TTL?: number;
   /** 权重信息，0到100的整数。0 表示关闭，不传该参数，表示不设置权重信息。 */
   Weight?: number;
@@ -1511,23 +1511,23 @@ declare interface CreateSubdomainValidateTXTValueResponse {
 declare interface CreateTXTRecordRequest {
   /** 域名 */
   Domain: string;
-  /** 记录线路 */
+  /** 记录线路取值参考：DescribeRecordLineList */
   RecordLine: string;
-  /** 记录值，如 IP : 200.200.200.200， CNAME : cname.dnspod.com.， MX : mail.dnspod.com.。 */
+  /** 记录值，如 TXT：v=spf1 a mx ~all，IP : 200.200.200.200， CNAME : cname.dnspod.com.， MX : mail.dnspod.com.。 */
   Value: string;
-  /** 域名 ID 。参数 DomainId 优先级比参数 Domain 高，如果传递参数 DomainId 将忽略参数 Domain 。 */
+  /** 域名 ID 。参数 DomainId 优先级比参数 Domain 高，如果传递参数 DomainId 将忽略参数 Domain 。取值参考：DescribeDomainList */
   DomainId?: number;
   /** 主机记录，如 www，如果不传，默认为 @。 */
   SubDomain?: string;
-  /** 线路的 ID，英文字符串，比如：10=1。参数RecordLineId优先级高于RecordLine，如果同时传递二者，优先使用RecordLineId参数。 */
+  /** 线路的 ID，比如：10=1。参数RecordLineId优先级高于RecordLine，如果同时传递二者，优先使用RecordLineId参数。取值参考：DescribeRecordLineList */
   RecordLineId?: string;
-  /** TTL，范围1-604800，不同套餐域名最小值不同。 */
+  /** TTL，范围1-604800（单位：秒），不同套餐域名最小值不同。 */
   TTL?: number;
   /** 记录初始状态，取值范围为 ENABLE 和 DISABLE 。默认为 ENABLE ，如果传入 DISABLE，解析不会生效，也不会验证负载均衡的限制。 */
   Status?: string;
   /** 备注 */
   Remark?: string;
-  /** 记录分组 Id。 */
+  /** 记录分组 Id。取值参考：DescribeRecordGroupList */
   GroupId?: number;
 }
 
@@ -1719,7 +1719,7 @@ declare interface DescribeDomainAnalyticsRequest {
   StartDate: string;
   /** 查询的结束时间，格式：YYYY-MM-DD */
   EndDate: string;
-  /** DATE:按天维度统计 HOUR:按小时维度统计 */
+  /** 解析量数据格式枚举值：DATE： 按天维度统计HOUR： 按小时维度统计新增规范参数，同时传递DNSFormat和DnsFormat参数时，后端优先使用DNSFormat参数 */
   DnsFormat?: string;
   /** 域名 ID 。参数 DomainId 优先级比参数 Domain 高，如果传递参数 DomainId 将忽略参数 Domain 。 */
   DomainId?: number;
@@ -1743,9 +1743,9 @@ declare interface DescribeDomainAndRecordListRequest {
   AllDomain?: string;
   /** 要搜索的域名列表。 */
   DomainList?: string[];
-  /** 要搜索的域名 ID 列表。 */
+  /** 要搜索的域名 ID 列表。取值参考：DescribeDomain */
   DomainIdList?: number[];
-  /** 要搜索的域名分组 ID 列表。 */
+  /** 要搜索的域名分组 ID 列表。取值参考：DescribeDomainGroupList */
   GroupIdList?: number[];
   /** 记录类型筛选 */
   RecordType?: string;
@@ -2143,9 +2143,9 @@ declare interface DescribeRecordGroupListRequest {
   Domain: string;
   /** 域名 ID 。参数 DomainId 优先级比参数 Domain 高，如果传递参数 DomainId 将忽略参数 Domain 。可以通过接口DescribeDomainList查到所有的Domain以及DomainId */
   DomainId?: number;
-  /** 分页开始位置 */
+  /** 分页开始位置默认值：0 */
   Offset?: number;
-  /** 分页每页数 */
+  /** 分页每页数默认值：10 */
   Limit?: number;
 }
 
@@ -2279,7 +2279,7 @@ declare interface DescribeRecordSnapshotRollbackResultResponse {
 }
 
 declare interface DescribeRecordTypeRequest {
-  /** 域名等级。+ 旧套餐：D_FREE、D_PLUS、D_EXTRA、D_EXPERT、D_ULTRA 分别对应免费套餐、个人豪华、企业1、企业2、企业3。+ 新套餐：DP_FREE、DP_PLUS、DP_EXTRA、DP_EXPERT、DP_ULTRA 分别对应新免费、个人专业版、企业创业版、企业标准版、企业旗舰版。 */
+  /** 域名等级。旧套餐：D_FREE、D_PLUS、D_EXTRA、D_EXPERT、D_ULTRA 分别对应免费套餐、个人豪华、企业1、企业2、企业3。新套餐：DP_FREE、DP_PLUS、DP_EXTRA、DP_EXPERT、DP_ULTRA 分别对应新免费、个人专业版、企业创业版、企业标准版、企业旗舰版。 */
   DomainGrade: string;
 }
 
@@ -2819,7 +2819,7 @@ declare interface ModifyRecordRequest {
   RecordLineId?: string;
   /** MX 优先级，当记录类型是 MX、HTTPS、SVCB 时必填，范围0-65535。取值范围：[0, 65535] */
   MX?: number;
-  /** TTL，范围1-604800，不同等级域名最小值不同。 */
+  /** TTL，范围1-604800（单位：秒），不同等级域名最小值不同。 */
   TTL?: number;
   /** 权重信息，0到100的整数。0 表示关闭，不传该参数，表示不设置权重信息。 */
   Weight?: number;

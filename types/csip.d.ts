@@ -748,6 +748,8 @@ declare interface AlertInfo {
   LogType?: string;
   /** 语句检索 */
   LogSearch?: string;
+  /** 告警名称英文（临时支持中国站英文版） */
+  NameEn?: string;
 }
 
 /** 资产基线风险 */
@@ -1180,17 +1182,17 @@ declare interface AssetRiskItem {
   CreateTime?: string;
   /** 更新时间 */
   UpdateTime?: string;
-  /** 风险状态 */
+  /** 风险状态枚举值：0： 未修复1： 已忽略2： 已修复3： 已标记处置4： 无风险 */
   RiskStatus?: number;
   /** 风险名称 */
   RiskTitle?: string;
-  /** 检查类型 */
+  /** 检查类型枚举值：network_security： 网络安全data_security： 数据安全account_security： 账号安全basic_security： 基础安全security_audit： 安全审计config_security： 配置安全auth_control： 鉴权管控permission_control： 权限管控 */
   CheckType?: string;
-  /** 风险等级 */
+  /** 风险等级枚举值：critical： 严重high： 高medium： 中low： 低 */
   Severity?: string;
   /** 风险规则ID */
   RiskRuleId?: string;
-  /** 处置分类 */
+  /** 处置分类枚举值：emergency： 紧急风险治理expose： 边界管控asset_weakness： 云资产加固safety_protection： 安全防护提升optimize： 深度优 */
   Classify?: string;
   /** 等保合规 */
   StandardTerms?: StandardTerm[];
@@ -2790,9 +2792,9 @@ declare interface CheckViewRiskItem {
   RiskRuleId?: string;
   /** 风险名称 */
   RiskTitle?: string;
-  /** 检查类型 */
+  /** 检查类型枚举值：network_security： 网络安全data_security： 数据安全account_security： 账号安全basic_security： 基础安全security_audit： 安全审计config_security： 配置安全auth_control： 鉴权管控permission_control： 权限管控 */
   CheckType?: string;
-  /** 风险等级 */
+  /** 风险等级枚举值：critical： 严重high： 高medium： 中low： 低 */
   Severity?: string;
   /** 存在1个风险项 */
   RiskDesc?: string;
@@ -2802,7 +2804,7 @@ declare interface CheckViewRiskItem {
   UpdateTime?: string;
   /** 云厂商 */
   Provider?: string;
-  /** 风险状态 */
+  /** 风险状态枚举值：0： 未修复1： 已忽略2： 已修复3： 已标记处置4： 无风险 */
   RiskStatus?: number;
   /** 受影响资产数量 */
   AssetCount?: number;
@@ -2812,7 +2814,7 @@ declare interface CheckViewRiskItem {
   AssetType?: string;
   /** 事件类型 */
   EventType?: string;
-  /** 处置分类 */
+  /** 处置分类枚举值：emergency： 紧急风险治理expose： 边界管控asset_weakness： 云资产加固safety_protection： 安全防护提升optimize： 深度优化 */
   Classify?: string;
   /** cspm规范条款 */
   StandardTerms?: StandardTerm[];
@@ -3356,7 +3358,7 @@ declare interface ComplianceCheckItemsOverview {
 
 /** 云资源配置检测检查类型统计 */
 declare interface ComplianceCheckTypeItem {
-  /** 检查类型 */
+  /** 检查类型枚举值：network_security： 网络安全data_security： 数据安全account_security： 账号安全basic_security： 基础安全security_audit： 安全审计config_security： 配置安全auth_control： 鉴权管控permission_control： 权限管控 */
   CheckType?: string;
   /** 关联检查项数量 */
   Count?: number;
@@ -4282,7 +4284,7 @@ declare interface CustomAgentRunModePolicy {
 
 /** 指定策略详情配置 */
 declare interface CustomRiskRuleDetailItem {
-  /** 规则开启状态 */
+  /** 规则开启状态枚举值：enable： 已开启disable： 已关闭 */
   Status?: string;
   /** 租户ID */
   AppID?: number;
@@ -4318,6 +4320,8 @@ declare interface CustomRiskRuleItem {
   AssetTypeIconURL?: string;
   /** 规则默认开启状态 */
   EnableDefault?: number;
+  /** 规则是否支持自定义枚举值：0： 不支持1： 支持 */
+  SupportParams?: number;
 }
 
 /** 云安全中心标签 */
@@ -4476,9 +4480,9 @@ declare interface DescribeDspmAuditFilterStrategy {
 declare interface DescribeExposureStatisticsItem {
   /** 风险标题 */
   Title?: string;
-  /** 风险等级 */
+  /** 风险等级枚举值：emergency： 紧急high： 高medium： 中low： 低 */
   Severity?: string;
-  /** 风险类型 */
+  /** 风险类型枚举值：backendhost_high_baseline_risk： 边界后端主机存在弱口令或未授权访问all_port_open： 全端口对公网开放use_high_risk_port： 使用了高危的端口号port_range_open： 按端口范围对公网开放waf_access_no_acl： 已接入Waf,未配置回源ACLuse_unstandard_port： 使用了非标的端口号unknown_asset： 发现影子资产unaccess_asset： 资产当前无法访问 */
   RuleType?: string;
   /** 关联风险数量 */
   RiskCount?: number;
@@ -6566,9 +6570,9 @@ declare interface ExposeAssetTypeItem {
 
 /** 云边界待处理风险信息 */
 declare interface ExposeRiskItem {
-  /** 规则类型 */
+  /** 规则类型枚举值：backendhost_high_baseline_risk： 边界后端主机存在弱口令或未授权访问all_port_open： 全端口对公网开放use_high_risk_port： 使用了高危的端口号port_range_open： 按端口范围对公网开放waf_access_no_acl： 已接入Waf,未配置回源ACLuse_unstandard_port： 使用了非标的端口号unknown_asset： 发现影子资产unaccess_asset： 资产当前无法访问 */
   RuleType?: string;
-  /** 风险等级 */
+  /** 风险等级枚举值：emergency： 紧急high： 高medium： 中low： 低 */
   Severity?: string;
   /** 规则名称 */
   Title?: string;
@@ -6576,9 +6580,9 @@ declare interface ExposeRiskItem {
 
 /** 云边界规则信息 */
 declare interface ExposeRuleItem {
-  /** 规则类型 */
+  /** 规则类型枚举值：backendhost_high_baseline_risk： 边界后端主机存在弱口令或未授权访问all_port_open： 全端口对公网开放use_high_risk_port： 使用了高危的端口号port_range_open： 按端口范围对公网开放waf_access_no_acl： 已接入Waf,未配置回源ACLuse_unstandard_port： 使用了非标的端口号unknown_asset： 发现影子资产unaccess_asset： 资产当前无法访问 */
   RuleType?: string;
-  /** 风险等级 */
+  /** 风险等级枚举值：emergency： 紧急high： 高medium： 中low： 低 */
   Severity?: string;
   /** 规则名称 */
   Title?: string;
@@ -6612,9 +6616,9 @@ declare interface ExposesItem {
   Ip?: string;
   /** 端口或者端口范围 */
   Port?: string;
-  /** 开放 */
+  /** 开放枚举值：close： 无法访问open： 完全开放acl： 受限访问 */
   Status?: string;
-  /** 风险类型 */
+  /** 风险类型枚举值：high_risk_port： 高危端口no_standard_port： 非标端口no_waf_protection： 未接入WAF防护other： 其他 */
   RiskType?: string;
   /** acl类型 */
   AclType?: string;
@@ -6648,7 +6652,7 @@ declare interface ExposesItem {
   DisplayStatus?: string;
   /** 端口状态 */
   DisplayRiskType?: string;
-  /** 扫描任务状态 */
+  /** 扫描任务状态枚举值：running： 任务运行中finish： 任务已完成fail： 任务已失败stop： 任务已停止unknown： 未知 */
   ScanTaskStatus?: string;
   /** uuid */
   Uuid?: string;
@@ -6664,7 +6668,7 @@ declare interface ExposesItem {
   PortDetectCount?: number;
   /** 端口开放结果 */
   PortDetectResult?: string;
-  /** 标签 */
+  /** 标签枚举值：legit_business： 合理业务to_governance： 需要治理temporary_open： 临时开放 */
   Tag?: string;
   /** 备注 */
   Comment?: string;
@@ -9892,7 +9896,7 @@ declare interface PortDetectInfo {
   Port?: number;
   /** 协议 */
   Protocol?: string;
-  /** 状态 */
+  /** 状态枚举值：open： 开放acl： 限制访问close： 无法访问 */
   Status?: string;
   /** 最近发现时间 */
   UpdateTime?: string;
@@ -10312,7 +10316,7 @@ declare interface RiskCronConfig {
   CreateAppID?: number;
   /** 周期计划 */
   PlanContent?: string;
-  /** 周期扫描开启状态 */
+  /** 周期扫描开启状态枚举值：0： 未开启1： 已开启2： 已关闭 */
   CronStatus?: number;
   /** 新增规则是否自动加入扫描 */
   AddRuleEnableStatus?: boolean;
@@ -10328,7 +10332,7 @@ declare interface RiskDetailItem {
   CreateTime?: string;
   /** 更新时间 */
   UpdateTime?: string;
-  /** 风险状态 */
+  /** 风险状态枚举值：0： 未修复1： 已忽略2： 已修复3： 已标记处置4： 无风险 */
   RiskStatus?: number;
   /** 风险内容 */
   RiskContent?: string;
@@ -10348,7 +10352,7 @@ declare interface RiskDetailItem {
   RiskId?: number;
   /** 风险规则ID */
   RiskRuleId?: string;
-  /** 风险验证状态 */
+  /** 风险验证状态枚举值：completed： 已完成failed： 已失败running： 验证中 */
   CheckStatus?: string;
   /** 用户AppID */
   AppID?: number;
@@ -10368,15 +10372,15 @@ declare interface RiskRuleInfo {
   InstanceType?: string;
   /** 风险名称 */
   RiskTitle?: string;
-  /** 检查类型 */
+  /** 检查类型枚举值：network_security： 网络安全data_security： 数据安全account_security： 账号安全basic_security： 基础安全security_audit： 安全审计config_security： 配置安全auth_control： 鉴权管控permission_control： 权限管控 */
   CheckType?: string;
-  /** 风险等级 */
+  /** 风险等级枚举值：critical： 严重high： 高medium： 中low： 低 */
   RiskLevel?: string;
   /** 风险危害 */
   RiskInfluence?: string;
   /** 风险修复指引报告链接 */
   RiskFixAdvance?: string;
-  /** 边界管控 */
+  /** 边界管控枚举值：emergency： 紧急风险治理expose： 边界管控asset_weakness： 云资产加固safety_protection： 安全防护提升optimize： 深度优化 */
   DispositionType?: string;
 }
 
@@ -10392,9 +10396,9 @@ declare interface RiskRuleItem {
   InstanceName?: string;
   /** 风险名称 */
   RiskTitle?: string;
-  /** 检查类型 */
+  /** 检查类型枚举值：network_security： 网络安全data_security： 数据安全account_security： 账号安全basic_security： 基础安全security_audit： 安全审计config_security： 配置安全auth_control： 鉴权管控permission_control： 鉴权管控 */
   CheckType?: string;
-  /** 风险等级 */
+  /** 风险等级枚举值：critical： 严重high： 高medium： 中low： 低 */
   Severity?: string;
   /** 风险危害 */
   RiskInfluence?: string;
@@ -10752,7 +10756,7 @@ declare interface ScanTaskInfoList {
 declare interface ScanTaskRecordItem {
   /** 任务ID */
   TaskID?: string;
-  /** 任务状态 */
+  /** 任务状态枚举值：completed： 任务完成failed： 任务失败running： 任务运行中 */
   Status?: string;
   /** 任务进度 */
   Progress?: number;
@@ -10762,7 +10766,7 @@ declare interface ScanTaskRecordItem {
   CreateTime?: string;
   /** 任务结束时间 */
   EndTime?: string;
-  /** 任务来源 */
+  /** 任务来源枚举值：cspm_cron： 周期检测任务cspm_manual： 手动检测任务cspm_increment_asset： 增量资产检测任务 */
   TaskSource?: string;
 }
 
@@ -11354,10 +11358,14 @@ declare interface TaskInfo {
   ScanTime?: string;
   /** 任务ID */
   TaskID?: string;
-  /** 任务状态 */
+  /** 任务状态枚举值：completed： 任务完成failed： 任务失败running： 任务进行中 */
   Status?: string;
   /** 任务进度 */
   Progress?: number;
+  /** 子任务总数量 */
+  SubTaskTotal?: number;
+  /** 已完成的子任务数量 */
+  SubTaskFinished?: number;
 }
 
 /** 任务报告信息 */
@@ -13467,7 +13475,7 @@ declare interface CheckRiskRequest {
 }
 
 declare interface CheckRiskResponse {
-  /** 风险操作返回信息 */
+  /** 风险操作返回信息枚举值：Success： 操作成功Failed： 操作失败 */
   Message?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -17027,7 +17035,7 @@ declare interface DescribeAssetSyncTaskStatusRequest {
 }
 
 declare interface DescribeAssetSyncTaskStatusResponse {
-  /** 资产同步任务状态 */
+  /** 资产同步任务状态枚举值：completed： 任务完成failed： 任务失败running： 任务进行中 */
   TaskStatus?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -24656,7 +24664,7 @@ declare interface DescribeSkillScanPayInfoResponse {
 }
 
 declare interface DescribeSkillScanResultRequest {
-  /** ZIP 文件的 SHA256 Hash参数格式：sha256: */
+  /** ZIP 文件的 SHA256 Hash参数格式：sha256:<64位hex> */
   ContentHash: string;
   /** 指定引擎版本号取值参考：由 CreateSkillScan 接口返回 */
   EngineVersion: number;
@@ -27115,7 +27123,7 @@ declare interface ModifyExposureAutoTagRuleRequest {
 }
 
 declare interface ModifyExposureAutoTagRuleResponse {
-  /** 操作结果 */
+  /** 操作结果枚举值：Success： 操作成功Failed： 操作失败 */
   Message?: string;
   /** 当前是否有正在运行的打标任务 */
   HasRunningApply?: boolean;
@@ -27151,7 +27159,7 @@ declare interface ModifyExposureTagRequest {
 }
 
 declare interface ModifyExposureTagResponse {
-  /** 更新标签操作返回信息 */
+  /** 更新标签操作返回信息枚举值：Success： 操作成功Failed： 操作失败 */
   Message?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -27837,7 +27845,7 @@ declare interface ModifyRiskScanCronConfigRequest {
 }
 
 declare interface ModifyRiskScanCronConfigResponse {
-  /** 操作返回 */
+  /** 操作返回枚举值：Success： 操作成功Failed： 操作失败 */
   Message?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;

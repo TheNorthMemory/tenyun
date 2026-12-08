@@ -368,6 +368,30 @@ declare interface AnonymousLoginInfo {
   RoleArn?: string;
 }
 
+/** Api Key信息 */
+declare interface ApiKeyListItem {
+  /** API Key ID */
+  ApiKeyId?: string;
+  /** 应用ID */
+  ApplicationId?: string;
+  /** API Key名称 */
+  ApiKeyName?: string;
+  /** 状态：1启用，0禁用 */
+  Status?: number;
+  /** API Key掩码 */
+  ApiKey?: string;
+  /** 创建者子账号Uin */
+  SubUin?: number;
+  /** 地域 */
+  Region?: string;
+  /** 最近使用时间（Unix时间戳） */
+  LastUsedTime?: number;
+  /** 创建时间（Unix时间戳） */
+  CreateTime?: number;
+  /** 更新时间（Unix时间戳） */
+  UpdateTime?: number;
+}
+
 /** 元数据Pod label标签结构体 */
 declare interface AppointLabel {
   /** 指定标签类型。- 0：所有Pod label，Keys字段无效- 1：指定Pod label，Keys字段不能为空 */
@@ -3423,13 +3447,13 @@ declare interface CancelRebuildIndexTaskResponse {
 }
 
 declare interface ChatCompletionsRequest {
-  /** 功能名称枚举值：text2sql： 智能生成检索分析语句text2sql-reasoning： 智能生成检索分析语句-深度思考 */
+  /** 功能名称枚举值：text2sql： 智能生成检索分析语句text2insight： 智能分析日志洞察问题根因 */
   Model: string;
   /** 聊天上下文信息。说明：长度最多为 11 (5轮历史会话 + user新提问) ，按对话时间从旧到新在数组中排列。超出此长度会丢弃旧会话数据。Message.Role 可选值：user、assistant。user 和 assistant 需交替出现，以 user 提问开始，user 提问结束，Content 不能为空。Role 的顺序示例：[user assistant user assistant user ...]。 */
   Messages: Message[];
   /** 流式调用开关。说明：未传值时默认为非流式调用（false）。流式调用时以 SSE 协议增量返回结果（返回值取 Choices[n].Delta 中的值，需要拼接增量数据才能获得完整结果）。非流式调用时：调用方式与普通 HTTP 请求无异。接口响应耗时较长，如需更低时延建议设置为 true。只返回一次最终结果（返回值取 Choices[n].Message 中的值）。注意：通过 SDK 调用时，流式和非流式调用需用不同的方式获取返回值，具体参考 SDK 中的注释或示例（在各语言 SDK 代码仓库的 examples/cls/v20201016/ 目录中）。可能会出现部分内容已输出，但中间某一段响应中的 FinishReason 值为 sensitive，此时说明安全审核未通过。如果业务场景有实时文字上屏的需求，需要自行撤回已上屏的内容，并建议自定义替换为一条提示语，如 “这个问题我不方便回答，不如我们换个话题试试”，以保障终端体验。 */
   Stream?: boolean;
-  /** 额外元数据信息。例如：[{"Key":"topic_id","Value":"xxxxxxxx-xxxx"},{"Key":"topic_region","Value":"ap-guangzhou"}]建议按照示例传递元数据信息，否则可能造成结果不准确。例如 text2sql，不传 topic_id, topic_region，将导致无法根据日志主题索引生成准确的检索语句。 */
+  /** 额外元数据信息。例如：[{"Key":"topic_id","Value":"xxxxxxxx-xxxx"},{"Key":"topic_region","Value":"ap-guangzhou"}]建议按照示例传递元数据信息，否则可能造成结果不准确。例如 text2sql 和 text2insight，不传 topic_id, topic_region，将导致无法根据日志主题索引生成准确的检索语句。 */
   Metadata?: MetadataItem[];
 }
 
@@ -3442,7 +3466,7 @@ declare interface ChatCompletionsResponse {
   Id?: string;
   /** 回复内容。 */
   Choices?: Choice[];
-  /** 功能名称枚举值：text2sql： 智能生成检索分析语句text2sql-reasoning： 智能生成检索分析语句-深度思考 */
+  /** 功能名称枚举值：text2sql： 智能生成检索分析语句text2insight： 智能分析日志洞察问题根因 */
   Model?: string;
   /** 唯一请求 ID，每次请求都会返回。本接口为流式响应接口，当请求成功时，RequestId 会被放在 HTTP 响应的 Header "X-TC-RequestId" 中。 */
   RequestId?: string;
@@ -3640,6 +3664,20 @@ declare interface CreateAlarmShieldRequest {
 declare interface CreateAlarmShieldResponse {
   /** 屏蔽规则ID。 */
   TaskId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateApiKeyRequest {
+  /** 应用ID */
+  ApplicationId: string;
+  /** API Key名称，可选，最长128字符 */
+  ApiKeyName?: string;
+}
+
+declare interface CreateApiKeyResponse {
+  /** 创建的API Key值 */
+  ApiKey?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4756,6 +4794,18 @@ declare interface DeleteAlarmShieldResponse {
   RequestId?: string;
 }
 
+declare interface DeleteApiKeyRequest {
+  /** 应用ID */
+  ApplicationId: string;
+  /** API Key ID */
+  ApiKeyId: string;
+}
+
+declare interface DeleteApiKeyResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteCLSDeliverTaskRequest {
   /** 任务id */
   TaskId: string;
@@ -5322,6 +5372,56 @@ declare interface DescribeAlertRecordHistoryResponse {
   TotalCount?: number;
   /** 告警历史详情 */
   Records?: AlertHistoryRecord[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeApiKeyRequest {
+  /** 应用ID */
+  ApplicationId: string;
+  /** API Key ID */
+  ApiKeyId: string;
+}
+
+declare interface DescribeApiKeyResponse {
+  /** API Key ID */
+  ApiKeyId?: string;
+  /** 应用id */
+  ApplicationId?: string;
+  /** API Key名称 */
+  ApiKeyName?: string;
+  /** 状态：1启用，0禁用 */
+  Status?: number;
+  /** API Key值 */
+  ApiKey?: string;
+  /** 创建者子账号Uin */
+  SubUin?: number;
+  /** 地域 */
+  Region?: string;
+  /** 最近使用时间（Unix时间戳） */
+  LastUsedTime?: number;
+  /** 创建时间（Unix时间戳） */
+  CreateTime?: number;
+  /** 更新时间（Unix时间戳） */
+  UpdateTime?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeApiKeysRequest {
+  /** 应用ID */
+  ApplicationId: string;
+  /** 分页偏移量，默认0 */
+  Offset?: number;
+  /** 分页大小，默认20，最大100 */
+  Limit?: number;
+}
+
+declare interface DescribeApiKeysResponse {
+  /** API Key列表，其中ApiKey为掩码 */
+  ApiKeys?: ApiKeyListItem[];
+  /** API Key总数 */
+  TotalCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6834,6 +6934,20 @@ declare interface ModifyAlarmShieldResponse {
   RequestId?: string;
 }
 
+declare interface ModifyApiKeyStatusRequest {
+  /** 应用ID */
+  ApplicationId: string;
+  /** API Key ID */
+  ApiKeyId: string;
+  /** 目标状态：1启用，0禁用 */
+  Status: number;
+}
+
+declare interface ModifyApiKeyStatusResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyCLSDeliverTaskRequest {
   /** 任务id */
   TaskId: string;
@@ -8247,6 +8361,8 @@ declare interface Cls {
   CreateAlarmNotice(data: CreateAlarmNoticeRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAlarmNoticeResponse>;
   /** 创建告警屏蔽规则 {@link CreateAlarmShieldRequest} {@link CreateAlarmShieldResponse} */
   CreateAlarmShield(data: CreateAlarmShieldRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAlarmShieldResponse>;
+  /** 创建API Key {@link CreateApiKeyRequest} {@link CreateApiKeyResponse} */
+  CreateApiKey(data: CreateApiKeyRequest, config?: AxiosRequestConfig): AxiosPromise<CreateApiKeyResponse>;
   /** 新建CLS投递任务 {@link CreateCLSDeliverTaskRequest} {@link CreateCLSDeliverTaskResponse} */
   CreateCLSDeliverTask(data: CreateCLSDeliverTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCLSDeliverTaskResponse>;
   /** 创建云产品日志投递 {@link CreateCloudProductLogCollectionRequest} {@link CreateCloudProductLogCollectionResponse} */
@@ -8331,6 +8447,8 @@ declare interface Cls {
   DeleteAlarmNotice(data: DeleteAlarmNoticeRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAlarmNoticeResponse>;
   /** 删除告警屏蔽规则 {@link DeleteAlarmShieldRequest} {@link DeleteAlarmShieldResponse} */
   DeleteAlarmShield(data: DeleteAlarmShieldRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAlarmShieldResponse>;
+  /** 删除API Key {@link DeleteApiKeyRequest} {@link DeleteApiKeyResponse} */
+  DeleteApiKey(data: DeleteApiKeyRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteApiKeyResponse>;
   /** 删除CLS投递任务 {@link DeleteCLSDeliverTaskRequest} {@link DeleteCLSDeliverTaskResponse} */
   DeleteCLSDeliverTask(data: DeleteCLSDeliverTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCLSDeliverTaskResponse>;
   /** 删除云产品日志投递 {@link DeleteCloudProductLogCollectionRequest} {@link DeleteCloudProductLogCollectionResponse} */
@@ -8421,6 +8539,10 @@ declare interface Cls {
   DescribeAlarms(data?: DescribeAlarmsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAlarmsResponse>;
   /** 获取告警历史 {@link DescribeAlertRecordHistoryRequest} {@link DescribeAlertRecordHistoryResponse} */
   DescribeAlertRecordHistory(data: DescribeAlertRecordHistoryRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAlertRecordHistoryResponse>;
+  /** 获取API Key信息 {@link DescribeApiKeyRequest} {@link DescribeApiKeyResponse} */
+  DescribeApiKey(data: DescribeApiKeyRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeApiKeyResponse>;
+  /** 获取API Key信息列表 {@link DescribeApiKeysRequest} {@link DescribeApiKeysResponse} */
+  DescribeApiKeys(data: DescribeApiKeysRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeApiKeysResponse>;
   /** 获取CLS投递任务列表 {@link DescribeCLSDeliverTasksRequest} {@link DescribeCLSDeliverTasksResponse} */
   DescribeCLSDeliverTasks(data?: DescribeCLSDeliverTasksRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCLSDeliverTasksResponse>;
   /** 查看云产品日志投递任务列表 {@link DescribeCloudProductLogTasksRequest} {@link DescribeCloudProductLogTasksResponse} */
@@ -8575,6 +8697,8 @@ declare interface Cls {
   ModifyAlarmNotice(data: ModifyAlarmNoticeRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAlarmNoticeResponse>;
   /** 修改告警屏蔽规则 {@link ModifyAlarmShieldRequest} {@link ModifyAlarmShieldResponse} */
   ModifyAlarmShield(data: ModifyAlarmShieldRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAlarmShieldResponse>;
+  /** 修改API Key状态 {@link ModifyApiKeyStatusRequest} {@link ModifyApiKeyStatusResponse} */
+  ModifyApiKeyStatus(data: ModifyApiKeyStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyApiKeyStatusResponse>;
   /** 修改CLS投递任务 {@link ModifyCLSDeliverTaskRequest} {@link ModifyCLSDeliverTaskResponse} */
   ModifyCLSDeliverTask(data: ModifyCLSDeliverTaskRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCLSDeliverTaskResponse>;
   /** 修改云产品日志投递 {@link ModifyCloudProductLogCollectionRequest} {@link ModifyCloudProductLogCollectionResponse} */

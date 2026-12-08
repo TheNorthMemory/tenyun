@@ -614,14 +614,26 @@ declare interface UsageDetailItem {
   OutputToken?: number;
   /** 总 token 数。 */
   TotalToken?: number;
-  /** 未命中缓存输入消耗额度。单位说明如下：- 套餐类型为专业套餐（enterprise），单位取值为积分；- 套餐类型轻享套餐（enterprise-auto），单位取值为 token。 */
+  /** 未命中缓存输入消耗额度。单位说明如下：套餐类型为专业套餐（enterprise），单位取值为积分；套餐类型轻享套餐（enterprise-auto），单位取值为 token。 */
   InputQuota?: string;
-  /** 缓存消耗额度。单位说明如下：- 套餐类型为专业套餐（enterprise），单位取值为积分；- 套餐类型轻享套餐（enterprise-auto），单位取值为 token。 */
+  /** 缓存消耗额度。单位说明如下：套餐类型为专业套餐（enterprise），单位取值为积分；套餐类型轻享套餐（enterprise-auto），单位取值为 token。 */
   CacheQuota?: string;
-  /** 输出消耗额度。单位说明如下：- 套餐类型为专业套餐（enterprise），单位取值为积分；- 套餐类型轻享套餐（enterprise-auto），单位取值为 token。 */
+  /** 输出消耗额度。单位说明如下：套餐类型为专业套餐（enterprise），单位取值为积分；套餐类型轻享套餐（enterprise-auto），单位取值为 token。 */
   OutputQuota?: string;
-  /** 总消耗额度。单位说明如下：- 套餐类型为专业套餐（enterprise），单位取值为积分；- 套餐类型轻享套餐（enterprise-auto），单位取值为 token。 */
+  /** 总消耗额度。单位说明如下：套餐类型为专业套餐（enterprise），单位取值为积分；套餐类型轻享套餐（enterprise-auto），单位取值为 token。 */
   TotalQuota?: string;
+  /** 协议类型，如 /plan/v3/chat/completions */
+  Protocol?: string;
+  /** 客户端会话标识（X-Session-ID 原值，≤256 字节） */
+  SessionId?: string;
+  /** 写缓存（5 分钟 TTL）积分 */
+  CacheWrite5mQuota?: string;
+  /** 写缓存（1 小时 TTL）积分 */
+  CacheWrite1hQuota?: string;
+  /** 写缓存（5 分钟 TTL）token 数。 */
+  CacheWrite5mToken?: number;
+  /** 写缓存（1 小时 TTL）token 数。 */
+  CacheWrite1hToken?: number;
 }
 
 /** 排行列表中的单个对象用量项，含对象标识、时间周期内的统计值（Stats）和时间周期内的时序点列表（Series，仅 ShowAll=false 时返回）。 */

@@ -4916,7 +4916,7 @@ declare interface ModifyThrottleRuleResponse {
 declare interface ModifyTopicAttributesRequest {
   /** ckafka集群实例Id取值参考：DescribeInstances */
   InstanceId: string;
-  /** 主题名 */
+  /** 主题名取值参考：DescribeTopic */
   TopicName: string;
   /** 主题备注入参限制：不超过64个字符默认值："" */
   Note?: string;
@@ -4940,7 +4940,7 @@ declare interface ModifyTopicAttributesRequest {
   EnableAclRule?: number;
   /** ACL规则名 */
   AclRuleName?: string;
-  /** 可选, 保留文件大小取值范围：[1073741824, 1099511627776]单位：Bytes默认值：-1特殊值：-1表示无限制 */
+  /** 可选, 保留文件大小取值范围：[1073741824, 1099511627776]单位：Bytes特殊值：-1表示无限制 */
   RetentionBytes?: number;
   /** 标签列表 */
   Tags?: Tag[];

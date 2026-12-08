@@ -144,6 +144,8 @@ declare interface AlarmNotifyHistory {
   AlarmStatus?: string;
   /** 通知类型，无数据、失效通知不返回该字段。枚举值：Recovery： 恢复FirstTrigger： 首次触发ContinueTrigger： 持续触发 */
   NotifyType?: string;
+  /** 1=存在或无法判定，0=按策略库查不到 */
+  PolicyExists?: number;
 }
 
 /** 产物实体 */

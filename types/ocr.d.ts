@@ -4837,9 +4837,9 @@ declare interface QuestionSplitLayoutOCRRequest {
   IsPdf?: boolean;
   /** 需要识别的PDF页面的对应页码，仅支持PDF单页识别，当上传文件为PDF且IsPdf参数值为true时有效，默认值为1。 */
   PdfPageNumber?: number;
-  /** 是否开启切边增强和弯曲矫正,默认为false不开启 */
+  /** 是否开启切边增强和弯曲矫正,默认为false不开启,已经更新多模态大模型版本，效果强劲 */
   EnableImageCrop?: boolean;
-  /** false: 使用当前默认模型返回结构化信息更全面，但检测精度一般true: 使用多模态推理模型，速度更快精度更高，但只返回题目最外层边框API默认false, demo默认使用的是true */
+  /** false: 使用当前默认模型返回结构化信息更全面，但检测精度一般true: 使用多模态推理模型，速度更快精度更高，但只返回题目最外层边框默认true */
   UseNewModel?: boolean;
 }
 
@@ -4859,11 +4859,11 @@ declare interface QuestionSplitOCRRequest {
   IsPdf?: boolean;
   /** 需要识别的PDF页面的对应页码，仅支持PDF单页识别，当上传文件为PDF且IsPdf参数值为true时有效，默认值为1。 */
   PdfPageNumber?: number;
-  /** 是否开启切边增强和弯曲矫正,默认为false不开启 */
+  /** 是否开启切边增强和弯曲矫正【更新大模型版图像切边矫正，效果强劲】,默认为false不开启 */
   EnableImageCrop?: boolean;
   /** 是否只返回检测框，默认false */
   EnableOnlyDetectBorder?: boolean;
-  /** false: 使用当前默认模型(结构化信息更全面，但手写答案坐标精度一般)true: 使用多模态推理模型，推理效果更强（题目框选、手写答案坐标定位能力更优，但不返回题目选项和题目类型信息）API默认false, demo默认使用的是true */
+  /** 模型选择，默认truetrue: 使用hunyuan多模态推理模型，推理效果更强（题目框选、手写答案坐标定位能力更优，但不返回题目选项和题目类型信息）false: 使用youtu模型(结构化信息更全面，但手写答案坐标精度一般) */
   UseNewModel?: boolean;
   /** 是否开启单题跨栏检测，默认falsetrue:开启，跨栏检测耗时更长（+10s）false:关闭 */
   AllowCrossColumn?: boolean;
@@ -5788,13 +5788,17 @@ declare interface VerifyBizLicenseEnterprise3Response {
 
 declare interface VerifyBizLicenseEnterprise4Request {
   /** 统一社会信用代码 */
-  CreditCode: string;
+  CreditCode?: string;
   /** 企业名称 */
-  EntName: string;
+  EntName?: string;
   /** 法人代表 */
-  LrName: string;
+  LrName?: string;
   /** 注册登记证件号码 */
-  IdNum: string;
+  IdNum?: string;
+  /** 请求体被加密后的密文（Base64 编码）。支持将 CreditCode、EntName、LrName、IdNum 中任意一个、多个或全部字段组成 JSON 后整包加密。启用加密时，本参数与 Encryption 均必填；已加密字段在外层传 ""，其余字段在外层传明文。不加密时无需传入。 示例值：/9j/cpA8uWgtLjDSY.....HmPx1Lt1A== */
+  EncryptedBody?: string;
+  /** 敏感数据加密信息，具体结构见左侧链接。对四要素中任意一个、多个或全部字段进行加密时，本参数与 EncryptedBody 均必填；不加密时无需传入。 */
+  Encryption?: Encryption;
 }
 
 declare interface VerifyBizLicenseEnterprise4Response {
@@ -6166,7 +6170,7 @@ declare interface Ocr {
   /** 营业执照核验（企业二或三要素） {@link VerifyBizLicenseEnterprise3Request} {@link VerifyBizLicenseEnterprise3Response} */
   VerifyBizLicenseEnterprise3(data: VerifyBizLicenseEnterprise3Request, config?: AxiosRequestConfig): AxiosPromise<VerifyBizLicenseEnterprise3Response>;
   /** 营业执照核验（企业四要素） {@link VerifyBizLicenseEnterprise4Request} {@link VerifyBizLicenseEnterprise4Response} */
-  VerifyBizLicenseEnterprise4(data: VerifyBizLicenseEnterprise4Request, config?: AxiosRequestConfig): AxiosPromise<VerifyBizLicenseEnterprise4Response>;
+  VerifyBizLicenseEnterprise4(data?: VerifyBizLicenseEnterprise4Request, config?: AxiosRequestConfig): AxiosPromise<VerifyBizLicenseEnterprise4Response>;
   /** 卡证鉴伪（大模型版） {@link VerifyGeneralCardWarnRequest} {@link VerifyGeneralCardWarnResponse} */
   VerifyGeneralCardWarn(data: VerifyGeneralCardWarnRequest, config?: AxiosRequestConfig): AxiosPromise<VerifyGeneralCardWarnResponse>;
   /** OFD发票识别 {@link VerifyOfdVatInvoiceOCRRequest} {@link VerifyOfdVatInvoiceOCRResponse} */

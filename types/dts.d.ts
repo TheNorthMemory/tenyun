@@ -2,6 +2,18 @@
 
 import { AxiosPromise, AxiosRequestConfig } from "axios";
 
+/** 账号详情 */
+declare interface AccountOption {
+  /** 源端账号 */
+  SrcAccount?: string | null;
+  /** 源端账号对应的权限 */
+  SrcGrants?: string | null;
+  /** 目标端账号 */
+  DstAccount?: string | null;
+  /** 目标端账号对应的权限 */
+  DstGrants?: string | null;
+}
+
 /** 数据库不一致的详情，mongodb业务用到 */
 declare interface AdvancedObjectsItem {
   /** 对象类型,可能得值有：account,index,shardkey,schema */
@@ -110,6 +122,8 @@ declare interface CompareDetailInfo {
   FullProgress?: CompareTableInfo;
   /** 增量阶段表的校验进度 */
   IncDifference?: CompareTableInfo;
+  /** 增量阶段同步中表的信息 */
+  InFlight?: CompareTableInfo;
 }
 
 /** 一致性对比对象配置 */
@@ -664,7 +678,7 @@ declare interface Endpoint {
   Region?: string;
   /** 节点类型，proxy表示节点类型为主机，set表示节点类型为节点。proxy类型必须填在数组第一项。tdsqlmysql类型的源/目标配置必填 */
   Role?: string;
-  /** 数据库内核类型，tdsql中用于区分不同内核：percona,mariadb,mysql。注意TDSQL-C MySQL、TDSQL PostgreSQL无需填写此项值。 */
+  /** 数据库内核类型，tdsql中用于区分不同内核：percona,mariadb,mysql。注意TDSQL-C MySQL、TDSQL PostgreSQL无需填写此项值。特别强调，通过API调用创建配置任务时，对于tdsql需要根据所选的内核版本选择对应的内核类型，mariadb、percona、mysql，对应mariadb10.1，percona 5.7，mysql 8.0 */
   DbKernel?: string;
   /** 数据库实例ID，格式如：cdb-powiqx8q */
   InstanceId?: string;
@@ -864,6 +878,16 @@ declare interface JobItem {
   AutoRetryTimeRangeMinutes?: number;
   /** 全量导出可重入标识：enum::"yes"/"no"。yes表示当前任务可重入、no表示当前任务处于全量导出且不可重入阶段；如果在该值为no时重启任务导出流程不支持断点续传 */
   DumperResumeCtrl?: string;
+  /** 源端实例的实际分片数，仅源端为TDSQL MySQL版且分片数大于1时返回 */
+  SrcShardCount?: number | null;
+  /** 当前生效的计费分片数，返回条件同SrcShardCount */
+  BilledShardCount?: number | null;
+  /** 购买模式，仅待支付任务有意义。枚举值：configFirst： 先配置后购买buyFirst： 先购买后配置 */
+  PurchaseMode?: string | null;
+  /** 待支付任务的自动释放时间，仅待支付任务返回。当 DateTimeISOFormat=true 时返回 RFC 3339 格式，否则返回 yyyy-mm-dd hh:mm:ss（北京时间） */
+  PendingPaymentExpireTime?: string | null;
+  /** 是否存在有效期内的未支付订单 */
+  HasUnpaidOrder?: boolean | null;
 }
 
 /** 目标端为kafka时添加的同步选项字段 */
@@ -950,6 +974,8 @@ declare interface MigrateOption {
   RateLimit?: RateLimit;
   /** 跳过报错的DDL策略 */
   SkipDdlOnError?: SkipDdlOnError;
+  /** 账号列表 */
+  AccountList?: AccountOption[];
 }
 
 /** 数据数据订阅的对象，用于修改订阅对象接口。与SubscribeObject结构类似，只是类型和参数名不同。 */
@@ -1228,6 +1254,14 @@ declare interface SkippedItem {
   Reason?: string;
 }
 
+/** 账号信息 */
+declare interface SourceAccountItem {
+  /** 账号 */
+  Account?: string;
+  /** 权限 */
+  Grants?: string;
+}
+
 /** 步骤信息 */
 declare interface StepDetailInfo {
   /** 步骤序列 */
@@ -1318,8 +1352,12 @@ declare interface SubscribeCheckStepInfo {
 
 /** 订阅校验任务的提示信息 */
 declare interface SubscribeCheckStepTip {
+  /** 错误码 */
+  Code?: string | null;
   /** 错误或告警的详细信息 */
   Message?: string;
+  /** 解决方式 */
+  Solution?: string | null;
   /** 帮助文档 */
   HelpDoc?: string;
 }
@@ -1338,7 +1376,7 @@ declare interface SubscribeInfo {
   InstanceId?: string;
   /** 云数据库状态：running 运行中，isolated 已隔离，offline 已下线。如果不是云上，此值为空 */
   InstanceStatus?: string;
-  /** 数据订阅生命周期状态，可能的值为：正常 normal, 隔离中 isolating, 已隔离 isolated, 下线中 offlining, 按量转包年包月中 post2PrePayIng */
+  /** 数据订阅生命周期状态，可能的值为：正常 normal, 隔离中 isolating, 已隔离 isolated, 下线中 offlining, 按量转包年包月中 post2PrePayIng, 待支付 pendingPayment */
   Status?: string;
   /** 数据订阅状态，可能的值为：未启动 notStarted, 校验中 checking, 校验不通过 checkNotPass, 校验通过 checkPass, 启动中 starting, 运行中 running, 异常出错 error */
   SubsStatus?: string;
@@ -1372,6 +1410,20 @@ declare interface SubscribeInfo {
   InstanceClass?: string;
   /** 新版订阅消费端路由阶段 */
   ConsumerRoutePhase?: string;
+  /** 源端实例的实际分片数，仅源端为TDSQL MySQL版且分片数大于1时返回 */
+  SrcShardCount?: number | null;
+  /** 当前生效的计费分片数，返回条件同SrcShardCount */
+  BilledShardCount?: number | null;
+  /** 下一计费周期生效的分片数，仅与当前生效值不同时返回 */
+  NextBilledShardCount?: number | null;
+  /** 下一计费周期分片数的生效时间。当 DateTimeISOFormat=true 时返回 RFC 3339 格式，否则返回 yyyy-mm-dd hh:mm:ss（北京时间） */
+  NextBilledShardTime?: string | null;
+  /** 购买模式，仅待支付任务有意义。枚举值：configFirst： 先配置后购买buyFirst： 先购买后配置 */
+  PurchaseMode?: string | null;
+  /** 待支付任务的自动释放时间，仅待支付任务返回。当 DateTimeISOFormat=true 时返回 RFC 3339 格式，否则返回 yyyy-mm-dd hh:mm:ss（北京时间） */
+  PendingPaymentExpireTime?: string | null;
+  /** 是否存在有效期内的未支付订单 */
+  HasUnpaidOrder?: boolean | null;
 }
 
 /** 订阅的kafka分区数和分区规则。mariadb，percona，tdsqlmysql，tdpg不支持自定义分区，所以DistributeRules和DefaultRuleType可以不填，但是NumberOfPartitions是必填。 */
@@ -1428,6 +1480,8 @@ declare interface SyncDetailInfo {
   CauseOfCompareDisable?: string;
   /** 任务的错误和解决方案信息 */
   ErrInfo?: ErrInfo;
+  /** 不能发起调反操作的原因，仅双向同步任务的组记录在不可调反时返回 */
+  CauseOfSwapDisable?: string;
 }
 
 /** 同步任务信息 */
@@ -1442,9 +1496,9 @@ declare interface SyncJobInfo {
   RunMode?: string;
   /** 期待运行时间。当 DateTimeISOFormat=true 时返回 RFC 3339 格式（如 2026-04-23T20:21:35+08:00），否则返回 yyyy-mm-dd hh:mm:ss（北京时间） */
   ExpectRunTime?: string;
-  /** 支持的所有操作 */
+  /** 支持的所有操作，待支付任务可返回PayEvent（去支付） */
   AllActions?: string[];
-  /** 当前状态能进行的操作 */
+  /** 当前状态能进行的操作，待支付任务可返回PayEvent（去支付） */
   Actions?: string[] | null;
   /** 同步选项 */
   Options?: Options;
@@ -1482,7 +1536,7 @@ declare interface SyncJobInfo {
   CreateTime?: string;
   /** 开始时间。当 DateTimeISOFormat=true 时返回 RFC 3339 格式（如 2026-04-23T20:21:35+08:00），否则返回 yyyy-mm-dd hh:mm:ss（北京时间） */
   StartTime?: string;
-  /** 任务状态，UnInitialized(未初始化)、Initialized(已初始化)、Checking(校验中)、CheckPass(校验通过)、CheckNotPass(校验不通过)、ReadyRunning(准备运行)、Running(运行中)、Pausing(暂停中)、Paused(已暂停)、Stopping(停止中)、Stopped(已结束)、ResumableErr(任务错误)、Resuming(恢复中)、Failed(失败)、Released(已释放)、Resetting(重置中)、Unknown(未知) */
+  /** 任务状态，UnInitialized(未初始化)、Initialized(已初始化)、Checking(校验中)、CheckPass(校验通过)、CheckNotPass(校验不通过)、ReadyRunning(准备运行)、Running(运行中)、Pausing(暂停中)、Paused(已暂停)、Stopping(停止中)、Stopped(已结束)、ResumableErr(任务错误)、Resuming(恢复中)、Failed(失败)、Released(已释放)、Resetting(重置中)、SwappingDirection(调反中)、Unknown(未知) */
   Status?: string;
   /** 结束时间。当 DateTimeISOFormat=true 时返回 RFC 3339 格式（如 2026-04-23T20:21:35+08:00），否则返回 yyyy-mm-dd hh:mm:ss（北京时间） */
   EndTime?: string;
@@ -1490,7 +1544,7 @@ declare interface SyncJobInfo {
   Tags?: TagItem[];
   /** 同步任务运行步骤信息 */
   Detail?: SyncDetailInfo;
-  /** 用于计费的状态，可能取值有：Normal(正常状态)、Resizing(变配中)、Renewing(续费中)、Isolating(隔离中)、Isolated(已隔离)、Offlining(下线中)、Offlined(已下线)、NotBilled(未计费)、Recovering(解隔离)、PostPay2Prepaying(按量计费转包年包月中)、PrePay2Postpaying(包年包月转按量计费中) */
+  /** 用于计费的状态，可能取值有：Normal(正常状态)、Resizing(变配中)、Renewing(续费中)、Isolating(隔离中)、Isolated(已隔离)、Offlining(下线中)、Offlined(已下线)、NotBilled(未计费)、Recovering(解隔离)、PostPay2Prepaying(按量计费转包年包月中)、PrePay2Postpaying(包年包月转按量计费中)、PendingPayment(待支付) */
   TradeStatus?: string;
   /** 同步链路规格，如micro,small,medium,large */
   InstanceClass?: string;
@@ -1504,6 +1558,28 @@ declare interface SyncJobInfo {
   AutoRetryTimeRangeMinutes?: number;
   /** 全量导出可重入标识：enum::"yes"/"no"。yes表示当前任务可重入、no表示当前任务处于全量导出且不可重入阶段；如果在该值为no时重启任务导出流程不支持断点续传 */
   DumperResumeCtrl?: string;
+  /** 同步拓扑。单向同步任务不返回该字段。枚举值：oneWay： 单向同步twoWay： 双向同步 */
+  SyncTopology?: string;
+  /** 任务组id，组内正向、反向链路共用同一个值。单向同步任务不返回该字段 */
+  GroupId?: string;
+  /** 任务组内各链路的信息，仅双向同步任务的组记录返回该字段 */
+  GroupMembers?: SyncJobInfo[];
+  /** 链路在任务组内的角色，仅GroupMembers内的成员记录返回该字段。枚举值：forward： 正向链路reverse： 反向链路 */
+  GroupMemberType?: string;
+  /** 源端实例的实际分片数，仅源端为TDSQL MySQL版且分片数大于1时返回 */
+  SrcShardCount?: number | null;
+  /** 当前生效的计费分片数，返回条件同SrcShardCount */
+  BilledShardCount?: number | null;
+  /** 下一计费周期生效的分片数，仅与当前生效值不同时返回 */
+  NextBilledShardCount?: number | null;
+  /** 下一计费周期分片数的生效时间。当 DateTimeISOFormat=true 时返回 RFC 3339 格式，否则返回 yyyy-mm-dd hh:mm:ss（北京时间） */
+  NextBilledShardTime?: string | null;
+  /** 购买模式，仅待支付任务有意义。枚举值：configFirst： 先配置后购买buyFirst： 先购买后配置 */
+  PurchaseMode?: string | null;
+  /** 待支付任务的自动释放时间，仅待支付任务返回。当 DateTimeISOFormat=true 时返回 RFC 3339 格式，否则返回 yyyy-mm-dd hh:mm:ss（北京时间） */
+  PendingPaymentExpireTime?: string | null;
+  /** 是否存在有效期内的未支付订单 */
+  HasUnpaidOrder?: boolean | null;
 }
 
 /** 数据同步库表信息描述 */
@@ -1586,7 +1662,7 @@ declare interface TradeInfo {
   LastDealName?: string;
   /** 实例规格，包括：micro、small、medium、large、xlarge、2xlarge等 */
   InstanceClass?: string;
-  /** 计费任务状态， normal(计费或待计费)、resizing(变配中)、reversing(冲正中，比较短暂的状态)、isolating(隔离中，比较短暂的状态)、isolated(已隔离)、offlining(下线中)、offlined(已下线)、notBilled(未计费) */
+  /** 计费任务状态， normal(计费或待计费)、resizing(变配中)、reversing(冲正中，比较短暂的状态)、isolating(隔离中，比较短暂的状态)、isolated(已隔离)、offlining(下线中)、offlined(已下线)、notBilled(未计费)、pendingPayment(待支付) */
   TradeStatus?: string;
   /** 到期时间。当 DateTimeISOFormat=true 时返回 RFC 3339 格式（如 2026-04-23T20:21:35+08:00），否则返回 yyyy-mm-dd hh:mm:ss（北京时间） */
   ExpireTime?: string;
@@ -1671,7 +1747,7 @@ declare interface ConfigureSubscribeJobResponse {
 }
 
 declare interface ConfigureSyncJobRequest {
-  /** 同步实例id（即标识一个同步作业），形如sync-werwfs23，可通过DescribeSyncJobs接口获取。 */
+  /** 同步实例id（即标识一个同步作业），形如sync-werwfs23，可通过DescribeSyncJobs接口获取。双向同步任务须传主任务id。 */
   JobId: string;
   /** 源端接入类型，cdb(云数据库)、cvm(云服务器自建)、vpc(私有网络)、extranet(外网)、vpncloud(vpn接入)、dcg(专线接入)、ccn(云联网)、intranet(自研上云),注意具体可选值依赖当前链路 */
   SrcAccessType: string;
@@ -1679,7 +1755,7 @@ declare interface ConfigureSyncJobRequest {
   DstAccessType: string;
   /** 同步库表对象信息 */
   Objects: Objects;
-  /** 同步任务名称 */
+  /** 同步任务名称，长度限制为[1,128] */
   JobName?: string;
   /** 配置任务模式，默认值为fullMode枚举值：fullMode： 正常模式 */
   JobMode?: string;
@@ -1703,8 +1779,12 @@ declare interface ConfigureSyncJobRequest {
   DstNodeType?: string;
   /** 同步任务选项 */
   Options?: Options;
+  /** 反向链路的同步选项，仅SyncTopology为twoWay时有效。其中仅ConflictHandleType、ConflictHandleOption对反向链路生效，InitType需不传或传None(仅增量)，其余字段传入无效、由后端按正向配置自动生成。其他入参均作用于正向链路。 */
+  ReverseOptions?: Options;
   /** 自动重试的时间段、可设置5至720分钟、0表示不重试 */
   AutoRetryTimeRangeMinutes?: number;
+  /** 同步拓扑，须与任务创建时的拓扑一致，否则报错。不传视为oneWay。枚举值：oneWay： 单向同步，默认值twoWay： 双向同步 */
+  SyncTopology?: string;
 }
 
 declare interface ConfigureSyncJobResponse {
@@ -1800,13 +1880,17 @@ declare interface CreateMigrationServiceRequest {
   /** 目标实例地域，如：ap-guangzhou。注意，目标地域必须和API请求地域保持一致。 */
   DstRegion: string;
   /** 实例规格，包括：small、medium、large、xlarge、2xlarge。当前未计费链路仅支持medium字段值。不同规格类型参考计费概述 */
-  InstanceClass: string;
+  InstanceClass?: string;
   /** 购买数量，范围为[1,15]，默认为1 */
   Count?: number;
   /** 迁移服务名称，最大长度128 */
   JobName?: string;
   /** 标签信息 */
   Tags?: TagItem[];
+  /** 购买模式，默认为buyFirst。取值为configFirst时不产生费用，仅创建一个待支付的迁移任务并返回任务id，规格、标签等在确认购买时再指定。枚举值：configFirst： 先配置后购买buyFirst： 先购买后配置，默认值 */
+  PurchaseMode?: string;
+  /** 源端实例的已购分片数，取值范围为[1,128]。源端为TDSQL MySQL版且按分片计费时必填，其他情况无需传入 */
+  SrcShardCount?: number;
 }
 
 declare interface CreateMigrationServiceResponse {
@@ -1840,7 +1924,7 @@ declare interface CreateSubscribeRequest {
   /** 订阅的数据库类型，目前支持 cynosdbmysql(tdsql-c mysql版),mariadb,mongodb,mysql,percona,tdpg(tdsql postgresql版),tdsqlpercona(tdsql mysql版) */
   Product: string;
   /** 付费方式，枚举值：0-包年包月，1-按量计费 */
-  PayType: number;
+  PayType?: number;
   /** 购买时长。当 payType 为包年包月时，该项需要填，单位为月，最小值为 1，最大值为 120。不填默认1 */
   Duration?: number;
   /** 是否自动续费。当 payType 为包年包月时，该项需要填。枚举值：0-不自动续费，1-自动续费。默认不自动续费。按量计费设置该标识无效。 */
@@ -1849,12 +1933,16 @@ declare interface CreateSubscribeRequest {
   Count?: number;
   /** 实例资源标签 */
   Tags?: TagItem[];
-  /** 任务名，自定义 */
+  /** 任务名，自定义，长度限制为[1,128] */
   Name?: string;
   /** 数据订阅版本，目前支持kafka和kafkaPro（专业版），如果不填，默认kafkaPro */
   SubscribeVersion?: string;
   /** 订阅实例规格，当前仅支持small、medium、large */
   InstanceClass?: string;
+  /** 购买模式，默认为buyFirst。取值为configFirst时不产生费用，仅创建一个待支付的订阅任务并返回任务id，付费模式、时长、标签等在确认购买时再指定，仅SubscribeVersion为kafkaPro时支持。枚举值：configFirst： 先配置后购买buyFirst： 先购买后配置，默认值 */
+  PurchaseMode?: string;
+  /** 源端实例的已购分片数，取值范围为[1,128]。源端为TDSQL MySQL版且按分片计费时必填，其他情况无需传入 */
+  SrcShardCount?: number;
 }
 
 declare interface CreateSubscribeResponse {
@@ -1885,16 +1973,16 @@ declare interface CreateSyncCompareTaskResponse {
 }
 
 declare interface CreateSyncJobRequest {
-  /** 付款类型, 如：PrePay(表示包年包月)、PostPay(表示按时按量) */
-  PayMode: string;
-  /** 源端数据库类型,如mysql,mariadb,percona,postgresql,cynosdbmysql(表示TDSQL-C MySQL),tdpg(TDSQL PostgreSQL版),tdsqlmysql,tdstore(表示TDSQL TDStore版)等。 */
+  /** 源端数据库类型,如mysql,mariadb,percona,postgresql,cynosdbmysql(表示TDSQL-C MySQL),tdpg(TDSQL PostgreSQL版),tdsqlmysql,tdstore(表示TDSQL TDStore版),redis等。枚举值：mysql： mysql类型数据库 */
   SrcDatabaseType: string;
   /** 源端数据库所在地域,如ap-guangzhou */
   SrcRegion: string;
-  /** 目标端数据库类型,如mysql,mariadb,percona,cynosdbmysql(表示TDSQL-C MySQL),tdpg(TDSQL PostgreSQL版),tdsqlmysql,kafka,tdstore(表示TDSQL TDStore版)等。 */
+  /** 目标端数据库类型,如mysql,mariadb,percona,cynosdbmysql(表示TDSQL-C MySQL),tdpg(TDSQL PostgreSQL版),tdsqlmysql,kafka,tdstore(表示TDSQL TDStore版),redis等。枚举值：mysql： mysql类型数据库 */
   DstDatabaseType: string;
   /** 目标端数据库所在地域,如ap-guangzhou */
   DstRegion: string;
+  /** 付款类型, 如：PrePay(表示包年包月)、PostPay(表示按时按量) */
+  PayMode?: string;
   /** 同步任务规格，Standard:标准版，目前仅支持Standard规格。 */
   Specification?: string;
   /** 购买时长（单位：月），当PayMode值为PrePay则此项配置有意义，默认为1月，取值范围为[1,100] */
@@ -1907,10 +1995,16 @@ declare interface CreateSyncJobRequest {
   AutoRenew?: number;
   /** 同步链路规格，如micro,small,medium,large，默认为medium */
   InstanceClass?: string;
-  /** 同步任务名称 */
+  /** 同步任务名称，长度限制为[1,128] */
   JobName?: string;
+  /** 同步拓扑，取值为twoWay时Count须为2，创建正向、反向两条链路，JobIds返回2个id，配置任务时传主任务id。仅支持mysql、cynosdbmysql两两组合的同地域链路。枚举值：oneWay： 单向同步，默认值twoWay： 双向同步 */
+  SyncTopology?: string;
   /** 创建类似任务的现有任务Id */
   ExistedJobId?: string;
+  /** 购买模式，默认为buyFirst。取值为configFirst时不产生费用，仅创建一个待支付的同步任务并返回任务id，规格、付费模式、时长、标签等在确认购买时再指定。枚举值：configFirst： 先配置后购买buyFirst： 先购买后配置，默认值 */
+  PurchaseMode?: string;
+  /** 源端实例的已购分片数，取值范围为[1,128]。源端为TDSQL MySQL版且按分片计费时必填，其他情况无需传入 */
+  SrcShardCount?: number;
 }
 
 declare interface CreateSyncJobResponse {
@@ -2002,6 +2096,10 @@ declare interface DescribeCompareDiffItemsRequest {
 declare interface DescribeCompareDiffItemsResponse {
   /** 查询结果的数量 */
   TotalCount?: number;
+  /** 完整不一致行数 */
+  FullCount?: number;
+  /** 完整不一致详情下载URL，仅前端下载使用。 */
+  DownloadUrl?: string;
   /** 查询结果详情 */
   Items?: DiffChunkItem[] | null;
   /** 唯一请求 ID，每次请求都会返回。 */
@@ -2076,6 +2174,26 @@ declare interface DescribeConsumerGroupsResponse {
   TotalCount?: number;
   /** 消费者组列表 */
   Items?: GroupInfo[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeMigrateAccountListRequest {
+  /** 任务ID */
+  JobId: string;
+  /** 账号 */
+  Account?: string;
+  /** 分页 */
+  Limit?: number;
+  /** 页大小 */
+  Offset?: number;
+}
+
+declare interface DescribeMigrateAccountListResponse {
+  /** 账号数量 */
+  TotalCount?: number;
+  /** 账号详情 */
+  Items?: SourceAccountItem[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2202,6 +2320,16 @@ declare interface DescribeMigrationDetailResponse {
   DumperResumeCtrl?: string;
   /** 任务的限速信息 */
   RateLimitOption?: RateLimitOption;
+  /** 源端实例的实际分片数，仅源端为TDSQL MySQL版且分片数大于1时返回 */
+  SrcShardCount?: number | null;
+  /** 当前生效的计费分片数，返回条件同SrcShardCount */
+  BilledShardCount?: number | null;
+  /** 购买模式，仅待支付任务有意义。枚举值：configFirst： 先配置后购买buyFirst： 先购买后配置 */
+  PurchaseMode?: string | null;
+  /** 待支付任务的自动释放时间，仅待支付任务返回。当 DateTimeISOFormat=true 时返回 RFC 3339 格式，否则返回 yyyy-mm-dd hh:mm:ss（北京时间） */
+  PendingPaymentExpireTime?: string | null;
+  /** 是否存在有效期内的未支付订单 */
+  HasUnpaidOrder?: boolean | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2324,7 +2452,7 @@ declare interface DescribeSubscribeDetailResponse {
   InstanceId?: string;
   /** 订阅的云数据库实例状态，只有订阅云数据库该值才有意义。可能值为：running, isolated, offline */
   InstanceStatus?: string;
-  /** 订阅任务计费状态，可能值为：正常normal, 隔离中isolating, 已隔离isolated, 下线中offlining, 按量转包年包月中 post2PrePayIng */
+  /** 订阅任务计费状态，可能值为：正常normal, 隔离中isolating, 已隔离isolated, 下线中offlining, 按量转包年包月中 post2PrePayIng, 待支付 pendingPayment */
   Status?: string;
   /** 订阅任务状态，可能值为：未启动notStarted, 校验中checking, 校验不通过checkNotPass, 校验通过checkPass, 启动中starting, 运行中running, 异常出错error */
   SubsStatus?: string;
@@ -2378,6 +2506,20 @@ declare interface DescribeSubscribeDetailResponse {
   ConsumerSubnetId?: string;
   /** 订阅实例规格 */
   InstanceClass?: string;
+  /** 源端实例的实际分片数，仅源端为TDSQL MySQL版且分片数大于1时返回 */
+  SrcShardCount?: number | null;
+  /** 当前生效的计费分片数，返回条件同SrcShardCount */
+  BilledShardCount?: number | null;
+  /** 下一计费周期生效的分片数，仅与当前生效值不同时返回 */
+  NextBilledShardCount?: number | null;
+  /** 下一计费周期分片数的生效时间。当 DateTimeISOFormat=true 时返回 RFC 3339 格式，否则返回 yyyy-mm-dd hh:mm:ss（北京时间） */
+  NextBilledShardTime?: string | null;
+  /** 购买模式，仅待支付任务有意义。枚举值：configFirst： 先配置后购买buyFirst： 先购买后配置 */
+  PurchaseMode?: string | null;
+  /** 待支付任务的自动释放时间，仅待支付任务返回。当 DateTimeISOFormat=true 时返回 RFC 3339 格式，否则返回 yyyy-mm-dd hh:mm:ss（北京时间） */
+  PendingPaymentExpireTime?: string | null;
+  /** 是否存在有效期内的未支付订单 */
+  HasUnpaidOrder?: boolean | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2397,7 +2539,7 @@ declare interface DescribeSubscribeJobsRequest {
   PayType?: number;
   /** 订阅的数据库产品，目前支持 cynosdbmysql,mariadb,mongodb,mysql,percona,tdpg,tdsqlpercona(tdsqlmysql) */
   Product?: string;
-  /** 数据订阅生命周期状态，可能的值为：正常 normal, 隔离中 isolating, 已隔离 isolated, 下线中 offlining，按量转包年包月中 post2PrePayIng */
+  /** 数据订阅生命周期状态，可能的值为：正常 normal, 隔离中 isolating, 已隔离 isolated, 下线中 offlining，按量转包年包月中 post2PrePayIng, 待支付 pendingPayment */
   Status?: string[];
   /** 数据订阅状态，可能的值为：未启动 notStarted, 校验中 checking, 校验不通过 checkNotPass, 校验通过 checkPass, 启动中 starting, 运行中 running, 异常出错 error */
   SubsStatus?: string[];
@@ -2458,6 +2600,10 @@ declare interface DescribeSyncCompareDiffItemsResponse {
   TotalCount?: number;
   /** 查询结果详情 */
   Items?: DiffChunkItem[] | null;
+  /** 完整不一致详情下载URL，仅前端下载使用。 */
+  DownloadUrl?: string;
+  /** 完整不一致行数 */
+  FullCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3899,6 +4045,8 @@ declare interface Dts {
   DescribeCompareTasks(data: DescribeCompareTasksRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCompareTasksResponse>;
   /** 获取数据订阅的消费组详情 {@link DescribeConsumerGroupsRequest} {@link DescribeConsumerGroupsResponse} */
   DescribeConsumerGroups(data: DescribeConsumerGroupsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeConsumerGroupsResponse>;
+  /** 查询源端账号及权限列表 {@link DescribeMigrateAccountListRequest} {@link DescribeMigrateAccountListResponse} */
+  DescribeMigrateAccountList(data: DescribeMigrateAccountListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeMigrateAccountListResponse>;
   /** 查询可迁移的实例列表 {@link DescribeMigrateDBInstancesRequest} {@link DescribeMigrateDBInstancesResponse} */
   DescribeMigrateDBInstances(data: DescribeMigrateDBInstancesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeMigrateDBInstancesResponse>;
   /** 查询迁移任务gtid校验结果 {@link DescribeMigrateGtidCompareReportRequest} {@link DescribeMigrateGtidCompareReportResponse} */

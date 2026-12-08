@@ -2761,6 +2761,8 @@ declare interface CreateAvatarEditingLiveRequest {
   ImageUrl: string;
   /** 支持的编辑类型枚举值：style_transfer： 整体风格迁移virtual_tryon： 虚拟试穿subject_replacement： 主体替换background_replacement： 背景替换默认值：style_transfer */
   EditingType?: string;
+  /** 转推给cdn的url地址 */
+  PublishCdnUrl?: string;
 }
 
 declare interface CreateAvatarEditingLiveResponse {
@@ -2770,6 +2772,8 @@ declare interface CreateAvatarEditingLiveResponse {
   Status?: string;
   /** 通道ID，这里是待编辑的直播流的源ID */
   ChannelId?: string;
+  /** 转推任务ID */
+  RelayTaskId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

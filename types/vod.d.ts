@@ -2155,7 +2155,7 @@ declare namespace V20180717 {
     Type?: string;
     /** 图片文件的媒体文件 ID，即该文件在云点播上的全局唯一标识符，在上传成功后由云点播后台分配。可以在 视频上传完成事件通知 或 云点播控制台 获取该字段。当 Type 取值为 File 时，本参数有效。说明：推荐使用小于7M的图片；图片格式的取值为：jpeg，jpg, png, webp。 */
     FileId?: string;
-    /** 可访问的文件 URL。当 Type 取值为 Url 时，本参数有效。说明：推荐使用小于7M的图片；图片格式的取值为：jpeg，jpg, png, webp。 */
+    /** 可访问的文件 URL。当 Type 取值为 Url 时，本参数有效。说明：1. 推荐使用小于7MB的图片；2. 图片格式的取值为：jpeg，jpg, png, webp。 */
     Url?: string;
     /** 可访问的文件 Base64。当 Type 取值为 Base64 时，本参数有效。说明：所有文件的文件大小总和不能超过 7 MB，避免转为 Base64 后超出云 API 的 10 MB包大小上限；图片格式应为：jpeg，jpg, png, webp；不要有data:image/jpeg;base64,之类的前缀。 */
     Base64?: string;
@@ -2977,6 +2977,146 @@ declare namespace V20180717 {
     SrcFileId?: string;
     /** 视频剪辑输出的文件信息。 */
     FileInfo?: ClipFileInfo2017;
+  }
+
+  /** 爆款复刻内容/风格参数。 */
+  interface CloneViralContent {
+    /** 自定义提示词，对生成视频的要求。 */
+    UserPrompt?: string;
+    /** 生成视频的目标语言。枚举值：zh： 中文。en： 英文。ja： 日文。ko： 韩文。es： 西班牙文。pt： 葡萄牙文。instrumental： 纯音乐无口播。默认值：不指定。 */
+    Language?: string;
+    /** 目标市场。枚举值：north_america： 北美。europe： 欧洲。china： 中国。japan： 日本。korea： 韩国。sea： 东南亚。brazil： 巴西。默认值：不指定。 */
+    Market?: string;
+    /** 裂变程度。枚举值：exact： 精准1:1复刻。low： 低。medium： 中等。high： 高。 */
+    FissionLevel?: string;
+  }
+
+  /** 爆款复刻输入文件信息。 */
+  interface CloneViralInputFileInfo {
+    /** 输入的视频文件类型。取值有： File：点播媒体文件； Url：可访问的 Url； */
+    Type?: string;
+    /** 媒体文件 ID，即该文件在云点播上的全局唯一标识符，在上传成功后由云点播后台分配。可以在 视频上传完成事件通知 或 云点播控制台 获取该字段。当 Type 取值为 File 时，本参数有效。 */
+    FileId?: string;
+    /** 可访问的文件 URL。当 Type 取值为 Url 时，本参数有效。 */
+    Url?: string;
+  }
+
+  /** 爆款复刻输出配置信息。 */
+  interface CloneViralOutputConfig {
+    /** 存储模式。枚举值：Temporary： 临时存储，生成的视频文件不会存储到云点播，可在事件通知中获取到临时访问的 URL，有效期 7 天。Permanent： 永久存储，生成的视频文件将存储到云点播，可在事件通知中获取到 FileId。默认值：Temporary */
+    StorageMode?: string;
+    /** 输出媒体文件名，最长 64 个字符。缺省由系统指定生成文件名。 */
+    MediaName?: string;
+    /** 分类ID，用于对媒体进行分类管理，可通过 创建分类 接口，创建分类，获得分类 ID。默认值：0，表示其他分类。 */
+    ClassId?: number;
+    /** 输出文件的过期时间，超过该时间文件将被删除，默认为永久不过期，格式按照 ISO 8601标准表示，详见 ISO 日期格式说明。 */
+    ExpireTime?: string;
+    /** 输出时长，必须为整数；0 表示跟随参考视频。单位：秒。未传或为 0 时跟随参考视频，非零时 flash 支持 4 至 15 秒、script+pro 支持 4 至 30 秒、motion+pro 支持 4 至 120 秒，且不能超过参考视频时长，负数、小数和超出当前模式档位范围的值均会报参数错误。 */
+    Duration?: number;
+    /** 分辨率。 入参限制：支持 720P、1080P */
+    Resolution?: string;
+    /** 宽高比。入参限制：16:9、4:3、1:1、3:4、9:16、21:9、adaptive。adaptive 仅 pro 支持。为空时按参考视频方向选择。 */
+    AspectRatio?: string;
+    /** 模式。枚举值：pro： 专业版flash： 高级版默认值：flash */
+    ModelTier?: string;
+  }
+
+  /** 爆款复刻模特形象。 */
+  interface CloneViralPersona {
+    /** 模特性别枚举值：male： 男性。female： 女性。any： 任何性别。 */
+    Gender?: string;
+    /** 年龄段。枚举值：teenager： 少年。youth： 青年。middle_aged： 中年。senior： 老年。 */
+    Age?: string;
+    /** 外观特征。枚举值：caucasian： 高加索。asian： 亚裔。latino： 拉丁。african： 非裔。middle_eastern： 中东。 */
+    Ethnicity?: string;
+    /** 体型。枚举值：slim： 苗条。standard： 标准。athletic： 运动型。chubby： 圆润。 */
+    BodyType?: string;
+    /** 人物图片文件信息。 */
+    Images?: CloneViralInputFileInfo[];
+  }
+
+  /** 爆款复刻产品信息。 */
+  interface CloneViralProduct {
+    /** 产品描述。 */
+    Description?: string;
+    /** 产品图的输入信息。 */
+    Images?: CloneViralInputFileInfo[];
+  }
+
+  /** 动作级补充素材：服饰套装 / 背景。 */
+  interface CloneViralReference {
+    /** 服饰套装参考图文件信息，多套按视频中的分段换装。 */
+    Outfits?: CloneViralInputFileInfo[];
+    /** 背景/场景参考图文件信息。 */
+    Backgrounds?: CloneViralInputFileInfo[];
+  }
+
+  /** 爆款复刻任务信息。 */
+  interface CloneViralTask {
+    /** 任务 ID。 */
+    TaskId?: string;
+    /** 任务状态，取值：PROCESSING：处理中；FINISH：已完成。 */
+    Status?: string;
+    /** 错误码。源异常时返回非0错误码，返回0时请使用各个具体任务的 ErrCode。 */
+    ErrCode?: number;
+    /** 扩展错误码。 */
+    ErrCodeExt?: string;
+    /** 错误信息。 */
+    Message?: string;
+    /** 任务进度，取值范围 [0-100] 。 */
+    Progress?: number;
+    /** 爆款复制任务输入信息。 */
+    Input?: CloneViralTaskInput;
+    /** 爆款复制任务输出信息。 */
+    Output?: CloneViralTaskOutput;
+    /** 来源上下文，用于透传用户请求信息，任务流状态变更回调将返回该字段值，最长 1000 个字符。 */
+    SessionContext?: string;
+    /** 用于去重的识别码，如果七天内曾有过相同的识别码的请求，则本次的请求会返回错误。最长 50 个字符，不带或者带空字符串表示不做去重。 */
+    SessionId?: string;
+  }
+
+  /** 爆款复刻任务输入信息。 */
+  interface CloneViralTaskInput {
+    /** 爆款复刻输入文件信息。 */
+    FileInfos?: CloneViralInputFileInfo[];
+    /** 生成模式。枚举值：script： 脚本级爆款复刻。motion： 动作级爆款复刻。默认值：script */
+    Mode?: string;
+    /** 产品信息。当生成模式 为 script 和 motion 时必填。 */
+    Product?: CloneViralProduct;
+    /** 内容/风格相关参数。 */
+    Content?: CloneViralContent;
+    /** 模特形象相关参数。 */
+    Persona?: CloneViralPersona;
+    /** 其他参考素材（如背景、服装）。 */
+    Reference?: CloneViralReference;
+    /** 输出配置信息。 */
+    OutputConfig?: CloneViralOutputConfig;
+  }
+
+  /** 爆款复刻输出信息。 */
+  interface CloneViralTaskOutput {
+    /** 爆款复刻输出文件信息。 */
+    FileInfos?: CloneViralTaskOutputFileInfo[];
+  }
+
+  /** 爆款复刻任务输出文件信息。 */
+  interface CloneViralTaskOutputFileInfo {
+    /** 存储模式。枚举值：Temporary： 临时存储，生成的视频文件不会存储到云点播，可在事件通知中获取到临时访问的 URL，有效期 7 天。Permanent： 永久存储，生成的视频文件将存储到云点播，可在事件通知中获取到 FileId。默认值：Temporary */
+    StorageMode?: string;
+    /** 输出媒体文件名，最长 64 个字符。缺省由系统指定生成文件名。 */
+    MediaName?: string;
+    /** 分类ID，用于对媒体进行分类管理，可通过 创建分类 接口，创建分类，获得分类 ID。默认值：0，表示其他分类。 */
+    ClassId?: number;
+    /** 输出文件的过期时间，超过该时间文件将被删除，默认为永久不过期，格式按照 ISO 8601标准表示，详见 ISO 日期格式说明。 */
+    ExpireTime?: string;
+    /** 文件类型，例如 mp4、flv 等。 */
+    FileType?: string;
+    /** 媒体文件 ID。当 StorageMode 为 Permanent 时有效。 */
+    FileId?: string;
+    /** 媒体文件播放地址。 */
+    FileUrl?: string;
+    /** 输出视频的元信息。 */
+    MetaData?: MediaMetaData;
   }
 
   /** 音色克隆任务输入。 */
@@ -4007,6 +4147,8 @@ declare namespace V20180717 {
     DescribeAigcFaceInfoAsyncCompleteEvent?: DescribeAigcFaceInfoAsyncTask;
     /** AIGC 混元 3D 任务信息，仅当 EventType 为 AigcHunyuan3DTaskComplete，该字段有值。 */
     AigcHunyuan3DCompleteEvent?: AigcHunyuan3DTask;
+    /** 爆款复刻任务信息，仅当 EventType 为CloneViralComplete，该字段有值。 */
+    CloneViralCompleteEvent?: CloneViralTask;
   }
 
   /** 提取盲水印输入信息 */
@@ -12587,6 +12729,8 @@ declare namespace V20180717 {
     DNATask?: DNATask;
     /** 异步按语义搜索媒体任务，仅当TaskType为SearchMediaBySemanticsAsync，该字段有值。 */
     SearchMediaBySemanticsAsync?: SearchMediaBySemanticsAsync;
+    /** 爆款复刻信息，仅当 TaskType 为 CloneViral 时，该字段有值。 */
+    CloneViralTask?: CloneViralTask;
     /** 唯一请求 ID，每次请求都会返回。 */
     RequestId?: string;
   }
@@ -14254,6 +14398,8 @@ declare namespace V20180717 {
     SourceContext?: string;
     /** 媒体存储路径，以/开头。只有FileID + Path 模式的子应用可以指定存储路径。 */
     MediaStoragePath?: string;
+    /** 标签。 */
+    Tags?: string[];
   }
 
   interface PullUploadResponse {
@@ -14498,6 +14644,8 @@ declare namespace V20180717 {
     Limit?: number;
     /** 文件类型。匹配集合中的任意元素： Video: 视频文件 Audio: 音频文件 Image: 图片文件 */
     Categories?: string[];
+    /** 分类 ID 集合，匹配集合指定 ID 的分类及其所有子类。数组长度限制：10。 */
+    ClassIds?: number[];
     /** 标签集合，匹配集合中任意元素。入参限制：单个标签长度限制：32个字符。数组长度限制：16。 */
     Tags?: string[];
     /** 人物集合，匹配出现了所有传入人物的片段入参限制：数组长度限制：16 */

@@ -576,6 +576,16 @@ declare interface CreatedKey {
   KeyName?: string;
 }
 
+/** Key信息 */
+declare interface Credential {
+  /** 凭证类型枚举值：Current： 当前凭证Previous： 旧凭证，还在保留期内 */
+  Type?: string;
+  /** 凭证明文 */
+  Key?: string;
+  /** Type 为 Current 时为空；Type 为 Previous 为旧凭证失效时间 */
+  ExpireTime?: string;
+}
+
 /** Credit使用情况。该结构用于 CreditUsageSet 数组中的逐周期用量。 */
 declare interface CreditUsage {
   /** Budget刷新周期。枚举值：1d：按天刷新7d：按周刷新30d：按月刷新仅在 CreditUsageSet 数组元素中返回。 */
@@ -894,7 +904,7 @@ declare interface KeyInfo {
   ModifiedTime?: string;
   /** 限速信息 */
   RateLimitConfig?: RateLimitConfigForKey;
-  /** Key状态枚举值：Active： 正常 */
+  /** Key状态枚举值：Active： 正常Disabled： 禁用 */
   Status?: string;
   /** 标签 */
   Tags?: TagInfo[];
@@ -902,6 +912,16 @@ declare interface KeyInfo {
   UserGroupId?: string;
   /** 所属的用户组名称 */
   UserGroupName?: string;
+  /** Key信息 */
+  Credentials?: Credential[];
+  /** 是否为导入的Key，导入的Key不支持轮换 */
+  IsExternal?: boolean;
+  /** 上次轮换时间 */
+  LastRotationTime?: string;
+  /** 上次轮换结果 */
+  LastRotationResult?: string;
+  /** 下次轮换时间 */
+  NextRotationTime?: string;
 }
 
 /** Key 项 */
@@ -1720,6 +1740,14 @@ declare interface ModelTestResult {
   TestConnectionRequest?: TestConnectionRequestInfo;
 }
 
+/** CMR实例对于其绑定生文模型的各优先级分流水位配置。该配置生效需同时满足：1、实例级别QoS功能开关打开；2、生文BYOK模型的RPM/TPM容量配置不为空。BYOK模型容量紧缺状态下，某优先级的请求到达网关后，将根据生文BYOK模型的RPM/TPM容量配置与当前该模型的RPM/TPM统计值计算该生文BYOK模型的利用率。若利用率到达该优先级的水位配置，则将该请求分流至用户配置的Fallback链路上的其他模型，保障更高优先级的请求QoS。 */
+declare interface ModelWatermarks {
+  /** BYOK模型的对外名称BYOK模型的对外名称也即用户请求访问的模型名称。仅支持生文模型。 */
+  ModelName: string;
+  /** 指定名称的BYOK模型的各优先级水位配置需满足0 < W(2) ≤ W(1) ≤ W(0) ≤ 100，即更高优先级的水位配置必须大于等于低一级优先级的水位配置。 */
+  Watermarks: Watermarks[];
+}
+
 /** CLB监听器或规则绑定的多证书信息 */
 declare interface MultiCertInfo {
   /** 认证类型，UNIDIRECTIONAL：单向认证，MUTUAL：双向认证 */
@@ -1776,6 +1804,16 @@ declare interface ProviderTestConnectionErrorInfo {
   ErrorStatus?: string;
   /** 探测请求错误信息 */
   OriginalMessage?: string;
+}
+
+/** CMR实例的QoS配置。 */
+declare interface QoSConfig {
+  /** 是否开启QoS功能 */
+  Enabled?: boolean;
+  /** 实例级别的业务默认优先级取值范围：[0, 2]默认值：0优先级数值越小，优先级越高。例如0即对应P0优先级。支持3档优先级配置。 */
+  DefaultPriority?: number;
+  /** 实例绑定生文模型的各优先级水位配置 */
+  ModelWatermarks?: ModelWatermarks[];
 }
 
 /** 描述配额信息，所有配额均指当前地域下的配额。 */
@@ -1846,6 +1884,8 @@ declare interface RegeneratedKey {
   Key?: string;
   /** Key的ID */
   KeyId?: string;
+  /** 旧Key过期时间 */
+  OldKeyExpireTime?: string;
 }
 
 /** Rerank调度配置。 */
@@ -2560,6 +2600,14 @@ declare interface VideoConfig {
   RoutingStrategyArgs?: RoutingStrategyArgs | null;
   /** 同一模型请求重试次数 */
   NumRetries?: number | null;
+}
+
+/** 生文BYOK模型各优先级的分流水位配置。某优先级的请求到达网关后，若当前BYOK模型的水位到达用户为该优先级配置的分流水位，如有Fallback链路配置，则提前Fallback至其他模型组，以保障更高优先级业务的QoS。 */
+declare interface Watermarks {
+  /** 欲分流请求的优先级取值范围：[0, 2]优先级数值越小，优先级越高。例如0即对应P0优先级。支持3档优先级配置。 */
+  Priority: number;
+  /** BYOK模型的分流水位，单位为%（百分比）取值范围：[0, 100]欲分流的优先级请求到达后，请求的BYOK模型的水位到达此配置值时，将提前分流该优先级的请求至用户配置的Fallback链路上的其他模型。 */
+  Watermark: number;
 }
 
 /** 可用区相关信息 */
@@ -5111,7 +5159,7 @@ declare interface ModifyModelRouterAttributesRequest {
   RouterSetting?: RouterSettingWithFallBack;
   /** 带宽取值范围：[1, 2048]单位：Mbps */
   Bandwidth?: number;
-  /** 模型输出模态枚举值：chat： 文本embedding： 向量video： 视频rerank： 重排序 */
+  /** 模型输出模态枚举值：chat： 文本embedding： 向量video： 视频rerank： 重排序realtime： 实时语音；选择此能力时需要提供 RealtimeConfig */
   Capability?: string;
   /** Embedding 调度配置传入该参数时，必须传Capability为embedding */
   EmbeddingConfig?: EmbeddingConfig;
@@ -5129,6 +5177,10 @@ declare interface ModifyModelRouterAttributesRequest {
   Schema?: string;
   /** 监听端口取值范围：[1, 65535] */
   Port?: number;
+  /** Realtime 路由配置。Capability=realtime 时需要提供，用于局部更新 realtime 能力配置。入参限制：仅 Capability=realtime 时允许设置；不能与其他能力配置、ModelRouterName、RateLimitConfig、RouterSetting、Schema、Port、CertId、Bandwidth 或 RedirectConfig 同时修改。未提供的子字段保留旧值；切换策略时清理旧策略参数，显式 0 生效。不接受 null。 */
+  RealtimeConfig?: RealtimeConfig;
+  /** QoS配置 */
+  QoSConfig?: QoSConfig;
 }
 
 declare interface ModifyModelRouterAttributesResponse {
@@ -5343,6 +5395,8 @@ declare interface RegenerateKeysRequest {
   ModelRouterId: string;
   /** Key的ID列表 */
   KeyIds?: string[];
+  /** 旧Key到期时间取值范围：[0, 720]单位：小时 */
+  OldKeyRetentionPeriod?: number;
 }
 
 declare interface RegenerateKeysResponse {
@@ -5350,6 +5404,8 @@ declare interface RegenerateKeysResponse {
   FailedKeyIds?: string[];
   /** 重新生成后的Key的信息 */
   RegeneratedKeys?: RegeneratedKey[];
+  /** 跳过的Key */
+  SkippedKeyIds?: string[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

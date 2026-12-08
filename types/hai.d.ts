@@ -844,6 +844,22 @@ declare interface InquirePriceUpdateServiceConfigsResponse {
   RequestId?: string;
 }
 
+declare interface RenewInferServiceRequest {
+  /** 服务ID */
+  ServiceId: string;
+  /** 包年包月续费参数 */
+  ServiceChargePrepaid?: ServiceChargePrepaid;
+}
+
+declare interface RenewInferServiceResponse {
+  /** 服务ID */
+  ServiceId?: string;
+  /** 订单号 */
+  DealName?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ResetInstancesPasswordRequest {
   /** 实例ID列表 */
   InstanceIds: string[];
@@ -993,6 +1009,8 @@ declare interface Hai {
   InquirePriceRunInstances(data: InquirePriceRunInstancesRequest, config?: AxiosRequestConfig): AxiosPromise<InquirePriceRunInstancesResponse>;
   /** 更新服务配置询价 {@link InquirePriceUpdateServiceConfigsRequest} {@link InquirePriceUpdateServiceConfigsResponse} */
   InquirePriceUpdateServiceConfigs(data?: InquirePriceUpdateServiceConfigsRequest, config?: AxiosRequestConfig): AxiosPromise<InquirePriceUpdateServiceConfigsResponse>;
+  /** 续费推理服务 {@link RenewInferServiceRequest} {@link RenewInferServiceResponse} */
+  RenewInferService(data: RenewInferServiceRequest, config?: AxiosRequestConfig): AxiosPromise<RenewInferServiceResponse>;
   /** 重置实例的用户密码 {@link ResetInstancesPasswordRequest} {@link ResetInstancesPasswordResponse} */
   ResetInstancesPassword(data: ResetInstancesPasswordRequest, config?: AxiosRequestConfig): AxiosPromise<ResetInstancesPasswordResponse>;
   /** 扩容实例云硬盘 {@link ResizeInstanceDiskRequest} {@link ResizeInstanceDiskResponse} */

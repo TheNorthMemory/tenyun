@@ -160,6 +160,20 @@ declare interface ChcHostDeniedActions {
   DenyActions: string[];
 }
 
+/** 单个 CHC 导入任务结果详情 */
+declare interface ChcImportResult {
+  /** 服务器设备序列号 */
+  SerialNumber?: string;
+  /** CHC 唯一标识仅当成功导入后值不为空 */
+  ChcId?: string;
+  /** 服务器导入结果枚举值：SUCCESS： 导入成功FAILED： 导入失败UNKNOWN： 未知异常，请联系技术支持 */
+  Result?: string;
+  /** 导入错误码枚举值：SN_NOT_FOUND_IN_CMDB： 该设备 SN 在 CMDB 中未找到，请确认设备已完成上架INVALID_BUSINESS_MODULE： 该设备所属业务模块不正确，请确认设备已完成上架SN_ALREADY_EXISTS： 该设备 SN 已导入，请勿重复操作仅当导入任务失败时值不为空；当 Result=UNKNOWN 时为空字符串 */
+  ErrorCode?: string;
+  /** 导入错误信息与错误码一一对应，人工可读信息 */
+  ErrorMsg?: string;
+}
+
 /** 描述了实例CPU拓扑结构的相关信息。 */
 declare interface CpuTopology {
   /** 决定启用的CPU物理核心数。 */
@@ -420,6 +434,30 @@ declare interface ImageQuota {
   UsedQuota?: number;
   /** 总配额 */
   TotalQuota?: number;
+}
+
+/** 导入 CHC 物理服务器信息 */
+declare interface ImportChcHost {
+  /** 服务器设备序列号 */
+  SerialNumber: string;
+  /** 服务器核心数 */
+  Cpu: number;
+  /** 服务器内存大小单位：GB */
+  Memory: number;
+  /** 服务器硬盘描述 */
+  Disk: string;
+  /** 服务器网卡带宽枚举值：1G： 1Gbps10G： 10Gbps25G： 25Gbps50G： 50Gbps100G： 100Gbps200G： 200Gbps */
+  NetworkCardBandwidth: string;
+  /** 服务器硬件架构枚举值：X86： x86 架构ARM： ARM 架构 */
+  Architecture: string;
+  /** 服务器启动模式枚举值：LEGACY： Legacy BIOS 启动方式UEFI： UEFI 启动方式如 BIOS 中修改了启动模式，请调用 ModifyChcAttribute 接口进行修改 */
+  BootMode: string;
+  /** 服务器设备型号 */
+  DeviceType: string;
+  /** 服务器带外账号无带外时传空字符串 */
+  BmcUser: string;
+  /** 服务器带外密码无带外时传空字符串 */
+  Password: string;
 }
 
 /** 导入镜像的数据盘信息 */
@@ -1746,6 +1784,20 @@ declare interface DescribeChcHostsResponse {
   RequestId?: string;
 }
 
+declare interface DescribeChcImportTaskRequest {
+  /** ImportChcHosts 接口返回的 TaskId */
+  TaskId: string;
+}
+
+declare interface DescribeChcImportTaskResponse {
+  /** 导入任务状态枚举值：RUNNING： 导入任务运行中SUCCESS： 全部导入成功FAILED： 全部导入失败PARTIALLY_FAILED： 部分导入失败 */
+  TaskStatus?: string;
+  /** 导入任务详情，SN 维度的结果。如果任务为 RUNNING 状态，此字段值为空数组 [] */
+  TaskResultSet?: ChcImportResult[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeDisasterRecoverGroupQuotaRequest {
 }
 
@@ -2320,6 +2372,18 @@ declare interface ExportImagesResponse {
   TaskId?: number;
   /** 导出镜像的COS文件名列表。其中，文件名格式如下。* 系统盘：前缀名_镜像ID_system_快照ID.镜像格式* 数据盘：前缀名_镜像ID_data_快照ID.镜像格式 */
   CosPaths?: string[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ImportChcHostsRequest {
+  /** 待导入的服务器信息批量导入最多 100 台设备 */
+  ChcHosts: ImportChcHost[];
+}
+
+declare interface ImportChcHostsResponse {
+  /** 导入任务 TaskId，可以通过 DescribeChcImportTask 接口查询导入结果 */
+  TaskId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3274,6 +3338,8 @@ declare interface Cvm {
   DescribeChcDeniedActions(data: DescribeChcDeniedActionsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeChcDeniedActionsResponse>;
   /** 查询CHC物理服务器 {@link DescribeChcHostsRequest} {@link DescribeChcHostsResponse} */
   DescribeChcHosts(data?: DescribeChcHostsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeChcHostsResponse>;
+  /** 查询CHC导入任务详情 {@link DescribeChcImportTaskRequest} {@link DescribeChcImportTaskResponse} */
+  DescribeChcImportTask(data: DescribeChcImportTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeChcImportTaskResponse>;
   /** 查询置放群组配额 {@link DescribeDisasterRecoverGroupQuotaRequest} {@link DescribeDisasterRecoverGroupQuotaResponse} */
   DescribeDisasterRecoverGroupQuota(data?: DescribeDisasterRecoverGroupQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDisasterRecoverGroupQuotaResponse>;
   /** 查询分散置放群组信息 {@link DescribeDisasterRecoverGroupsRequest} {@link DescribeDisasterRecoverGroupsResponse} */
@@ -3344,6 +3410,8 @@ declare interface Cvm {
   ExitRescueMode(data: ExitRescueModeRequest, config?: AxiosRequestConfig): AxiosPromise<ExitRescueModeResponse>;
   /** 导出自定义镜像 {@link ExportImagesRequest} {@link ExportImagesResponse} */
   ExportImages(data: ExportImagesRequest, config?: AxiosRequestConfig): AxiosPromise<ExportImagesResponse>;
+  /** 导入CHC物理服务器 {@link ImportChcHostsRequest} {@link ImportChcHostsResponse} */
+  ImportChcHosts(data: ImportChcHostsRequest, config?: AxiosRequestConfig): AxiosPromise<ImportChcHostsResponse>;
   /** 外部镜像导入 {@link ImportImageRequest} {@link ImportImageResponse} */
   ImportImage(data: ImportImageRequest, config?: AxiosRequestConfig): AxiosPromise<ImportImageResponse>;
   /** 导入定时任务 {@link ImportInstancesActionTimerRequest} {@link ImportInstancesActionTimerResponse} */

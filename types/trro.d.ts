@@ -238,6 +238,8 @@ declare interface ProcessParams {
   Mode?: string;
   /** 标注档位 */
   Edition?: string;
+  /** 产出类型清单，取值由标注模式定义 */
+  OutputList?: string[];
   /** 通用扩展参数，json格式字符串 */
   ExtraParams?: string;
 }
@@ -669,6 +671,8 @@ declare interface DescribeAnnotationJobsRequest {
   Status?: number;
   /** 按输入路径前缀过滤，不传不过滤 */
   InputPath?: string;
+  /** 任务 ID 列表 */
+  JobIds?: string[];
 }
 
 declare interface DescribeAnnotationJobsResponse {
@@ -698,7 +702,7 @@ declare interface DescribeAnnotationResultsResponse {
   Status?: number;
   /** 失败原因，成功为空 */
   ErrorMsg?: string;
-  /** 标注结果 JSON 原文，非成功状态为空 */
+  /** 标注结果文件访问清单，非成功状态为空 */
   Result?: string;
   /** 标注结果字节数 */
   ResultSize?: number;

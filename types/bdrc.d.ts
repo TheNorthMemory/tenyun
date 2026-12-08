@@ -296,7 +296,7 @@ declare interface BackupPlan {
   ModifyTime?: string;
   /** 创建时间 */
   CreateTime?: string;
-  /** APP ID */
+  /** APP ID。仅运营端查询（AppId=1）时返回；普通租户查询的响应中不包含该字段。 */
   AppId?: number;
   /** 备份数量 */
   BackupCount?: number;
@@ -304,6 +304,8 @@ declare interface BackupPlan {
   LastTriggerTime?: string | null;
   /** 上次执行错误信息，如果为空表示上次执行成功。 */
   LastTriggerError?: string | null;
+  /** 备份计划最近一次备份的执行状态。该字段反映最近一次备份动作的结果，而非当前备份组的状态；备份点被删除不会改变该结果。若该备份计划从未触发过备份，则返回 null。枚举值：SUCCESS： 最近一次备份成功CREATING： 最近一次备份进行中FAILED： 最近一次备份失败默认值：null */
+  LatestBackupState?: string | null;
 }
 
 /** 备份策略概览 */
@@ -958,8 +960,10 @@ declare interface PlanInfo {
   EnableObjectAcl?: boolean | null;
   /** 是否备份对象标签（仅COS备份支持）枚举值：true： 是false： 否 */
   EnableObjectTags?: boolean | null;
-  /** 产品存储类型。CFS 资源返回文件系统存储类型；非 CFS 资源无存储类型，返回资源类型标识。枚举值：SD： 文件系统通用标准型存储HP： 文件系统通用性能性存储TB： 文件系统Turbo标准型存储TP： 文件系统Turbo性能型存储THP： 文件系统Turbo吞吐型存储CVM_AGENT： CVM 资源（非 CFS 资源时返回）COS_AGENT： COS 资源（非 CFS 资源时返回） */
+  /** 产品存储类型枚举值：SD： 文件系统通用标准型存储HP： 文件系统通用性能性存储TB： 文件系统Turbo标准型存储TP： 文件系统Turbo性能型存储THP： 文件系统Turbo吞吐型存储 */
   ProductType?: string | null;
+  /** 备份计划最近一次备份的执行状态。该字段反映最近一次备份动作的结果，而非当前备份组的状态；备份点被删除不会改变该结果。若该备份计划从未触发过备份，则返回 null。枚举值：SUCCESS： 最近一次备份成功CREATING： 最近一次备份进行中FAILED： 最近一次备份失败默认值：null */
+  LatestBackupState?: string | null;
 }
 
 /** 备份的执行策略详情 */

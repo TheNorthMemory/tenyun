@@ -456,6 +456,8 @@ declare interface ReplicationPolicyInfo {
   Filters?: PolicyFilter[] | null;
   /** 是否覆盖对端同名镜像 */
   Override?: boolean | null;
+  /** 是否删除对端同名镜像 */
+  Deletion?: boolean;
   /** 是否开启 */
   Enabled?: boolean | null;
   /** 源信息 */
@@ -496,6 +498,8 @@ declare interface ReplicationRule {
   Filters: ReplicationFilter[];
   /** 是否同步删除事件 */
   Deletion?: boolean;
+  /** 是否开启配置 */
+  Enabled?: boolean;
 }
 
 /** 实例同步/实例复制任务列表 */

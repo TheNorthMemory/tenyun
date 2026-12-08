@@ -38,6 +38,8 @@ declare interface ApplicationItem {
   CreatedAt?: string;
   /** 该应用绑定的腾讯云 APM 实例 ID 列表。空数组表示未绑定。 */
   ApmInstanceIds?: string[];
+  /** 绑定的apm实例列表 */
+  ApmBindings?: TDEMApmBinding[];
 }
 
 /** 业务系统 */
@@ -996,6 +998,20 @@ declare interface SymbolicatedView {
   SymbolicatorRequestId?: string;
   /** 翻译后堆栈帧 */
   Frames?: EventFrame[] | null;
+}
+
+/** APM绑定参数 */
+declare interface TDEMApmBinding {
+  /** 序号 */
+  Id?: number;
+  /** apm实例所在的地域ID */
+  ApmRegionId?: number;
+  /** apm实例所在的地域 */
+  ApmRegion?: string;
+  /** apm实例ID */
+  ApmInstanceId?: string;
+  /** apm实例名称 */
+  ApmInstanceName?: string;
 }
 
 /** 大模型对话多维分析行 */
@@ -4929,6 +4945,8 @@ declare interface DescribeTDEMBusinessSystemsRequest {
   Limit?: number;
   /** 演示模式开关 */
   DemoMode?: boolean;
+  /** 搜索关键词 */
+  Keyword?: string;
 }
 
 declare interface DescribeTDEMBusinessSystemsResponse {
@@ -5588,6 +5606,8 @@ declare interface DescribeTDEMMetricSummaryResponse {
   Metrics?: FloatNameValue[] | null;
   /** 批量结果，Queries 非空时返回 */
   Results?: MetricSummaryBatchItem[] | null;
+  /** 是否可能尚未采集该子类型的指标。单项查询中已知可能未接入采集的子类型计数为 0 时返回 true，其余情况省略。 */
+  MaybeUncollected?: boolean;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5626,6 +5646,8 @@ declare interface DescribeTDEMMetricTrendResponse {
   Series?: MetricTrendPoint[] | null;
   /** 批量结果，Queries 非空时返回 */
   Results?: MetricTrendBatchItem[] | null;
+  /** 是否可能尚未采集该子类型的指标。单项查询中已知可能未接入采集的子类型计数为 0 时返回 true，其余情况省略。 */
+  MaybeUncollected?: boolean;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6277,6 +6299,8 @@ declare interface ModifyTDEMApplicationRequest {
   ExcludeIgnoredErrors?: boolean;
   /** APM 实例 ID 列表 */
   ApmInstanceIds?: string[];
+  /** apm实例绑定，传空数组则认为解绑 */
+  ApmBindings?: TDEMApmBinding[];
 }
 
 declare interface ModifyTDEMApplicationResponse {

@@ -30,6 +30,16 @@ declare interface ProductPrivilegeUnit {
   MatviewName?: string;
 }
 
+/** 凭据账户信息 */
+declare interface SecretAccount {
+  /**  */
+  AccountUin?: string;
+  /**  */
+  AccountName?: string;
+  /**  */
+  AccountAppID?: string;
+}
+
 /** 凭据对应的账户信息(用户名、主机、版本号、轮转时间) */
 declare interface SecretAccountInfo {
   /** 账户名称 */
@@ -90,6 +100,8 @@ declare interface SecretMetadata {
   CreateUinString?: string;
   /** 所属者 UIN 字符串用以兼容uint64,防止精度丢失 */
   TargetUinString?: string;
+  /**  */
+  Owner?: SecretAccount;
 }
 
 /** 标签键和标签值 */
@@ -121,7 +133,7 @@ declare interface VersionInfo {
 declare interface CreateProductSecretRequest {
   /** 凭据名称，同一region内不可重复，最长128字节，使用字母、数字或者 - _ 的组合，第一个字符必须为字母或者数字。 */
   SecretName: string;
-  /** 用户账号名前缀，由用户自行指定，长度限定在8个字符以内，可选字符集包括：数字字符：[0, 9]，小写字符：[a, z]，大写字符：[A, Z]，特殊字符(全英文符号)：下划线(_)，前缀必须以大写或小写字母开头。 */
+  /** 创建的云产品账号名称。入参限制：账号名称的格式和长度限制以对应云产品为准，并需预留轮转账号名称所需的长度。 */
   UserNamePrefix: string;
   /** 凭据所绑定的云产品名称，如Mysql，可以通过DescribeSupportedProducts接口获取所支持的云产品名称。 */
   ProductName: string;
@@ -151,6 +163,8 @@ declare interface CreateProductSecretRequest {
   AccountType?: string;
   /** 凭据加密类型枚举值：0： KMS 密钥1： 软件密钥默认值：0 */
   EncryptType?: number;
+  /** 创建的凭据所属腾讯云主账号 UIN。参数格式：十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，在当前账号下创建凭据；为其他账号创建凭据时，需满足相应的账号关系、角色和权限要求。 */
+  OwnerUin?: string;
 }
 
 declare interface CreateProductSecretResponse {
@@ -183,6 +197,8 @@ declare interface CreateSSHKeyPairSecretRequest {
   KmsHsmClusterId?: string;
   /** 凭据加密类型枚举值：0： KMS 密钥1： 软件密钥默认值：0 */
   EncryptType?: number;
+  /** 创建凭据的目标腾讯云主账号 UIN。参数格式：十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，在当前账号下创建；为其他账号创建时，需满足相应的账号关系、角色和权限要求。 */
+  OwnerUin?: string;
 }
 
 declare interface CreateSSHKeyPairSecretResponse {
@@ -223,6 +239,8 @@ declare interface CreateSecretRequest {
   KmsHsmClusterId?: string;
   /** 凭据加密类型枚举值：0： KMS 密钥加密1： 软密钥加密 */
   EncryptType?: number;
+  /** 凭据所属的目标账号 UIN。参数格式：不含空格、无前导零的正十进制主账号 UIN。不传或为空时，在当前账号下创建；指定其他账号时，需要满足多账号管理授权及共享套餐等条件。 */
+  OwnerUin?: string;
 }
 
 declare interface CreateSecretResponse {
@@ -261,16 +279,18 @@ declare interface DeleteSecretRequest {
   RecoveryWindowInDays?: number;
   /** 当凭据类型为SSH密钥对凭据时，此字段有效，取值：True -- 表示不仅仅清理此凭据中存储的SSH密钥信息，还会将SSH密钥对从CVM侧进行清理。注意，如果SSH密钥此时绑定了CVM实例，那么会清理失败。False -- 表示仅仅清理此凭据中存储的SSH密钥信息，不在CVM进侧进行清理。 */
   CleanSSHKey?: boolean;
-  /** 删除模式枚举值：0： 仅删除凭据1： 删除凭据和账号 */
+  /** 删除模式枚举值：0： 仅删除凭据1： 删除凭据和账号默认值为 0。值为 1 仅支持部分云产品凭据（SecretType 为 1 或 4）；PostgreSQL 和 MongoDB 不支持。对拟删除且非受保护的云账号，若被其他凭据引用会拒绝删除。 */
   DeleteMode?: number;
+  /** 凭据所属腾讯云主账号 UIN。指定其他账号时，删除该账号下的凭据。参数格式：规范的十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，操作当前账号的凭据；指定其他账号时，需满足集团账号关系、管理角色及权限校验。 */
+  OwnerUin?: string;
 }
 
 declare interface DeleteSecretResponse {
   /** 指定删除的凭据名称。 */
   SecretName?: string;
-  /** 凭据删除的日期，unix时间戳。 */
+  /** 删除时间的 Unix 时间戳。单位：秒计划删除时为计划删除时间；同步立即删除时为请求处理时间；异步删除时为任务接收时间，SSM 删除任务状态可通过 FlowID 查询。 */
   DeleteTime?: number;
-  /** 异步删除任务 ID */
+  /** 异步删除任务 ID异步删除任务提交后返回，可用于调用 DescribeAsyncRequestInfo 查询 SSM 删除任务状态；同步删除和计划删除不返回此字段。云账号清理另行异步执行，SSM 任务成功不代表云账号已删除。 */
   FlowID?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -279,8 +299,10 @@ declare interface DeleteSecretResponse {
 declare interface DeleteSecretVersionRequest {
   /** 指定凭据名称。 */
   SecretName: string;
-  /** 指定该名称下需要删除的凭据的版本号。仅支持删除自定义凭据版本。目标版本持有 Stage_Current 标签时返回 FailedOperation，须先通过 UpdateSecret 将标签迁移到其他已有版本。存在并发写入或轮转等操作、未取得共享写锁时返回 OperationDenied。 */
+  /** 指定该名称下需要删除的凭据的版本号。仅支持删除自定义凭据版本。目标版本持有 Stage_Current 时返回 FailedOperation，须先通过 UpdateSecret 将标签迁移到其他已有版本。同一凭据的多个版本持有 Stage_Current 时也返回 FailedOperation，须先通过 UpdateSecret 修复重复绑定。存在并发写入或轮转等操作、未取得共享写锁时返回 OperationDenied。 */
   VersionId: string;
+  /** 凭据所属腾讯云主账号 UIN。参数格式：十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，操作当前账号的凭据；操作其他账号的凭据时，需满足相应的账号关系、角色和权限要求。 */
+  OwnerUin?: string;
 }
 
 declare interface DeleteSecretVersionResponse {
@@ -295,6 +317,8 @@ declare interface DeleteSecretVersionResponse {
 declare interface DescribeAsyncRequestInfoRequest {
   /** 异步任务ID号 */
   FlowID: number;
+  /** 异步任务所属凭据的腾讯云主账号 UIN。参数格式：规范的十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，查询当前账号的任务；查询其他账号的任务时，需指定任务所属账号，并满足集团账号关系、管理角色及权限校验。 */
+  OwnerUin?: string;
 }
 
 declare interface DescribeAsyncRequestInfoResponse {
@@ -309,12 +333,14 @@ declare interface DescribeAsyncRequestInfoResponse {
 declare interface DescribeRotationDetailRequest {
   /** 指定需要获取凭据轮转详细信息的凭据名称。 */
   SecretName: string;
+  /** 凭据所属腾讯云主账号 UIN。参数格式：十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，查询当前账号的凭据；查询其他账号的凭据时，需满足相应的账号关系、角色和权限要求。 */
+  OwnerUin?: string;
 }
 
 declare interface DescribeRotationDetailResponse {
   /** 否允许轮转，true表示开启轮转，false表示禁止轮转。 */
   EnableRotation?: boolean;
-  /** 轮转的频率，以天为单位，默认为1天。 */
+  /** 凭据配置的轮转周期。云产品凭据和访问密钥凭据以天为单位。 */
   Frequency?: number;
   /** 最近一次轮转的时间，显式可见的时间字符串，格式 2006-01-02 15:04:05。 */
   LatestRotateTime?: string;
@@ -327,6 +353,8 @@ declare interface DescribeRotationDetailResponse {
 declare interface DescribeRotationHistoryRequest {
   /** 指定需要获取凭据轮转历史的凭据名称。 */
   SecretName: string;
+  /** 凭据所属腾讯云主账号 UIN。参数格式：规范的十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，查询当前账号的凭据；指定其他账号时，需满足集团账号关系、管理角色及权限校验。 */
+  OwnerUin?: string;
 }
 
 declare interface DescribeRotationHistoryResponse {
@@ -334,7 +362,7 @@ declare interface DescribeRotationHistoryResponse {
   VersionIDs?: string[];
   /** 版本号个数，可以给用户展示的版本号个数上限为10个。 */
   TotalCount?: number;
-  /** 凭据对应账号相关信息 */
+  /** 凭据对应账号相关信息云产品凭据可返回当前、上一及历史轮转版本对应的账号信息。个别版本的账号信息获取失败时可能被跳过；无账号信息时该字段可能不返回。该列表与 VersionIDs 的数量不一定相同。 */
   AccountInfoList?: SecretAccountInfo[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -343,6 +371,8 @@ declare interface DescribeRotationHistoryResponse {
 declare interface DescribeSecretRequest {
   /** 指定需要获取凭据详细信息的凭据名称。 */
   SecretName: string;
+  /** 凭据所属腾讯云主账号 UIN。参数格式：十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，查询当前账号的凭据；查询其他账号的凭据时，需满足相应的账号关系、角色和权限要求。 */
+  OwnerUin?: string;
 }
 
 declare interface DescribeSecretResponse {
@@ -390,8 +420,10 @@ declare interface DescribeSecretResponse {
   TargetUinString?: string;
   /** 对应云产品的账号信息 */
   AccountInfoList?: SecretAccountInfo[];
-  /**  */
+  /** 下次轮转日期。参数格式：YYYY-MM-DD开启轮转且可计算下次轮转日期时返回。 */
   NextRotationTime?: string;
+  /** 凭据所属账号信息。账号名称无法获取时可能为空。 */
+  Owner?: SecretAccount;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -411,6 +443,8 @@ declare interface DescribeSupportedProductsResponse {
 declare interface DisableSecretRequest {
   /** 指定停用的凭据名称。 */
   SecretName: string;
+  /** 凭据所属腾讯云主账号 UIN。指定其他账号时，停用该账号下的凭据。参数格式：规范的十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，操作当前账号的凭据；指定其他账号时，需满足集团账号关系、管理角色及权限校验。 */
+  OwnerUin?: string;
 }
 
 declare interface DisableSecretResponse {
@@ -423,6 +457,8 @@ declare interface DisableSecretResponse {
 declare interface EnableSecretRequest {
   /** 指定启用凭据的名称。 */
   SecretName: string;
+  /** 凭据所属腾讯云主账号 UIN。指定其他账号时，启用该账号下的凭据。参数格式：规范的十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，操作当前账号的凭据；指定其他账号时，需满足集团账号关系、管理角色及权限校验。 */
+  OwnerUin?: string;
 }
 
 declare interface EnableSecretResponse {
@@ -443,10 +479,12 @@ declare interface GetRegionsResponse {
 }
 
 declare interface GetSSHKeyPairValueRequest {
-  /** 凭据名称，此凭据只能为SSH密钥对凭据类型。 */
+  /** 凭据名称，此凭据只能为SSH密钥对凭据类型。读取本人凭据时，SecretName 与 SSHKeyId 至少填写一项；读取其他账号分享的凭据时，必须填写 SecretName。两者同时填写时须对应同一凭据。 */
   SecretName?: string;
   /** 密钥对ID，是云服务器中密钥对的唯一标识。 */
   SSHKeyId?: string;
+  /** 凭据所属账号的 AppId。默认值：0读取其他账号分享的凭据时，填写分享方的 AppId，并同时传入 SecretName；需满足分享授权及相关账号关系要求。不传、传 0 或传入当前账号 AppId 时，读取当前账号的凭据。 */
+  SecretOwnerAppId?: number;
 }
 
 declare interface GetSSHKeyPairValueResponse {
@@ -525,12 +563,14 @@ declare interface GetServiceStatusResponse {
 declare interface ListSecretVersionIdsRequest {
   /** 凭据名称 */
   SecretName: string;
+  /** 凭据所属腾讯云主账号 UIN。参数格式：十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，查询当前账号的凭据；查询其他账号的凭据时，需满足相应的账号关系、角色和权限要求。 */
+  OwnerUin?: string;
 }
 
 declare interface ListSecretVersionIdsResponse {
   /** 凭据名称。 */
   SecretName?: string;
-  /** VersionId列表。 */
+  /** 凭据版本信息列表，包含版本号、创建时间及支持类型的版本标签。自定义、云产品及 Redis/MongoDB 凭据的每个版本返回 VersionStages，用于查看 Stage_Current 的绑定。仅返回 Stage_Current。 */
   Versions?: VersionInfo[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -539,7 +579,7 @@ declare interface ListSecretVersionIdsResponse {
 declare interface ListSecretsRequest {
   /** 查询列表的起始位置，以0开始，不设置默认为0。 */
   Offset?: number;
-  /** 单次查询返回的最大数量，0或不设置则使用默认值 20。 */
+  /** 单次查询返回的最大数量。不传或传 0 时使用默认值 10。当 OwnerUinList 包含其他账号时，最大值为 100，超过 100 返回 InvalidParameterValue。 */
   Limit?: number;
   /** 根据创建时间的排序方式，0或者不设置则使用降序排序， 1 表示升序排序。 */
   OrderType?: number;
@@ -557,6 +597,8 @@ declare interface ListSecretsRequest {
   EncryptType?: number;
   /** 云产品实例 ID */
   InstanceID?: string;
+  /** 指定需要查询的凭据所属账号主账号 UIN 列表。不传或传空列表时，仅查询当前账号的凭据。传入其他账号时，仅查询列表中指定账号的凭据；如需同时查询当前账号，须在列表中显式包含当前账号 UIN。入参限制：每项为有效的数字 UIN 字符串，列表最多 100 项，重复项也计入数量限制。查询其他账号须具备相应的多账号管理权限。 */
+  OwnerUinList?: string[];
 }
 
 declare interface ListSecretsResponse {
@@ -579,6 +621,8 @@ declare interface PutSecretValueRequest {
   SecretString?: string;
   /** 为新增版本设置版本标签，仅支持 Stage_Current，大小写敏感。本接口仅支持自定义凭据。入参限制：SecretString 和 SecretBinary 必须且只能指定一个非空值。 */
   VersionStage?: string;
+  /** 凭据所属腾讯云主账号 UIN。指定其他账号时，向该账号下的凭据新增版本。参数格式：规范的十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，操作当前账号的凭据；指定其他账号时，需满足集团账号关系、管理角色及权限校验。 */
+  OwnerUin?: string;
 }
 
 declare interface PutSecretValueResponse {
@@ -593,6 +637,8 @@ declare interface PutSecretValueResponse {
 declare interface RestoreSecretRequest {
   /** 指定需要恢复的凭据名称。 */
   SecretName: string;
+  /** 凭据所属腾讯云主账号 UIN。指定其他账号时，恢复该账号下计划删除中的凭据。参数格式：规范的十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，操作当前账号的凭据；指定其他账号时，需满足集团账号关系、管理角色及权限校验。 */
+  OwnerUin?: string;
 }
 
 declare interface RestoreSecretResponse {
@@ -605,6 +651,8 @@ declare interface RestoreSecretResponse {
 declare interface RotateProductSecretRequest {
   /** 需要轮转的凭据名。 */
   SecretName: string;
+  /** 凭据所属腾讯云主账号 UIN。参数格式：十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，操作当前账号的凭据；操作其他账号的凭据时，需满足相应的账号关系、角色和权限要求。不支持跨账号轮转访问密钥凭据。 */
+  OwnerUin?: string;
 }
 
 declare interface RotateProductSecretResponse {
@@ -619,6 +667,8 @@ declare interface UpdateDescriptionRequest {
   SecretName: string;
   /** 新的描述信息，最大长度2048个字节。 */
   Description: string;
+  /** 凭据所属腾讯云主账号 UIN。指定其他账号时，更新该账号下凭据的描述信息。参数格式：规范的十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，操作当前账号的凭据；指定其他账号时，需满足集团账号关系、管理角色及权限校验。 */
+  OwnerUin?: string;
 }
 
 declare interface UpdateDescriptionResponse {
@@ -633,10 +683,12 @@ declare interface UpdateRotationStatusRequest {
   SecretName: string;
   /** 是否开启轮转。true -- 开启轮转；false -- 禁止轮转。 */
   EnableRotation: boolean;
-  /** 轮转周期，以天为单位，最小为30天，最大为365天。 */
+  /** 轮转周期，以天为单位。开启轮转时需传入符合该凭据类型要求的周期。 */
   Frequency?: number;
-  /** 用户设置的期望开始轮转时间，格式为：2006-01-02 15:04:05。当EnableRotation为true时，如果不填RotationBeginTime，则默认填充为当前时间。 */
+  /** 用户设置的期望开始轮转时间。开启轮转时，不填则使用当前时间。参数格式：YYYY-MM-DD hh:mm:ss入参限制：传入时须晚于当前时间。 */
   RotationBeginTime?: string;
+  /** 凭据所属腾讯云主账号 UIN。参数格式：十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，操作当前账号的凭据；操作其他账号的凭据时，需满足相应的账号关系、角色和权限要求。 */
+  OwnerUin?: string;
 }
 
 declare interface UpdateRotationStatusResponse {
@@ -655,6 +707,8 @@ declare interface UpdateSecretRequest {
   SecretString?: string;
   /** 将 Stage_Current 标签设置或迁移到 VersionId 指定的已有版本，大小写敏感。入参限制：支持自定义、云产品及 Redis/MongoDB 凭据；VersionId 必填。自定义凭据可仅设置标签，也可同时更新内容；SecretString 和 SecretBinary 不能同时非空。云产品及 Redis/MongoDB 仅支持标签操作，两项内容均须省略。标签绑定版本号，原轮转流程保持不变；绑定历史版本不保证账密仍有效。 */
   VersionStage?: string;
+  /** 凭据所属腾讯云主账号 UIN。参数格式：十进制主账号 UIN 字符串。不传或传入当前账号 UIN 时，操作当前账号的凭据；操作其他账号的凭据时，需满足相应的账号关系、角色和权限要求。 */
+  OwnerUin?: string;
 }
 
 declare interface UpdateSecretResponse {

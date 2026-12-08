@@ -832,7 +832,7 @@ declare interface ContainerGroupDeploy {
   CurrentNum?: number;
   /** 镜像server */
   Server?: string | null;
-  /** 镜像名，如/tsf/nginx */
+  /** 无 */
   Reponame?: string | null;
   /** 镜像版本名称 */
   TagName?: string | null;
@@ -906,6 +906,50 @@ declare interface ContainerGroupDeploy {
   InternalContainerList?: GroupContainerInfo[];
   /** service列表 */
   ServiceSettingList?: ServiceSetting[];
+  /** mesh版本选择 */
+  MeshSidecarVersion?: string | null;
+  /** 工作负载类型 */
+  ContainerKind?: string | null;
+  /** 容器平台集群 ID；空则回落为 ClusterId */
+  CpClusterId?: string | null;
+  /** 部署描述 */
+  DeployDesc?: string | null;
+  /** 镜像拉取 Secret 名称列表 */
+  ImagePullSecretList?: string[] | null;
+  /** 实际使用的 K8s 命名空间 */
+  K8sNamespaceName?: string | null;
+  /** 可观测配置（agent 资源、业务日志配置等） */
+  ObservabilityConfig?: ObservabilityConfig | null;
+  /** StatefulSet 滚动更新 partition */
+  Partition?: number | null;
+  /** StatefulSet Pod 管理策略 */
+  PodManagementPolicyType?: string | null;
+  /** DB 中镜像仓库名 */
+  RepoNameFromDB?: string | null;
+  /** Pod 重启策略 */
+  RestartPolicy?: string | null;
+  /** 容器启动参数 */
+  RunArg?: string | null;
+  /** 容器启动命令 */
+  RunCommand?: string | null;
+  /** 服务治理配置（开关、类型、Mesh/Istio 等） */
+  ServiceGovernanceConfig?: ServiceGovernanceConfig | null;
+  /** 是否开启静态 IP */
+  StaticIpEnabled?: boolean | null;
+  /** DB 中镜像 tag */
+  TagNameFromDB?: string | null;
+  /** TSF 内置环境变量名列表（展示用） */
+  TsfDefaultEnvs?: string[] | null;
+  /** 已更新实例数 */
+  UpdatedNum?: number | null;
+  /** 数据卷定义列表 */
+  VolumeInfoList?: VolumeInfo[] | null;
+  /** 数据卷挂载列表 */
+  VolumeMountInfoList?: VolumeMountInfo[] | null;
+  /** 生命周期钩子 */
+  LifeCycleHookList?: LifeCycleHook[] | null;
+  /** 是否特权容器 */
+  PrivilegeContainerEnable?: boolean | null;
 }
 
 /** 容器部署组详情 */
@@ -2488,6 +2532,32 @@ declare interface Namespace {
   IsHaEnable?: string;
   /** KubeInjectEnable值 */
   KubeInjectEnable?: boolean;
+}
+
+/** 可观测配置（agent 资源、业务日志配置等） */
+declare interface ObservabilityConfig {
+  /** 业务日志配置 ID 列表 */
+  BusinessLogConfigIdList?: string[] | null;
+  /** 业务日志投递配置 ID 列表 */
+  BusinessLogDeliveryConfigIdList?: string[] | null;
+  /** Agent 容器 CPU request */
+  AgentCpuRequest?: string | null;
+  /** Agent 容器 CPU limit */
+  AgentCpuLimit?: string | null;
+  /** Agent 容器内存 request */
+  AgentMemRequest?: string | null;
+  /** Agent 容器内存 limit */
+  AgentMemLimit?: string | null;
+  /** Agent 完整镜像地址（CDI/部署侧填充） */
+  FullImagePath?: string | null;
+  /** Agent 容器名 */
+  ContainerName?: string | null;
+  /** Agent 全量环境变量（含平台内置） */
+  AllEnvs?: Env[] | null;
+  /** Agent 全量挂载 */
+  AllVolumeMountInfos?: VolumeMountInfo[] | null;
+  /** 是否开启可观测 */
+  EnableTelemetry?: boolean | null;
 }
 
 /** 提供给前端，控制按钮是否显示 */

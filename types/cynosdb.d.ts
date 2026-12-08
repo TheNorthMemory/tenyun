@@ -4427,6 +4427,8 @@ declare interface CreateClustersRequest {
   AutoArchive?: string;
   /** 暂停后的归档处理时间单位：时默认值：12仅当前集群主实例为SERVERLESS时，该参数生效 */
   AutoArchiveDelayHours?: number;
+  /** 存储架构类型。 枚举值：1.0： 1.0版本，默认值2.0： 2.0版本 */
+  StorageVersion?: string;
   /** 集群级别，可空。例如 P0, P1。（可忽略该字段） */
   ClusterLevel?: string;
   /** 内核小版本号 */

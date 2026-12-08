@@ -2542,7 +2542,7 @@ declare interface ClipRangeInfo {
 
 /** 爆款复刻 AIGC 生视频相关参数 */
 declare interface CloneViralAIGC {
-  /** 视频时长取值范围：[4, 30]指定时取值范围随档位不同：flash 为 2-15, pro 为 4-30。 */
+  /** 视频时长取值范围：[4, 30]指定时取值范围随档位不同：flash 为 4-15, pro 为 4-30。 */
   Duration?: number;
   /** 宽高比。可选 9:16、16:9、3:4、4:3、1:1、21:9、adaptive（自适应参考视频，flash 档不支持）。 */
   AspectRatio?: string;
@@ -3936,16 +3936,6 @@ declare interface FaceEnhanceConfig {
 declare interface FailOverOption {
   /** 热备 */
   FailOverType?: string;
-}
-
-/** Query 返回的单个产物文件 */
-declare interface File3D {
-  /** 文件类型，OBJ / GLB / FBX / STL / USDZ枚举值：OBJ： 3D 通用交换格式GLB： glTF 2.0 二进制（"3D 界的 JPEG"）FBX： Autodesk 影视/游戏工业标准STL： 3D 打印/CAD 三角面片USDZ： Pixar/Apple 打包场景描述 */
-  Type?: string;
-  /** 文件下载 URL（临时签名，TTL 一般 24h） */
-  Url?: string;
-  /** 预览图 URL（若有） */
-  PreviewImageUrl?: string;
 }
 
 /** 商品裂变任务信息 */
@@ -8936,14 +8926,6 @@ declare interface VideoTemplateInfoForUpdate {
   CompressType?: string | null;
 }
 
-/** 多视角图生 3D 场景下，MultiViewImages 数组中的单个视角。 */
-declare interface ViewImage {
-  /** 视角类型枚举值：front： 正视图 （必填）back： 背视图left： 左视图right： 右视图top： 顶视图bottom： 底视图left_front： 左前 45°right_front： 右前 45°MultiViewImages 数组长度 ≥ 2 ; 必须包含 front 视角; 同一 ViewType 不允许重复; 每项必须提供 ViewImageUrl */
-  ViewType: string | null;
-  /** 图片 URL（http / https） */
-  ViewImageUrl: string | null;
-}
-
 /** 音色信息 */
 declare interface VoiceInfo {
   /** 音色ID */
@@ -9062,6 +9044,30 @@ declare interface WatermarkTemplate {
   UpdateTime?: string;
   /** 原点位置，可选值：TopLeft：表示坐标原点位于视频图像左上角，水印原点为图片或文字的左上角；TopRight：表示坐标原点位于视频图像的右上角，水印原点为图片或文字的右上角；BottomLeft：表示坐标原点位于视频图像的左下角，水印原点为图片或文字的左下角；BottomRight：表示坐标原点位于视频图像的右下角，水印原点为图片或文字的右下角。 */
   CoordinateOrigin?: string;
+}
+
+/** 白模输入内容 */
+declare interface WhiteModelContent {
+  /** 片段类型枚举值：text： 提示词image_url： 参考图片URLblender_url： blender工程文件URL */
+  Type?: string;
+  /** 文本内容（type="text" 时必填） */
+  Text?: string;
+  /** URL地址内容 */
+  Url?: string;
+}
+
+/** 白模用量汇总 */
+declare interface WhiteModelUsage {
+  /** 上下文输入累计 */
+  InputTokens?: number;
+  /** 原始输入里命中缓存的部分（input_tokens 的子集） */
+  CachedReadTokens?: number;
+  /** 新写入缓存的部分（input_tokens 的子集） */
+  CacheWriteTokens?: number;
+  /** 模型输出累计 */
+  OutputTokens?: number;
+  /** 总的上下文累计 */
+  TotalTokens?: number;
 }
 
 /** 字词信息。 */
@@ -9412,6 +9418,24 @@ declare interface CreateAgentRecordTaskRequest {
 }
 
 declare interface CreateAgentRecordTaskResponse {
+  /** 任务创建成功后，返回的任务ID。调用查询接口，轮询获取任务进度及生成结果。 */
+  TaskId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateAgentWhiteModelTaskRequest {
+  /** 模型档位枚举值：PRO： 极致质量FLASH： 均衡主力LITE： 快速草稿 */
+  Model: string;
+  /** 输入内容片段（至少一项） */
+  Content: WhiteModelContent[];
+  /** 续写所基于的前一个任务 ID；空表示新建。 */
+  PreviousTaskId?: string;
+  /** 画面宽高比，形如 "16:9"， “4:3”， “1:1”；可空。 */
+  AspectRatio?: string;
+}
+
+declare interface CreateAgentWhiteModelTaskResponse {
   /** 任务创建成功后，返回的任务ID。调用查询接口，轮询获取任务进度及生成结果。 */
   TaskId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
@@ -10768,6 +10792,30 @@ declare interface DescribeAgentRecordTaskResponse {
   RecordUrls?: string[];
   /** 直播状态枚举值：LIVE： 直播中PAUSED： 直播暂停ENDED： 直播结束 */
   LiveStatus?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAgentWhiteModelTaskRequest {
+  /** 创建Agent白模任务时，返回的任务ID。 */
+  TaskId: string;
+}
+
+declare interface DescribeAgentWhiteModelTaskResponse {
+  /** 任务当前状态。 枚举值：processing： 执行中success： 成功failed： 失败 */
+  Status?: string;
+  /** 当任务状态为 FAILED 时，返回失败信息。 */
+  ErrorMessage?: string;
+  /** 视频产物的 URL 地址 */
+  VideoUrl?: string;
+  /** Blender 工程产物的 URL 地址。 */
+  BlenderUrl?: string;
+  /** 简报产物的 URL 地址。 */
+  BriefUrl?: string;
+  /** 用量汇总；未记账时为空。 */
+  Usage?: WhiteModelUsage;
+  /** 渲染时长。单位：秒 */
+  RenderDuration?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -13352,46 +13400,6 @@ declare interface ProcessMediaResponse {
   RequestId?: string;
 }
 
-declare interface QueryHunyuan3DTaskRequest {
-  /** 任务ID */
-  TaskId?: string;
-}
-
-declare interface QueryHunyuan3DTaskResponse {
-  /** 任务状态枚举值：WAIT： 已排队，等待执行RUN： 正在执行DONE： 已成功完成，ResultFile3Ds 有值FAIL： 已失败，ErrorCode / ErrorMessage 有值 */
-  Status?: string;
-  /** 进度百分比，0~100。未知时为 0；DONE 时应为 100；FAIL 时保留最后一次已知值 */
-  Progress?: number;
-  /** 仅 Status=FAIL 时有值，字符串错误码（如 InternalError.ModelInference） */
-  ErrorCode?: string;
-  /** 仅 Status=FAIL 时有值，详细文案 */
-  ErrorMessage?: string;
-  /** 仅 Status=DONE 时有值，产物文件列表 */
-  ResultFile3Ds?: File3D[];
-  /** 任务ID */
-  TaskId?: string;
-  /** 任务类型枚举值：text_to_3d： 文生3Dimage_to_3d： 图生3Dmultiview_to_3d： 多视图生3Dmesh_to_texture： 网格生纹理mesh_to_geometry： 网格生几何 */
-  TaskType?: string;
-  /** 输入的Prompt */
-  Prompt?: string;
-  /** 图生3D场景下输入的图片URL */
-  RefImage?: string;
-  /** 多图生3D场景下输入的图片信息 */
-  MultiViewImages?: ViewImage[];
-  /** 任务创建时间 */
-  CreateTime?: string;
-  /** 任务更新时间 */
-  UpdateTime?: string;
-  /** 提交任务的目标面数 */
-  FaceCount?: number;
-  /** 生成类型枚举值：Normal： 生成完整 3D 资产（几何 + 纹理）Geometry： 只生成几何体（无纹理，输出速度更快）Texture： 只生成纹理（需要传 MeshUrl）默认值：Normal */
-  GenerateType?: string;
-  /** 任务在队列中的位置，数值越小越靠前； */
-  QueuePosition?: number;
-  /** 唯一请求 ID，每次请求都会返回。 */
-  RequestId?: string;
-}
-
 declare interface QueryProjectRequest {
   /** 项目id */
   ProjectId?: string;
@@ -13518,42 +13526,6 @@ declare interface StopStreamPackageLinearAssemblyChannelRequest {
 }
 
 declare interface StopStreamPackageLinearAssemblyChannelResponse {
-  /** 唯一请求 ID，每次请求都会返回。 */
-  RequestId?: string;
-}
-
-declare interface SubmitHunyuan3DTaskRequest {
-  /** 指定模型特定版本号。默认使用系统当前所支持的3.1稳定版本枚举值：3.1： 混元v3.1 */
-  ModelVersion?: string;
-  /** 文生 3D 的提示词入参限制：最长 1024 utf-8 字符 */
-  Prompt?: string;
-  /** 图生 3D 的图片 URL（http/https） */
-  ImageUrl?: string;
-  /** 多视角图生 3D，至少 2 张，且必须包含 front 视角 */
-  MultiViewImages?: ViewImage[];
-  /** 生成类型枚举值：Normal： 生成完整 3D 资产（几何 + 纹理）Geometry： 只生成几何体（无纹理，输出速度更快）Texture： 只生成纹理（需要传 MeshUrl）默认值：Normal */
-  GenerateType?: string;
-  /** 已有 3D 模型的 URL（仅支持 .glb / .obj）。传了 MeshUrl → 强制 GenerateType=Texture（贴纹理场景） */
-  MeshUrl?: string;
-  /** 是否输出 PBR 材质默认值：false */
-  EnablePBR?: boolean;
-  /** 面片数，范围 [3000, 1500000]。仅 Normal / Geometry 分支生效取值范围：[3000, 1500000]默认值：500000 */
-  FaceCount?: number;
-  /** 是否保留 UV 展开默认值：false */
-  KeepUV?: boolean;
-  /** 除默认返回的 obj + glb 外，附加输出的一种格式。当前仅支持 FBX */
-  ResultFormat?: string;
-  /** 随机种子，同一 Seed 输入下结果可复现 */
-  Seed?: number;
-  /** 风格控制词 */
-  Style?: string;
-  /** 客户自己申请创建的COS存储桶 */
-  StoreCosParam?: AigcStoreCosParam;
-}
-
-declare interface SubmitHunyuan3DTaskResponse {
-  /** 任务 ID */
-  TaskId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -13753,6 +13725,8 @@ declare interface Mps {
   CreateAdaptiveDynamicStreamingTemplate(data: CreateAdaptiveDynamicStreamingTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAdaptiveDynamicStreamingTemplateResponse>;
   /** 创建Agent录制任务 {@link CreateAgentRecordTaskRequest} {@link CreateAgentRecordTaskResponse} */
   CreateAgentRecordTask(data: CreateAgentRecordTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAgentRecordTaskResponse>;
+  /** 创建Agent白模任务 {@link CreateAgentWhiteModelTaskRequest} {@link CreateAgentWhiteModelTaskResponse} */
+  CreateAgentWhiteModelTask(data: CreateAgentWhiteModelTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAgentWhiteModelTaskResponse>;
   /** 创建AI漫剧任务 {@link CreateAiDramaTaskRequest} {@link CreateAiDramaTaskResponse} */
   CreateAiDramaTask(data: CreateAiDramaTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAiDramaTaskResponse>;
   /** 创建AI视频裂变任务 {@link CreateAiFissionTaskRequest} {@link CreateAiFissionTaskResponse} */
@@ -13915,6 +13889,8 @@ declare interface Mps {
   DescribeAdaptiveDynamicStreamingTemplates(data?: DescribeAdaptiveDynamicStreamingTemplatesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAdaptiveDynamicStreamingTemplatesResponse>;
   /** 查询Agent录制任务 {@link DescribeAgentRecordTaskRequest} {@link DescribeAgentRecordTaskResponse} */
   DescribeAgentRecordTask(data: DescribeAgentRecordTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentRecordTaskResponse>;
+  /** 查询Agent白模任务 {@link DescribeAgentWhiteModelTaskRequest} {@link DescribeAgentWhiteModelTaskResponse} */
+  DescribeAgentWhiteModelTask(data: DescribeAgentWhiteModelTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentWhiteModelTaskResponse>;
   /** 查询AIGC生音频任务 {@link DescribeAigcAudioTaskRequest} {@link DescribeAigcAudioTaskResponse} */
   DescribeAigcAudioTask(data: DescribeAigcAudioTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAigcAudioTaskResponse>;
   /** 查询AIGC生图片任务 {@link DescribeAigcImageTaskRequest} {@link DescribeAigcImageTaskResponse} */
@@ -14157,8 +14133,6 @@ declare interface Mps {
   ProcessLiveStream(data: ProcessLiveStreamRequest, config?: AxiosRequestConfig): AxiosPromise<ProcessLiveStreamResponse>;
   /** 发起媒体处理 {@link ProcessMediaRequest} {@link ProcessMediaResponse} */
   ProcessMedia(data: ProcessMediaRequest, config?: AxiosRequestConfig): AxiosPromise<ProcessMediaResponse>;
-  /** 查询混元3D任务结果 {@link QueryHunyuan3DTaskRequest} {@link QueryHunyuan3DTaskResponse} */
-  QueryHunyuan3DTask(data?: QueryHunyuan3DTaskRequest, config?: AxiosRequestConfig): AxiosPromise<QueryHunyuan3DTaskResponse>;
   /** 剧集项目查询 {@link QueryProjectRequest} {@link QueryProjectResponse} */
   QueryProject(data?: QueryProjectRequest, config?: AxiosRequestConfig): AxiosPromise<QueryProjectResponse>;
   /** 识别音频 {@link RecognizeAudioRequest} {@link RecognizeAudioResponse} */
@@ -14175,8 +14149,6 @@ declare interface Mps {
   StopStreamLinkFlow(data: StopStreamLinkFlowRequest, config?: AxiosRequestConfig): AxiosPromise<StopStreamLinkFlowResponse>;
   /** 停止线性组装频道 {@link StopStreamPackageLinearAssemblyChannelRequest} {@link StopStreamPackageLinearAssemblyChannelResponse} */
   StopStreamPackageLinearAssemblyChannel(data: StopStreamPackageLinearAssemblyChannelRequest, config?: AxiosRequestConfig): AxiosPromise<StopStreamPackageLinearAssemblyChannelResponse>;
-  /** 提交混元3D任务 {@link SubmitHunyuan3DTaskRequest} {@link SubmitHunyuan3DTaskResponse} */
-  SubmitHunyuan3DTask(data?: SubmitHunyuan3DTaskRequest, config?: AxiosRequestConfig): AxiosPromise<SubmitHunyuan3DTaskResponse>;
   /** 同步配音 {@link SyncDubbingRequest} {@link SyncDubbingResponse} */
   SyncDubbing(data?: SyncDubbingRequest, config?: AxiosRequestConfig): AxiosPromise<SyncDubbingResponse>;
   /** 同步语音合成 {@link TextToSpeechRequest} {@link TextToSpeechResponse} */

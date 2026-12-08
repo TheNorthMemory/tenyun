@@ -174,7 +174,7 @@ declare interface ConnectorInfo {
   Source?: string;
   /** 归属企业 ID */
   EnterpriseId?: string;
-  /** 连接器类型：MCP_SERVER / A2A / API_SERVICE */
+  /** 连接器类型：MCP_SERVER / A2A / API_SERVICE / CUSTOM */
   Type?: string;
   /** 上游服务地址 */
   ServiceUrl?: string;
