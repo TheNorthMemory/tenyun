@@ -1192,7 +1192,7 @@ declare interface AssetRiskItem {
   Severity?: string;
   /** 风险规则ID */
   RiskRuleId?: string;
-  /** 处置分类枚举值：emergency： 紧急风险治理expose： 边界管控asset_weakness： 云资产加固safety_protection： 安全防护提升optimize： 深度优 */
+  /** 处置分类枚举值：emergency： 紧急风险治理expose： 边界管控asset_weakness： 云资产加固safety_protection： 安全防护提升optimize： 深度优化 */
   Classify?: string;
   /** 等保合规 */
   StandardTerms?: StandardTerm[];
@@ -8338,6 +8338,46 @@ declare interface Location {
   Region?: string;
   /** 城市 */
   City?: string;
+}
+
+/** 一个日志分类的投递配置 */
+declare interface LogAnalysisDeliveryCategory {
+  /** 产品名称 */
+  Product?: string;
+  /** 日志分类 */
+  LogCategory?: string;
+  /** 分类级投递开关 0关闭 1开启 */
+  Switch?: number;
+  /** 分类级聚合投递状态，只读字段，写入时忽略。0未配置 1正常 2异常 4已关闭 */
+  DeliveryStatus?: number;
+  /** 该分类下的全部投递规则组。请求即完整集合：库里存在而本次未提交的规则组会被删除 */
+  RuleGroups?: LogAnalysisDeliveryRuleGroup[];
+}
+
+/** 单个投递规则组：一批日志子类型投递到一个目标。规则组没有ID，数组下标即编号 */
+declare interface LogAnalysisDeliveryRuleGroup {
+  /** 该组投递的日志子分类 */
+  LogSubCategory?: string[];
+  /** 是否投递该分类下全部子分类 0否 1是 */
+  IsAllSubCategory?: number;
+  /** 目标地域 */
+  Region?: string;
+  /** 日志集ID */
+  LogsetId?: string;
+  /** 日志集名称 */
+  LogsetName?: string;
+  /** Kafka TopicId / CLS TopicId */
+  TopicId?: string;
+  /** Kafka TopicName */
+  TopicName?: string;
+  /** CLS投递任务ID，只读字段，写入时忽略 */
+  InstanceId?: string;
+  /** 本规则组的投递状态，只读字段，写入时忽略 */
+  DeliveryStatus?: number;
+  /** 本规则组的错误信息，只读字段，写入时忽略 */
+  ErrorInfo?: string;
+  /** 最近更新时间，只读字段，写入时忽略 */
+  UpdateTime?: string;
 }
 
 /** 应用日志采集路径 */
@@ -27313,6 +27353,18 @@ declare interface ModifyImageVulWhitelistResponse {
   RequestId?: string;
 }
 
+declare interface ModifyLogAnalysisCLSDeliveryDetailRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 按日志分类聚合的投递配置 */
+  DeliveryCategories?: LogAnalysisDeliveryCategory[];
+}
+
+declare interface ModifyLogAnalysisCLSDeliveryDetailResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyLoginWhiteCustomEDRRequest {
   /** 规则ID；自学习为规则组ID（组内最小行ID） */
   Id?: number;
@@ -30234,6 +30286,8 @@ declare interface Csip {
   ModifyImageVirusWhitelist(data: ModifyImageVirusWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageVirusWhitelistResponse>;
   /** 修改容器镜像漏洞白名单 {@link ModifyImageVulWhitelistRequest} {@link ModifyImageVulWhitelistResponse} */
   ModifyImageVulWhitelist(data: ModifyImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageVulWhitelistResponse>;
+  /** 保存CLS投递规则 {@link ModifyLogAnalysisCLSDeliveryDetailRequest} {@link ModifyLogAnalysisCLSDeliveryDetailResponse} */
+  ModifyLogAnalysisCLSDeliveryDetail(data?: ModifyLogAnalysisCLSDeliveryDetailRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisCLSDeliveryDetailResponse>;
   /** 修改异常登录自定义白名单 {@link ModifyLoginWhiteCustomEDRRequest} {@link ModifyLoginWhiteCustomEDRResponse} */
   ModifyLoginWhiteCustomEDR(data?: ModifyLoginWhiteCustomEDRRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLoginWhiteCustomEDRResponse>;
   /** 修改异常登录自学习白名单 {@link ModifyLoginWhiteLearnEDRRequest} {@link ModifyLoginWhiteLearnEDRResponse} */

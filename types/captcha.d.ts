@@ -550,8 +550,6 @@ declare interface DescribeCaptchaResultResponse {
   SubmitCaptchaTime?: number;
   /** 设备风险大类 */
   DeviceRiskCategory?: string | null;
-  /** 验证码评分取值0-100，分值越高，风险越大 */
-  Score?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

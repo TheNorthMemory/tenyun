@@ -664,6 +664,16 @@ declare interface ImageStorageSource {
   Digest?: string;
 }
 
+/** WAA初始化脚本配置 */
+declare interface InitScript {
+  /** 脚本内容类型。可选值为 powershell、python。未配置时默认为 powershell。使用 python 时，镜像需预装 Python 3。枚举值：powershell： 脚本内容为powershell，不填写即为默认powershellpython： 脚本内容为python */
+  Type?: string;
+  /** UTF-8 编码的脚本正文，最大 32 KiB（32,768 字节），不能包含空字符（NUL）。启动实例时显式传入空字符串 "" 可禁用本次脚本。 */
+  Content?: string;
+  /** 脚本执行的超时时间，单位为秒。取值为 1 至 300 的整数，未配置时默认为 300 秒。取值范围：[1, 300]单位：秒 */
+  TimeoutSeconds?: number;
+}
+
 /** 文件内容数据信息 */
 declare interface InlineDataInfo {
   /** 媒体类型，最大长度 128 字符。 */
@@ -836,6 +846,14 @@ declare interface QuotaResourceInfo {
   MemoryGiB?: number;
   /** 最大镜像预热并发处理数量单位：个 */
   PreCacheImageConcurrency?: number;
+}
+
+/** 分辨率配置 */
+declare interface Resolution {
+  /** 桌面分辨率的宽度，单位为像素。取值范围为 640–4096，含边界。单位：像素 */
+  Width?: number;
+  /** 桌面分辨率的高度，单位为像素。取值范围为 480–2160，含边界。单位：像素 */
+  Height?: number;
 }
 
 /** 资源配置 */
@@ -1162,6 +1180,10 @@ declare interface VolumeTemplateRef {
 declare interface WAAConfiguration {
   /** 自定义waa镜像ID */
   ImageId?: string;
+  /** WAA 沙箱的桌面分辨率配置，单位为像素。 */
+  Resolution?: Resolution;
+  /** WAA 沙箱实例的一次性初始化脚本，在实例交付前执行。 */
+  InitScript?: InitScript;
 }
 
 declare interface AcquireDeploymentTokenRequest {
@@ -2507,6 +2529,8 @@ declare interface StartSandboxInstanceRequest {
   StorageMounts?: StorageMount[];
   /** 实例启动模式。DEFAULT：使用原有同步创建流程，为默认值；WAIT_UNTIL_HEALTHY：使用持久化后台创建流程，受理后可能返回 STARTING，需查询实例状态确认最终结果，当前仅支持WAA沙箱和GPU沙箱。 */
   StartMode?: string;
+  /** 桌面电脑环境类沙箱配置 */
+  ComputerConfiguration?: ComputerConfiguration;
 }
 
 declare interface StartSandboxInstanceResponse {

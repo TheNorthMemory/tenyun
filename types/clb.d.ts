@@ -1954,6 +1954,26 @@ declare interface RewriteTarget {
   RewriteType?: string;
 }
 
+/** 自动轮换配置 */
+declare interface RotationConfig {
+  /** 是否开启轮转 */
+  Enabled?: boolean;
+  /** 轮转间隔单位枚举值：Week： 周Month： 月 */
+  PeriodUnit?: string;
+  /** 轮转间隔，Week：1、2；Month：1、2、3取值范围：[1, 3] */
+  PeriodInterval?: number;
+  /** 每周几轮转取值范围：[1, 7] */
+  DayOfWeek?: number;
+  /** 每月几号轮转取值范围：[1, 31] */
+  DayOfMonth?: number;
+  /** 轮转时间，取值：00:00～23:59 */
+  Time?: string;
+  /** 旧凭证过期时间，取值0～720，并且不超过一个周期取值范围：[0, 720] */
+  OldKeyRetentionPeriod?: number;
+  /** 下次轮转时间 */
+  NextRotationTime?: string;
+}
+
 /** 路由设置 */
 declare interface RouterSettingWithFallBack {
   /** 模型间路由策略。枚举值：SimpleShuffle： 简单随机路由CostBasedRouting： 最低积分路由 */
@@ -2590,6 +2610,10 @@ declare interface UserGroupInfo {
   CreatedTime?: string;
   /** 修改时间。「未分组」虚拟分组不返回此字段。 */
   ModifiedTime?: string;
+  /** Key轮转配置 */
+  RotationConfig?: RotationConfig;
+  /** 用户组配置的业务优先级。未设置及未分组项返回 null。上述请求到达后，将沿用实例级别的默认优先级。 */
+  QoSPriority?: number | null;
 }
 
 /** video配置。 */
@@ -3257,6 +3281,8 @@ declare interface CreateModelRouterRequest {
   ImageConfig?: ImageConfig;
   /** 可选的 Realtime 路由配置，提供此参数时预置 realtime 能力的路由策略。支持 SimpleShuffle、LeastBusy、CostBasedRouting；省略配置子字段时默认 RoutingStrategy=SimpleShuffle、NumRetries=2。配置及子字段不接受 null。 */
   RealtimeConfig?: RealtimeConfig;
+  /** 推理总时限，单位秒，取值 1～900，不传默认 300取值范围：[30, 900]默认值：300 */
+  InferenceTimeoutSeconds?: number;
 }
 
 declare interface CreateModelRouterResourcePackageRequest {
@@ -3381,6 +3407,10 @@ declare interface CreateUserGroupRequest {
   Models?: string[];
   /** 标签列表，最多50个。 */
   Tags?: TagInfo[];
+  /** Key轮转设置 */
+  RotationConfig?: RotationConfig;
+  /** 用户组的业务优先级，用于QoS功能。取值范围：[0, 2]优先级数值越小，优先级越高。例如0即对应P0优先级。支持3档优先级配置。未配置时，将继承实例配置的默认业务优先级。 */
+  QoSPriority?: number;
 }
 
 declare interface CreateUserGroupResponse {
@@ -5181,6 +5211,8 @@ declare interface ModifyModelRouterAttributesRequest {
   RealtimeConfig?: RealtimeConfig;
   /** QoS配置 */
   QoSConfig?: QoSConfig;
+  /** 修改推理总时限（秒），取值 30～900，不传表示不修改。修改是异步任务，任务成功后才生效。取值范围：[30, 900]默认值：300 */
+  InferenceTimeoutSeconds?: number;
 }
 
 declare interface ModifyModelRouterAttributesResponse {
@@ -5371,6 +5403,10 @@ declare interface ModifyUserGroupAttributesRequest {
   Models?: string[];
   /** 用户组名称。不传则不修改；传入时长度不超过255个字符、同实例下唯一。 */
   UserGroupName?: string;
+  /** Key轮转设置 */
+  RotationConfig?: RotationConfig;
+  /** 用户组的业务优先级，用于QoS功能。取值范围：[0, 2]优先级数值越小，优先级越高。例如0即对应P0优先级。支持3档优先级配置。未配置时，将继承实例配置的默认业务优先级。 */
+  QoSPriority?: number;
 }
 
 declare interface ModifyUserGroupAttributesResponse {

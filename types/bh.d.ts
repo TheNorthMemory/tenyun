@@ -2253,6 +2253,8 @@ declare interface DescribeChangePwdTaskRequest {
   Offset?: number;
   /** 每页条目数量，默认20 */
   Limit?: number;
+  /** 加密公钥参数格式：SM2非压缩公钥入参限制：130位HEX字符传递此公钥时，会使用此公钥加密响应中的敏感信息，否则会使用默认加密策略加密。 */
+  ClientPublicKey?: string;
 }
 
 declare interface DescribeChangePwdTaskResponse {

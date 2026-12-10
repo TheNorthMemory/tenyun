@@ -38,6 +38,10 @@ declare interface SavingPlanCoverageDetail {
   BillingItemName?: string;
   /** 子产品名称 */
   SubProductName?: string;
+  /** 交易类型编码 */
+  ActionType?: string;
+  /** 交易类型名称 */
+  ActionName?: string;
 }
 
 /** 节省计划覆盖率聚合数据 */
@@ -46,6 +50,10 @@ declare interface SavingPlanCoverageRate {
   DatePoint?: string;
   /** 覆盖率结果，取值[0, 100] */
   Rate?: number;
+  /** 节省计划覆盖金额（即节省计划支付金额） */
+  SpCoveredAmount?: number;
+  /** 节省计划未覆盖金额（即优惠后总价） */
+  SpUncoveredAmount?: number;
 }
 
 /** 节省计划抵扣明细 */
@@ -185,6 +193,14 @@ declare interface DescribeSavingPlanCoverageRequest {
   Limit: number;
   /** 取值包括1（缺省值）和2，1表示按天统计覆盖率，2表示按月统计覆盖率，此参数仅影响返回的RateSet聚合粒度，不影响返回的DetailSet */
   PeriodType?: number;
+  /** 产品编码 */
+  ProductCode?: string;
+  /** 子产品编码 */
+  SubProductCode?: string;
+  /** 地域id */
+  RegionId?: number;
+  /** 交易类型编码枚举值：postpay_deduct_h： 小时结postpay_deduct_d： 日结postpay_deduct_m： 月结 */
+  ActionType?: string;
 }
 
 declare interface DescribeSavingPlanCoverageResponse {

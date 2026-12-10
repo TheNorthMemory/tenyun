@@ -292,6 +292,24 @@ declare interface CellContent {
   WordSize?: number | null;
 }
 
+/** 单条推理结果 */
+declare interface Choice {
+  /** 结果序号，从 0 开始。 */
+  Index?: number;
+  /** 结束原因，正常完成时为 stop。 */
+  FinishReason?: string;
+  /** 完整结果消息，同步模式返回。Content 字段为 OCRContent 的 JSON 字符串，客户端需要再做一次 JSON 反序列化。 */
+  Message?: ChoiceMessage;
+}
+
+/** 推理结果消息 */
+declare interface ChoiceMessage {
+  /** 固定为 assistant。 */
+  Role?: string;
+  /** OCRContent 的 JSON 字符串。顶层字段 type 为 general / structured / parsing / deepthink 之一，对应填充 lines / fields / document / answer 字段。详见响应参数示例。 */
+  Content?: string;
+}
+
 /** 卡证智能分类结果 */
 declare interface ClassifyDetectInfo {
   /** 分类名称，包括：身份证、护照、名片、银行卡、行驶证、驾驶证、港澳台通行证、户口本、港澳台来往内地通行证、港澳台居住证、不动产证、营业执照 */
@@ -1000,6 +1018,16 @@ declare interface ImageSize {
   Height?: number | null;
 }
 
+/** 用于统计token数 */
+declare interface InputTokensDetailsObject {
+  /** 文本输入消耗的 token 数。 */
+  TextTokens?: number;
+  /** 图片输入消耗的 token 数。 */
+  ImageTokens?: number;
+  /** 视频输入消耗的 token 数。 */
+  VideoTokens?: number;
+}
+
 /** 票据检测结果 */
 declare interface InvoiceDetectInfo {
   /** 识别出的图片在混贴票据图片中的旋转角度。 */
@@ -1304,6 +1332,32 @@ declare interface MedicalInvoiceItem {
   Vertex: Polygon | null;
   /** 识别出的文本行在旋转纠正之后的图像中的像素坐标 */
   Coord: Rect | null;
+}
+
+/** 对话消息 */
+declare interface Message {
+  /** 角色，支持：system、user、assistant。- system：系统提示词；- user：用户提示词+图片输入；- assistant：预留给未来多轮对话，当前请求中会被忽略。 */
+  Role?: string;
+  /** 纯文本内容。与 Contents 二选一；若同时传递，Contents 优先。 */
+  Content?: string | null;
+  /** 多模态内容数组，支持文本+图片组合。与 Content 二选一；若同时传递，Contents 优先。推荐使用。 */
+  Contents?: MessageContent[] | null;
+}
+
+/** 多模态消息元素 */
+declare interface MessageContent {
+  /** 元素类型，支持：text、image_url。 */
+  Type?: string;
+  /** 文本内容，当 Type=text 时必填。 */
+  Text?: string | null;
+  /** 图片引用，当 Type=image_url 时必填。 */
+  ImageUrl?: MessageImageUrl | null;
+}
+
+/** 图片引用 */
+declare interface MessageImageUrl {
+  /** 图片 URL 或 Base64 Data URI。- HTTP(S) URL：如 https://host/path/image.jpg，不允许内网地址；- Base64 Data URI：如 data:image/png;base64,iVBORw0KGgo...；- 支持格式：PNG、JPG、JPEG、BMP、WEBP、TIFF；- 文件大小：≤ 10 MB；- 单边分辨率：20 ~ 10000 px；- 单次请求图片数：≤ 1 张。 */
+  Url?: string;
 }
 
 /** 混贴票据单张发票识别信息 */
@@ -2594,6 +2648,16 @@ declare interface TrainTicket {
   TicketChangeMark?: number;
 }
 
+/** Token 使用统计 */
+declare interface Usage {
+  /** 输入 Token 数，包含文本 Token 与图像视觉 Token。 */
+  PromptTokens?: number;
+  /** 输出 Token 数，按 OCR 结果 JSON 字符串计算。 */
+  CompletionTokens?: number;
+  /** 总 Token 数 = PromptTokens + CompletionTokens，作为计费口径。 */
+  TotalTokens?: number;
+}
+
 /** 二手车销售统一发票 */
 declare interface UsedCarPurchaseInvoice {
   /** 发票名称 */
@@ -3574,6 +3638,34 @@ declare interface CarInvoiceOCRResponse {
   RequestId?: string;
 }
 
+declare interface ChatMultimodalOCRRequest {
+  /** 模型名称，当前仅支持 youtu-vl-ocr。 */
+  Model: string;
+  /** 对话消息数组。至少包含一条 Role=user 的消息，且 user 消息中必须包含一张图片（通过 Contents 中 Type=image_url 的元素传入）。 */
+  Messages: Message[];
+  /** 是否以流式 SSE 返回。- false（默认）：同步返回 JSON；- true：返回 text/event-stream 流，服务端每 15 秒发送一次心跳帧，核心计算完成后一次性下发结果帧与终止帧。当 OCR 整链路耗时可能超过云网关同步超时（30 秒）时建议开启。 */
+  Stream?: boolean;
+  /** 采样温度，可选，默认 0。 */
+  Temperature?: number;
+  /** 最大输出 Token 数，可选，默认 4096。 */
+  MaxTokens?: number;
+}
+
+declare interface ChatMultimodalOCRResponse {
+  /** 响应生成时间，Unix 秒级时间戳。 */
+  Created?: number;
+  /** 响应 ID，与 RequestId 一致。 */
+  Id?: string;
+  /** 实际使用的模型名称。 */
+  Model?: string;
+  /** 推理结果列表。当前固定返回 1 条。 */
+  Choices?: Choice[];
+  /** Token 使用统计，用于计费对账。 */
+  Usage?: Usage;
+  /** 唯一请求 ID，每次请求都会返回。本接口为流式响应接口，当请求成功时，RequestId 会被放在 HTTP 响应的 Header "X-TC-RequestId" 中。 */
+  RequestId?: string;
+}
+
 declare interface ClassifyDetectOCRRequest {
   /** 图片的 Base64 值。支持的图片格式：PNG、JPG、JPEG，暂不支持 GIF 格式。支持的图片大小：所下载图片经Base64编码后不超过 10M。图片下载时间不超过 3 秒。图片的 ImageUrl、ImageBase64 必须提供一个，如果都提供，只使用 ImageUrl。 */
   ImageBase64?: string;
@@ -4192,6 +4284,8 @@ declare interface GenerateVLEmbeddingResponse {
   InputTokens?: number;
   /** 总 Token 数。 */
   TotalTokens?: number;
+  /** 输入 token 用量明细，按输入模态拆分，某模态无输入时对应字段为 0。 */
+  InputTokensDetails?: InputTokensDetailsObject;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6021,6 +6115,8 @@ declare interface Ocr {
   BusinessCardOCR(data?: BusinessCardOCRRequest, config?: AxiosRequestConfig): AxiosPromise<BusinessCardOCRResponse>;
   /** 购车发票识别 {@link CarInvoiceOCRRequest} {@link CarInvoiceOCRResponse} */
   CarInvoiceOCR(data?: CarInvoiceOCRRequest, config?: AxiosRequestConfig): AxiosPromise<CarInvoiceOCRResponse>;
+  /** 多模态 OCR {@link ChatMultimodalOCRRequest} {@link ChatMultimodalOCRResponse} */
+  ChatMultimodalOCR(data: ChatMultimodalOCRRequest, config?: AxiosRequestConfig): AxiosPromise<ChatMultimodalOCRResponse>;
   /** 智能卡证分类 {@link ClassifyDetectOCRRequest} {@link ClassifyDetectOCRResponse} */
   ClassifyDetectOCR(data?: ClassifyDetectOCRRequest, config?: AxiosRequestConfig): AxiosPromise<ClassifyDetectOCRResponse>;
   /** 商户照片分类 {@link ClassifyStoreNameRequest} {@link ClassifyStoreNameResponse} */

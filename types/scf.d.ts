@@ -1563,9 +1563,9 @@ declare interface ListAsyncEventsResponse {
 }
 
 declare interface ListCustomDomainsRequest {
-  /** 偏移量，默认0 */
+  /** 数据偏移量，取值为非负整数，默认值为 0。 */
   Offset?: number;
-  /** 容量，默认20 */
+  /** 返回数据长度，取值为非负整数，默认值为 20。传入 0 时返回空列表，Total 仍返回符合查询条件的总数。 */
   Limit?: number;
   /** 取值范围：AddTime，ModTime， 默认AddTime */
   OrderBy?: string;
@@ -1589,7 +1589,7 @@ declare interface ListFunctionsRequest {
   Order?: string;
   /** 根据哪个字段进行返回结果排序,支持以下字段：AddTime, ModTime, FunctionName */
   Orderby?: string;
-  /** 数据偏移量，默认值为 0 */
+  /** 数据偏移量，取值为非负整数，默认值为 0。 */
   Offset?: number;
   /** 返回数据长度，默认值为 20 */
   Limit?: number;
@@ -1599,7 +1599,7 @@ declare interface ListFunctionsRequest {
   Namespace?: string;
   /** 函数描述，支持模糊搜索 */
   Description?: string;
-  /** `过滤特定属性或者有特定标签的函数。`- 传值方式 key-value 进行传值 例如："Filters": [{ "Name": "Status", "Values": ["CreateFailed","Creating"]}, {"Name": "Type","Values": ["HTTP"]}]上述条件的函数是，函数状态为创建失败或者创建中，且函数类型为 HTTP 函数- `如果通过标签进行过滤：`Filter 中 Name 字段需要以 `tag-` 起始，`-` 后跟着标签名称，`Values` 指定对应的标签值 示例值："Filters": [{"Name":"tag-dmtest","Values":["dmtest"]}]- `入参限制：``Filter`:对应的`Name`支持的字段有：`单 Value Filter`支持的 `Name` 字段入参：['VpcId', 'SubnetId', 'ClsTopicId', 'ClsLogsetId', 'Role', 'CfsId', 'CfsMountInsId', 'Eip'] `多 Value Filter`支持的 `Name` 字段入参：['Status', 'Runtime', 'Type', 'PublicNetStatus', 'AsyncRunEnable', 'TraceEnable', 'Stamp']单次 API 请求的`Filters` 的上限为`10`, 即Filters 最多有 10个 {"Name":"","Values":[]} `Name -Values` 的键值对。`Filter.Values`的上限，由 `Filter` 的 `Name` 决定。1.[ VpcId', 'SubnetId', 'ClsTopicId', 'ClsLogsetId', 'Role', 'CfsId', 'CfsMountInsId', 'Eip' ] 过滤的 Name 为这些属性时， Values `只能传一个值` 2.['Status', 'Runtime', 'Type', 'PublicNetStatus', 'AsyncRunEnable', 'TraceEnable', 'Stamp'] 过滤的Name 为这些属性时 ，Values `至多可以传20个值` */
+  /** 过滤特定属性或者有特定标签的函数。传值方式 key-value 进行传值 例如："Filters": [{ "Name": "Status", "Values": ["CreateFailed","Creating"]}, {"Name": "Type","Values": ["HTTP"]}]上述条件的函数是，函数状态为创建失败或者创建中，且函数类型为 HTTP 函数如果通过标签进行过滤：Filter 中 Name 字段需要以 tag- 起始，- 后跟着标签名称，Values 指定对应的标签值 示例值："Filters": [{"Name":"tag-dmtest","Values":["dmtest"]}]入参限制：Filter:对应的Name支持的字段有：单 Value Filter支持的 Name 字段入参：['VpcId', 'SubnetId', 'ClsTopicId', 'ClsLogsetId', 'Role', 'CfsId', 'CfsMountInsId', 'Eip']多 Value Filter支持的 Name 字段入参：['Status', 'Runtime', 'Type', 'PublicNetStatus', 'AsyncRunEnable', 'TraceEnable', 'Stamp']单次 API 请求的Filters 的上限为10, 即Filters 最多有 10个 {"Name":"","Values":[]} Name -Values 的键值对。Filter.Values的上限，由 Filter 的 Name 决定。1.[ VpcId', 'SubnetId', 'ClsTopicId', 'ClsLogsetId', 'Role', 'CfsId', 'CfsMountInsId', 'Eip' ] 过滤的 Name 为这些属性时， Values 只能传一个值 2.['Status', 'Runtime', 'Type', 'PublicNetStatus', 'AsyncRunEnable', 'TraceEnable', 'Stamp'] 过滤的Name 为这些属性时 ，Values 至多可以传20个值 */
   Filters?: Filter[];
 }
 
@@ -1647,7 +1647,7 @@ declare interface ListLayersResponse {
 }
 
 declare interface ListNamespacesRequest {
-  /** 返回数据长度，默认值为 20 */
+  /** 返回数据长度，取值为非负整数，默认值为 20。传入 0 时返回空列表，TotalCount 仍返回符合条件的命名空间总数。 */
   Limit?: number;
   /** 数据的偏移量，默认值为 0 */
   Offset?: number;
@@ -1673,15 +1673,15 @@ declare interface ListTriggersRequest {
   FunctionName: string;
   /** 命名空间，默认是default */
   Namespace?: string;
-  /** 数据偏移量，默认值为 0 */
+  /** 数据偏移量，取值为非负整数，默认值为 0。 */
   Offset?: number;
-  /** 返回数据长度，默认值为 20 */
+  /** 返回数据长度，取值为非负整数，默认值为 20。传入 0 时返回空列表，TotalCount 仍返回符合查询条件的总数。 */
   Limit?: number;
   /** 根据哪个字段进行返回结果排序,支持以下字段：add_time，mod_time，默认mod_time */
   OrderBy?: string;
   /** 以升序还是降序的方式返回结果，可选值 ASC 和 DESC，默认DESC */
   Order?: string;
-  /** * Qualifier: 函数版本，别名* TriggerName: 函数触发器名称* Description: 函数触发器描述 */
+  /** Qualifier: 函数版本，别名TriggerName: 函数触发器名称Description: 函数触发器描述 */
   Filters?: Filter[];
 }
 
@@ -1699,9 +1699,9 @@ declare interface ListVersionByFunctionRequest {
   FunctionName: string;
   /** 函数所在命名空间 */
   Namespace?: string;
-  /** 数据偏移量，默认值为 0 */
+  /** 数据偏移量，取值为非负整数，默认值为 0。 */
   Offset?: number;
-  /** 返回数据长度，默认值为 20 */
+  /** 返回的版本数量，取值为非负整数。省略时按服务端默认条数分页，如需固定条数，请显式填写。传入 0 时返回全部可见版本，包含 $LATEST，并忽略 Offset。传入正数且 Offset 为 0 时，$LATEST 计入返回条数。 */
   Limit?: number;
   /** 以升序还是降序的方式返回结果，可选值 ASC 和 DESC */
   Order?: string;
@@ -1721,7 +1721,7 @@ declare interface ListVersionByFunctionResponse {
 }
 
 declare interface PublishLayerVersionRequest {
-  /** 层名称，支持26个英文字母大小写、数字、连接符和下划线，第一个字符只能以字母开头，最后一个字符不能为连接符或者下划线，名称长度1-64 */
+  /** 层名称，支持26个英文字母大小写、数字、连接符和下划线，第一个字符只能以字母开头，最后一个字符不能为连接符或者下划线，名称长度为 2–60 个字符 */
   LayerName: string;
   /** 层适用的运行时，可多选，可选的值对应函数的 Runtime 可选值。 */
   CompatibleRuntimes: string[];
@@ -1801,7 +1801,7 @@ declare interface PutProvisionedConcurrencyConfigResponse {
 declare interface PutReservedConcurrencyConfigRequest {
   /** 需要设置最大独占配额的函数的名称 */
   FunctionName: string;
-  /** 函数最大独占配额，注：函数的最大独占配额内存总和上限：用户总并发内存配额 - 12800 */
+  /** 函数最大独占配额，取值为非负整数，单位为 MB。实际可配置额度受账号、命名空间的可用配额和函数当前并发配置限制。传入 0 表示尝试将最大独占配额设为 0。如需解除最大独占配额，请调用 DeleteReservedConcurrencyConfig。 */
   ReservedConcurrencyMem: number;
   /** 函数所属命名空间，默认为default */
   Namespace?: string;

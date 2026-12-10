@@ -664,7 +664,7 @@ declare interface GetActionSequenceRequest {
 }
 
 declare interface GetActionSequenceResponse {
-  /** 动作顺序，例如：2,1 or 1,2。- 1代表张嘴，2代表闭眼。 */
+  /** 动作顺序，例如：2,1 or 1,2。- 1代表张嘴，2代表眨眼。 */
   ActionSequence?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;

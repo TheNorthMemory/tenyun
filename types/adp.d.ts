@@ -3744,6 +3744,8 @@ declare interface ReleaseRecord {
   UpdateTime: string;
   /** 发布人 */
   Updater: string;
+  /** 对比模式(创建时固化)。枚举值: 0:老版配置对比: 读 t_release_config, 调用 DescribeReleasePreviewList, 1:结构化对比: 读结构化快照, 调用 DescribeReleaseShapePreview */
+  CompareMode?: number;
 }
 
 /** 发布摘要信息 */
@@ -5767,6 +5769,8 @@ declare interface DescribeCategoryListRequest {
   Query?: string;
   /** 开关配置 */
   SummaryListSwitch?: SummaryListSwitch;
+  /** 空间ID */
+  SpaceId?: string;
 }
 
 declare interface DescribeCategoryListResponse {
@@ -5843,6 +5847,8 @@ declare interface DescribeConflictQARequest {
   ConflictGroupId: string;
   /** 所属知识库 ID */
   KbId: string;
+  /** 空间ID */
+  SpaceId?: string;
 }
 
 declare interface DescribeConflictQAResponse {
@@ -5861,6 +5867,8 @@ declare interface DescribeConflictQASummaryListRequest {
   PageNumber?: number;
   /** 每页数量，默认 10，最大 100 */
   PageSize?: number;
+  /** 空间ID */
+  SpaceId?: string;
 }
 
 declare interface DescribeConflictQASummaryListResponse {
@@ -6019,6 +6027,8 @@ declare interface DescribeDocRequest {
   KbId: string;
   /** 字段掩码：当前支持的 Path：DocLink.CosUrl，其他未列举的字段默认都返回 */
   ReadMask?: FieldMask;
+  /** 空间ID */
+  SpaceId?: string;
 }
 
 declare interface DescribeDocResponse {
@@ -6041,7 +6051,7 @@ declare interface DescribeDocResponse {
 declare interface DescribeDocSummaryListRequest {
   /** 所属知识库 ID */
   KbId: string;
-  /** 过滤条件（多个 Filter 之间为 AND 关系，同一 Filter 的多个 Values 为 OR 关系）：Status-文档状态,枚举值,精确匹配; CategoryId-分类ID,精确匹配; SourceType-文档来源类型,枚举值,精确匹配; EffectiveDomain-生效作用域,精确匹配; CreateTime-创建时间,Unix秒,BETWEEN 传 [起始秒,结束秒]; UpdateTime-更新时间,Unix秒,BETWEEN 传 [起始秒,结束秒] */
+  /** 过滤条件（多个 Filter 之间为 AND 关系，同一 Filter 的多个 Values 为 OR 关系）：Status-文档状态,枚举值,精确匹配; CategoryId-分类ID,精确匹配; SourceType-文档来源类型,枚举值,精确匹配; EffectiveDomain-生效作用域,精确匹配; IsCreatedQa-是否创建过问答,布尔值,true或false; CreateTime-创建时间,Unix秒,BETWEEN 传 [起始秒,结束秒]; UpdateTime-更新时间,Unix秒,BETWEEN 传 [起始秒,结束秒] */
   FilterList?: Filter[];
   /** 分页页码，从 0 开始 */
   PageNumber?: number;
@@ -6051,6 +6061,8 @@ declare interface DescribeDocSummaryListRequest {
   Query?: DocQuery;
   /** 开关配置 */
   SummaryListSwitch?: SummaryListSwitch;
+  /** 空间ID */
+  SpaceId?: string;
 }
 
 declare interface DescribeDocSummaryListResponse {
@@ -6121,6 +6133,8 @@ declare interface DescribeLabelRequest {
   Limit?: number;
   /** 关键词搜索 */
   Query?: string;
+  /** 空间ID */
+  SpaceId?: string;
 }
 
 declare interface DescribeLabelResponse {
@@ -6143,6 +6157,8 @@ declare interface DescribeLabelSummaryListRequest {
   Query?: string;
   /** 开关配置 */
   SummaryListSwitch?: SummaryListSwitch;
+  /** 空间ID */
+  SpaceId?: string;
 }
 
 declare interface DescribeLabelSummaryListResponse {
@@ -6419,6 +6435,8 @@ declare interface DescribeQARequest {
   KbId: string;
   /** QA ID */
   QaId: string;
+  /** 空间ID */
+  SpaceId?: string;
 }
 
 declare interface DescribeQAResponse {
@@ -6449,6 +6467,8 @@ declare interface DescribeQASummaryListRequest {
   Query?: QAQuery;
   /** 开关配置 */
   SummaryListSwitch?: SummaryListSwitch;
+  /** 空间ID */
+  SpaceId?: string;
 }
 
 declare interface DescribeQASummaryListResponse {
@@ -7639,9 +7659,9 @@ declare interface Adp {
   DescribePromptTemplateLabelList(data: DescribePromptTemplateLabelListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePromptTemplateLabelListResponse>;
   /** 查询提示词模板摘要列表 {@link DescribePromptTemplateSummaryListRequest} {@link DescribePromptTemplateSummaryListResponse} */
   DescribePromptTemplateSummaryList(data: DescribePromptTemplateSummaryListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePromptTemplateSummaryListResponse>;
-  /** 查询 QA 详情 {@link DescribeQARequest} {@link DescribeQAResponse} */
+  /** 查询问答详情 {@link DescribeQARequest} {@link DescribeQAResponse} */
   DescribeQA(data: DescribeQARequest, config?: AxiosRequestConfig): AxiosPromise<DescribeQAResponse>;
-  /** 查询 QA 列表 {@link DescribeQASummaryListRequest} {@link DescribeQASummaryListResponse} */
+  /** 查询问答列表 {@link DescribeQASummaryListRequest} {@link DescribeQASummaryListResponse} */
   DescribeQASummaryList(data: DescribeQASummaryListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeQASummaryListResponse>;
   /** 发布记录列表 {@link DescribeReleaseListRequest} {@link DescribeReleaseListResponse} */
   DescribeReleaseList(data: DescribeReleaseListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeReleaseListResponse>;

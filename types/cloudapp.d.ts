@@ -10,6 +10,40 @@ declare interface DisplayMetadata {
   Value?: string;
 }
 
+/** 按量计费推量数据属性 */
+declare interface DosageAttribute {
+  /** 属性 KEY */
+  AttributeKey?: string;
+  /** 属性值 */
+  AttributeValue?: string;
+}
+
+/** 按量计费推量数据 */
+declare interface DosageData {
+  /** 用量唯一ID，用来标识唯一一条用量 */
+  DosageId: string;
+  /** 用量值（长整型数值）。需要小数数值时，可按用量单位缩放(小时->秒)，或者按10^8放大。dosage>=0 */
+  Dosage: number;
+  /** 开始时间，格式固定为：yyyy-MM-dd HH:mm:ss。以北京时间为时区。 */
+  StartTime: string;
+  /** 结束时间，格式固定为：yyyy-MM-dd HH:mm:ss。以北京时间为时区。如果是时长类型用量，Dosage取值需和 EndTime、StartTime的间隔时间保持一致，即满足 Dosage = EndTime - StartTime。EndTime不能低于计量的时间窗口 */
+  EndTime: string;
+  /** 推量数据属性 */
+  Attributes?: DosageAttribute[];
+}
+
+/** 按量计费开通信息 */
+declare interface DosageInfo {
+  /** 推量参数 */
+  DosageType?: string;
+  /** 按量计费项状态 */
+  Status?: string;
+  /** 按量计费项激活时间参数格式：2025-11-28T18:10:00+08:00 */
+  ActivationDate?: string;
+  /** 按量计费项失活时间参数格式：2025-11-28T18:10:00+08:00 */
+  DeactivationDate?: string;
+}
+
 /** 描述键值对过滤器，用于条件过滤查询。例如过滤 ID、名称、状态等- 若存在多个 Filter 时，Filter间的关系为逻辑与（AND）关系。- 若同一个 Filter 存在多个 Values，同一 Filter 下 Values 间的关系为逻辑或（OR）关系。 */
 declare interface Filter {
   /** 需要过滤的字段 */
@@ -86,6 +120,22 @@ declare interface PartnerLicenseData {
   ExtraData?: string;
 }
 
+/** 资源包license信息 */
+declare interface ResourcePackLicense {
+  /** licenseID */
+  LicenseId?: string;
+  /** 激活时间 */
+  ActivationDate?: string;
+  /** 过期时间 */
+  ExpirationDate?: string;
+  /** license状态枚举值：Active： 已激活Expired： 已过期Isolated： 已隔离Destroyed： 已销毁 */
+  Status?: string;
+  /** license规格 */
+  AuthorizedSpecification?: SaleParam[];
+  /** 资源ID */
+  ResourceId?: string;
+}
+
 /** 表示商品 SKU 的单个售卖参数 */
 declare interface SaleParam {
   /** 售卖参数标识 */
@@ -110,6 +160,24 @@ declare interface SaleParam {
   ModuleName?: string;
   /** 规格单位 */
   ParamUnit?: string;
+}
+
+declare interface DescribeCloudappLicenseRequest {
+  /** 云应用实例 ID */
+  CloudappId: string;
+}
+
+declare interface DescribeCloudappLicenseResponse {
+  /** 主商品 License 信息 */
+  MainLicense?: License;
+  /** 增购项 License 信息 */
+  AdditionLicenseList?: License[];
+  /** 按量计费项信息 */
+  DosageItems?: DosageInfo[];
+  /** 资源包信息 */
+  ResourcePacks?: ResourcePackLicense[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
 }
 
 declare interface DescribeLicenseRequest {
@@ -142,6 +210,22 @@ declare interface IssueLicenseResponse {
   RequestId?: string;
 }
 
+declare interface SendMeasuresRequest {
+  /** 云应用实例 ID */
+  CloudappId: string;
+  /** 用量推送时间 */
+  ReportDate: string;
+  /** 用量明细列表 */
+  DosageList: DosageData[];
+  /** 用量推送参数，取值为云应用商品后付费项定义的推量参数（ID） */
+  DosageType?: string;
+}
+
+declare interface SendMeasuresResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface VerifyLicenseRequest {
 }
 
@@ -159,10 +243,14 @@ declare interface VerifyLicenseResponse {
 /** {@link Cloudapp 云应用} */
 declare interface Cloudapp {
   (): Versions;
+  /** 查询云应用实例 License 数据 {@link DescribeCloudappLicenseRequest} {@link DescribeCloudappLicenseResponse} */
+  DescribeCloudappLicense(data: DescribeCloudappLicenseRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudappLicenseResponse>;
   /** 获取license信息 {@link DescribeLicenseRequest} {@link DescribeLicenseResponse} */
   DescribeLicense(data?: DescribeLicenseRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLicenseResponse>;
   /** 颁发 License {@link IssueLicenseRequest} {@link IssueLicenseResponse} */
   IssueLicense(data: IssueLicenseRequest, config?: AxiosRequestConfig): AxiosPromise<IssueLicenseResponse>;
+  /** 按量计费-用量推送 {@link SendMeasuresRequest} {@link SendMeasuresResponse} */
+  SendMeasures(data: SendMeasuresRequest, config?: AxiosRequestConfig): AxiosPromise<SendMeasuresResponse>;
   /** 从应用软件进程验证授权信息 {@link VerifyLicenseRequest} {@link VerifyLicenseResponse} */
   VerifyLicense(data?: VerifyLicenseRequest, config?: AxiosRequestConfig): AxiosPromise<VerifyLicenseResponse>;
 }

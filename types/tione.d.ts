@@ -3636,6 +3636,14 @@ declare interface ResourcePermission {
   DataSourceBrief?: DataSourceBrief;
 }
 
+/** 重启保留资源配置 */
+declare interface ResourceReservationConfig {
+  /** 是否开启重启保留资源默认值：false开启后，任务自动重启时会为新任务保留原任务占用的节点资源，保留时长由 ReserveDurationInHours 指定；新任务开始调度后自动释放。 */
+  Enable: boolean;
+  /** 重启保留资源的保留时长取值范围：[1, 9999]单位：小时仅在 Enable 为 true 时生效；Enable 为 true 时该值必须大于 0。 */
+  ReserveDurationInHours?: number;
+}
+
 /** TI资源规格 */
 declare interface ResourceSpec {
   /** 规格简称 */
@@ -3728,6 +3736,14 @@ declare interface SchedulePolicy {
   PriorityClass?: string | null;
   /** 异常重启次数取值范围：[0, 100] */
   BackOffLimit?: number | null;
+  /** 是否支持跨资源组调度默认值：false开启后，任务调度策略中会带上跨资源组调度标记 */
+  CrossResourceGroupScheduling?: boolean;
+  /** 是否关闭任务失败作为重启触发条件默认值：false取值含义：true 表示关闭任务失败触发，false 表示开启（默认，任务失败即重启）。本字段单独为 true 不会关闭重启，仍为任务失败即重启。只有与 CheckNodeFailureAsRestartTrigger 同时为 true，才改为节点故障触发（判定规则见该字段）。 */
+  DisableTaskFailureAsRestartTrigger?: boolean;
+  /** 是否开启节点故障作为重启触发条件默认值：false取值含义：true 表示开启节点故障触发，false 表示关闭（默认）。生效条件：需与 DisableTaskFailureAsRestartTrigger 同时为 true。生效后行为：任务失败后先确认节点故障，确认后才重启，超时未确认则不重启。未同时为 true 时（含本字段单独为 true）：任务失败即重启。 */
+  CheckNodeFailureAsRestartTrigger?: boolean;
+  /** 重启保留资源配置 */
+  ResourceReservationConfig?: ResourceReservationConfig;
 }
 
 /** 定时的事务和行为 */

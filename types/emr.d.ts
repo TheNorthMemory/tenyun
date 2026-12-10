@@ -4460,6 +4460,18 @@ declare interface DeployYarnConfResponse {
   RequestId?: string;
 }
 
+declare interface DescribeAirflowDagSourceRequest {
+  /** 实例id */
+  InstanceId: string;
+}
+
+declare interface DescribeAirflowDagSourceResponse {
+  /** dag源 */
+  DagSource?: AirflowDagSourceInput;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeAutoScaleGroupGlobalConfRequest {
   /** 实例ID。 */
   InstanceId: string;
@@ -5888,6 +5900,20 @@ declare interface InstallSoftwareResponse {
   RequestId?: string;
 }
 
+declare interface ModifyAirflowDagSourceRequest {
+  /** 实例id */
+  InstanceId: string;
+  /** dag目录源 */
+  DagSource?: AirflowDagSourceInput;
+  /** dag目录凭证 */
+  Credential?: AirflowGitCredentialInput;
+}
+
+declare interface ModifyAirflowDagSourceResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyAutoRenewFlagRequest {
   /** 集群ID */
   InstanceId: string;
@@ -6661,6 +6687,8 @@ declare interface Emr {
   DeleteUserManagerUserList(data: DeleteUserManagerUserListRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteUserManagerUserListResponse>;
   /** yarn资源调度-部署生效 {@link DeployYarnConfRequest} {@link DeployYarnConfResponse} */
   DeployYarnConf(data: DeployYarnConfRequest, config?: AxiosRequestConfig): AxiosPromise<DeployYarnConfResponse>;
+  /** 查询Airflow Dag目录源 {@link DescribeAirflowDagSourceRequest} {@link DescribeAirflowDagSourceResponse} */
+  DescribeAirflowDagSource(data: DescribeAirflowDagSourceRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAirflowDagSourceResponse>;
   /** 获取伸缩组全局配置 {@link DescribeAutoScaleGroupGlobalConfRequest} {@link DescribeAutoScaleGroupGlobalConfResponse} */
   DescribeAutoScaleGroupGlobalConf(data: DescribeAutoScaleGroupGlobalConfRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAutoScaleGroupGlobalConfResponse>;
   /** 获取自动扩缩容记录 {@link DescribeAutoScaleRecordsRequest} {@link DescribeAutoScaleRecordsResponse} */
@@ -6769,6 +6797,8 @@ declare interface Emr {
   InquiryPriceUpdateInstance(data: InquiryPriceUpdateInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<InquiryPriceUpdateInstanceResponse>;
   /** 安装组件 {@link InstallSoftwareRequest} {@link InstallSoftwareResponse} */
   InstallSoftware(data: InstallSoftwareRequest, config?: AxiosRequestConfig): AxiosPromise<InstallSoftwareResponse>;
+  /** 变更Airflow Dag目录源 {@link ModifyAirflowDagSourceRequest} {@link ModifyAirflowDagSourceResponse} */
+  ModifyAirflowDagSource(data: ModifyAirflowDagSourceRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAirflowDagSourceResponse>;
   /** 开启关闭自动续费接口 {@link ModifyAutoRenewFlagRequest} {@link ModifyAutoRenewFlagResponse} */
   ModifyAutoRenewFlag(data: ModifyAutoRenewFlagRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAutoRenewFlagResponse>;
   /** 修改自动扩缩容规则 {@link ModifyAutoScaleStrategyRequest} {@link ModifyAutoScaleStrategyResponse} */

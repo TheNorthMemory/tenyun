@@ -50,6 +50,12 @@ declare interface ConsumeGroupItem {
   ConsumeModel?: string;
   /** 自定义的死信Topic名称 */
   DeadLetterTargetTopic?: string;
+  /** 资源更新时间单位：毫秒 */
+  UpdateTime?: number | null;
+  /** Lite 订阅模式 */
+  LiteSubModel?: string | null;
+  /** Lite 是否通配订阅 */
+  LiteSubWildcard?: boolean | null;
 }
 
 /** 消费者客户端 */
@@ -64,8 +70,10 @@ declare interface ConsumerClient {
   Version?: string;
   /** 客户端消费堆积 */
   ConsumerLag?: number | null;
-  /** 消费者客户端类型，枚举值如下：- grpc：GRPC协议- remoting：Remoting协议- http：HTTP协议 */
+  /** 消费者客户端类型，枚举值如下：grpc：GRPC协议remoting：Remoting协议http：HTTP协议 */
   ChannelProtocol?: string | null;
+  /** 开启灰度消费特性后，此值为消费者实例的灰度标签参数格式：gray-label */
+  ConsumerLabel?: string | null;
 }
 
 /** 消费组标签 */
@@ -182,6 +190,20 @@ declare interface DetailedRolePerm {
   ResourceType: string;
   /** 资源备注 */
   Remark?: string;
+}
+
+/** 同 UniqKey/MsgId 命中的其它消息项 */
+declare interface DuplicateMessageItem {
+  /** 消息体 */
+  Body?: string | null;
+  /** 详情参数 */
+  Properties?: string | null;
+  /** 生产时间 */
+  ProduceTime?: string | null;
+  /** 消息ID */
+  MessageId?: string | null;
+  /** 生产者地址 */
+  ProducerAddr?: string | null;
 }
 
 /** 接入点信息 */
@@ -368,6 +390,8 @@ declare interface MessageItem {
   DeadLetterResendTimes?: number | null;
   /** 死信重发成功次数 */
   DeadLetterResendSuccessTimes?: number | null;
+  /** 消息进入死信队列的时间 */
+  EnterDeadLetterTime?: string | null;
 }
 
 /** 消息轨迹 */
@@ -504,6 +528,14 @@ declare interface PutConsumerRouteConfigItem {
   Rules?: RouteRule[] | null;
 }
 
+/** Topic&Group粒度鉴权下，权限明细 */
+declare interface ResourcePermVo {
+  /** 是否有消息的读权限 */
+  PermRead?: boolean | null;
+  /** 是否有消息的写权限 */
+  PermWrite?: boolean | null;
+}
+
 /** 重试策略 */
 declare interface RetryPolicy {
   /** 重试策略类型，枚举值如下：- EXPONENTIAL：固定间隔- CUSTOMIZED：阶梯退避 */
@@ -526,14 +558,18 @@ declare interface RoleItem {
   SecretKey?: string;
   /** 备注信息 */
   Remark?: string;
-  /** 角色的创建时间，**Unix时间戳（毫秒）** */
+  /** 角色的创建时间，Unix时间戳（毫秒） */
   CreatedTime?: number;
-  /** 角色的更新时间，**Unix时间戳（毫秒）** */
+  /** 角色的更新时间，Unix时间戳（毫秒） */
   ModifiedTime?: number;
-  /** 权限类型，默认按集群授权（Cluster：集群级别；TopicAndGroup：主题&消费组级别） */
+  /** 权限类型，默认按集群授权（Cluster：集群级别；TopicAndGroup：主题&amp;消费组级别） */
   PermType?: string;
   /** Topic和Group维度权限配置 */
   DetailedRolePerms?: DetailedRolePerm[] | null;
+  /** 此角色对相关Topic的权限明细 */
+  TopicPerm?: ResourcePermVo | null;
+  /** 此角色对相关ConsumeGroup的权限明细 */
+  GroupPerm?: ResourcePermVo | null;
 }
 
 /** 消费组路由规格 */
@@ -718,6 +754,10 @@ declare interface TopicItem {
   AutoExpireDelete?: boolean | null;
   /** LITE 类型 Topic 专用：自动过期时间单位：分钟 */
   AutoExpireTime?: number | null;
+  /** 主题创建时间单位：毫秒 */
+  CreateTime?: number | null;
+  /** 主题更新时间单位：毫秒 */
+  UpdateTime?: number | null;
 }
 
 /** 迁移主题修改状态后的结果 */
@@ -799,6 +839,10 @@ declare interface CreateConsumerGroupRequest {
   LiteTopic?: string;
   /** 自定义死信 Topic非必选，死信消息默认投递到系统死信 Topic */
   DeadLetterTargetTopic?: string;
+  /** 是否开启通配符订阅默认值：false */
+  LiteSubWildcard?: boolean;
+  /** 轻量消息的订阅模式枚举值：Shared： 共享模式Exclusive： 排他模式默认值：Shared */
+  LiteSubModel?: string;
 }
 
 declare interface CreateConsumerGroupResponse {
@@ -1199,9 +1243,15 @@ declare interface DescribeConsumerGroupResponse {
   /** 消费模式枚举值：CLUSTERING： 集群/广播消费LITE： LiteTopic消费默认值：CLUSTERING */
   ConsumeModel?: string;
   /** 订阅的轻量主题（仅适用于轻量消费模式） */
-  LiteTopic?: string;
+  LiteTopic?: string | null;
   /** 自定义死信Topic */
-  DeadLetterTargetTopic?: string;
+  DeadLetterTargetTopic?: string | null;
+  /** 资源更新时间单位：毫秒 */
+  UpdateTime?: number | null;
+  /** 是否开启通配符订阅默认值：false */
+  LiteSubWildcard?: boolean | null;
+  /** 轻量消息的订阅模式枚举值：Shared： 共享模式Exclusive： 排他模式默认值：Shared */
+  LiteSubModel?: string | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1538,6 +1588,10 @@ declare interface DescribeMessageResponse {
   MessageTracksCount?: number | null;
   /** 5.x 时间轮定时消息状态，仅在查询定时消息（命中 RMQ_SYS_WHEEL_TIMER）时返回。枚举值：PENDING（未到期）、DELIVERED（已到期投递）、RECALLED（已撤回）、NOT_FOUND（消息不存在）、UNSUPPORTED（该消息类型不支持状态查询，如 4.x DelayLevel 延迟消息）。 */
   DelayMessageStatus?: string | null;
+  /** 同 UniqKey/MsgId 命中的消息总条数，为 0 时表示没有重复消息 */
+  DuplicateMessagesCount?: number | null;
+  /** 同 UniqKey/MsgId 命中的其它消息列表 */
+  DuplicateMessages?: DuplicateMessageItem[] | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1826,6 +1880,8 @@ declare interface DescribeTopicResponse {
   AutoExpireDelete?: boolean;
   /** 自动过期时间单位：分钟仅适用于轻量主题 */
   AutoExpireTime?: number;
+  /** 主题的更新时间单位：毫秒 */
+  UpdateTime?: number | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2023,7 +2079,7 @@ declare interface PutConsumerRouteConfigRequest {
   InstanceId: string;
   /** 消费组 */
   Group: string;
-  /** 路由规则 */
+  /** 路由规则覆盖式写入 */
   Rules: RouteRule[];
 }
 

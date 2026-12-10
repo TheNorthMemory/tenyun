@@ -980,6 +980,10 @@ declare interface HasAuthOrganization {
   AuthorizedOrganizationName?: string;
   /** 授权时间，格式为时间戳，单位s */
   AuthorizeTime?: number;
+  /** 授权印章id（仅当授权方式为印章授权时有值） */
+  SealIds?: string[];
+  /** 授权印章类型（仅当授权方式为印章类型授权时有值） */
+  SealTypes?: string[];
 }
 
 /** 被授权的用户信息 */

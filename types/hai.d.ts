@@ -468,6 +468,16 @@ declare interface ServicePriceDetail {
   ServicePrice?: ItemPrice;
 }
 
+/** 销毁服务退款信息 */
+declare interface ServiceRefundDetail {
+  /** 服务ID */
+  ServiceId?: string;
+  /** 退款金额（元） */
+  Refunds?: number;
+  /** 价格计算详情（计费公式） */
+  PriceDetail?: string;
+}
+
 /** 存储信息 */
 declare interface StorageInfo {
   /** 挂载路径 */
@@ -806,6 +816,18 @@ declare interface GetServicePodLogsResponse {
   RequestId?: string;
 }
 
+declare interface InquirePriceDeleteServiceRequest {
+  /** 服务ID */
+  ServiceId: string;
+}
+
+declare interface InquirePriceDeleteServiceResponse {
+  /** 退款信息 */
+  ServiceRefund?: ServiceRefundDetail;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface InquirePriceRunInstancesRequest {
   /** 应用ID通过调用接口[DescribeApplications](https://cloud.tencent.com/document/api/1721/101609)获取。 */
   ApplicationId: string;
@@ -1005,6 +1027,8 @@ declare interface Hai {
   DescribeServicesCallInfo(data?: DescribeServicesCallInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeServicesCallInfoResponse>;
   /** 查询推理服务Pod日志 {@link GetServicePodLogsRequest} {@link GetServicePodLogsResponse} */
   GetServicePodLogs(data: GetServicePodLogsRequest, config?: AxiosRequestConfig): AxiosPromise<GetServicePodLogsResponse>;
+  /** 销毁服务询价 {@link InquirePriceDeleteServiceRequest} {@link InquirePriceDeleteServiceResponse} */
+  InquirePriceDeleteService(data: InquirePriceDeleteServiceRequest, config?: AxiosRequestConfig): AxiosPromise<InquirePriceDeleteServiceResponse>;
   /** 创建实例询价 {@link InquirePriceRunInstancesRequest} {@link InquirePriceRunInstancesResponse} */
   InquirePriceRunInstances(data: InquirePriceRunInstancesRequest, config?: AxiosRequestConfig): AxiosPromise<InquirePriceRunInstancesResponse>;
   /** 更新服务配置询价 {@link InquirePriceUpdateServiceConfigsRequest} {@link InquirePriceUpdateServiceConfigsResponse} */

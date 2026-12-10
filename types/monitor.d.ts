@@ -2183,6 +2183,14 @@ declare namespace V20180724 {
     MinValues?: number[] | null;
     /** 监控值数组，该数组和Timestamps一一对应 */
     AvgValues?: number[] | null;
+    /** 监控值数组，该数组和Timestamps一一对应 */
+    P50Values?: number[] | null;
+    /** 监控值数组，该数组和Timestamps一一对应 */
+    P90Values?: number[] | null;
+    /** 监控值数组，该数组和Timestamps一一对应 */
+    P95Values?: number[] | null;
+    /** 监控值数组，该数组和Timestamps一一对应 */
+    P99Values?: number[] | null;
   }
 
   /** DescribeAccidentEventList接口的出参类型 */
@@ -3631,6 +3639,8 @@ declare namespace V20180724 {
     PrivateLinkIP?: string;
     /** 是否开启默认预聚合规则 */
     OpenDefaultRecord?: boolean;
+    /** 全局采集间隔 */
+    ScrapeInterval?: string;
   }
 
   /** 关联集群时在集群内部署组件的pod额外配置 */

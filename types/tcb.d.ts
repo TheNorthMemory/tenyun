@@ -100,6 +100,120 @@ declare interface ApiKeyToken {
   CreateAt?: string | null;
 }
 
+/** 认证配置对象 */
+declare interface AuthConfig {
+  /** 启用自定义OAuth Provider */
+  CustomOauthEnabled?: boolean;
+  /** 关闭注册 */
+  DisableSignup?: boolean;
+  /** 允许匿名用户 */
+  ExternalAnonymousUsersEnabled?: boolean;
+  /** Apple 附加client id。在主 Client ID 之外，追加该 provider 可接受的其他 Client ID，用于 id_token 的 aud 校验白名单。仅 grant_type=id_token 登录（原生 SDK 登录）；授权码流程只用主 Client ID。使用场景：Apple 的 Web 登录用 Services ID，iOS/macOS 原生「Sign in with Apple」用 App Bundle ID，两者 ID 不同，都需被接受。 */
+  ExternalAppleAdditionalClientIds?: string;
+  /** apple OAuth client id */
+  ExternalAppleClientId?: string;
+  /** apple 启用开关 */
+  ExternalAppleEnabled?: boolean;
+  /** apple OAuth client secret(敏感) */
+  ExternalAppleSecret?: string;
+  /** 启用邮箱登录 */
+  ExternalEmailEnabled?: boolean;
+  /** 启用邮箱MagicLink */
+  ExternalEmailMagicLinkEnabled?: boolean;
+  /** 启用手机号登录 */
+  ExternalPhoneEnabled?: boolean;
+  /** 允许未验证邮箱登录 */
+  MailerAllowUnverifiedEmailSignIns?: boolean;
+  /** 免邮箱验证 */
+  MailerAUTOCONFIRM?: boolean;
+  /** 邮件OTP过期(秒) */
+  MailerOtpExp?: number;
+  /** 邮件OTP长度 */
+  MailerOtpLength?: number;
+  /** 安全邮箱变更 */
+  MailerSecureEmailChangeEnabled?: boolean;
+  /** 匿名用户请求上限 */
+  RateLimitAnonymousUsers?: number;
+  /** 每小时发信上限 */
+  RateLimitEmailSent?: number;
+  /** 每小时OTP上限 */
+  RateLimitOtp?: number;
+  /** 每小时发短信上限 */
+  RateLimitSmsSent?: number;
+  /** 5分钟token refresh上限 */
+  RateLimitTokenRefresh?: number;
+  /** 5分钟verify上限 */
+  RateLimitVerify?: number;
+  /** 是否免短信验证直接确认手机号 */
+  SmsAUTOCONFIRM?: boolean;
+  /** 短信OTP过期时间(秒) */
+  SmsOtpExp?: number;
+  /** 短信OTP长度 */
+  SmsOtpLength?: number;
+  /** 短信服务商(twilio/messagebird/textlocal/vonage等) */
+  SmsProvider?: string;
+  /** 测试用固定OTP(手机号:验证码,多个逗号分隔) */
+  SmsTestOtp?: string;
+  /** SMTP管理员邮箱 */
+  SmtpAdminEmail?: string;
+  /** 自定义SMTP头(JSON) */
+  SmtpHeaders?: string;
+  /** SMTP主机 */
+  SmtpHost?: string;
+  /** SMTP日志 */
+  SmtpLoggingEnabled?: boolean;
+  /** 最短发信间隔(秒) */
+  SmtpMaxFrequency?: number;
+  /** SMTP密码(敏感) */
+  SmtpPass?: string;
+  /** SMTP端口 */
+  SmtpPort?: number;
+  /** 发件人名称 */
+  SmtpSenderName?: string;
+  /** SMTP用户 */
+  SmtpUser?: string;
+  /** 重定向白名单(CSV) */
+  UriAllowList?: string;
+  /** 更新时需要输入当前密码 */
+  SecurityUpdatePwdCurrentPwd?: boolean;
+  /** 允许没有电子邮件地址的用户使用 */
+  ExternalAppleEmailOptional?: boolean;
+  /** 测试OTP有效期截止时间 */
+  SmsTestOtpValidUntil?: string;
+  /** BYO短信授权方式(secret_key=自填密钥,默认;assume_role=CAM策略授权,仅腾讯云,发送时按envID取STS临时凭证,无需托管密钥) */
+  SmsBYOAuthType?: string;
+  /** BYO短信 SecretId(阿里云为AccessKey ID;auth_type=secret_key时必填,明文存储可回显) */
+  SmsBYOSecretId?: string;
+  /** BYO短信 SecretKey(阿里云为AccessKey Secret;敏感,加密落库,回读掩码) */
+  SmsBYOSecretKey?: string;
+  /** BYO短信凭据keyID(凭据管理服务托管密钥的引用,与自填密钥二选一) */
+  SmsBYOCredentialKeyId?: string;
+  /** 腾讯云短信 SDK AppId(仅腾讯云;阿里云无需填写) */
+  SmsBYOSdkAppId?: string;
+  /** 短信签名(腾讯云/阿里云通用) */
+  SmsBYOSignName?: string;
+  /** 短信模板ID(阿里云填模板CODE;模板变量固定为${code}) */
+  SmsBYOTemplateId?: string;
+  /** 短信SenderId(可选,仅腾讯云国际/港澳台短信,国内必须为空) */
+  SmsBYOSenderId?: string;
+  /** 当短信自定义模板含多个占位符时，平台只负责生成验证码值，其余占位符由调用方在此提供。 无需提供验证码对应的占位的值，验证码由云开发平台侧生成。 如果是命名占位的服务商的短信模板，这里的参数按照需要对应的占位的key和value，会按照对应的key和value在发送短信时，填充到模板中。 如果是序号占位的服务商的短信模板，这里的参数不需要key, 只需要填写对应的value, 会按照填写的顺序依次填充到模板中。参数格式：必须是json类型的字符串 */
+  SmsBYOTemplateExtendParam?: string;
+  /** 短信验证码发送通道类型。枚举值：template： 自定义短信模板配置，需要配置对应的短信服务商使用腾讯云 · 凭据管理服务托管（keyID(云开发平台-扩展功能-授权管理界面获取， 如果不填会默认创建一个key) + ak/sk）"Config": { "SmsBYOType": "template", "SmsProvider": "tencent", "SmsBYOAuthType": "secret_key", "SmsBYOSdkAppId": "1400000000", "SmsBYOSignName": "签名", "SmsBYOTemplateId": "123456", "SmsBYOCredentialKeyId": "smsLoginKey_tencent_cn", "SmsBYOSecretId": "AKID-xxx", "SmsBYOSecretKey": "sk-xxx"}腾讯云 · CAM 策略授权（仅限同一个uin账号下）"Config": { "SmsBYOType": "template", "SmsProvider": "tencent", "SmsBYOAuthType": "assume_role", "SmsBYOSdkAppId": "1400000000", "SmsBYOSignName": "签名", "SmsBYOTemplateId": "123456"}function： 使用云函数作为短信发送通道，需配合 CloudFunction 参数使用 */
+  SmsBYOType?: string;
+  /** 发送验证码的云函数名，当前仅支持 SendVerificationCode。函数入参：Mobile：字符串（手机号，连续 E.164 格式，如 +8613800000000）VerificationCode：字符串（验证码，如 123456）函数返回值：ErrorCode：int（0 表示成功，非 0 表示失败）ErrorMessage：字符串（ErrorCode 非 0 时返回错误信息） */
+  SmsBYOFunctionName?: string;
+  /** Google 登录总开关。默认 false。关闭后 /authorize?provider=google 与 signInWithIdToken（google issuer）均不可用 */
+  ExternalGoogleEnabled?: boolean;
+  /** Google Cloud Console 创建的 OAuth Client ID（通常是 xxx.apps.googleusercontent.com）。 */
+  ExternalGoogleClientId?: string;
+  /** Google Client Id对应的Client Secret（GOCSPX- 前缀）。 */
+  ExternalGoogleSecret?: string;
+  /** Google附加的Client ID。在主 Client ID 之外，追加该 provider 可接受的其他 Client ID，用于 id_token 的 aud 校验白名单。仅 grant_type=id_token 登录（原生 SDK 登录）；授权码流程只用主 Client ID。使用场景：Web / iOS / Android 在 Google Cloud Console 是三个独立 OAuth Client，client_id 各不相同。原生端用 Google SDK 登录拿到的 id_token，其 aud 是平台自己的 client_id，不是 Web 端的。不配则报 Unacceptable audience in id_token。 */
+  ExternalGoogleAdditionalClientIds?: string;
+  /** Google跳过 OIDC id_token 的 nonce 校验。默认 false。仅当第三方端自身不回传 nonce 时才开，开启会削弱重放防护，生产不建议 */
+  ExternalGoogleSkipNonceCheck?: boolean;
+}
+
 /** 合法域名 */
 declare interface AuthDomain {
   /** 域名ID */
@@ -114,6 +228,58 @@ declare interface AuthDomain {
   CreateTime?: string;
   /** 更新时间 */
   UpdateTime?: string;
+}
+
+/** 第三方Identity */
+declare interface AuthIdentity {
+  /** identity 记录自身的唯一 Id */
+  IdentityId?: string;
+  /** Identity ID */
+  Id?: string;
+  /** 用户UUID */
+  UserId?: string;
+  /** 提供商 */
+  Provider?: string;
+  /** Identity数据。因云API不支持对象类型，返回为 JSON 字符串 */
+  IdentityData?: string;
+  /** 邮箱 */
+  Email?: string;
+  /** 最近登录时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  LastSignInAt?: string;
+  /** 创建时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  CreatedAt?: string;
+  /** 更新时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  UpdatedAt?: string;
+}
+
+/** 认证用户对象 */
+declare interface AuthUser {
+  /** 用户UUID */
+  Id?: string;
+  /** AUD */
+  AUD?: string;
+  /** 角色，默认authenticated */
+  Role?: string;
+  /** 邮箱 */
+  Email?: string;
+  /** 邮箱确认时间(RFC3339)(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  EmailConfirmedAt?: string;
+  /** 手机号 */
+  Phone?: string;
+  /** 手机确认时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  PhoneConfirmedAt?: string;
+  /** 用户首次确认时间 */
+  ConfirmedAt?: string;
+  /** 管理员维度metadata(用户不可改)。因云API不支持对象类型，此处传 JSON 字符串，如 {"role":"admin"} */
+  AppMetadata?: string;
+  /** 用户自定义资料。因云API不支持对象类型，此处传 JSON 字符串，如 {"username":"alice"} */
+  UserMetadata?: string;
+  /** 创建时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  CreatedAt?: string;
+  /** 更新时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  UpdatedAt?: string;
+  /** 用户的身份（登录方式）列表，一个用户可绑定多个 identity。 */
+  Identities?: AuthIdentity[];
 }
 
 /** 云开发新套餐详情 */
@@ -442,6 +608,54 @@ declare interface CreateUserResp {
   Uid?: string;
 }
 
+/** 自定义OAuth Provider */
+declare interface CustomAuthProvider {
+  /** Provider主键(UUID) */
+  Id?: string;
+  /** Provider标识(以custom:开头) */
+  Identifier?: string;
+  /** 身份源类型，创建后不可改。最大 256 字符。枚举值：oauth2： oauth2类型oidc： oidc类型saml： saml类型cas： cas类型 */
+  ProviderType?: string;
+  /** 展示名 */
+  Name?: string;
+  /** OAuth client id */
+  ClientId?: string;
+  /** OIDC多audience。最多支持 100 个。 */
+  AcceptableClientIds?: string[];
+  /** 请求scope */
+  Scopes?: string[];
+  /** 用户属性映射规则。因云API不支持对象类型，此处传 JSON 字符串，如 {"email":"$.email"} */
+  AttributeMapping?: string;
+  /** 额外授权查询参数。因云API不支持对象类型，此处传 JSON 字符串，如 {"prompt":"consent"} */
+  AuthorizationParams?: string;
+  /** 启停开关 */
+  Enabled?: boolean;
+  /** 允许不返回email */
+  EmailOptional?: boolean;
+  /** OIDC Issuer(仅oidc) */
+  Issuer?: string;
+  /** OIDC Discovery URL(仅oidc) */
+  DiscoveryUrl?: string;
+  /** 跳过nonce校验(仅oidc) */
+  SkipNonceCheck?: boolean;
+  /** 授权端点(仅oauth2) */
+  AuthorizationUrl?: string;
+  /** Token端点(仅oauth2) */
+  TokenUrl?: string;
+  /** 查询用户端点 */
+  UserInfoUrl?: string;
+  /** JWKS URI(仅oauth2) */
+  JwksUri?: string;
+  /** 创建时间(RFC3339)(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  CreatedAt?: string;
+  /** 更新时间(RFC3339)(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  UpdatedAt?: string;
+  /** SAML 协议的专属配置对象，即该身份源对接的 IdP 元数据与断言解析规则。仅当身份源类型为 SAML（ProviderType=saml）时返回；OAuth/OIDC、CAS 身份源的响应中不含该字段 */
+  Saml?: CustomSamlProvider;
+  /** 可选，CAS 专属，ProviderType=cas 时生效。CAS IdP serviceValidate 响应中用户名属性的取值键，即从认证成功报文里提取用户唯一标识的字段名。未配置时数据面按 “user”取值。支持点路径下钻嵌套结构，如 attributes.uid默认值：user */
+  NameAttribute?: string;
+}
+
 /** 安全网关自定义日志配置 */
 declare interface CustomLogConfig {
   /** 是否需要请求体 */
@@ -456,6 +670,20 @@ declare interface CustomLogConfig {
   LogSetId?: string;
   /** cls topicId */
   LogTopicId?: string;
+}
+
+/** 自定义saml身份源配置 */
+declare interface CustomSamlProvider {
+  /** IdP 断言里的属性 → 本地用户元数据的映射规则。注意：未配置时，返回里没有这个键——此时登录后用户拿不到任何属性，只有 NameID 作为标识（通常表现为没有邮箱/姓名）。 */
+  AttributeMapping?: string;
+  /** 从 IdP 元数据里解析出的 entityID，是 IdP 在全球唯一的身份标识，SP 用它校验收到的断言确实来自该 IdP（签发者校验），也用于标识元数据归属。注意：修改 metadata 时 EntityID 必须和已注册的一致，否则会校验不通过报错。 */
+  EntityId?: string;
+  /** IdP 的 SAML 元数据 XML 落库内容，里面包含 SSO 跳转地址（SingleSignOnService）、绑定方式（HTTP-POST/HTTP-Redirect）、签名证书（X509Certificate）等，是每次登录发断言验证的实际依据。场景与注意：用 MetadataUrl 创建时，服务端会拉取并存成 MetadataXml，所以返回里两个都有值；只传 XML 不传 URL 的场景有过期风险：IdP 证书过期前必须人工重新上传 XML，否则登录会失败。 */
+  MetadataXml?: string;
+  /** SP 发 AuthnRequest 时要求的 NameIDPolicy.Format，决定 IdP 用什么形式返回用户主体标识。示例值：不传，运行时按 SP 默认的 persistent 处理；urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress — 主体即邮箱（会被转小写并回填 email）；urn:oasis:names:tc:SAML:2.0:nameid-format:persistent — 稳定不透明 ID（如 UUID）；urn:oasis:names:tc:SAML:2.0:nameid-format:transient — 每次都变（不要用于生产，无法识别用户）；urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified — 由 IdP 决定； */
+  NameIdFormat?: string;
+  /** IdP 元数据的 HTTPS 来源地址，是「自维护」选项。场景与优势：登录时（ACS 阶段）若判定元数据已陈旧（IsSAMLMetadataStale），服务端会自动重新拉取并更新 MetadataXml——IdP 轮换证书时无需人工介入。 */
+  MetadataUrl?: string;
 }
 
 /** 每日用量详情结构 */
@@ -864,7 +1092,7 @@ declare interface HTTPServiceCacheKeyParams {
   QueryStringSwitch?: string;
   /** QueryStringSwitch=on 时必填枚举值：includeCustom： 白名单excludeCustom： 黑名单 */
   QueryStringAction?: string;
-  /** 参数名列表入参限制：最多 30 项，单项 1~128 字节 */
+  /** 参数名列表入参限制：最多 100 项，单项 1～128 字节，仅支持大小写字母、数字、下划线（_）和连字符（-） */
   QueryStringValues?: string[];
 }
 
@@ -980,7 +1208,7 @@ declare interface HTTPServiceExtension {
   HeadersHandler?: HTTPServiceHeadersHandler;
   /** HTTPService 缓存配置，仅限自定义域名配置。包含Cache 节点缓存 / MaxAge 浏览器缓存 / CacheKey 自定义缓存键 */
   Cache?: HTTPServiceCacheSet;
-  /** 安全防控配置，支持 RefererControl 防盗链、IPControl IP 黑白名单、UAControl UA 过滤三个模块 */
+  /** 安全防护配置。BASIC 支持 Referer、客户端 IP、UA 防护；PRECISE 支持 URL 路径、完整 URI、请求方法、Host、客户端 IP、Referer、UA 及自定义请求头条件 */
   Security?: HTTPServiceSecuritySet;
 }
 
@@ -1090,7 +1318,7 @@ declare interface HTTPServiceRuleCondition {
   Target?: string;
   /** MatchType 字符串匹配类型枚举值：PREFIX： 前缀匹配SUFFIX： 后缀匹配CONTAINS： 包含匹配EXACT： 精确匹配 */
   MatchType?: string;
-  /** Values 匹配值集合，Values 内任一命中即认为条件成立（OR 语义）入参限制：单项 1~1024 字节，最多 30 条 */
+  /** Values 匹配值集合，Values 内任一命中即认为条件成立（OR 语义）入参限制：单项 1~1024 字节，最多 100 条 */
   Values?: string[];
 }
 
@@ -1112,19 +1340,19 @@ declare interface HTTPServiceSecurityRule {
 
 /** HTTPService安全规则匹配条件（必填） */
 declare interface HTTPServiceSecurityRuleCondition {
-  /** Target 匹配对象枚举值：URL_PATH： 请求 URI 路径（不含查询串），例：/static/logo.jpgFULL_URI： 完整 URI（路径 + 查询串），例：/download?type=hdMETHOD： 请求方法HOST： 请求 HostCLIENT_IP： 客户端 IPREFERER： Referer 请求头，values规范：不需要 http(s):// 开头，填写形如 www.test.comUA： User-Agent 请求头HEADER： 自定义请求头 */
+  /** Target 匹配对象，BASIC Target：仅支持 CLIENT_IP、REFERER、UA，其他 Target 仅用于 PRECISE枚举值：URL_PATH： 请求 URI 路径（不含查询串），例：/static/logo.jpgFULL_URI： 完整 URI（路径 + 查询串），例：/download?type=hdMETHOD： 请求方法，仅支持 EQ、NEHOST： 请求 HostCLIENT_IP： 客户端 IP。仅支持 EQ、NE；Values仅支持 IPv4 单 IP 或 IPv4 CIDR，不支持 IPv6REFERER： Referer 请求头原始值，协议参与匹配；EQ/NE 按完整字符串匹配，HTTP/HTTPS 需分别配置UA： User-Agent 请求头HEADER： 自定义请求头 */
   Target?: string;
-  /** Key 自定义请求头名称，仅 Target=HEADER 时必填 */
+  /** Key 自定义请求头名称，仅 Target=HEADER 时必填，其他 Target 不得填写。长度为 1～64 字节，仅支持大小写英文字母、数字及以下字符：!、#、%、*、+、-、.、^、_、~ */
   Key?: string;
   /** MatchType 字符串匹配类型枚举值：EQ： 等于NE： 不等于WILDCARD_MATCH： 通配符匹配WILDCARD_NOT_MATCH： 通配符不匹配EMPTY： 为空NOT_EMPTY： 不为空EXISTS： 存在NOT_EXISTS： 不存在 */
   MatchType?: string;
-  /** Values 匹配值集合，Values 内任一命中即认为条件成立（OR 语义）入参限制：单项 1~1024 字节，最多 30 条 */
+  /** Values 匹配值集合，Values 内任一命中即认为条件成立（OR 语义）入参限制：Values 内任一命中即认为条件成立（OR 语义）。单项 1～1024 字节，最多 100 条。EQ、NE、WILDCARD_MATCH、WILDCARD_NOT_MATCH 至少传 1 项；EMPTY、NOT_EMPTY、EXISTS、NOT_EXISTS 不得传 Values。 */
   Values?: string[];
 }
 
-/** HTTPServiceSecuritySet 安全防控配置（域名维度）。承载三类安全能力：RefererControl 防盗链 / IPControl IP 黑白名单 / UAControl UA 过滤。仅支持自定义域名；Rules 按数组顺序为优先级顺序，Rules[n-1] 优先级最高（命中即短路后续规则）。 */
+/** HTTPServiceSecuritySet 安全防控配置（域名维度）。仅支持自定义域名。BASIC 支持 Referer、客户端 IP、UA 防护；PRECISE 支持 URL 路径、完整 URI、请求方法、Host、客户端 IP、Referer、UA 及自定义请求头条件。规则优先级说明：仅 PRECISE 支持 Priority，数值越小优先级越高，未设置按 0 处理；同优先级按 OBSERVE → ALLOW → DENY 顺序评估。OBSERVE 命中后继续评估，ALLOW/DENY 命中后终止。 */
 declare interface HTTPServiceSecuritySet {
-  /** 安全规则列表入参限制：基础最多 50 条，精确最多 5 条 */
+  /** 安全规则列表入参限制：基础防护默认最多 100 条，精确匹配最多 5 条；精确匹配实际可用数量受环境套餐限制 */
   Rules?: HTTPServiceSecurityRule[];
 }
 
@@ -1552,7 +1780,7 @@ declare interface PGConfig {
   PGSpec?: string;
   /** 磁盘大小单位：GB */
   PGStorage?: number;
-  /** 实例类型（微型/标准）参数格式：SHARED：微型，DEDICATED：标准； 仅满足要求的套餐支持标准；仅有标准pg支持指定pg参数（如规格、磁盘） */
+  /** 实例类型（微型/标准）SHARED：微型DEDICATED：标准仅满足要求的套餐支持标准pg；仅有标准pg支持指定pg参数（如规格、磁盘） */
   TenantType?: string;
 }
 
@@ -2310,6 +2538,32 @@ declare interface CreateAuthDomainResponse {
   RequestId?: string;
 }
 
+declare interface CreateAuthUserRequest {
+  /** 环境id */
+  EnvId: string;
+  /** 邮箱。Email/Phone 至少填一个。最大 320 字符。 */
+  Email?: string;
+  /** 手机号。Email/Phone 至少填一个。最大 32 字符。 */
+  Phone?: string;
+  /** 密码(不传即不设置；显式传空串=设置空密码)。最大 128 字符。 */
+  Password?: string;
+  /** 免验证直接标记邮箱已确认 */
+  EmailConfirm?: boolean;
+  /** 免验证直接标记手机已确认 */
+  PhoneConfirm?: boolean;
+  /** 用户自定义资料。因云API不支持对象类型，此处传 JSON 字符串，如 {"username":"alice"} */
+  UserMetadata?: string;
+  /** 管理员维度metadata(用户不可改)。因云API不支持对象类型，此处传 JSON 字符串，如 {"role":"admin"} */
+  AppMetadata?: string;
+}
+
+declare interface CreateAuthUserResponse {
+  /** 创建后的用户对象 */
+  User?: AuthUser;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateBillDealRequest {
   /** 当前下单的操作类型，可取[purchase,renew,modify]三种值，分别代表新购，续费，变配。 */
   DealType: string;
@@ -2400,6 +2654,64 @@ declare interface CreateCloudAppResponse {
   VersionName?: string;
   /** 服务名称 */
   ServiceName?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateCustomAuthProviderRequest {
+  /** 环境id */
+  EnvId: string;
+  /** 身份源类型，创建后不可改。最大 256 字符。枚举值：oauth2： oauth2类型oidc： oidc类型saml： saml类型cas： cas类型 */
+  ProviderType: string;
+  /** Provider标识，oautha2或者oidc类型必须以custom:开头。最大 128 字符。SAML 创建时建议始终传 Identifier，如果不传，删除SAML类型只能拿 Id（UUID）去删，如果SAMLIdentifier这样响应有、回传可删，形成闭环。 */
+  Identifier: string;
+  /** 展示名。最大 128 字符。 */
+  Name?: string;
+  /** OAuth client id */
+  ClientId?: string;
+  /** OAuth client secret(明文传入，服务端加密落库；响应中永不出现)。最大 512 字符。 */
+  ClientSecret?: string;
+  /** OIDC多audience。最多支持 100 个。 */
+  AcceptableClientIds?: string[];
+  /** 请求scope */
+  Scopes?: string[];
+  /** 用户属性映射规则。因云API不支持对象类型，此处传 JSON 字符串，如 {"email":"$.email"} */
+  AttributeMapping?: string;
+  /** 把指定 claim 透传进 JWT 的 custom_claims，供 RLS 策略使用 */
+  CustomClaimsAllowList?: string[];
+  /** 额外授权查询参数。因云API不支持对象类型，此处传 JSON 字符串，如 {"prompt":"consent"} */
+  AuthorizationParams?: string;
+  /** 启停开关 */
+  Enabled?: boolean;
+  /** 允许不返回email */
+  EmailOptional?: boolean;
+  /** OIDC Issuer(仅oidc)。最大 512 字符。 */
+  Issuer?: string;
+  /** OIDC Discovery URL(仅oidc)。最大 1024 字符。 */
+  DiscoveryUrl?: string;
+  /** 跳过nonce校验(仅oidc) */
+  SkipNonceCheck?: boolean;
+  /** 授权端点(仅oauth2)。最大 1024 字符。 */
+  AuthorizationUrl?: string;
+  /** Token端点(仅oauth2) */
+  TokenUrl?: string;
+  /** 用户信息查询端点 */
+  UserInfoUrl?: string;
+  /** JWKS URI(仅oauth2)。最大 1024 字符。 */
+  JwksUri?: string;
+  /** IdP 在内网/无发布地址，管理员从 IdP 控制台导出 XML 粘贴 */
+  MetadataXml?: string;
+  /** IdP 有公网可达的元数据发布地址（Okta、Entra ID、Keycloak 都有），证书轮换时无需人工更新 */
+  MetadataUrl?: string;
+  /** 控制 SP 发起认证请求时 AuthnRequest.NameIDPolicy.Format 的值，即「要求 IdP 用什么形式标识用户」。影响登录后拿到的用户 ID 形态。枚举值：不传： 用户ID以SP 元数据声明 persistent，大多数 IdP，可以获取到稳定不透明 ID（如 UUID）。urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress： 用户 ID 即邮箱（会转小写，同时回填 email），IdP 用邮箱做主体，或你希望 SAML 用户与邮箱账户打通。urn:oasis:names:tc:SAML:2.0:nameid-format:persistent： 显式要求持久 ID，某些 IdP 要求显式声明。urn:oasis:names:tc:SAML:2.0:nameid-format:transient： 每次断言都变的临时 ID，基本别用：无法识别同一用户（代码注释明确说它不能用于标识用户）。urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified： SP不指定，由 IdP 决定，IdP 不接受任何 format 要求时的兜底。 */
+  NameIdFormat?: string;
+  /** 可选，CAS 专属，ProviderType=cas 时生效。CAS IdP serviceValidate 响应中用户名属性的取值键，即从认证成功报文里提取用户唯一标识的字段名。未配置时数据面按 “user”取值。支持点路径下钻嵌套结构，如 attributes.uid默认值：user */
+  NameAttribute?: string;
+}
+
+declare interface CreateCustomAuthProviderResponse {
+  /** 创建后的Provider */
+  Provider?: CustomAuthProvider;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2716,6 +3028,26 @@ declare interface DeleteAuthDomainResponse {
   RequestId?: string;
 }
 
+declare interface DeleteAuthUserRequest {
+  /** 环境id */
+  EnvId: string;
+  /** 单个用户UUID(与Ids二选一) */
+  Id?: string;
+  /** 批量用户UUID(与Id二选一)。最多支持 100 个。 */
+  Ids?: string[];
+  /** 是否软删除(保留用户行，清凭证) */
+  ShouldSoftDelete?: boolean;
+}
+
+declare interface DeleteAuthUserResponse {
+  /** 成功删除数 */
+  SuccessCount?: number;
+  /** 失败数 */
+  FailedCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteCloudAppRequest {
   /** 环境ID */
   EnvId: string;
@@ -2746,6 +3078,20 @@ declare interface DeleteCloudAppVersionRequest {
 declare interface DeleteCloudAppVersionResponse {
   /** 是否删除成功 */
   Result?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteCustomAuthProviderRequest {
+  /** 环境id */
+  EnvId: string;
+  /** Provider标识(custom:开头)。最大 128 字符。 */
+  Identifier: string;
+  /** 身份源类型。SAML / CAS 删除时必须带 Type, 否则会按照其他类型删除，导致删除失败报错。枚举值：oauth2： 删除oauth类型的身份源oidc： 删除oidc类型的身份源cas： 删除cas类型的身份源saml： 删除saml类型的身份源默认值：oauth2 */
+  Type?: string;
+}
+
+declare interface DeleteCustomAuthProviderResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2868,6 +3214,20 @@ declare interface DescribeApiKeyListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeAuthConfigRequest {
+  /** 环境id */
+  EnvId: string;
+}
+
+declare interface DescribeAuthConfigResponse {
+  /** 认证配置对象;敏感字段回读为**。字段详见 AuthConfig 数据结构。 */
+  Config?: AuthConfig;
+  /** 当前配置版本号(用于乐观锁) */
+  Version?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeAuthDomainsRequest {
   /** 环境ID */
   EnvId: string;
@@ -2876,6 +3236,40 @@ declare interface DescribeAuthDomainsRequest {
 declare interface DescribeAuthDomainsResponse {
   /** 安全域名列表 */
   Domains?: AuthDomain[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAuthUserRequest {
+  /** 环境id */
+  EnvId: string;
+  /** 用户UUID */
+  Id: string;
+}
+
+declare interface DescribeAuthUserResponse {
+  /** 用户对象 */
+  User?: AuthUser;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAuthUsersRequest {
+  /** 环境id */
+  EnvId: string;
+  /** 页码，从 1 开始。不传默认为 1，最小值为 1。 */
+  PageNumber?: number;
+  /** 每页条数。不传默认为 50，取值范围 1~1000。 */
+  PageSize?: number;
+  /** 模糊匹配串，命中邮箱(email LIKE '%Filter%')或用户资料中的全名(user_metadata.full_name ILIKE '%Filter%')。不传则不过滤。 */
+  Filter?: string;
+}
+
+declare interface DescribeAuthUsersResponse {
+  /** 用户列表 */
+  UserSet?: AuthUser[];
+  /** 总数 */
+  TotalCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3259,8 +3653,6 @@ declare interface DescribeCreateMySQLResultResponse {
 }
 
 declare interface DescribeCreditsUsageDetailRequest {
-  /** 模块列表枚举值：FLEXDB： 文档数据库TDSQL： MYSQL数据库SCF： 云函数AI： 大模型EKS： 云托管COS： 云存储HOSTING： 静态托管Auth： 用户权限APIInvocation： API调用HTTPInvocation： HTTP调用VM： 主机Workflow： 工作流Other： 其他PostgreSQL： PostgreSQLToken： Token */
-  Modules: string[];
   /** 开始日期 */
   StartDate: string;
   /** 结束日期 */
@@ -3269,6 +3661,8 @@ declare interface DescribeCreditsUsageDetailRequest {
   NeedUsageDetails: boolean;
   /** 环境id */
   EnvId: string;
+  /** 模块列表枚举值：FLEXDB： 文档数据库TDSQL： MYSQL数据库SCF： 云函数AI： 大模型EKS： 云托管COS： 云存储HOSTING： 静态托管Auth： 用户权限APIInvocation： API调用HTTPInvocation： HTTP调用VM： 主机Workflow： 工作流Other： 其他PostgreSQL： PostgreSQLToken： TokenTCB_CI： TCB构建StableIP： 固定IPCBF： 云函数2.0若不传递该参数，默认返回所有可能存在的模块 */
+  Modules?: string[];
 }
 
 declare interface DescribeCreditsUsageDetailResponse {
@@ -3338,6 +3732,36 @@ declare interface DescribeCurveDataResponse {
   NewValues?: number[];
   /** 聚合方式， "last" 表示取时间段内最后一个值，“max”表示取时间段内最大值，“avg”表示取时间段内的平均值 */
   Statistics?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCustomAuthProviderRequest {
+  /** 环境id */
+  EnvId: string;
+  /** Provider标识(custom:开头)。最大 128 字符。 */
+  Identifier: string;
+  /** 身份源类型。SAML / CAS 时必须带 Type。枚举值：oauth2： 删除oauth类型的身份源oidc： 删除oidc类型的身份源cas： 删除cas类型的身份源saml： 删除saml类型的身份源 */
+  Type?: string;
+}
+
+declare interface DescribeCustomAuthProviderResponse {
+  /** Provider详情 */
+  Provider?: CustomAuthProvider;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCustomAuthProvidersRequest {
+  /** 环境id */
+  EnvId: string;
+  /** 身份源类型。SAML / CAS 时必须带 Type。最大 256 字符。枚举值：oauth2： 删除oauth类型的身份源oidc： 删除oidc类型的身份源cas： 删除cas类型的身份源saml： 删除saml类型的身份源 */
+  Type?: string;
+}
+
+declare interface DescribeCustomAuthProvidersResponse {
+  /** Provider列表 */
+  Providers?: CustomAuthProvider[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3653,8 +4077,6 @@ declare interface DescribePlatformAccountCircleResponse {
 }
 
 declare interface DescribePlatformCreditsUsageDetailRequest {
-  /** 模块列表枚举值：FLEXDB： 文档数据库TDSQL： MYSQL数据库SCF： 云函数AI： 大模型EKS： 云托管COS： 云存储HOSTING： 静态托管Auth： 用户权限APIInvocation： API调用HTTPInvocation： HTTP调用VM： 主机Workflow： 工作流Other： 其他PostgreSQL： PostgreSQLToken： Token */
-  Modules: string[];
   /** 开始日期参数格式：YYYY-MM-DD */
   StartDate: string;
   /** 结束日期参数格式：YYYY-MM-DD */
@@ -3663,6 +4085,8 @@ declare interface DescribePlatformCreditsUsageDetailRequest {
   NeedUsageDetails: boolean;
   /** 平台版套餐id */
   PlatformId: string;
+  /** 模块列表枚举值：FLEXDB： 文档数据库TDSQL： MYSQL数据库SCF： 云函数AI： 大模型EKS： 云托管COS： 云存储HOSTING： 静态托管Auth： 用户权限APIInvocation： API调用HTTPInvocation： HTTP调用VM： 主机Workflow： 工作流Other： 其他PostgreSQL： PostgreSQLToken： TokenCBF： 云函数2.0若不传递该参数，默认返回所有可能存在的模块 */
+  Modules?: string[];
   /** 查询返回数据时间界别枚举值：Daily： 按照天级别返回数据Hourly： 按照小时级别返回数据默认值：Daily部分数据按照天级别统计，无法按照小时级别返回 */
   QueryLevel?: string;
 }
@@ -4256,6 +4680,60 @@ declare interface ModifyAIModelStatusResponse {
   RequestId?: string;
 }
 
+declare interface ModifyAuthConfigRequest {
+  /** 环境id */
+  EnvId: string;
+  /** 认证配置对象(扁平PascalCase键,PATCH语义)。字段详见 AuthConfig 数据结构。 */
+  Config: AuthConfig;
+}
+
+declare interface ModifyAuthConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyAuthEmailTemplateRequest {
+  /** 环境id */
+  EnvId: string;
+  /** 模板枚举：invite/confirmation/recovery/email_change/magic_link/reauthentication。最大 256 字符。 */
+  Template: string;
+}
+
+declare interface ModifyAuthEmailTemplateResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyAuthUserRequest {
+  /** 环境id */
+  EnvId: string;
+  /** 用户UUID */
+  Id: string;
+  /** 邮箱(可选) */
+  Email?: string;
+  /** 手机号(可选) */
+  Phone?: string;
+  /** 密码(可选) */
+  Password?: string;
+  /** 直接标记邮箱已确认 */
+  EmailConfirm?: boolean;
+  /** 直接标记手机已确认 */
+  PhoneConfirm?: boolean;
+  /** 用户自定义资料。因云API不支持对象类型，此处传 JSON 字符串，如 {"username":"alice"} */
+  UserMetadata?: string;
+  /** 管理员维度metadata(用户不可改)。因云API不支持对象类型，此处传 JSON 字符串，如 {"role":"admin"} */
+  AppMetadata?: string;
+  /** 封禁时长："876000h"=永久封禁；"none"=解封。最大 32 字符。 */
+  BanDuration?: string;
+}
+
+declare interface ModifyAuthUserResponse {
+  /** 更新后的用户对象 */
+  User?: AuthUser;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyClientRequest {
   /** 客户端所属的云开发环境 ID，用于标识该应用归属的云开发环境。不同环境之间的应用数据相互隔离。 */
   EnvId: string;
@@ -4282,6 +4760,66 @@ declare interface ModifyClsTopicRequest {
 }
 
 declare interface ModifyClsTopicResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyCustomAuthProviderRequest {
+  /** 环境id */
+  EnvId: string;
+  /** Provider标识，oautha2或者oidc类型必须以custom:开头。最大 128 字符。SAML 创建时建议始终传 Identifier，如果不传，删除SAML类型只能拿 Id（UUID）去删，如果SAMLIdentifier这样响应有、回传可删，形成闭环。 */
+  Identifier: string;
+  /** 展示名。最大 128 字符。 */
+  Name?: string;
+  /** OAuth client id */
+  ClientId?: string;
+  /** OAuth client secret(明文；响应中永不出现)。最大 512 字符。 */
+  ClientSecret?: string;
+  /** OIDC多audience。最多支持 100 个。 */
+  AcceptableClientIds?: string[];
+  /** 请求scope */
+  Scopes?: string[];
+  /** PKCEEnabled */
+  PKCEEnabled?: boolean;
+  /** 用户属性映射规则。因云API不支持对象类型，此处传 JSON 字符串，如 {"email":"$.email"} */
+  AttributeMapping?: string;
+  /** 把指定 claim 透传进 JWT 的 custom_claims，供 RLS 策略使用 */
+  CustomClaimsAllowList?: string[];
+  /** 额外授权查询参数。因云API不支持对象类型，此处传 JSON 字符串，如 {"prompt":"consent"} */
+  AuthorizationParams?: string;
+  /** 启停开关 */
+  Enabled?: boolean;
+  /** 允许不返回email */
+  EmailOptional?: boolean;
+  /** OIDC Issuer(仅oidc)。最大 512 字符。 */
+  Issuer?: string;
+  /** OIDC Discovery URL(仅oidc)。最大 1024 字符。 */
+  DiscoveryUrl?: string;
+  /** 跳过nonce校验(仅oidc) */
+  SkipNonceCheck?: boolean;
+  /** 授权端点(仅oauth2)。最大 1024 字符。 */
+  AuthorizationUrl?: string;
+  /** Token端点(仅oauth2) */
+  TokenUrl?: string;
+  /** 查询用户信息端点 */
+  UserInfoUrl?: string;
+  /** JWKS URI(仅oauth2)。最大 1024 字符。 */
+  JwksUri?: string;
+  /** IdP 在内网/无发布地址，管理员从 IdP 控制台导出 XML 粘贴 */
+  MetadataXml?: string;
+  /** IdP 有公网可达的元数据发布地址（Okta、Entra ID、Keycloak 都有），证书轮换时无需人工更新 */
+  MetadataUrl?: string;
+  /** 控制 SP 发起认证请求时 AuthnRequest.NameIDPolicy.Format 的值，即「要求 IdP 用什么形式标识用户」。影响登录后拿到的用户 ID 形态。枚举值：不传： 用户ID以SP 元数据声明 persistent，大多数 IdP，可以获取到稳定不透明 ID（如 UUID）。urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress： 用户 ID 即邮箱（会转小写，同时回填 email），IdP 用邮箱做主体，或你希望 SAML 用户与邮箱账户打通。urn:oasis:names:tc:SAML:2.0:nameid-format:persistent： 显式要求持久 ID，某些 IdP 要求显式声明。urn:oasis:names:tc:SAML:2.0:nameid-format:transient： 每次断言都变的临时 ID，基本别用：无法识别同一用户（代码注释明确说它不能用于标识用户）。urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified： SP不指定，由 IdP 决定，IdP 不接受任何 format 要求时的兜底。 */
+  NameIdFormat?: string;
+  /** 身份源类型，创建后不可改。最大 256 字符。枚举值：oauth2： oauth2类型oidc： oidc类型saml： saml类型cas： cas类型 */
+  ProviderType?: string;
+  /** 可选，CAS 专属，ProviderType=cas 时生效。CAS IdP serviceValidate 响应中用户名属性的取值键，即从认证成功报文里提取用户唯一标识的字段名。未配置时数据面按 “user”取值。支持点路径下钻嵌套结构，如 attributes.uid默认值：user */
+  NameAttribute?: string;
+}
+
+declare interface ModifyCustomAuthProviderResponse {
+  /** 修改后Provider */
+  Provider?: CustomAuthProvider;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5011,10 +5549,14 @@ declare interface Tcb {
   CreateApiKey(data: CreateApiKeyRequest, config?: AxiosRequestConfig): AxiosPromise<CreateApiKeyResponse>;
   /** 增加安全域名 {@link CreateAuthDomainRequest} {@link CreateAuthDomainResponse} */
   CreateAuthDomain(data: CreateAuthDomainRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAuthDomainResponse>;
+  /** 创建认证用户 {@link CreateAuthUserRequest} {@link CreateAuthUserResponse} */
+  CreateAuthUser(data: CreateAuthUserRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAuthUserResponse>;
   /** 创建计费订单 {@link CreateBillDealRequest} {@link CreateBillDealResponse} */
   CreateBillDeal(data: CreateBillDealRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBillDealResponse>;
   /** 创建云应用 {@link CreateCloudAppRequest} {@link CreateCloudAppResponse} */
   CreateCloudApp(data: CreateCloudAppRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudAppResponse>;
+  /** 创建自定义OAuth Provider {@link CreateCustomAuthProviderRequest} {@link CreateCustomAuthProviderResponse} */
+  CreateCustomAuthProvider(data: CreateCustomAuthProviderRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCustomAuthProviderResponse>;
   /** 自定义登录密钥生成 {@link CreateCustomLoginKeyRequest} {@link CreateCustomLoginKeyResponse} */
   CreateCustomLoginKey(data: CreateCustomLoginKeyRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCustomLoginKeyResponse>;
   /** 创建环境 {@link CreateEnvRequest} {@link CreateEnvResponse} */
@@ -5045,10 +5587,14 @@ declare interface Tcb {
   DeleteApiKey(data: DeleteApiKeyRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteApiKeyResponse>;
   /** 删除合法域名 {@link DeleteAuthDomainRequest} {@link DeleteAuthDomainResponse} */
   DeleteAuthDomain(data: DeleteAuthDomainRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAuthDomainResponse>;
+  /** 删除认证用户 {@link DeleteAuthUserRequest} {@link DeleteAuthUserResponse} */
+  DeleteAuthUser(data: DeleteAuthUserRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAuthUserResponse>;
   /** 删除云应用服务 {@link DeleteCloudAppRequest} {@link DeleteCloudAppResponse} */
   DeleteCloudApp(data: DeleteCloudAppRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudAppResponse>;
   /** 删除云应用服务版本 {@link DeleteCloudAppVersionRequest} {@link DeleteCloudAppVersionResponse} */
   DeleteCloudAppVersion(data: DeleteCloudAppVersionRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudAppVersionResponse>;
+  /** 删除自定义OAuth Provider {@link DeleteCustomAuthProviderRequest} {@link DeleteCustomAuthProviderResponse} */
+  DeleteCustomAuthProvider(data: DeleteCustomAuthProviderRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCustomAuthProviderResponse>;
   /** 删除云函数 {@link DeleteFunctionRequest} {@link DeleteFunctionResponse} */
   DeleteFunction(data: DeleteFunctionRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteFunctionResponse>;
   /** 删除HTTP访问服务路由 {@link DeleteHTTPServiceRouteRequest} {@link DeleteHTTPServiceRouteResponse} */
@@ -5065,8 +5611,14 @@ declare interface Tcb {
   DescribeAIModels(data: DescribeAIModelsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIModelsResponse>;
   /** 查询云开发平台的API Key列表 {@link DescribeApiKeyListRequest} {@link DescribeApiKeyListResponse} */
   DescribeApiKeyList(data: DescribeApiKeyListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeApiKeyListResponse>;
+  /** 查询Auth配置 {@link DescribeAuthConfigRequest} {@link DescribeAuthConfigResponse} */
+  DescribeAuthConfig(data: DescribeAuthConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAuthConfigResponse>;
   /** 获取安全域名列表 {@link DescribeAuthDomainsRequest} {@link DescribeAuthDomainsResponse} */
   DescribeAuthDomains(data: DescribeAuthDomainsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAuthDomainsResponse>;
+  /** 查询认证用户详情 {@link DescribeAuthUserRequest} {@link DescribeAuthUserResponse} */
+  DescribeAuthUser(data: DescribeAuthUserRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAuthUserResponse>;
+  /** 查询认证用户列表 {@link DescribeAuthUsersRequest} {@link DescribeAuthUsersResponse} */
+  DescribeAuthUsers(data: DescribeAuthUsersRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAuthUsersResponse>;
   /** 获取新套餐 {@link DescribeBaasPackageListRequest} {@link DescribeBaasPackageListResponse} */
   DescribeBaasPackageList(data?: DescribeBaasPackageListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBaasPackageListResponse>;
   /** 获取计费相关信息 {@link DescribeBillingInfoRequest} {@link DescribeBillingInfoResponse} */
@@ -5097,6 +5649,10 @@ declare interface Tcb {
   DescribeCreditsUsageDetail(data: DescribeCreditsUsageDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCreditsUsageDetailResponse>;
   /** 查询环境监控曲线 {@link DescribeCurveDataRequest} {@link DescribeCurveDataResponse} */
   DescribeCurveData(data: DescribeCurveDataRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCurveDataResponse>;
+  /** 查询自定义OAuth Provider {@link DescribeCustomAuthProviderRequest} {@link DescribeCustomAuthProviderResponse} */
+  DescribeCustomAuthProvider(data: DescribeCustomAuthProviderRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCustomAuthProviderResponse>;
+  /** 列出自定义OAuth Providers {@link DescribeCustomAuthProvidersRequest} {@link DescribeCustomAuthProvidersResponse} */
+  DescribeCustomAuthProviders(data: DescribeCustomAuthProvidersRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCustomAuthProvidersResponse>;
   /** 获取文档型数据库权限 {@link DescribeDatabaseACLRequest} {@link DescribeDatabaseACLResponse} */
   DescribeDatabaseACL(data: DescribeDatabaseACLRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDatabaseACLResponse>;
   /** 查询环境访问控制配置（域名来源） {@link DescribeEnvAccessControlRequest} {@link DescribeEnvAccessControlResponse} */
@@ -5185,10 +5741,18 @@ declare interface Tcb {
   ListTables(data: ListTablesRequest, config?: AxiosRequestConfig): AxiosPromise<ListTablesResponse>;
   /** 启停AI模型 {@link ModifyAIModelStatusRequest} {@link ModifyAIModelStatusResponse} */
   ModifyAIModelStatus(data: ModifyAIModelStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAIModelStatusResponse>;
+  /** 修改Auth配置 {@link ModifyAuthConfigRequest} {@link ModifyAuthConfigResponse} */
+  ModifyAuthConfig(data: ModifyAuthConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAuthConfigResponse>;
+  /** 恢复默认邮件模板 {@link ModifyAuthEmailTemplateRequest} {@link ModifyAuthEmailTemplateResponse} */
+  ModifyAuthEmailTemplate(data: ModifyAuthEmailTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAuthEmailTemplateResponse>;
+  /** 更新认证用户 {@link ModifyAuthUserRequest} {@link ModifyAuthUserResponse} */
+  ModifyAuthUser(data: ModifyAuthUserRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAuthUserResponse>;
   /** 修改应用客户端 {@link ModifyClientRequest} {@link ModifyClientResponse} */
   ModifyClient(data: ModifyClientRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyClientResponse>;
   /** 修改日志主题 {@link ModifyClsTopicRequest} {@link ModifyClsTopicResponse} */
   ModifyClsTopic(data: ModifyClsTopicRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyClsTopicResponse>;
+  /** 修改自定义OAuth Provider {@link ModifyCustomAuthProviderRequest} {@link ModifyCustomAuthProviderResponse} */
+  ModifyCustomAuthProvider(data: ModifyCustomAuthProviderRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCustomAuthProviderResponse>;
   /** 修改文档型数据库权限 {@link ModifyDatabaseACLRequest} {@link ModifyDatabaseACLResponse} */
   ModifyDatabaseACL(data: ModifyDatabaseACLRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDatabaseACLResponse>;
   /** 更新环境信息 {@link ModifyEnvRequest} {@link ModifyEnvResponse} */

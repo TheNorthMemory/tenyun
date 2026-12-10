@@ -822,7 +822,7 @@ declare interface BatchIpAccessControlItem {
   ValidTs?: number;
   /** 域名列表 */
   Hosts?: string[];
-  /** 55101145 */
+  /** 黑白名单规则 ID */
   RuleId?: number;
   /** IP列表 */
   IpList?: string[];
@@ -4359,7 +4359,7 @@ declare interface AddAntiFakeUrlRequest {
   Domain: string;
   /** 名称 */
   Name: string;
-  /** uri */
+  /** 需要防护的 URL 路径 */
   Uri: string;
 }
 
@@ -4397,7 +4397,7 @@ declare interface AddAreaBanAreasRequest {
   Domain: string;
   /** 需要新增的封禁地域 */
   Areas: string[];
-  /** waf版本信息，spart-waf或者clb-waf，其他无效，请一定填写 */
+  /** waf版本信息，sparta-waf或者clb-waf，其他无效，请一定填写 */
   Edition?: string;
   /** 规则执行的方式，TimedJob为定时执行，CronJob为周期执行 */
   JobType?: string;
@@ -5563,7 +5563,7 @@ declare interface DescribeAccessFastAnalysisResponse {
 }
 
 declare interface DescribeAccessHistogramRequest {
-  /** 老版本查询的日志主题ID，新版本传空字符串即可 */
+  /** 老版本查询的日志主题ID，新版本传空字符串即可可通过查询日志主题列表接口 DescribeTopics 获取或在控制台查看 */
   TopicId: string;
   /** 要查询的日志的起始时间，Unix时间戳，单位ms */
   From: number;
@@ -9277,7 +9277,7 @@ declare interface RemoveBypassAllRuleResponse {
 }
 
 declare interface SearchAccessLogRequest {
-  /** 客户要查询的日志主题ID，每个客户都有对应的一个主题，新版本此字段填空字符串 */
+  /** 客户要查询的日志主题ID，每个客户都有对应的一个主题，新版本此字段填空字符串可通过查询日志主题列表接口 DescribeTopics 获取或在控制台查看 */
   TopicId: string;
   /** 要查询的日志的起始时间，Unix时间戳，单位ms */
   From: number;

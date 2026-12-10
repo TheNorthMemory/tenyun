@@ -2200,6 +2200,10 @@ declare interface VodCloudStorageEvent {
   VideoList?: VideoList[];
   /** 是否为图片事件枚举值：true： 图片事件false： 视频事件 */
   IsStaticEvent?: boolean;
+  /** 事件自定义参数 */
+  Data?: string;
+  /** 事件录像上传状态，Finished: 全部上传成功 Partial: 部分上传成功 Failed: 上传失败 */
+  UploadStatus?: string;
 }
 
 /** 微信硬件设备信息 */

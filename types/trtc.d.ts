@@ -3596,6 +3596,8 @@ declare interface TextToSpeechResponse {
   Alignments?: AlignmentItem[];
   /** 音频时长 */
   TotalDurationMs?: number;
+  /** <p>扩展信息<p> */
+  ExtraInfo?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

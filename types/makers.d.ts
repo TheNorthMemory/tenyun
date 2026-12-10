@@ -2,6 +2,232 @@
 
 import { AxiosPromise, AxiosRequestConfig } from "axios";
 
+/** Agent 时序图表 */
+declare interface AgentMetricChart {
+  /** 图表标识 */
+  Key?: string | null;
+  /** 图表标题 */
+  Title?: string | null;
+  /** 单位 */
+  Unit?: string | null;
+  /** 是否多条曲线 */
+  IsMultiLine?: boolean | null;
+  /** 时序数据点列表 */
+  Series?: AgentMetricPoint[] | null;
+}
+
+/** Agent 图表数据点 */
+declare interface AgentMetricPoint {
+  /** Unix 秒时间戳 */
+  Name?: number | null;
+  /** 指标值 */
+  Data?: number | null;
+  /** 多曲线场景下的序列名 */
+  Type?: string | null;
+}
+
+/** Agent 概览指标卡 */
+declare interface AgentOverviewItem {
+  /** 指标标识，如 agent_call、model_call、model_error_rate、model_avg_latency、token_total、avg_token_per_model */
+  Key?: string | null;
+  /** 指标展示名 */
+  Label?: string | null;
+  /** 指标数值 */
+  Value?: number | null;
+  /** 单位，如 %、s */
+  Unit?: string | null;
+  /** 环比/同比变化百分比 */
+  Yoy?: number | null;
+  /** 变化语义：higherIsBetter 或 lowerIsBetter */
+  DeltaSemantic?: string | null;
+}
+
+/** 站点下单个 Agent 项目的调用明细 */
+declare interface AgentZoneProjectMetric {
+  /** 项目 ID */
+  ProjectId?: string | null;
+  /** 项目名称 */
+  ProjectName?: string | null;
+  /** Agent 调用次数 */
+  AgentCall?: number | null;
+  /** 模型调用次数 */
+  ModelCall?: number | null;
+}
+
+/** 分析查询过滤条件 */
+declare interface AnalysisFilter {
+  /** 过滤字段名，如 domain、host、functionName */
+  Key: string;
+  /** 运算符：equals、notEquals、include、notInclude、startWith、notStartWith、endWith、notEndWith */
+  Operator: string;
+  /** 过滤值列表 */
+  Value: string[];
+}
+
+/** Blob 存储容量快照点 */
+declare interface BlobStoragePoint {
+  /** 快照时间 */
+  SnapshotTime?: string | null;
+  /** 存储总大小（字节） */
+  TotalSizeBytes?: number | null;
+  /** 对象总数 */
+  ObjectCount?: number | null;
+}
+
+/** Blob 请求与流量时序点 */
+declare interface BlobTimeSeriesItem {
+  /** 时间桶标识 */
+  TimeBucket?: string | null;
+  /** 简单操作（读）次数 */
+  SimpleOps?: number | null;
+  /** 复杂操作（写）次数 */
+  ComplexOps?: number | null;
+  /** 外网出流量（字节） */
+  EgressBytes?: number | null;
+  /** 入流量（字节） */
+  IngressBytes?: number | null;
+}
+
+/** 云函数与 Agent 错误率时序点 */
+declare interface CloudFunctionErrorRatePoint {
+  /** 桶起点 UTC 毫秒时间戳 */
+  Ts?: number | null;
+  /** 错误请求数 */
+  ErrorCount?: number | null;
+  /** 总请求数 */
+  TotalCount?: number | null;
+  /** 错误率（0~1） */
+  ErrorRate?: number | null;
+}
+
+/** 云函数与 Agent 最大值与均值时序点 */
+declare interface CloudFunctionMaxAvgPoint {
+  /** 桶起点 UTC 毫秒时间戳 */
+  Ts?: number | null;
+  /** 区间峰值 */
+  Max?: number | null;
+  /** 区间均值，无调用时为 null */
+  Avg?: number | null;
+}
+
+/** 云函数与 Agent 资源使用量时序点 */
+declare interface CloudFunctionMemDurationPoint {
+  /** 桶起点 UTC 毫秒时间戳 */
+  Ts?: number | null;
+  /** 资源使用量（MB·ms） */
+  Sum?: number | null;
+  /** 计费口径 GB·s */
+  GbSeconds?: number | null;
+}
+
+/** 云函数与 Agent 时序指标响应体 */
+declare interface CloudFunctionMetricsData {
+  /** 聚合粒度：5min、hour、day */
+  Interval?: string | null;
+  /** 站点大区：mainland、intl */
+  Site?: string | null;
+  /** 项目类型回显：cloud_function 或 agent，未传为 null */
+  ProjectType?: string | null;
+  /** 查询作用域 */
+  Scope?: CloudFunctionMetricsScope | null;
+  /** 对齐后的查询起始 UTC 毫秒时间戳 */
+  StartTime?: number | null;
+  /** 对齐后的查询结束 UTC 毫秒时间戳 */
+  EndTime?: number | null;
+  /** 各指标时序数据 */
+  Series?: CloudFunctionMetricsSeries | null;
+}
+
+/** 云函数与 Agent 时序指标查询作用域 */
+declare interface CloudFunctionMetricsScope {
+  /** 账号 AppId */
+  AppId?: string | null;
+  /** 站点 ID */
+  ZoneId?: string | null;
+  /** 项目 ID */
+  ProjectId?: string | null;
+}
+
+/** 云函数与 Agent 各指标时序集合（按 Metrics 参数按需返回） */
+declare interface CloudFunctionMetricsSeries {
+  /** 调用次数时序 */
+  RequestCount?: CloudFunctionRequestCountPoint[] | null;
+  /** 执行时长（ms）时序 */
+  Duration?: CloudFunctionMaxAvgPoint[] | null;
+  /** 内存占用时序 */
+  MemUsage?: CloudFunctionMaxAvgPoint[] | null;
+  /** 资源使用量时序 */
+  MemDuration?: CloudFunctionMemDurationPoint[] | null;
+  /** 状态码分布时序 */
+  StatusCode?: CloudFunctionStatusCodePoint[] | null;
+  /** 请求路径 Top 列表 */
+  PathTop?: CloudFunctionPathTopItem[] | null;
+  /** 错误率时序 */
+  ErrorRate?: CloudFunctionErrorRatePoint[] | null;
+}
+
+/** 云函数与 Agent 请求路径 Top 项 */
+declare interface CloudFunctionPathTopItem {
+  /** 请求路径 */
+  Path?: string | null;
+  /** 调用次数 */
+  Calls?: number | null;
+}
+
+/** 按项目聚合云函数与 Agent 请求数响应体 */
+declare interface CloudFunctionProjectRequestCountData {
+  /** 站点大区：mainland、intl */
+  Site?: string | null;
+  /** 查询作用域 */
+  Scope?: CloudFunctionProjectRequestCountScope | null;
+  /** 对齐后的查询起始 UTC 毫秒时间戳 */
+  StartTime?: number | null;
+  /** 对齐后的查询结束 UTC 毫秒时间戳 */
+  EndTime?: number | null;
+  /** 按请求数倒序的项目列表，最多 1000 条 */
+  Items?: CloudFunctionProjectRequestCountItem[] | null;
+}
+
+/** 单个项目的云函数与 Agent 请求数汇总 */
+declare interface CloudFunctionProjectRequestCountItem {
+  /** 项目 ID */
+  ProjectId?: string | null;
+  /** 时间范围内总请求数 */
+  RequestCount?: number | null;
+}
+
+/** 按项目聚合云函数与 Agent 请求数查询作用域 */
+declare interface CloudFunctionProjectRequestCountScope {
+  /** 账号 AppId */
+  AppId?: string | null;
+  /** 站点 ID */
+  ZoneId?: string | null;
+  /** 项目类型：cloud_function 或 agent */
+  ProjectType?: string | null;
+}
+
+/** 云函数与 Agent 请求数时序点 */
+declare interface CloudFunctionRequestCountPoint {
+  /** 桶起点 UTC 毫秒时间戳 */
+  Ts?: number | null;
+  /** 调用次数 */
+  Value?: number | null;
+}
+
+/** 云函数与 Agent 应用层状态码分布时序点 */
+declare interface CloudFunctionStatusCodePoint {
+  /** 桶起点 UTC 毫秒时间戳 */
+  Ts?: number | null;
+  /** 2xx 次数 */
+  Code2xx?: number | null;
+  /** 3xx 次数 */
+  Code3xx?: number | null;
+  /** 4xx 次数 */
+  Code4xx?: number | null;
+  /** 5xx 次数 */
+  Code5xx?: number | null;
+}
+
 /** COS 临时密钥 */
 declare interface CosCredentials {
   /** 临时 SecretId */
@@ -28,6 +254,70 @@ declare interface CustomDomainInput {
 declare interface CustomDomainItem {
   /** 域名 */
   Domain?: string | null;
+}
+
+/** 平台托管 PostgreSQL 数据库 */
+declare interface Database {
+  /** 平台托管 PostgreSQL 的库 ID，makers- 加 8 位小写字母或数字 */
+  DatabaseId?: string | null;
+  /** 数据库名称 */
+  Name?: string | null;
+  /** 展示名 */
+  DisplayName?: string | null;
+  /** 按站点推导的套餐。plan-free、plan-makers-pro、plan-makers-business。库数上限按这个套餐算 */
+  Plan?: string | null;
+  /** 库所在地域。ap-guangzhou、ap-singapore。这是库地域，不是公共参数 Region */
+  Region?: string | null;
+  /** 库归属站点 */
+  ZoneId?: string | null;
+  /** 库状态。CREATING、READY、MIGRATING、DELETING、DELETED、FAILED */
+  Status?: string | null;
+  /** 失败码。成功时为空 */
+  FailureCode?: string | null;
+  /** 存储达到配额、库已被设为只读时为 true。查询失败按 false */
+  StorageOverLimit?: boolean | null;
+  /** Data API 主机名。未知地域时不返回 */
+  DataApiHost?: string | null;
+  /** Data API 地址，https://{DataApiHost}/rest/v1。未知地域时不返回 */
+  DataApiUrl?: string | null;
+  /** Data API 可公开密钥，pk_ 开头。台账里没有时不返回。sk_ 只在 RevealDatabaseCredential 下发 */
+  PublishableKey?: string | null;
+  /** 创建时间，ISO 8601 */
+  CreatedOn?: string | null;
+  /** 最后修改时间，ISO 8601 */
+  ModifiedOn?: string | null;
+}
+
+/** 数据库已绑定的项目 */
+declare interface DatabaseBinding {
+  /** 绑定记录 ID */
+  BindingId?: string | null;
+  /** 项目 ID */
+  ProjectId?: string | null;
+  /** 环境变量前缀 */
+  Alias?: string | null;
+  /** 绑定时间，ISO 8601 */
+  CreatedOn?: string | null;
+}
+
+/** 数据库列表过滤条件 */
+declare interface DatabaseFilter {
+  /** 库名前缀匹配，LIKE 通配符已转义。最长 64 */
+  Name?: string;
+  /** 精确匹配。CREATING、READY、MIGRATING、DELETING、FAILED。不接受 DELETED */
+  Status?: string;
+  /** 库地域精确匹配。ap-guangzhou、ap-singapore */
+  Region?: string;
+  /** 站点精确匹配。最长 64 */
+  ZoneId?: string;
+}
+
+/** public 下的表或视图 */
+declare interface DatabaseTable {
+  /** 表名 */
+  Name?: string | null;
+  /** BASE TABLE、VIEW 等 */
+  Type?: string | null;
 }
 
 /** 部署记录 */
@@ -156,6 +446,16 @@ declare interface ForceRedirectConfig {
   RedirectStatusCode?: number | null;
 }
 
+/** 分组时序曲线（如状态码分类或执行状态） */
+declare interface GroupedTypeValueItem {
+  /** 分组标识，如 1XX~5XX 或 total/ok/exception */
+  Type?: string | null;
+  /** 曲线图例名 */
+  Legend?: string | null;
+  /** 该分组下的指标时序列表 */
+  TypeValue?: MetricTypeValue[] | null;
+}
+
 /** HSTS 配置 */
 declare interface HstsConfig {
   /** on 或 off */
@@ -166,6 +466,26 @@ declare interface HstsConfig {
   IncludeSubDomains?: string | null;
   /** on 或 off */
   Preload?: string | null;
+}
+
+/** L7 或边缘函数时序数据块 */
+declare interface L7AnalysisDataItem {
+  /** 各指标时序数据列表 */
+  TypeValue?: MetricTypeValue[] | null;
+}
+
+/** 单指标时序与汇总统计 */
+declare interface MetricTypeValue {
+  /** 指标名 */
+  MetricName?: string | null;
+  /** 区间累计值 */
+  Sum?: number | null;
+  /** 区间最大值 */
+  Max?: number | null;
+  /** 区间均值 */
+  Avg?: number | null;
+  /** 时序明细点 */
+  Detail?: TimingDetail[] | null;
 }
 
 /** NS 归属校验信息。Makers 目前恒为 null */
@@ -248,6 +568,26 @@ declare interface Project {
   BuildMachine?: string;
 }
 
+/** 项目已绑定的数据库 */
+declare interface ProjectDatabase {
+  /** 绑定记录 ID，pgbind- 开头 */
+  BindingId?: string | null;
+  /** 库 ID */
+  DatabaseId?: string | null;
+  /** 数据库名称 */
+  Name?: string | null;
+  /** 展示名 */
+  DisplayName?: string | null;
+  /** 库状态 */
+  Status?: string | null;
+  /** 存储是否已超限被设为只读 */
+  StorageOverLimit?: boolean | null;
+  /** 环境变量前缀 */
+  Alias?: string | null;
+  /** Data API 地址。没有时不返回 */
+  DataApiUrl?: string | null;
+}
+
 /** 项目最近一次部署 */
 declare interface ProjectDeployment {
   /** 部署 ID */
@@ -328,6 +668,14 @@ declare interface TenantTokenData {
   CreatedOn?: string | null;
 }
 
+/** 时序数据点 */
+declare interface TimingDetail {
+  /** Unix 秒时间戳 */
+  Timestamp?: number | null;
+  /** 该时间点指标值 */
+  Value?: number | null;
+}
+
 /** 站点下的自定义域名 */
 declare interface ZoneDomain {
   /** Custom 或 Preset */
@@ -360,6 +708,32 @@ declare interface ZoneDomain {
   OwnershipVerification?: OwnershipVerification | null;
 }
 
+declare interface BindDatabaseRequest {
+  /** 工作空间 ID，必须属于当前账号。Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
+  ZoneId: string;
+  /** 平台托管 PostgreSQL 的库 ID，数据库必须处于 READY 状态。库 ID。只有 READY 可以绑 */
+  DatabaseId: string;
+  /** 项目 ID。项目 ID。与库须在同一站点 */
+  ProjectId: string;
+  /** 环境变量前缀，以字母开头，仅含字母、数字和下划线，最长 63 个字符；同一项目内唯一。 默认为 MY_PG。环境变量前缀，默认 MY_PG。^[A-Za-z][A-Za-z0-9_]{0,62}$，同一项目内唯一 */
+  Alias?: string;
+}
+
+declare interface BindDatabaseResponse {
+  /** 绑定记录 ID，以 pgbind- 开头。绑定记录 ID，pgbind- 开头 */
+  BindingId?: string | null;
+  /** 平台托管 PostgreSQL 的库 ID。库 ID */
+  DatabaseId?: string | null;
+  /** 项目 ID。项目 ID */
+  ProjectId?: string | null;
+  /** 绑定的环境变量前缀。别名 */
+  Alias?: string | null;
+  /** 创建时间。创建时间，ISO 8601 */
+  CreatedOn?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface BlockProjectRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -386,6 +760,54 @@ declare interface CancelDeploymentRequest {
 declare interface CancelDeploymentResponse {
   /** 已取消的部署 ID */
   DeploymentId?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateDatabaseRequest {
+  /** 工作空间 ID，必须属于当前账号。Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
+  ZoneId: string;
+  /** 库名 1–31 字符，小写字母开头，仅含小写字母、数字或下划线，不允许保留字。数据库名称。最长 31，^[a-z][a-z0-9_]{0,30}$，且不能是保留字 */
+  Name: string;
+  /** 数据库地域：ap-guangzhou 或 ap-singapore。不能用公共参数 Region 替代。库所在地域。ap-guangzhou、ap-singapore */
+  DatabaseRegion: string;
+  /** 要绑定的项目 ID。省略则不绑定。项目 ID。缺省不绑定；传入则库 READY 后绑定，别名缺省为 Name */
+  ProjectId?: string;
+  /** 绑定别名，只在指定 ProjectId 时生效；默认为 Name，同一项目内唯一。只在同时传入 ProjectId 时生效。缺省为 Name。^[A-Za-z][A-Za-z0-9_]{0,62}$，同一项目内唯一 */
+  Alias?: string;
+  /** 展示名，最长 128，默认等于 Name。展示名。最长 128，默认等于 Name */
+  DisplayName?: string;
+}
+
+declare interface CreateDatabaseResponse {
+  /** 平台托管 PostgreSQL 的库 ID。平台托管 PostgreSQL 的库 ID，makers- 加 8 位小写字母或数字 */
+  DatabaseId?: string | null;
+  /** 数据库名称。数据库名称 */
+  Name?: string | null;
+  /** 数据库展示名称。展示名 */
+  DisplayName?: string | null;
+  /** 生效套餐，配额按此套餐计算。按站点推导的套餐。plan-free、plan-makers-pro、plan-makers-business。库数上限按这个套餐算 */
+  Plan?: string | null;
+  /** 数据库所在地域，不是公共请求接入地域。库所在地域。ap-guangzhou、ap-singapore。这是库地域，不是公共参数 Region */
+  Region?: string | null;
+  /** 数据库归属工作空间。库归属站点 */
+  ZoneId?: string | null;
+  /** 库状态：CREATING、READY、MIGRATING、DELETING、DELETED 或 FAILED。库状态。CREATING、READY、MIGRATING、DELETING、DELETED、FAILED */
+  Status?: string | null;
+  /** 建库失败码，例如 ProvisionFailed；成功时为 null。失败码。成功时为空 */
+  FailureCode?: string | null;
+  /** 是否因存储超限被设为只读；读取失败时为 false。存储达到配额、库已被设为只读时为 true。查询失败按 false */
+  StorageOverLimit?: boolean | null;
+  /** Data API 主机名；不可用时不返回。Data API 主机名。未知地域时不返回 */
+  DataApiHost?: string | null;
+  /** Data API 地址；不可用时不返回。Data API 地址，https://{DataApiHost}/rest/v1。未知地域时不返回 */
+  DataApiUrl?: string | null;
+  /** Data API 可公开密钥，以 pk_ 开头；没有时不返回。Data API 可公开密钥，pk_ 开头。台账里没有时不返回。sk_ 只在 RevealDatabaseCredential 下发 */
+  PublishableKey?: string | null;
+  /** 创建时间。创建时间，ISO 8601 */
+  CreatedOn?: string | null;
+  /** 最后修改时间。最后修改时间，ISO 8601 */
+  ModifiedOn?: string | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -522,6 +944,22 @@ declare interface CreateZoneCustomDomainResponse {
   RequestId?: string;
 }
 
+declare interface DeleteDatabaseRequest {
+  /** 工作空间 ID，必须属于当前账号。Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
+  ZoneId: string;
+  /** 平台托管 PostgreSQL 的库 ID。库 ID */
+  DatabaseId: string;
+}
+
+declare interface DeleteDatabaseResponse {
+  /** 平台托管 PostgreSQL 的库 ID。库 ID */
+  DatabaseId?: string | null;
+  /** 成功时为 DELETED。成功为 DELETED */
+  Status?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteProjectCustomDomainsRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -578,6 +1016,106 @@ declare interface DeleteTokensResponse {
   RequestId?: string;
 }
 
+declare interface DescribeAgentMetricsByZoneRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 开始时间，Unix 秒（与 EndTime 配合；不传时按 TimeRange 生效） */
+  StartTime?: number;
+  /** 结束时间，Unix 秒 */
+  EndTime?: number;
+  /** 快捷时间范围：15min、30min、1hour、6hour、24hour、3day、7day、14day、30day，默认 24hour */
+  TimeRange?: string;
+  /** 环境过滤：all、production、preview，默认 all */
+  Environment?: string;
+  /** 页号（从 0 起，跳过条数 = Offset × Limit），仅作用于 Projects 明细 */
+  Offset?: number;
+  /** 每页项目数上限（1~100，默认 10），仅作用于 Projects 明细 */
+  Limit?: number;
+}
+
+declare interface DescribeAgentMetricsByZoneResponse {
+  /** 概览 KPI 指标列表 */
+  Overview?: AgentOverviewItem[] | null;
+  /** 时序图表列表 */
+  Charts?: AgentMetricChart[] | null;
+  /** 站点下全量 Agent 项目数 */
+  Total?: number | null;
+  /** 当前页按项目拆分的明细列表 */
+  Projects?: AgentZoneProjectMetric[] | null;
+  /** 是否触达 APM 单次返回上限 */
+  HitLimit?: boolean | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeBlobStatsRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 聚合粒度：5min、1hour、1day */
+  Granularity: string;
+  /** UTC 开始时间，格式 YYYY-MM-DD HH:mm:ss */
+  StartTime: string;
+  /** UTC 结束时间，格式 YYYY-MM-DD HH:mm:ss */
+  EndTime: string;
+  /** 项目 ID，不传则按站点汇总 */
+  ProjectId?: string;
+  /** 时区偏移（分钟，UTC 以东为正，如 UTC+8 为 480） */
+  TimezoneOffset?: number;
+}
+
+declare interface DescribeBlobStatsResponse {
+  /** 请求与流量时序列表 */
+  TimeSeries?: BlobTimeSeriesItem[] | null;
+  /** 存储容量快照曲线 */
+  Storage?: BlobStoragePoint[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCloudFunctionMetricsRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 开始时间，带显式时区的严格 ISO 8601（Z 或 ±HH:mm） */
+  StartTime: string;
+  /** 结束时间，格式同 StartTime */
+  EndTime: string;
+  /** 聚合粒度：5min（跨度 ≤ 3 天）、hour（≤ 8 天）、day（≤ 32 天） */
+  Interval: string;
+  /** 非空指标列表：request_count、duration、mem_usage、mem_duration、status_code、path_top、error_rate */
+  Metrics: string[];
+  /** 项目 ID，按单项目过滤 */
+  ProjectId?: string;
+  /** 项目类型：cloud_function、agent */
+  ProjectType?: string;
+  /** 部署环境 slug（大小写敏感）：Production、Preview */
+  Env?: string;
+}
+
+declare interface DescribeCloudFunctionMetricsResponse {
+  /** 时序指标数据 */
+  Data?: CloudFunctionMetricsData | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCloudFunctionProjectRequestCountRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 开始时间，带显式时区的严格 ISO 8601；跨度上限 32 天 */
+  StartTime: string;
+  /** 结束时间，格式同 StartTime */
+  EndTime: string;
+  /** 项目类型：cloud_function、agent */
+  ProjectType?: string;
+}
+
+declare interface DescribeCloudFunctionProjectRequestCountResponse {
+  /** 项目请求数聚合结果 */
+  Data?: CloudFunctionProjectRequestCountData | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeCosTempTokenRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -600,6 +1138,118 @@ declare interface DescribeCosTempTokenResponse {
   Expiration?: string | null;
   /** 临时密钥 */
   Credentials?: CosCredentials | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeDatabaseBindingsRequest {
+  /** Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
+  ZoneId: string;
+  /** 库 ID */
+  DatabaseId: string;
+}
+
+declare interface DescribeDatabaseBindingsResponse {
+  /** 绑定列表 */
+  Bindings?: DatabaseBinding[] | null;
+  /** 总条数 */
+  TotalCount?: number | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeDatabaseDetailRequest {
+  /** 工作空间 ID，必须属于当前账号。Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
+  ZoneId: string;
+  /** 平台托管 PostgreSQL 的库 ID。库 ID，makers- 加 8 位小写字母或数字 */
+  DatabaseId: string;
+}
+
+declare interface DescribeDatabaseDetailResponse {
+  /** 平台托管 PostgreSQL 的库 ID。平台托管 PostgreSQL 的库 ID，makers- 加 8 位小写字母或数字 */
+  DatabaseId?: string | null;
+  /** 数据库名称。数据库名称 */
+  Name?: string | null;
+  /** 数据库展示名称。展示名 */
+  DisplayName?: string | null;
+  /** 生效套餐，配额按此套餐计算。按站点推导的套餐。plan-free、plan-makers-pro、plan-makers-business。库数上限按这个套餐算 */
+  Plan?: string | null;
+  /** 数据库所在地域，不是公共请求接入地域。库所在地域。ap-guangzhou、ap-singapore。这是库地域，不是公共参数 Region */
+  Region?: string | null;
+  /** 数据库归属工作空间。库归属站点 */
+  ZoneId?: string | null;
+  /** 库状态：CREATING、READY、MIGRATING、DELETING、DELETED 或 FAILED。库状态。CREATING、READY、MIGRATING、DELETING、DELETED、FAILED */
+  Status?: string | null;
+  /** 建库失败码，例如 ProvisionFailed；成功时为 null。失败码。成功时为空 */
+  FailureCode?: string | null;
+  /** 是否因存储超限被设为只读；读取失败时为 false。存储达到配额、库已被设为只读时为 true。查询失败按 false */
+  StorageOverLimit?: boolean | null;
+  /** Data API 主机名；不可用时不返回。Data API 主机名。未知地域时不返回 */
+  DataApiHost?: string | null;
+  /** Data API 地址；不可用时不返回。Data API 地址，https://{DataApiHost}/rest/v1。未知地域时不返回 */
+  DataApiUrl?: string | null;
+  /** Data API 可公开密钥，以 pk_ 开头；没有时不返回。Data API 可公开密钥，pk_ 开头。台账里没有时不返回。sk_ 只在 RevealDatabaseCredential 下发 */
+  PublishableKey?: string | null;
+  /** 创建时间。创建时间，ISO 8601 */
+  CreatedOn?: string | null;
+  /** 最后修改时间。最后修改时间，ISO 8601 */
+  ModifiedOn?: string | null;
+  /** 数据库实际磁盘用量（字节）；仅 READY 且读到用量时返回，缺省不等于 0。 */
+  StorageUsedBytes?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeDatabaseObjectsRequest {
+  /** Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
+  ZoneId: string;
+  /** 库 ID。库必须 READY */
+  DatabaseId: string;
+}
+
+declare interface DescribeDatabaseObjectsResponse {
+  /** 库 ID */
+  DatabaseId?: string | null;
+  /** public 下的表和视图 */
+  Tables?: DatabaseTable[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeDatabaseQuotaRequest {
+  /** Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
+  ZoneId: string;
+}
+
+declare interface DescribeDatabaseQuotaResponse {
+  /** 回显入参套餐。缺省 plan-free */
+  Plan?: string | null;
+  /** 该套餐的库数上限。白名单 AppId 为 9007199254740991，表示不封顶 */
+  Limit?: number | null;
+  /** 该 AppId 下未删除的库数 */
+  Used?: number | null;
+  /** 套餐单库存储上限（MB）默认值：100Free 100、Pro 8192、Business 153600。 */
+  StorageQuotaMb?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeDatabasesRequest {
+  /** Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
+  ZoneId: string;
+  /** 页码，从 1 起。不传 PageSize 时被忽略 */
+  PageNumber?: number;
+  /** 每页条数，1~100。不传则返回全部 */
+  PageSize?: number;
+  /** 过滤条件。一个对象 */
+  Filters?: DatabaseFilter;
+}
+
+declare interface DescribeDatabasesResponse {
+  /** 数据库列表 */
+  Databases?: Database[] | null;
+  /** 过滤后的总条数，忽略分页 */
+  TotalCount?: number | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -668,6 +1318,22 @@ declare interface DescribeEnvironmentsResponse {
   RequestId?: string;
 }
 
+declare interface DescribeProjectDatabasesRequest {
+  /** 工作空间 ID，必须属于当前账号。Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
+  ZoneId: string;
+  /** 项目 ID。项目 ID */
+  ProjectId: string;
+}
+
+declare interface DescribeProjectDatabasesResponse {
+  /** 项目绑定的未删除数据库。已绑定的库 */
+  Databases?: ProjectDatabase[] | null;
+  /** 匹配的总条数。总条数 */
+  TotalCount?: number | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeProjectEnvsRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -714,6 +1380,90 @@ declare interface DescribeProjectsResponse {
   RequestId?: string;
 }
 
+declare interface DescribeTimingFunctionAnalysisDataRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 开始时间，ISO 8601 带时区 */
+  StartTime: string;
+  /** 结束时间，ISO 8601 带时区 */
+  EndTime: string;
+  /** 时间粒度：min、5min、hour、day */
+  Interval: string;
+  /** 指标名列表：function_requestCount、function_cpuCostTime、function_wallClockTime 及 p50/p90/p99 分位指标 */
+  MetricNames: string[];
+  /** 过滤条件列表 */
+  Filters?: AnalysisFilter[];
+  /** 统计地域：global、mainland、overseas */
+  Area?: string;
+  /** 项目 ID */
+  ProjectId?: string;
+  /** 部署环境 slug */
+  Env?: string;
+  /** 指定域名列表 */
+  Hosts?: string[];
+}
+
+declare interface DescribeTimingFunctionAnalysisDataResponse {
+  /** 边缘函数时序数据列表 */
+  Data?: L7AnalysisDataItem[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeTimingFunctionRequestCountDataRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 开始时间，ISO 8601 带时区 */
+  StartTime: string;
+  /** 结束时间，ISO 8601 带时区 */
+  EndTime: string;
+  /** 时间粒度：min、5min、hour、day */
+  Interval: string;
+  /** 统计地域：global、mainland、overseas */
+  Area?: string;
+  /** 项目 ID */
+  ProjectId?: string;
+  /** 部署环境 slug */
+  Env?: string;
+  /** 指定域名列表 */
+  Hosts?: string[];
+}
+
+declare interface DescribeTimingFunctionRequestCountDataResponse {
+  /** 总请求数/执行成功/执行异常三条曲线 */
+  Data?: GroupedTypeValueItem[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeTimingL7StatusCategoryDataRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 开始时间，ISO 8601 带时区 */
+  StartTime: string;
+  /** 结束时间，ISO 8601 带时区 */
+  EndTime: string;
+  /** 时间粒度：min、5min、hour、day */
+  Interval: string;
+  /** 过滤条件列表 */
+  Filters?: AnalysisFilter[];
+  /** 统计地域：global、mainland、overseas */
+  Area?: string;
+  /** 项目 ID，按单项目过滤 */
+  ProjectId?: string;
+  /** 部署环境 slug */
+  Env?: string;
+  /** 指定域名列表（优先于 ProjectId 自动查域名） */
+  Hosts?: string[];
+}
+
+declare interface DescribeTimingL7StatusCategoryDataResponse {
+  /** 按状态码分类的 5 条时序曲线 */
+  Data?: GroupedTypeValueItem[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeZoneCustomDomainsRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -728,6 +1478,82 @@ declare interface DescribeZoneCustomDomainsResponse {
   TotalCount?: number | null;
   /** 域名列表 */
   PagesDomains?: ZoneDomain[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeZoneL7AnalysisDataRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 开始时间，ISO 8601 带时区，如 2026-12-08T15:00:00+08:00；跨度上限 32 天 */
+  StartTime: string;
+  /** 结束时间，ISO 8601 带时区 */
+  EndTime: string;
+  /** 时间粒度：min、5min、hour、day */
+  Interval: string;
+  /** 指标名列表，如 l7Flow_flux、l7Flow_request、l7Flow_bandwidth */
+  MetricNames: string[];
+}
+
+declare interface DescribeZoneL7AnalysisDataResponse {
+  /** L7 访问时序数据列表 */
+  Data?: L7AnalysisDataItem[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ExecuteDatabaseStatementRequest {
+  /** 平台托管 PostgreSQL 的库 ID，数据库必须处于 READY 状态。 */
+  DatabaseId: string;
+  /** 仅支持 ADMIN，兼容历史小写 admin。 */
+  Scope: string;
+  /** 待执行 SQL，最长 10000 字符；控制台代执行，每条 15 秒、最多返回 200 行。 */
+  SQL: string;
+  /** 绑定参数，JSON 数组字符串。使用时仅允许一条 SQL。 */
+  Parameters: string;
+  /** 工作空间 ID，必须属于当前账号。 */
+  ZoneId: string;
+}
+
+declare interface ExecuteDatabaseStatementResponse {
+  /** 平台托管 PostgreSQL 的库 ID。 */
+  DatabaseId?: string;
+  /** 实际执行范围，回显 ADMIN。 */
+  Scope?: string;
+  /** 最后一条语句的 PostgreSQL 命令标签。 */
+  Command?: string;
+  /** 最后一条语句影响或返回的行数。 */
+  RowCount?: number;
+  /** 最后一条语句的行结果，JSON 数组字符串。 */
+  Rows?: string;
+  /** 最后一条语句的结果是否截断。 */
+  Truncated?: boolean;
+  /** 逐条结果的 JSON 数组字符串；解码后的 Rows 是数组。 */
+  Results?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyDatabaseBindingRequest {
+  /** 工作空间 ID，必须属于当前账号。Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
+  ZoneId: string;
+  /** 平台托管 PostgreSQL 的库 ID。库 ID */
+  DatabaseId: string;
+  /** 项目 ID。项目 ID */
+  ProjectId: string;
+  /** 环境变量前缀，以字母开头，仅含字母、数字和下划线，最长 63 个字符；同一项目内唯一。新的环境变量前缀。^[A-Za-z][A-Za-z0-9_]{0,62}$，同一项目内唯一 */
+  Alias: string;
+}
+
+declare interface ModifyDatabaseBindingResponse {
+  /** 绑定记录 ID，以 pgbind- 开头。绑定记录 ID */
+  BindingId?: string | null;
+  /** 平台托管 PostgreSQL 的库 ID。库 ID */
+  DatabaseId?: string | null;
+  /** 项目 ID。项目 ID */
+  ProjectId?: string | null;
+  /** 绑定的环境变量前缀。别名 */
+  Alias?: string | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -796,6 +1622,32 @@ declare interface ModifyZoneCustomDomainEnvResponse {
   RequestId?: string;
 }
 
+declare interface RevealDatabaseCredentialRequest {
+  /** 工作空间 ID，必须属于当前账号。Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
+  ZoneId: string;
+  /** 平台托管 PostgreSQL 的库 ID，数据库必须处于 READY 状态。库 ID。库必须 READY */
+  DatabaseId: string;
+  /** 凭据范围，仅接受 authenticator；缺省也是 authenticator。只接受 authenticator。不传等同 authenticator */
+  Scope?: string;
+}
+
+declare interface RevealDatabaseCredentialResponse {
+  /** 平台托管 PostgreSQL 的库 ID。库 ID */
+  DatabaseId?: string | null;
+  /** 固定为 authenticator。固定 authenticator */
+  Scope?: string | null;
+  /** Data API 可公开密钥，以 pk_ 开头；没有时不返回。pk_ 开头。台账里没有时不返回 */
+  PublishableKey?: string | null;
+  /** 只在服务端使用，以 sk_ 开头；没有时不返回。sk_ 开头。只能放服务端。台账里没有时不返回 */
+  SecretKey?: string | null;
+  /** Data API 主机名；不可用时不返回。Data API 主机名 */
+  DataApiHost?: string | null;
+  /** Data API 地址；不可用时不返回。https://{DataApiHost}/rest/v1 */
+  DataApiUrl?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface RevertDeploymentRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -812,13 +1664,55 @@ declare interface RevertDeploymentResponse {
   RequestId?: string;
 }
 
+declare interface RotateDatabaseCredentialRequest {
+  /** 工作空间 ID，必须属于当前账号。 */
+  ZoneId: string;
+  /** 平台托管 PostgreSQL 的库 ID。库必须处于 READY 状态。 */
+  DatabaseId: string;
+  /** PUBLISHABLE_KEY：只轮换 PublishableKey；SECRET_KEY：只轮换 SecretKey；ALL：同时轮换两把。无默认值。 */
+  CredentialType: string;
+}
+
+declare interface RotateDatabaseCredentialResponse {
+  /** 已轮换密钥的数据库 ID。 */
+  DatabaseId?: string;
+  /** 本次轮换的范围，与请求值一致。 */
+  CredentialType?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface UnbindDatabaseRequest {
+  /** 工作空间 ID，必须属于当前账号。Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
+  ZoneId: string;
+  /** 平台托管 PostgreSQL 的库 ID。库 ID */
+  DatabaseId: string;
+  /** 项目 ID。项目 ID */
+  ProjectId: string;
+}
+
+declare interface UnbindDatabaseResponse {
+  /** 绑定记录 ID，以 pgbind- 开头。绑定记录 ID */
+  BindingId?: string | null;
+  /** 平台托管 PostgreSQL 的库 ID。库 ID */
+  DatabaseId?: string | null;
+  /** 项目 ID。项目 ID */
+  ProjectId?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 /** {@link Makers Web 与 Agent 开发部署平台 Makers} */
 declare interface Makers {
   (): Versions;
+  /** 绑定数据库到项目 {@link BindDatabaseRequest} {@link BindDatabaseResponse} */
+  BindDatabase(data: BindDatabaseRequest, config?: AxiosRequestConfig): AxiosPromise<BindDatabaseResponse>;
   /** 封禁或解封项目 {@link BlockProjectRequest} {@link BlockProjectResponse} */
   BlockProject(data: BlockProjectRequest, config?: AxiosRequestConfig): AxiosPromise<BlockProjectResponse>;
   /** 取消部署 {@link CancelDeploymentRequest} {@link CancelDeploymentResponse} */
   CancelDeployment(data: CancelDeploymentRequest, config?: AxiosRequestConfig): AxiosPromise<CancelDeploymentResponse>;
+  /** 创建数据库 {@link CreateDatabaseRequest} {@link CreateDatabaseResponse} */
+  CreateDatabase(data: CreateDatabaseRequest, config?: AxiosRequestConfig): AxiosPromise<CreateDatabaseResponse>;
   /** 创建部署 {@link CreateDeploymentRequest} {@link CreateDeploymentResponse} */
   CreateDeployment(data: CreateDeploymentRequest, config?: AxiosRequestConfig): AxiosPromise<CreateDeploymentResponse>;
   /** 创建项目 {@link CreateProjectRequest} {@link CreateProjectResponse} */
@@ -827,6 +1721,8 @@ declare interface Makers {
   CreateTenantToken(data: CreateTenantTokenRequest, config?: AxiosRequestConfig): AxiosPromise<CreateTenantTokenResponse>;
   /** 绑定自定义域名 {@link CreateZoneCustomDomainRequest} {@link CreateZoneCustomDomainResponse} */
   CreateZoneCustomDomain(data: CreateZoneCustomDomainRequest, config?: AxiosRequestConfig): AxiosPromise<CreateZoneCustomDomainResponse>;
+  /** 删除数据库 {@link DeleteDatabaseRequest} {@link DeleteDatabaseResponse} */
+  DeleteDatabase(data: DeleteDatabaseRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDatabaseResponse>;
   /** 删除项目 {@link DeleteProjectRequest} {@link DeleteProjectResponse} */
   DeleteProject(data: DeleteProjectRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteProjectResponse>;
   /** 删除项目自定义域名 {@link DeleteProjectCustomDomainsRequest} {@link DeleteProjectCustomDomainsResponse} */
@@ -835,28 +1731,66 @@ declare interface Makers {
   DeleteProjectEnvs(data: DeleteProjectEnvsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteProjectEnvsResponse>;
   /** 删除 API Token {@link DeleteTokensRequest} {@link DeleteTokensResponse} */
   DeleteTokens(data: DeleteTokensRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteTokensResponse>;
+  /** 查询站点级 Agent 可观测指标概览 {@link DescribeAgentMetricsByZoneRequest} {@link DescribeAgentMetricsByZoneResponse} */
+  DescribeAgentMetricsByZone(data: DescribeAgentMetricsByZoneRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentMetricsByZoneResponse>;
+  /** 查询 Blob 请求流量与存储容量时序统计 {@link DescribeBlobStatsRequest} {@link DescribeBlobStatsResponse} */
+  DescribeBlobStats(data: DescribeBlobStatsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBlobStatsResponse>;
+  /** 查询云函数与 Agent 时序指标 {@link DescribeCloudFunctionMetricsRequest} {@link DescribeCloudFunctionMetricsResponse} */
+  DescribeCloudFunctionMetrics(data: DescribeCloudFunctionMetricsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudFunctionMetricsResponse>;
+  /** 查询各项目云函数与 Agent 请求数 {@link DescribeCloudFunctionProjectRequestCountRequest} {@link DescribeCloudFunctionProjectRequestCountResponse} */
+  DescribeCloudFunctionProjectRequestCount(data: DescribeCloudFunctionProjectRequestCountRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudFunctionProjectRequestCountResponse>;
   /** 获取上传临时密钥 {@link DescribeCosTempTokenRequest} {@link DescribeCosTempTokenResponse} */
   DescribeCosTempToken(data: DescribeCosTempTokenRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCosTempTokenResponse>;
+  /** 查询数据库的项目绑定 {@link DescribeDatabaseBindingsRequest} {@link DescribeDatabaseBindingsResponse} */
+  DescribeDatabaseBindings(data: DescribeDatabaseBindingsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDatabaseBindingsResponse>;
+  /** 查询数据库详情 {@link DescribeDatabaseDetailRequest} {@link DescribeDatabaseDetailResponse} */
+  DescribeDatabaseDetail(data: DescribeDatabaseDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDatabaseDetailResponse>;
+  /** 查询数据库对象 {@link DescribeDatabaseObjectsRequest} {@link DescribeDatabaseObjectsResponse} */
+  DescribeDatabaseObjects(data: DescribeDatabaseObjectsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDatabaseObjectsResponse>;
+  /** 查询数据库配额 {@link DescribeDatabaseQuotaRequest} {@link DescribeDatabaseQuotaResponse} */
+  DescribeDatabaseQuota(data: DescribeDatabaseQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDatabaseQuotaResponse>;
+  /** 查询数据库列表 {@link DescribeDatabasesRequest} {@link DescribeDatabasesResponse} */
+  DescribeDatabases(data: DescribeDatabasesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDatabasesResponse>;
   /** 获取部署日志 {@link DescribeDeploymentLogRequest} {@link DescribeDeploymentLogResponse} */
   DescribeDeploymentLog(data: DescribeDeploymentLogRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDeploymentLogResponse>;
   /** 获取部署记录列表 {@link DescribeDeploymentsRequest} {@link DescribeDeploymentsResponse} */
   DescribeDeployments(data: DescribeDeploymentsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDeploymentsResponse>;
   /** 查询环境列表 {@link DescribeEnvironmentsRequest} {@link DescribeEnvironmentsResponse} */
   DescribeEnvironments(data: DescribeEnvironmentsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEnvironmentsResponse>;
+  /** 查询项目绑定的数据库 {@link DescribeProjectDatabasesRequest} {@link DescribeProjectDatabasesResponse} */
+  DescribeProjectDatabases(data: DescribeProjectDatabasesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeProjectDatabasesResponse>;
   /** 获取项目环境变量 {@link DescribeProjectEnvsRequest} {@link DescribeProjectEnvsResponse} */
   DescribeProjectEnvs(data: DescribeProjectEnvsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeProjectEnvsResponse>;
   /** 获取用户项目列表 {@link DescribeProjectsRequest} {@link DescribeProjectsResponse} */
   DescribeProjects(data: DescribeProjectsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeProjectsResponse>;
+  /** 查询边缘函数时序分析数据 {@link DescribeTimingFunctionAnalysisDataRequest} {@link DescribeTimingFunctionAnalysisDataResponse} */
+  DescribeTimingFunctionAnalysisData(data: DescribeTimingFunctionAnalysisDataRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeTimingFunctionAnalysisDataResponse>;
+  /** 查询边缘函数执行次数分类时序数据 {@link DescribeTimingFunctionRequestCountDataRequest} {@link DescribeTimingFunctionRequestCountDataResponse} */
+  DescribeTimingFunctionRequestCountData(data: DescribeTimingFunctionRequestCountDataRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeTimingFunctionRequestCountDataResponse>;
+  /** 查询 L7 状态码分类时序数据 {@link DescribeTimingL7StatusCategoryDataRequest} {@link DescribeTimingL7StatusCategoryDataResponse} */
+  DescribeTimingL7StatusCategoryData(data: DescribeTimingL7StatusCategoryDataRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeTimingL7StatusCategoryDataResponse>;
   /** 查询自定义域名 {@link DescribeZoneCustomDomainsRequest} {@link DescribeZoneCustomDomainsResponse} */
   DescribeZoneCustomDomains(data: DescribeZoneCustomDomainsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeZoneCustomDomainsResponse>;
+  /** 查询站点 L7 访问时序数据 {@link DescribeZoneL7AnalysisDataRequest} {@link DescribeZoneL7AnalysisDataResponse} */
+  DescribeZoneL7AnalysisData(data: DescribeZoneL7AnalysisDataRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeZoneL7AnalysisDataResponse>;
+  /** 执行SQL语句 {@link ExecuteDatabaseStatementRequest} {@link ExecuteDatabaseStatementResponse} */
+  ExecuteDatabaseStatement(data: ExecuteDatabaseStatementRequest, config?: AxiosRequestConfig): AxiosPromise<ExecuteDatabaseStatementResponse>;
+  /** 修改数据库绑定 {@link ModifyDatabaseBindingRequest} {@link ModifyDatabaseBindingResponse} */
+  ModifyDatabaseBinding(data: ModifyDatabaseBindingRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDatabaseBindingResponse>;
   /** 编辑项目基本信息 {@link ModifyProjectRequest} {@link ModifyProjectResponse} */
   ModifyProject(data: ModifyProjectRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyProjectResponse>;
   /** 编辑项目环境变量 {@link ModifyProjectEnvsRequest} {@link ModifyProjectEnvsResponse} */
   ModifyProjectEnvs(data: ModifyProjectEnvsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyProjectEnvsResponse>;
   /** 修改自定义域名环境 {@link ModifyZoneCustomDomainEnvRequest} {@link ModifyZoneCustomDomainEnvResponse} */
   ModifyZoneCustomDomainEnv(data: ModifyZoneCustomDomainEnvRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyZoneCustomDomainEnvResponse>;
+  /** 获取 Data API 密钥 {@link RevealDatabaseCredentialRequest} {@link RevealDatabaseCredentialResponse} */
+  RevealDatabaseCredential(data: RevealDatabaseCredentialRequest, config?: AxiosRequestConfig): AxiosPromise<RevealDatabaseCredentialResponse>;
   /** 回滚生产部署 {@link RevertDeploymentRequest} {@link RevertDeploymentResponse} */
   RevertDeployment(data: RevertDeploymentRequest, config?: AxiosRequestConfig): AxiosPromise<RevertDeploymentResponse>;
+  /** 轮转密钥 {@link RotateDatabaseCredentialRequest} {@link RotateDatabaseCredentialResponse} */
+  RotateDatabaseCredential(data: RotateDatabaseCredentialRequest, config?: AxiosRequestConfig): AxiosPromise<RotateDatabaseCredentialResponse>;
+  /** 解除数据库绑定 {@link UnbindDatabaseRequest} {@link UnbindDatabaseResponse} */
+  UnbindDatabase(data: UnbindDatabaseRequest, config?: AxiosRequestConfig): AxiosPromise<UnbindDatabaseResponse>;
 }
 
 export declare type Versions = ["2026-11-13"];

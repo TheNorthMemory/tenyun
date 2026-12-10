@@ -3116,6 +3116,14 @@ declare interface LogItem {
   LogJson?: string;
 }
 
+/** 投递到 EdgeOne 日志库的配置信息，可通过 DescribeLogStores 接口查询可配置的日志库。 */
+declare interface LogStoreDeliveryInfo {
+  /** 推送目标日志库所属站点 ID。 */
+  ZoneId: string;
+  /** 推送目标日志库的 ID 。 */
+  LogStoreId: string;
+}
+
 /** 托管规则的项配置 */
 declare interface ManagedRuleAction {
   /** 托管规则组下的具体项，用于改写此单条规则项配置的内容，具体参考产品文档。 */
@@ -3984,9 +3992,9 @@ declare interface RealtimeLogDeliveryTask {
   TaskId?: string;
   /** 实时日志投递任务的名称。 */
   TaskName?: string;
-  /** 实时日志投递任务的状态，取值有： enabled: 已启用； disabled: 已停用；deleted: 异常删除状态，请检查目的地腾讯云 CLS 日志集/日志主题是否已被删除。 */
+  /** 实时日志投递任务的状态，取值有： enabled: 已启用； disabled: 已停用；deleted: 异常删除状态，请检查推送目的地是否还能正常接收日志。 */
   DeliveryStatus?: string;
-  /** 实时日志投递任务类型，取值有： cls: 推送到腾讯云 CLS； custom_endpoint：推送到自定义 HTTP(S) 地址； s3：推送到 S3 兼容（兼容 SigV4 鉴权算法）的对象存储的地址；aws_s3：推送到 AWS S3 存储桶地址；log_analysis：推送到 EdgeOne 日志分析。 */
+  /** 实时日志投递任务类型，取值有： cls: 推送到腾讯云 CLS； custom_endpoint：推送到自定义 HTTP(S) 地址； s3：推送到 S3 兼容（兼容 SigV4 鉴权算法）的对象存储的地址；aws_s3：推送到 AWS S3 存储桶地址；edgeone_logstore：推送到 EdgeOne 日志库，作为 EdgeOne 日志分析 的数据来源。log_analysis：推送到 EdgeOne 日志分析。 */
   TaskType?: string;
   /** 实时日志投递任务对应的实体（七层域名或者四层代理实例）列表。取值示例如下： 七层域名：domain.example.com； 四层代理实例：sid-2s69eb5wcms7。 */
   EntityList?: string[];
@@ -4014,6 +4022,8 @@ declare interface RealtimeLogDeliveryTask {
   S3?: S3 | null;
   /** AWS S3 的对象存储的配置信息，使用 IAM 角色授权，免长期密钥，仅适用于 AWS 原生 S3 。 */
   AWSS3?: AWSS3 | null;
+  /** 投递到 EdgeOne 日志库的配置信息。仅 TaskType = edgeone_logstore 或 TaskType = log_analysis 的任务有返回。 */
+  LogStoreDeliveryInfo?: LogStoreDeliveryInfo | null;
   /** 创建时间。 */
   CreateTime?: string;
   /** 更新时间。 */
@@ -6183,7 +6193,7 @@ declare interface CreateRealtimeLogDeliveryTaskRequest {
   LogType: string;
   /** 实时日志投递任务的名称，格式为数字、英文、-和_组合，最多 200 个字符。 */
   TaskName: string;
-  /** 实时日志投递任务类型，取值有：cls: 推送到腾讯云 CLS；custom_endpoint：推送到自定义 HTTP(S) 地址；s3：推送到 S3 兼容（兼容 SigV4 鉴权算法）的对象存储的地址；aws_s3：推送到 AWS S3 存储桶地址，使用 IAM 角色授权，免长期密钥，仅适用于 AWS 原生 S3；log_analysis：推送到 EdgeOne 日志分析，仅当 LogType = l7-access-logs 或 web-attack 时支持。 */
+  /** 实时日志投递任务类型，取值有：cls: 推送到腾讯云 CLS；custom_endpoint：推送到自定义 HTTP(S) 地址；s3：推送到 S3 兼容（兼容 SigV4 鉴权算法）的对象存储的地址，当 LogType = web-attack 时不支持该任务类型；aws_s3：推送到 AWS S3 存储桶地址，使用 IAM 角色授权，免长期密钥，仅适用于 AWS 原生 S3；edgeone_logstore：推送到 EdgeOne 日志库，作为 EdgeOne 日志分析 的数据来源。仅当 LogType = l7-access-logs 或 web-attack 时支持。log_analysis：推送到 EdgeOne 日志分析。注意：此类型已废弃不再支持新增，如需继续推送日志到 EdgeOne 日志分析功能使用，请使用 edgeone_logstore 作为替代。 */
   TaskType: string;
   /** 实时日志投递任务对应的实体列表。取值示例如下：七层域名：domain.example.com四层代理实例：sid-2s69eb5wcms7边缘函数实例：test-zone-2mxigizoh9l9-1257626257取值参考：DescribeL4Proxy */
   EntityList: string[];
@@ -6207,6 +6217,8 @@ declare interface CreateRealtimeLogDeliveryTaskRequest {
   S3?: S3;
   /** AWS S3 的对象存储的配置信息，使用 IAM 角色授权，免长期密钥，仅适用于 AWS 原生 S3 。当 TaskType 为 aws_s3 时，该参数必填。 */
   AWSS3?: AWSS3;
+  /** 推送到 EdgeOne 日志库的配置信息，作为 EdgeOne 日志分析 的数据来源。当 TaskType = edgeone_logstore 时，该参数必填。指定的日志库可以是当前账号下任意有权限站点的日志库，允许投递到跨站点的日志库。可通过 DescribeLogStores 查询当前拥有的日志库，仅可选择 LogType + Area 与当前推送任务相同的日志库作为投递目标。若无可用的日志库，可先通过 CreateLogStore 接口创建对应日志库。 */
+  LogStoreDeliveryInfo?: LogStoreDeliveryInfo;
 }
 
 declare interface CreateRealtimeLogDeliveryTaskResponse {
@@ -8071,7 +8083,7 @@ declare interface DescribeRealtimeLogDeliveryTasksRequest {
   Offset?: number;
   /** 分页查询限制数目。默认值：20，最大值：1000。 */
   Limit?: number;
-  /** 过滤条件，Filters.Values 的上限为 20。该参数不填写时，返回当前 zone-id 下所有实时日志投递任务信息。详细的过滤条件如下：task-id：按照实时日志投递任务 ID进行过滤。不支持模糊查询。task-name：按照实时日志投递任务名称进行过滤。支持模糊查询，使用模糊查询时，仅支持填写一个实时日志投递任务名称。entity-list：按照实时日志投递任务对应的实体进行过滤。不支持模糊查询。示例值：domain.example.com 或者 sid-2s69eb5wcms7。task-type：按照实时日志投递任务类型进行过滤。不支持模糊查询。可选项如下： cls: 推送到腾讯云 CLS； custom_endpoint：推送到自定义 HTTP(S) 地址； s3：推送到 AWS S3 兼容存储桶地址； log_analysis：推送到 EdgeOne 日志分析。 */
+  /** 过滤条件，Filters.Values 的上限为 20。该参数不填写时，返回当前 zone-id 下所有实时日志投递任务信息。详细的过滤条件如下：task-id：按照实时日志投递任务 ID进行过滤。不支持模糊查询。task-name：按照实时日志投递任务名称进行过滤。支持模糊查询，使用模糊查询时，仅支持填写一个实时日志投递任务名称。entity-list：按照实时日志投递任务对应的实体进行过滤。不支持模糊查询。示例值：domain.example.com 或者 sid-2s69eb5wcms7。task-type：按照实时日志投递任务类型进行过滤。不支持模糊查询。可选项如下： cls: 推送到腾讯云 CLS； custom_endpoint：推送到自定义 HTTP(S) 地址； s3：推送到 S3 兼容（兼容 SigV4 鉴权算法）的对象存储的地址； log_analysis：推送到 EdgeOne 日志分析。 aws_s3：推送到 AWS S3 存储桶地址。 edgeone_logstore：推送到 EdgeOne 日志库。 */
   Filters?: AdvancedFilter[];
 }
 

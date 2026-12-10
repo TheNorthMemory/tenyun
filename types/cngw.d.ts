@@ -10,12 +10,28 @@ declare interface AIGWACLSubject {
   Name?: string;
 }
 
+/** 数据库探测信息 */
+declare interface AIGWAISourceProbeInfo {
+  /** 探测到的数据库服务端版本 */
+  Version?: string;
+  /** 本次探测的连接耗时（毫秒） */
+  LatencyMs?: number;
+}
+
 /** aksk类型密钥 */
 declare interface AIGWAKSKCredentialConfig {
   /** AccessKeyId */
   AccessKeyId?: string;
   /** SecretAccessKey */
   SecretAccessKey?: string;
+}
+
+/** 模型和供应商明细 */
+declare interface AIGWAllowedModel {
+  /** 模型名称。 */
+  Model?: string;
+  /** 模型供应商标识；请求按所属接口要求填写，历史响应可能省略。 */
+  Provider?: string;
 }
 
 /** AI网关授权模型访问范围 */
@@ -28,6 +44,48 @@ declare interface AIGWAuthModelScopeItem {
   ModelScope?: AIGWModelScope;
   /** MAG 已展开、保序去重后的可用模型名称列表 */
   EffectiveModelNames?: string[];
+  /** 最终生效的模型与供应商明细。 */
+  EffectiveAllowedModels?: AIGWAllowedModel[] | null;
+}
+
+/** AI 网关 AUTO 智能路由配置 */
+declare interface AIGWAutoRouteConfig {
+  /** 默认模型服务 ID，属于该实例。意图未命中、低于置信度阈值或识别失败时转发到这里。 */
+  DefaultModelServiceId: string;
+  /** 运行时意图识别使用的模型服务 ID，须属于当前网关。 */
+  IntentModelServiceId: string;
+  /** 至少 2 条，意图不能重复，目标至少覆盖 2 个不同的模型服务。规则条数上限按网关实例的 AutoRouteRuleCount 配额校验。 */
+  Rules: AIGWAutoRouteRule[];
+  /** 创建和修改必填，0～1。 */
+  ConfidenceThreshold: number;
+  /** 默认模型服务名称。仅查询返回，保存时忽略。 */
+  DefaultModelServiceName?: string | null;
+  /** 意图识别模型服务名称。仅查询返回，保存时忽略。 */
+  IntentModelServiceName?: string | null;
+  /** 是否开启智能压缩，缺省 false。开启后平台按内置配置压缩工具结果内容，按内容形态自动选择压缩器，CCR 可找回原文；要求实例具备上下文压缩资格，不满足时返回 OperationDenied.OperationDenied。修改模型 API 时按完整替换，不传等同关闭；路由策略改为非 AUTO 时自动关闭。查询返回当前开关，生效进度见 CompressionStatus。 */
+  CompressionEnabled?: boolean;
+  /** 智能压缩状态，只读，仅查询返回，提交时忽略。取值：Disabled 未开启；Enabling 开启中（资源准备与配置下发进行中）；Enabled 已生效；Disabling 关闭中；Failed 失败（原因见 CompressionError）。 */
+  CompressionStatus?: string;
+  /** 智能压缩失败原因，只读，仅查询返回，提交时忽略。CompressionStatus 为 Failed 时为脱敏后的失败原因，最长 256 字符；其他状态为空字符串。 */
+  CompressionError?: string;
+}
+
+/** AI 网关 AUTO 智能路由规则 */
+declare interface AIGWAutoRouteRule {
+  /** 目标模型服务 ID，必须属于该模型 API 的 ListModelServiceId。 */
+  ModelServiceId: string;
+  /** 内置意图代码，与 IntentId 二选一。枚举值：Coder： 代码编写Math： 数学计算Translation： 翻译Flash： 快速问答Complex： 复杂推理 */
+  IntentCode?: string;
+  /** 自定义意图 ID，与 IntentCode 二选一。 */
+  IntentId?: string;
+  /** 意图展示名。仅查询返回，保存时忽略。 */
+  IntentName?: string | null;
+  /** 目标模型服务名称。仅查询返回，保存时忽略。 */
+  ModelServiceName?: string | null;
+  /** 目标服务当前的指定模型名。仅查询返回，保存时忽略。 */
+  ModelName?: string | null;
+  /** 规则来源。不传时保存 Manual。枚举值：Recommend 智能推荐，Manual 手动添加。 */
+  Source?: string;
 }
 
 /** AI网关 Basic Auth 凭证物料配置 */
@@ -116,6 +174,8 @@ declare interface AIGWConsumerModelScope {
   ScopeType?: string;
   /** 模型授权白名单列表 */
   AllowList?: string[];
+  /** 模型和供应商明细 */
+  AllowedModels?: AIGWAllowedModel[];
 }
 
 /** 新建MCP路由结果 */
@@ -154,6 +214,18 @@ declare interface AIGWCustomHeaderCredentialConfig {
   HeaderName?: string;
   /** Header值 */
   HeaderValue?: string;
+}
+
+/** 数据库映射配置 */
+declare interface AIGWDBMappingConfig {
+  /** 映射模式枚举值：table： 表级database： 库级 */
+  Mode?: string;
+  /** 数据库服务来源 ID */
+  SourceId?: string;
+  /** 绑定的库名 */
+  Database?: string;
+  /** 来源显示名 */
+  SourceName?: string;
 }
 
 /** ES的配置 */
@@ -274,6 +346,12 @@ declare interface AIGWHealthCheckSetting {
   HealthCheckPath?: string;
   /** 检查方法 */
   HealthCheckMethod?: string;
+  /** 健康检查自定义范围状态码，每项格式 ^\d{3}-\d{3}$；200 ≤ start ≤ end ≤ 599；最多 10 个 */
+  HealthyHttpStatusRanges?: string[];
+  /** 健康检查自定义状态码数组，200 ≤ code ≤ 599；最多 20 个； */
+  HealthyHttpStatuses?: number[];
+  /** 状态码模式枚举值：default： 内置默认判定（2xx），不接受非空集合custom： 自定义集合，集合为空表示全部不命中。不传=沿用存量 */
+  HealthyStatusMode?: string;
 }
 
 /** AI 网关意图路由配置 */
@@ -304,6 +382,18 @@ declare interface AIGWIntentRouteRule {
   IntentName?: string;
   /** 当前意图路由规则中目标 ModelServiceId 对应的标准模型名称；为空表示未配置。仅对应 TIONE 模型服务时可配置。非空值最长 256 字节，支持中文、英文、数字、下划线和短横线，须以中文、英文或数字开头。同一网关内不同模型 API 不得使用相同的标准模型名称；同一模型 API 内同一模型服务在多处配置时须保持一致。 */
   StandardModelName?: string;
+  /** 意图路由的二级路由配置 */
+  Target?: AIGWIntentRouteTarget;
+}
+
+/** AI网关意图二级路由配置 */
+declare interface AIGWIntentRouteTarget {
+  /** 二级路由的策略 */
+  SelectedTypes: string[];
+  /** 权重路由配置 */
+  WeightedConfig?: CloudNativeAPIGatewayLLMModelServiceRouteWeightedStrategy[];
+  /** 延迟路由配置 */
+  LatencyPriorityConfig?: AIGWLatencyPriorityConfig;
 }
 
 /** JWT 认证插件配置 */
@@ -488,8 +578,10 @@ declare interface AIGWLLMTokenUsageItem {
   Cost?: string;
   /** 成本货币单位枚举值：CNY： 人民币当前仅支持CNY */
   Currency?: string;
-  /** 按 Dimension 聚合的维度键值；未传 Dimension 的二维列表不使用此字段。Key 顺序：SecretKey：SecretKeyId、SecretKeyNameModel：ModelNameModelAPI：ModelAPIId、ModelAPINameModelService：ModelServiceId、ModelServiceNameConsumer：ConsumerId、ConsumerName、ConsumerGroupId、ConsumerGroupName、ConsumerGroupPathConsumerGroup 组行：ConsumerGroupId、ConsumerGroupName、MemberCount、ConsumerGroupPath3.9.8 起，消费者行的 ConsumerGroupId、ConsumerGroupName、ConsumerGroupPath 数组按同一下标对应，表示当前全部直接所属组，不按 IsPrimary 筛选；无所属组为 []。组行的 MemberCount 是当前节点及下属存在且未软删消费者的去重人数，不是历史活跃人数；人数已知为零时为 ["0"]，未知为 []。路径来自 Kong CP 当前目录，多父节点使用确定性展示路径；元数据缺失时名称回退 ID，路径为 []。更早版本保留原字段，省略 ConsumerGroupPath。 */
+  /** 按 Dimension 聚合的维度键值；未指定 Dimension 时不返回此字段。Key 顺序：SecretKey：SecretKeyId、SecretKeyNameModel：ModelNameModelAPI：ModelAPIId、ModelAPINameModelService：ModelServiceId、ModelServiceNameConsumer：ConsumerId、ConsumerName、ConsumerGroupId、ConsumerGroupName、ConsumerGroupPathConsumerGroup 组行：ConsumerGroupId、ConsumerGroupName、MemberCount、ConsumerGroupPath3.9.8 起，消费者行的 ConsumerGroupId、ConsumerGroupName、ConsumerGroupPath 数组按同一下标对应，表示当前全部直接所属组，不按 IsPrimary 筛选；无所属组为 []。组行的 MemberCount 是当前节点及下属存在且未软删消费者的去重人数，不是历史活跃人数；人数已知为零时为 ["0"]，未知为 []。路径来自 Kong CP 当前目录，多父节点使用确定性展示路径；元数据缺失时名称回退 ID，路径为 []。更早版本保留原字段，省略 ConsumerGroupPath。User 维度通过 UserId 返回终端用户 ID。 */
   DimensionList?: AIGWLLMResourceDimension[] | null;
+  /** 终端用户 ID，未识别时返回 Unknown。 */
+  UserId?: string;
 }
 
 /** Token用量统计结果 */
@@ -612,6 +704,8 @@ declare interface AIGWMCPRoute {
   Status?: string;
   /** 是否开启保留原Host功能 */
   PreserveHost?: boolean;
+  /** 路由描述 */
+  Description?: string;
 }
 
 /** MCP路由规则的校验结果 */
@@ -682,6 +776,10 @@ declare interface AIGWMCPServer {
   ParamRewriteConfig?: AIGWMCPServerParamRewriteConfig;
   /** 网关验签配置 */
   GatewayVerifyConfig?: AIGWGatewayVerifyConfig;
+  /** Rest2MCP类型的服务，响应格式枚举值：application/json： json格式text/event-stream： 流式传输 */
+  ResponseContentType?: string;
+  /** 数据库映射配置 */
+  MappingConfig?: AIGWDBMappingConfig;
 }
 
 /** AI 网关 MCP Server ACL 配置详情 */
@@ -770,6 +868,32 @@ declare interface AIGWMCPToolACLListResult {
   DataList?: AIGWMCPToolACLItem[];
   /** 计数 */
   TotalCount?: number;
+}
+
+/** 数据库工具配置 */
+declare interface AIGWMCPToolDBConfig {
+  /** 参数化 SQL 模板 */
+  SqlTemplate?: string;
+  /** 执行器参数定义 */
+  Params?: AIGWMCPToolDBParam[];
+  /** 从模板反解出的库名 */
+  Database?: string;
+  /** 从模板反解出的表名 */
+  Table?: string;
+}
+
+/** AI网关数据库 MCP 工具执行参数 */
+declare interface AIGWMCPToolDBParam {
+  /** 参数名 */
+  Name?: string;
+  /** 参数数据类型 */
+  Type?: string;
+  /** 参数槽位类型 */
+  Slot?: string;
+  /** 占位符顺序 */
+  Ordinal?: number;
+  /** limit 槽位的默认值 */
+  Default?: number;
 }
 
 /** mcp tool版本信息 */
@@ -872,6 +996,24 @@ declare interface AIGWModelScope {
   AllowList?: string[];
   /** 模型访问组，ScopeType=MAG时设置 */
   MagRefs?: string[];
+  /** 允许访问的模型与供应商列表；设置后以该列表作为模型范围。 */
+  AllowedModels?: AIGWAllowedModel[];
+  /** ALL 或 MAG 范围的统一时间窗，与 ModelTimeWindows 互斥。 */
+  TimeWindow?: AIGWTimeWindowConfig;
+  /** ALLOWLIST 范围内各模型与供应商组合的时间窗。 */
+  ModelTimeWindows?: AIGWModelTimeWindow[];
+}
+
+/** 单个模型所配置的时间窗 */
+declare interface AIGWModelTimeWindow {
+  /** 模型名称。 */
+  Model?: string;
+  /** 模型供应商标识；请求按所属接口要求填写，历史响应可能省略。 */
+  Provider?: string;
+  /** 是否启用时间窗；false 表示不限制时间。 */
+  Enabled?: boolean;
+  /** 同一挂载点内的时间窗规则，满足任一规则即有效，最多 3 条。 */
+  Rules?: AIGWTimeWindowRule[];
 }
 
 /** 修改配额接口响应结构 */
@@ -880,6 +1022,12 @@ declare interface AIGWModifyAIQuotaResult {
   Success?: boolean;
   /** Source字段是否发生修改枚举值：true： Source字段发生修改false： Source字段未发生修改ConsumerGroup 规则始终返回 false。 */
   SourceChanged?: boolean;
+}
+
+/** 修改服务来源返回结果 */
+declare interface AIGWModifyAIServiceSourceResult {
+  /** 数据库探测信息 */
+  Probe?: AIGWAISourceProbeInfo;
 }
 
 /** 资源端 OAuth2 认证插件配置 */
@@ -982,13 +1130,13 @@ declare interface AIGWQuota {
   ModifyTime?: string;
   /** 配额类型，手动配额还是默认配额 */
   Source?: string;
-  /** 配额超限行为枚举值：Reject： 拒绝消费者请求AllowOverage： 允许超限 */
+  /** 配额超限行为枚举值：Reject： 拒绝请求AllowOverage： 允许超支 */
   ExceedAction?: string;
   /** 缓存是否计入限额枚举值：Full： 全量计入Exclude： 不计入网关缓存命中部分 */
   CacheHitStat?: string;
-  /** 超限百分比默认值：0Consumer 的超量百分比，指定模型服务配额默认为 0；ConsumerGroup 固定为 0。举例：20，超出设置额度的20%，可用额度为（1+20%）*QuotaLimit。当SetExceedPercentage=true时，条件必选。 */
+  /** 超限比例Consumer 的超量百分比，指定模型服务配额默认为0；ConsumerGroup 固定为 0。 */
   ExceedPercentage?: number;
-  /** 是否设置超限百分比仅 Consumer 的 AllowOverage 场景可用，指定模型服务的配额必须为 false；ConsumerGroup 必须为 false。枚举值：true： 设置超限百分比false： 不设置超限百分比，即不设上限默认值：false当ExceedAction=AllowOverage时，条件必选。 */
+  /** 设置超限是否设置超量百分比，仅 Consumer 的 AllowOverage 场景可用，指定模型服务的配额必须为false；ConsumerGroup 必须为 false。 */
   SetExceedPercentage?: boolean;
   /** Consumer粒度某资源对象的配额范围，支持：全部模型服务（all）、指定模型服务（specified）枚举值：All： 全部Specified： 指定默认值：All */
   Scope?: string;
@@ -1010,6 +1158,20 @@ declare interface AIGWQuota {
   AlarmLevel?: string;
   /** 关联消费者密钥数量。ConsumerGroup 规则固定为 0。 */
   SecretKeyCount?: number;
+  /** 月度结转开关，默认 false。仅 PeriodUnit=Month 且 ResourceType=Consumer 且 SubResourceType=ModelService 且 Scope=All 时允许传 true。 */
+  QuotaCarryOverEnabled?: boolean;
+  /** 月末结转额度上限，QuotaCarryOverEnabled=true 时必填，需 >0 且 ≤ QuotaLimit；QuotaCarryOverEnabled=false 时忽略该字段 */
+  QuotaCarryOverLimit?: number;
+  /** 本期结转转入额度，未开启/本期无转入/维度不支持结转时为 0 */
+  QuotaCarryInAmount?: number;
+  /** 本期有效额度，= QuotaLimit + QuotaCarryInAmount（AllowOverage 场景叠加超支百分比）。未开启结转时 EffectiveLimit 退化为现状逻辑下的有效硬上限，不受影响 */
+  EffectiveLimit?: number;
+  /** 用户配额的用量状态。Available 表示指定用户的用量可读，Unavailable 表示暂时无法读取，NotApplicable 表示每个用户模板没有单一用量。仅用户配额返回。 */
+  UsageStatus?: string;
+  /** 用户范围。Each 表示每个用户独立计量，Specified 表示指定用户。仅用户配额返回。 */
+  UserScope?: string;
+  /** 规范化后的用户 ID，区分大小写。仅指定用户配额返回。 */
+  UserId?: string;
 }
 
 /** AI 网关配额告警统计。统计维度支持消费者和消费者组，计数单位为已启用的配额规则条数。 当配额规则的作用域（Scope）为指定子资源（Specified）时，该规则的告警级别取其所有子资源中的最高告警级别，并以此级别计入对应的告警统计。 */
@@ -1050,7 +1212,7 @@ declare interface AIGWQuotaDetail {
   AlarmLevel?: string;
   /** 配额规则来源枚举值：Manual： 手动配置Default： 默认配额 */
   Source?: string;
-  /** 配额超限行为枚举值：Reject： 拒绝消费者请求AllowOverage： 允许超限 */
+  /** 配额超限行为枚举值：Reject： 拒绝请求AllowOverage： 允许超支 */
   ExceedAction?: string;
   /** 创建时间参数格式：YYYY-MM-DD hh:mm:ss */
   CreateTime?: string | null;
@@ -1058,9 +1220,9 @@ declare interface AIGWQuotaDetail {
   ModifyTime?: string | null;
   /** 缓存是否计入限额枚举值：Full： 全量计入Exclude： 不计入网关缓存命中部分 */
   CacheHitStat?: string;
-  /** 是否设置超限百分比仅 Consumer 的 AllowOverage 场景可用，指定模型服务的配额必须为 false；ConsumerGroup 必须为 false。枚举值：true： 设置超限百分比false： 不设置超限百分比，即不设上限默认值：false当ExceedAction=AllowOverage时，条件必选。 */
+  /** 是否超限 */
   SetExceedPercentage?: boolean;
-  /** 超限百分比默认值：0Consumer 的超量百分比，指定模型服务配额默认为 0；ConsumerGroup 固定为 0。举例：20，超出设置额度的20%，可用额度为（1+20%）*QuotaLimit。当SetExceedPercentage=true时，条件必选。 */
+  /** 超限比例 */
   ExceedPercentage?: number;
   /** 精确使用量。Cost 单位为元，保留 1e-7 元精度；TotalToken 单位为 token；RequestCount 单位为次。旧版插件不提供精确值时省略，调用方可回退使用 Used；该值已换算为业务单位，不要再除以 ValueScale。 */
   UsedExact?: number | null;
@@ -1070,6 +1232,26 @@ declare interface AIGWQuotaDetail {
   ConsumerGroupActive?: boolean;
   /** 配额规则中，某资源对象的指定子资源配额信息。如资源对象“模型服务”的“指定模型服务”的配额信息。 */
   SubResources?: AIGWQuotaSubItem[];
+  /** 月度结转开关，默认 false。仅 PeriodUnit=Month 且 ResourceType=Consumer 且 SubResourceType=ModelService 且 Scope=All 时允许传 true。 */
+  QuotaCarryOverEnabled?: boolean;
+  /** 月末结转额度上限，QuotaCarryOverEnabled=true 时必填，需 >0 且 ≤ QuotaLimit；QuotaCarryOverEnabled=false 时忽略该字段 */
+  QuotaCarryOverLimit?: number;
+  /** 本期结转转入额度，未开启/本期无转入/维度不支持结转时为 0 */
+  QuotaCarryInAmount?: number;
+  /** 本期有效额度，= QuotaLimit + QuotaCarryInAmount（AllowOverage 场景叠加超支百分比）。未开启结转时 EffectiveLimit 退化为现状逻辑下的有效硬上限，不受影响 */
+  EffectiveLimit?: number;
+  /** Consumer粒度某资源对象的配额范围，支持：全部模型服务（all）、指定模型服务（specified）枚举值：All： 全部Specified： 指定默认值：All用户配额中，Scope 表示模型范围，UserScope 表示用户范围。 */
+  Scope?: string;
+  /** Consumer粒度配额的资源类型，如“模型服务”枚举值：ModelService： 模型服务默认值：ModelService */
+  SubResourceType?: string;
+  /** Consumer粒度配额若支持指定子资源配额，则该项为子资源配额个数 */
+  SubResourceCount?: number;
+  /** 用户配额的用量状态。Available 表示指定用户的用量可读，Unavailable 表示暂时无法读取，NotApplicable 表示每个用户模板没有单一用量。仅用户配额返回。 */
+  UsageStatus?: string;
+  /** 用户范围。Each 表示每个用户独立计量，Specified 表示指定用户。仅用户配额返回。 */
+  UserScope?: string;
+  /** 规范化后的用户 ID，区分大小写。仅指定用户配额返回。 */
+  UserId?: string;
 }
 
 /** AI网关配额列表 */
@@ -1098,6 +1280,12 @@ declare interface AIGWQuotaRelationListItem {
   QuotaLimit?: number;
   /** 启用 */
   Enabled?: boolean;
+  /** Consumer粒度某资源对象的配额范围，支持：全部模型服务（all）、指定模型服务（specified）枚举值：All： 全部Specified： 指定模型服务默认值：All */
+  Scope?: string;
+  /** Consumer粒度配额的资源类型，如“模型服务” 枚举值：ModelService： 模型服务默认值：ModelService */
+  SubResourceType?: string;
+  /** Consumer粒度配额若支持指定子资源配额，则该项为子资源配额个数 */
+  SubResourceCount?: number;
   /** 创建时间参数格式：YYYY-MM-DD hh:mm:ss */
   CreateTime?: string;
   /** 更新时间参数格式：YYYY-MM-DD hh:mm:ss */
@@ -1108,13 +1296,17 @@ declare interface AIGWQuotaRelationListItem {
   ExceedAction?: string;
   /** 缓存是否计入限额枚举值：Full： 全量计入Exclude： 不计入网关缓存命中部分 */
   CacheHitStat?: string;
+  /** Consumer 的超量百分比；ConsumerGroup 固定为 0。 */
+  ExceedPercentage?: number;
+  /** 是否设置超量百分比，仅 Consumer 的 AllowOverage 场景可用；ConsumerGroup 必须为 false。 */
+  SetExceedPercentage?: boolean;
   /** 消费者组完整层级路径。仅 ResourceType=ConsumerGroup 返回，未知时为空字符串；Consumer 行省略。 */
   ConsumerGroupPath?: string;
   /** 消费者组是否有效。仅 ResourceType=ConsumerGroup 返回；组不存在或非 active 时为 false。与配额规则 Enabled 区分，字段省略与 false 含义不同。 */
   ConsumerGroupActive?: boolean;
   /** 兼容用量字段。Cost 为向下取整的整数元；TotalToken 单位为 token；RequestCount 单位为次。精确显示优先使用 UsedExact。 仅支持用量查询的实际规则返回；旧 Consumer 网关和 DefaultPolicy 模板可省略。 */
   Used?: number;
-  /** 精确使用量。Cost 单位为元，保留 1e-7 元精度；TotalToken 单位为 token；RequestCount 单位为次。旧版插件不提供精确值时省略，调用方可回退使用 Used；该值已换算为业务单位，前端无需再次换算。 仅支持用量查询的实际规则返回；旧 Consumer 网关和 DefaultPolicy 模板可省略。 */
+  /** 精确使用量。Cost 单位为元，保留 1e-7 元精度；TotalToken 单位为 token；RequestCount 单位为次。旧版插件不提供精确值时省略，调用方可回退使用 Used；该值已换算为业务单位，不要再除以 ValueScale。 仅支持用量查询的实际规则返回；旧 Consumer 网关和 DefaultPolicy 模板可省略。 */
   UsedExact?: number | null;
   /** 使用率 仅支持用量查询的实际规则返回；旧 Consumer 网关和 DefaultPolicy 模板可省略。 */
   UsageRate?: number;
@@ -1126,6 +1318,14 @@ declare interface AIGWQuotaRelationListItem {
   RelationType?: string;
   /** 确定性组织路径中的目录层级，不是相对当前组的距离。直属消费者取当前组层级。 */
   Depth?: number;
+  /** 月度结转开关，默认 false。仅 PeriodUnit=Month 且 ResourceType=Consumer 且 SubResourceType=ModelService 且 Scope=All 时允许传 true。 */
+  QuotaCarryOverEnabled?: boolean;
+  /** 月末结转额度上限，QuotaCarryOverEnabled=true 时必填，需 >0 且 ≤ QuotaLimit；QuotaCarryOverEnabled=false 时忽略该字段 */
+  QuotaCarryOverLimit?: number;
+  /** 本期结转转入额度，未开启/本期无转入/维度不支持结转时为 0 */
+  QuotaCarryInAmount?: number;
+  /** 本期有效额度，= QuotaLimit + QuotaCarryInAmount（AllowOverage 场景叠加超支百分比）。未开启结转时 EffectiveLimit 退化为现状逻辑下的有效硬上限，不受影响 */
+  EffectiveLimit?: number;
 }
 
 /** 配额规则中，某资源对象的指定子资源信息。如资源对象“模型服务”的“指定模型服务”的信息。当Scope=Specified 必填（1~50 项，msvc_id 不重复，QuotaLimit>0）；Scope=All 必须为空。 */
@@ -1164,6 +1364,18 @@ declare interface AIGWRerankMaxDocumentsConfig {
 declare interface AIGWRouteModelServiceConfig {
   /** 模型服务名字 */
   ModelServiceName?: string;
+}
+
+/** 模型路由会话亲和配置 */
+declare interface AIGWRouteSessionAffinityConfig {
+  /** 是否开启会话亲和 */
+  Enabled?: boolean;
+  /** 亲和参数类型枚举值：header： 请求头consumer： 消费者 */
+  SessionKeySource?: string;
+  /** 亲和有效时间单位：秒（s） */
+  TTLSeconds?: number;
+  /** 请求头参数名 */
+  HeaderName?: string;
 }
 
 /** 语义缓存配置 */
@@ -1230,6 +1442,30 @@ declare interface AIGWTagFilter {
   Tags?: string[];
 }
 
+/** 对于ScopeType为ALL/MAG时的时间窗 */
+declare interface AIGWTimeWindowConfig {
+  /** 是否启用时间窗；false 表示不限制时间。 */
+  Enabled?: boolean;
+  /** 同一挂载点内的时间窗规则，满足任一规则即有效，最多 3 条。 */
+  Rules?: AIGWTimeWindowRule[];
+}
+
+/** 单个时间窗规则 */
+declare interface AIGWTimeWindowRule {
+  /** 时间窗规则名称。 */
+  Name?: string;
+  /** 时间窗规则优先级，未指定时按 100 处理。 */
+  Priority?: number;
+  /** 生效星期列表，1 表示周一，7 表示周日。 */
+  Weekdays?: number[];
+  /** 规则开始时间，格式 HH:mm。 */
+  StartTime?: string;
+  /** 规则结束时间，格式 HH:mm。 */
+  EndTime?: string;
+  /** 只读；按网关时区计算当前是否命中规则，请求传入时忽略。 */
+  CurrentHit?: boolean;
+}
+
 /** AI 网关token长度路由配置 */
 declare interface AIGWTokenLengthRoute {
   /** 默认tokenizer编码器枚举值：o200k_base： OpenApi o200k_basecl100k_base： OpenApi cl100k_basep50k_base： OpenApi p50k_baser50k_base： OpenApi r50k_base */
@@ -1288,12 +1524,32 @@ declare interface AIGWVDBConfig {
   VDBConfigName?: string;
 }
 
+/** 消费者私有 API Key 有效期配置。 */
+declare interface APIKeyValidity {
+  /** 有效期模式：Permanent（永久）、Date（指定日期）、Duration（相对期限）。必填，区分大小写。 */
+  Mode: string;
+  /** Mode=Date 时必填，格式 YYYY-MM-DD；按 TimeZone 当日最后一个有效整数秒计算。不允许其他模式携带，最终到期不得超过五个自然年。 */
+  Date?: string;
+  /** Mode=Duration 时必填，正整数；Unit=Day 时最大 1827、Month 时最大 60、Year 时最大 5，且最终到期不得超过五个自然年。其他模式禁止携带。 */
+  Amount?: number;
+  /** Mode=Duration 时必填，枚举 Day、Month、Year。其他模式禁止携带。 */
+  Unit?: string;
+  /** Mode=Date 或 Duration 时必填，IANA 时区，例如 Asia/Shanghai；不接受空值或 Local。Permanent 模式禁止携带。 */
+  TimeZone?: string;
+  /** 到期前提醒天数。有限期省略时默认 [30,7,1]；最多 10 个不重复的整数，范围 1–1827，按降序保存。关闭提醒请显式设置 DisableReminder=true。后端兼容空数组关闭提醒，但云 API 转发可能省略空数组，不能仅依赖 [] 表达关闭意图。Permanent 仅允许空提醒配置。 */
+  ReminderDays?: number[] | null;
+  /** 是否关闭临期提醒。true 时将提醒天数清空；须省略 ReminderDays 或传空数组，不允许与非空 ReminderDays 同时设置。false 或省略时沿用 ReminderDays 规则，有限期未传 ReminderDays 默认 [30,7,1]。本字段不修改密钥的有效期、启停状态或明文展示次数。 */
+  DisableReminder?: boolean;
+}
+
 /** 新建消费者时为消费者自动绑定API密钥时自动生成密钥的参数体。仅当 SecretBindType="AutoGenerate" 时必填，其他分支禁止携带，否则返回 InvalidParameterValue.CreateError。 */
 declare interface AutoSecretKey {
   /** 密钥名称，2-60 字符。字符集与「密钥管理-新建密钥」一致（中英文、数字、下划线、短横线），禁止 -share 后缀，同网关内不可重名。 */
   Name: string | null;
   /** 密钥描述。长度 ≤ 200，可为空。 */
   Description?: string | null;
+  /** 消费者私有 API Key 有效期配置，仅网关版本 >= 3.9.9 支持。省略时默认 90 天、Asia/Shanghai（可受服务端策略限制）；旧版本省略仍为永久，显式传入则拒绝。不可为 null；不接受客户端过期时间戳。 */
+  Validity?: APIKeyValidity;
 }
 
 /** AI服务来源 */
@@ -1314,6 +1570,8 @@ declare interface CNAPIGwAIServiceSource {
   CreateTime?: string;
   /** 更新时间 */
   UpdateTime?: string;
+  /** 连接探测版本号 */
+  ProbeVersion?: string;
 }
 
 /** AI的服务来源授权信息 */
@@ -1334,6 +1592,8 @@ declare interface CNAPIGwAIServiceSourceInfo {
   Auth?: CNAPIGwAIServiceSourceAuth;
   /** 地址列表 */
   Addresses?: string[];
+  /** 地域 */
+  Region?: string;
 }
 
 /** AI数据源列表 */
@@ -1378,6 +1638,12 @@ declare interface CNAPIGwConsumer {
   SyncSourceId?: string;
   /** 对象在外部目录中的稳定标识；手工消费者可为空。 */
   ExternalId?: string;
+  /** 模型可用范围 */
+  ModelScope?: AIGWModelScope;
+  /** 生效的模型 + 供应商明细 */
+  EffectiveAllowedModels?: AIGWAllowedModel[];
+  /** 从消费者组继承的模型范围 */
+  ConsumerInheritModelScope?: AIGWConsumerModelScope;
 }
 
 /** 消费者组结构 */
@@ -1404,6 +1670,10 @@ declare interface CNAPIGwConsumerGroup {
   SyncedVersion?: string;
   /** 只读保留的组织部门外部标识，仅 SoftDeleted 对象返回；用于后续删除检查，不在基础信息页面展示。 */
   ExternalId?: string;
+  /** 组的模型可用范围 */
+  ModelScope?: AIGWModelScope;
+  /** 生效的模型 + 供应商明细 */
+  EffectiveAllowedModels?: AIGWAllowedModel[];
 }
 
 /** 创建资源通用结果 */
@@ -1412,6 +1682,8 @@ declare interface CNAPIGwCreateCommonResult {
   ID?: string;
   /** 是否成功 */
   Success?: boolean;
+  /** 数据库来源创建/修改时的连通性复测结果 */
+  Probe?: AIGWAISourceProbeInfo;
 }
 
 /** MCP Tool 信息 */
@@ -1438,10 +1710,14 @@ declare interface CNAPIGwMCPTool {
   CreateTime?: string;
   /** 更新时间参数格式：yyyy-MM-dd hh:mm:ss */
   UpdateTime?: string;
-  /** tool状态枚举值：Enable： 启用Disable： 禁用 */
+  /** tool状态枚举值：Enable： 启用Disable： 禁用Frozen： 冻结，配额不足冻结 */
   Status?: string;
   /** 当前版本号 */
   CurrentVersion?: string;
+  /** 工具类型 */
+  Type?: string;
+  /** 数据库配置 */
+  DatabaseConfig?: AIGWMCPToolDBConfig;
 }
 
 /** MCP Tools的导入结果 */
@@ -1608,6 +1884,26 @@ declare interface CNAPIGwSecretKey {
   CreationSource?: string;
   /** 可选返回字段，仅 IncludeCreationInfo=true 且 ResourceType=Consumer 时存在。批量创建填原批次 ID，非批量为空字符串。来源关联随密钥保留，不因批次结果过期而消失；此字段不表示批次结果或明文仍可读取。 */
   BatchId?: string;
+  /** 最后一个有效整数秒，UTC RFC3339；其后一秒起到期。永久或不适用时为空字符串。 */
+  ExpireTime?: string;
+  /** 到期日，按 ExpireTimeZone 返回 YYYY-MM-DD；永久或不适用时为空字符串。 */
+  ExpireDate?: string;
+  /** 到期时间的 IANA 时区，如 Asia/Shanghai；永久或不适用时为空字符串。 */
+  ExpireTimeZone?: string;
+  /** 到期前提醒天数，降序排列；无提醒、永久或不适用时为空数组。 */
+  ReminderDays?: number[];
+  /** 有效期乐观锁版本，修改时作为 ExpectedExpireVersion 传回；不适用时为 0。 */
+  ExpireVersion?: number;
+  /** 有效期状态：NotApplicable、Permanent、Valid、ExpiringSoon、Expired；ExpiringSoon 表示剩余有效期不超过 7 天。 */
+  ExpirationStatus?: string;
+  /** 有效期配置同步状态：NotApplicable、Pending、CPApplied、Failed。CPApplied 表示控制面应用完成，不代表全部数据面已确认。 */
+  ExpirationSyncStatus?: string;
+  /** 禁用原因：空字符串、Manual、Expired、Unknown。 */
+  DisableReason?: string;
+  /** 恢复启用时间，UTC RFC3339；无记录或不适用时为空字符串。 */
+  RecoveryTime?: string;
+  /** 是否允许通过专用查看接口读取 API Key 明文；综合密钥状态、到期状态与当前调用方权限判断。 */
+  CanRevealSecretValue?: boolean;
 }
 
 /** 密钥列表 */
@@ -1616,6 +1912,8 @@ declare interface CNAPIGwSecretKeyList {
   SecretKeys?: CNAPIGwSecretKey[];
   /** 总数 */
   TotalCount?: number;
+  /** 当前可见且启用的、7 天内到期的消费者私有 API Key 数量；按基础筛选统计，不受分页及 ExpirationStatus 筛选影响。不适用时为 0。 */
+  ExpiringSoonCount?: number;
 }
 
 /** LLM 模型 API */
@@ -1790,11 +2088,13 @@ declare interface CloudNativeAPIGatewayLLMModelService {
   LengthLimitConfig?: AIGWLengthLimitConfig;
   /** 智能负载均衡配置。 */
   SmartBalance?: AIGWSmartBalanceConfig;
+  /** 模型自定义供应商 ID */
+  CustomProviderId?: string;
 }
 
 /** 模型服务路由配置 */
 declare interface CloudNativeAPIGatewayLLMModelServiceRoute {
-  /** 生效的路由算法类型：权重路由，模型名称路由、参数路由等Weighted/ModelName/Query (预留多个，暂时只能填写一个) */
+  /** 生效的路由策略，数组中必须恰好填写一项。顶层支持 Weighted（权重）、ModelName（模型名称）、IntentRoute（意图识别）、LatencyPriority（延迟优先）、TokenLengthRoute（Token 长度）、CacheAwareRoute（缓存感知）和 Auto（智能路由）。TokenLengthRoute 的二级目标支持 ModelService（固定模型服务）、Weighted 和 LatencyPriority。选择 Auto 时须填写 AutoRouteConfig，网关版本须为 3.9.9 或更高并支持智能路由。开启 AUTO 智能压缩时，场景须为文本生成（Chat）。 */
   SelectedTypes: string[];
   /** 权重路由配置，最多10个 */
   WeightedConfig?: CloudNativeAPIGatewayLLMModelServiceRouteWeightedStrategy[];
@@ -1808,6 +2108,12 @@ declare interface CloudNativeAPIGatewayLLMModelServiceRoute {
   CacheAwareRouteConfig?: AIGWCacheAwareRouteConfig;
   /** token 长度路 */
   TokenLengthRouteConfig?: AIGWTokenLengthRoute;
+  /** 路由会话亲和配置 */
+  RouteSessionAffinityConfig?: AIGWRouteSessionAffinityConfig;
+  /** AUTO 智能路由配置。SelectedTypes 为 Auto 时必填。 */
+  AutoRouteConfig?: AIGWAutoRouteConfig;
+  /** 模型名称匹配是否忽略大小写。开启后按 ModelName 路由时，请求模型名与 MatchModelName 规则比较不区分大小写。仅网关版本 >= 3.9.9 支持，低版本返回该字段为 null。 */
+  CaseInsensitive?: boolean | null;
 }
 
 /** 模型服务模型名称路由策略 */
@@ -1848,7 +2154,7 @@ declare interface CreateAIGWCustomGuardrailPolicyResult {
 
 /** 自定义安全护栏鉴权配置；不返回 API Key 明文 */
 declare interface CustomGuardrailAuthConfig {
-  /** 网关访问审核引擎的鉴权方式：none 无鉴权（创建默认值）；api_key 在指定 HTTP Header 中发送凭据。与客户端访问 AI 网关时使用的鉴权相互独立。none 模式不应携带 HeaderName 或 ApiKey。 */
+  /** 鉴权类型可取 none、api_key、hmac、oauth2。修改时省略已有凭据可继续使用。 */
   AuthType?: string;
   /** api_key 模式的鉴权 Header 名，例如 X-Audit-Key 或 Authorization。需为有效 Header 名；不能使用 Content-Type、Accept 或 x-cngw-audit- 前缀的保留名称。不建议使用 Host、Content-Length 等会影响 HTTP 协议语义的头。 */
   HeaderName?: string;
@@ -1858,7 +2164,7 @@ declare interface CustomGuardrailAuthConfig {
 
 /** 自定义安全护栏审核服务鉴权配置 */
 declare interface CustomGuardrailAuthConfigInput {
-  /** 审核引擎鉴权方式，必须显式选择 none（无鉴权）或 api_key（Header 密钥）；无鉴权也必须填写 none，不再自动补齐。api_key 时 HeaderName 和 ApiKey 必填；与客户端访问网关的鉴权独立。 */
+  /** 鉴权类型可取 none、api_key、hmac、oauth2。修改时省略已有凭据可继续使用。 */
   AuthType: string;
   /** AuthType=api_key 时必填的有效 HTTP Header 名，例如 X-Audit-Key 或 Authorization；禁止协议保留头。AuthType=none 时不得填写。 */
   HeaderName?: string;
@@ -1868,7 +2174,7 @@ declare interface CustomGuardrailAuthConfigInput {
 
 /** 局部更新配置。只更新显式提供字段；未传字段保留。条件必填按合并后的完整策略校验，不会要求每次重传全部配置。 */
 declare interface CustomGuardrailAuthConfigPatch {
-  /** 局部更新：省略本字段保留原值；显式填写须满足枚举及条件必填约束。审核引擎鉴权方式，必须显式选择 none（无鉴权）或 api_key（Header 密钥）；无鉴权也必须填写 none，不再自动补齐。api_key 时 HeaderName 和 ApiKey 必填；与客户端访问网关的鉴权独立。 */
+  /** 鉴权类型可取 none、api_key、hmac、oauth2。修改时省略已有凭据可继续使用。 */
   AuthType?: string;
   /** 局部更新：省略本字段保留原值；显式填写须满足枚举及条件必填约束。AuthType=api_key 时必填的有效 HTTP Header 名，例如 X-Audit-Key 或 Authorization；禁止协议保留头。AuthType=none 时不得填写。 */
   HeaderName?: string;
@@ -1880,37 +2186,37 @@ declare interface CustomGuardrailAuthConfigPatch {
 
 /** 自定义安全护栏处理行为配置 */
 declare interface CustomGuardrailBehaviorConfig {
-  /** 审核方向：input 只审核业务请求，output 只审核业务响应，both 两者均审核；创建默认 input。送审包及审核日志使用 request/response 表示方向，不使用 input/output。 */
+  /** 检测方向支持 input、output 和 both。 */
   Direction?: string;
   /** 命中后的处理：block 执行阻断或符合条件的输出替换；observe 仅观察记录命中，不执行命中阻断或替换。创建默认 block。审核调用异常另由 FailureMode 处理，不应把 observe 当作所有故障无条件放行。 */
   HandleAction?: string;
   /** 审核调用超时，单位毫秒，范围 50～5000，创建默认 500。不是整个模型生成/SSE 连接的总时长限制；流式多批次分别发生审核 HTTP 调用。应按引擎网络及处理耗时设置，示例中的 5000 是显式测试值，不是默认值。 */
   TimeoutMs?: number;
-  /** 审核失败时的策略：open 尝试失败放行（创建默认值，有内容未审核即放行风险）；closed 失败关闭。此项处理网络、超时、响应契约等异常，不改变正常 block 判定。open 不能绕过所有 Relay 安全/生命周期错误，也不保证已派发业务请求可安全重放。 */
+  /** 审核服务和审核中转出错时均按本策略处理，open 放行，closed 拦截。 */
   FailureMode?: string;
 }
 
 /** 自定义安全护栏处理行为配置 */
 declare interface CustomGuardrailBehaviorConfigInput {
-  /** 必填，仅允许 input（仅输入）或 both（输入加输出），与控制台一致；不允许 output、空值或省略。送审包方向使用 request/response。 */
+  /** 检测方向支持 input、output 和 both。 */
   Direction: string;
   /** 必填，observe 只观察记录，block 执行命中阻断或符合条件的输出替换。不再自动补默认值。审核异常另由 FailureMode 处理。 */
   HandleAction: string;
   /** 必填整数，50～5000 毫秒，0 无效且不再代表默认值。控制台初始显示 500，但 API 调用方仍须传入。这是每次审核 HTTP 调用的超时，不是整个模型生成或 SSE 连接时长。 */
   TimeoutMs: number;
-  /** 必填，open 为异常时尝试放行（存在未审核内容放行风险），closed 为异常时拦截；不得省略或为空。不改变正常命中结论，open 不能绕过所有 Relay 安全或生命周期错误。 */
+  /** 审核服务和审核中转出错时均按本策略处理，open 放行，closed 拦截。 */
   FailureMode: string;
 }
 
 /** 局部更新配置。只更新显式提供字段；未传字段保留。条件必填按合并后的完整策略校验，不会要求每次重传全部配置。 */
 declare interface CustomGuardrailBehaviorConfigPatch {
-  /** 局部更新：省略本字段保留原值；显式填写须满足枚举及条件必填约束。必填，仅允许 input（仅输入）或 both（输入加输出），与控制台一致；不允许 output、空值或省略。送审包方向使用 request/response。 */
+  /** 检测方向支持 input、output 和 both。 */
   Direction?: string;
   /** 局部更新：省略本字段保留原值；显式填写须满足枚举及条件必填约束。必填，observe 只观察记录，block 执行命中阻断或符合条件的输出替换。不再自动补默认值。审核异常另由 FailureMode 处理。 */
   HandleAction?: string;
   /** 局部更新：省略本字段保留原值；显式填写须满足枚举及条件必填约束。必填整数，50～5000 毫秒，0 无效且不再代表默认值。控制台初始显示 500，但 API 调用方仍须传入。这是每次审核 HTTP 调用的超时，不是整个模型生成或 SSE 连接时长。 */
   TimeoutMs?: number;
-  /** 局部更新：省略本字段保留原值；显式填写须满足枚举及条件必填约束。必填，open 为异常时尝试放行（存在未审核内容放行风险），closed 为异常时拦截；不得省略或为空。不改变正常命中结论，open 不能绕过所有 Relay 安全或生命周期错误。 */
+  /** 审核服务和审核中转出错时均按本策略处理，open 放行，closed 拦截。 */
   FailureMode?: string;
 }
 
@@ -2697,12 +3003,14 @@ declare interface ModifyAIGWCustomGuardrailPolicyResult {
 declare interface AddCloudNativeAPIGatewayConsumerGroupAuthRequest {
   /** 网关实例id */
   GatewayId: string;
-  /** 授权资源类型。枚举值：ModelAPI：模型 APIMCPServer：MCP Server */
+  /** 资源类型枚举值：ModelAPI： 模型API */
   ResourceType: string;
   /** 对应资源的 ID。ResourceType=ModelAPI 时是模型 API IDResourceType=MCPServer 时是 MCP Server ID */
   ResourceId: string;
   /** 消费者组 ID 列表（每个 ID 以 cg- 开头），长度 1-10。 */
   ConsumerGroupIds: string[];
+  /** AI网关模型可用范围 */
+  ModelScopes?: AIGWModelScope[];
 }
 
 declare interface AddCloudNativeAPIGatewayConsumerGroupAuthResponse {
@@ -2781,10 +3089,16 @@ declare interface CheckCloudNativeAPIGatewayAIQuotaConflictRequest {
   ResourceType: string;
   /** 配额类型枚举值：RequestCount： 请求数TotalToken： 总tokenCost： 成本 */
   QuotaType: string;
-  /** 配额周期：Day（日）、Week（周）、Month（月）、Year（年）、Unlimit（不按周期重置，不表示额度无限）。 */
+  /** 配额周期枚举值：Day： 天Week： 周Month： 月Year： 年 */
   PeriodUnit: string;
   /** 资源 ID。Consumer 传消费者 ID；ResourceType=ConsumerGroup 时填写组织节点 UUID。 */
-  ResourceId: string;
+  ResourceId?: string;
+  /** 配额子资源类型枚举值：ModelService： 模型服务MCPServer： MCP服务MCPTool： MCP工具默认值：ModelService */
+  SubResourceType?: string;
+  /** 仅 ResourceType=User 时必填。Each 为每个用户配置独立额度，Specified 为一个指定用户配置独立额度。相同子资源类型、配额类型和周期下，启用的指定用户规则优先。 */
+  UserScope?: string;
+  /** UserScope=Specified 时必填一个用户 ID。UserScope=Each 时省略或传空串。去除首尾 ASCII 空白后长度为 1～128 字节，区分大小写，仅支持英文字母、数字和字符 _、-、.、@。 */
+  UserId?: string;
 }
 
 declare interface CheckCloudNativeAPIGatewayAIQuotaConflictResponse {
@@ -2896,11 +3210,11 @@ declare interface CreateCloudNativeAPIGatewayAIQuotaRequest {
   /** 配额周期枚举值：Day： 天Week： 周Month： 月Year： 年 */
   PeriodUnit: string;
   /** 消费者 ID。ResourceType=ConsumerGroup 时填写组织节点 UUID。 */
-  ResourceId: string;
+  ResourceId?: string;
   /** 启动 */
-  Enabled: boolean;
+  Enabled?: boolean;
   /** 配额 */
-  QuotaLimit: number;
+  QuotaLimit?: number;
   /** 配额超限行为枚举值：Reject： 拒绝请求AllowOverage： 允许超支Scope=Specified场景，强制为Reject */
   ExceedAction?: string;
   /** 缓存是否计入 */
@@ -2915,6 +3229,14 @@ declare interface CreateCloudNativeAPIGatewayAIQuotaRequest {
   SetExceedPercentage?: boolean;
   /** 超量百分比，仅 Consumer 开启 SetExceedPercentage 时设置，范围 1～100；ConsumerGroup 不支持超量百分比。 */
   ExceedPercentage?: number;
+  /** 月度结转开关，默认 false。仅 PeriodUnit=Month 且 ResourceType=Consumer 且 SubResourceType=ModelService 且 Scope=All 时允许传 true。 */
+  QuotaCarryOverEnabled?: boolean;
+  /** 月末结转额度上限，QuotaCarryOverEnabled=true 时必填，需 >0 且 ≤ QuotaLimit；QuotaCarryOverEnabled=false 时忽略该字段 */
+  QuotaCarryOverLimit?: number;
+  /** 仅 ResourceType=User 时必填。Each 为每个用户配置独立额度，Specified 为一个指定用户配置独立额度。相同子资源类型、配额类型和周期下，启用的指定用户规则优先。 */
+  UserScope?: string;
+  /** UserScope=Specified 时必填一个用户 ID。UserScope=Each 时省略或传空串。去除首尾 ASCII 空白后长度为 1～128 字节，区分大小写，仅支持英文字母、数字和字符 _、-、.、@。 */
+  UserId?: string;
 }
 
 declare interface CreateCloudNativeAPIGatewayAIQuotaResponse {
@@ -2927,7 +3249,7 @@ declare interface CreateCloudNativeAPIGatewayAIQuotaResponse {
 declare interface CreateCloudNativeAPIGatewayAIServiceSourceRequest {
   /** 实例 ID */
   GatewayId: string;
-  /** 来源类型:MCPRegistry: mcp 注册中心 */
+  /** 来源类型枚举值：MCPRegistry： mcp 注册中心Database： 数据库 */
   SourceType: string;
   /** 服务来源名字 */
   SourceName?: string;
@@ -3011,7 +3333,7 @@ declare interface CreateCloudNativeAPIGatewayLLMModelAPIRequest {
   BasePath?: string;
   /** 模型 API 描述。最长 200 字符。 */
   Description?: string;
-  /** 多模型服务路由策略。ListModelServiceId 多于 1 项时必填。 */
+  /** 多模型服务路由策略。AUTO 智能压缩通过 AutoRouteConfig.CompressionEnabled 控制；修改路由为整体替换，不传此开关视为关闭智能压缩。 */
   ModelServiceRoute?: CloudNativeAPIGatewayLLMModelServiceRoute;
   /** Header 路由匹配规则。当前仅支持 Operator=exact。 */
   MatchHeaders?: AIGWKVMatch[];
@@ -3025,7 +3347,7 @@ declare interface CreateCloudNativeAPIGatewayLLMModelAPIRequest {
   LogConfig?: AIGWLogConfig;
   /** Rerank场景最大文档数高级配置 */
   MaxDocumentsConfig?: AIGWRerankMaxDocumentsConfig;
-  /** 敏感词路由配置 */
+  /** 敏感信息路由配置。PolicyIds 可选择已启用且生效范围覆盖本模型 API 的内容安全策略，最多 10 个，不得重复。 */
   SensitiveWordRoute?: AIGWSensitiveWordRoute;
   /** 请求优先级调度配置 */
   PriorityScheduleConfig?: AIGWPriorityScheduleConfig;
@@ -3093,6 +3415,8 @@ declare interface CreateCloudNativeAPIGatewayLLMModelServiceRequest {
   ModelRewriteRules?: AIGWModelRewriteRule[];
   /** 模型自定义供应商名称 */
   CustomProviderName?: string;
+  /** 模型自定义供应商 ID */
+  CustomProviderId?: string;
   /** 外部服务来源ID */
   ExternalInstanceId?: string;
   /** 其他参数 */
@@ -3161,11 +3485,11 @@ declare interface CreateCloudNativeAPIGatewayMCPServerRequest {
   Name: string;
   /** 展示名字 */
   DisplayName: string;
-  /** MCP服务类型MCPRest2MCP */
+  /** MCP服务类型枚举值：MCP： MCPRest2MCP： Rest2MCPDatabase： Database */
   ServerType: string;
   /** 传输协议：StreamableHttp或SSE枚举值：StreamableHttp： Streamable HTTPSSE： Server-Sent Events */
   Transport: string;
-  /** 后端类型枚举值：MCPRegistry： mcp 注册中心Registry： 普通注册中心HostIP： 域名或ipVirtualMCPServer： 虚拟MCPServerDNS： 私有域名Kubernetes： Kubernetes服务 */
+  /** 后端类型枚举值：MCPRegistry： mcp 注册中心Registry： 普通注册中心HostIP： 域名或ipVirtualMCPServer： 虚拟MCPServerDNS： 私有域名Kubernetes： Kubernetes服务Database： 数据库 */
   UpstreamType: string;
   /** 注册中心来源信息 */
   UpstreamInfo?: AIGWMCPUpstreamInfo;
@@ -3187,6 +3511,10 @@ declare interface CreateCloudNativeAPIGatewayMCPServerRequest {
   LogConfig?: AIGWLogConfig;
   /** 服务级参数改写规则 */
   ParamRewriteConfig?: AIGWMCPServerParamRewriteConfig;
+  /** Rest2MCP类型服务的响应格式枚举值：text/event-stream： 流式传输application/json： json格式 */
+  ResponseContentType?: string;
+  /** 数据库映射配置 */
+  MappingConfig?: AIGWDBMappingConfig;
 }
 
 declare interface CreateCloudNativeAPIGatewayMCPServerResponse {
@@ -3265,6 +3593,8 @@ declare interface CreateCloudNativeAPIGatewaySecretKeyRequest {
   QueryParamCredentialConfig?: AIGWQueryParamCredentialConfig;
   /** Basic Auth凭证配置 */
   BasicCredentialConfig?: AIGWBasicCredentialConfig;
+  /** 消费者私有 API Key 有效期配置，仅网关版本 >= 3.9.9 支持。省略时默认 90 天、Asia/Shanghai（可受服务端策略限制）；旧版本省略仍为永久，显式传入则拒绝。不可为 null；不接受客户端过期时间戳。 仅 ResourceType=Consumer 且 SecretType=ApiKey 可配置；KMS 有限期受服务端同步能力限制。 */
+  Validity?: APIKeyValidity;
 }
 
 declare interface CreateCloudNativeAPIGatewaySecretKeyResponse {
@@ -3657,13 +3987,13 @@ declare interface DescribeCNGWServicesWithRoutesResponse {
 declare interface DescribeCloudNativeAPIGatewayAIQuotaListRequest {
   /** 网关实例Id */
   GatewayId: string;
-  /** 开始位置 */
-  Offset: number;
   /** 每页数量 */
   Limit: number;
-  /** 关键字 */
+  /** 开始位置 */
+  Offset?: number;
+  /** ResourceType=User 时按用户 ID 区分大小写地进行字面子串匹配，最多 128 字节，仅命中指定用户规则；空串不筛选。其他主体沿用原关键字搜索，最长 60 个字符。 */
   Keyword?: string;
-  /** 可选过滤条件，不同 Name 为 AND，同一 Values 为 OR。支持 ResourceType（单值 Consumer 或 ConsumerGroup，省略默认 Consumer）、ResourceId（资源 ID，1～100 项）、ConsumerId（仅 Consumer 可用）、Source（Manual / Default / DefaultPolicy）、QuotaId、QuotaType（RequestCount / TotalToken / Cost）、PeriodUnit（Day / Week / Month / Year / Unlimit）。Values 不得为空，QuotaId、QuotaType、PeriodUnit 各为 1～100 项。ConsumerGroup 使用 ResourceId，不使用 ConsumerId；不自动展开上下级。Source 省略时排除 DefaultPolicy。 */
+  /** 可选过滤条件，不同 Name 为 AND，同一 Values 为 OR。支持 ResourceType（单值 Consumer、ConsumerGroup、ModelService 或 User，省略默认 Consumer）、ResourceId（资源 ID，1～100 项）、ConsumerId（仅 Consumer 可用）、Source（Manual / Default / DefaultPolicy）、QuotaId、QuotaType（RequestCount / TotalToken / Cost）、PeriodUnit（Day / Week / Month / Year / Unlimit）。Values 不得为空，QuotaId、QuotaType、PeriodUnit 各为 1～100 项。ConsumerGroup 使用 ResourceId，不使用 ConsumerId；不自动展开上下级。Source 省略时排除 DefaultPolicy。User 页签显式传 ResourceType=[User]。User 支持 UserId、UserScope（Each 或 Specified）、QuotaId、QuotaType、PeriodUnit、ResourceId 和 Source。每个筛选项除 ResourceType 单值外可带 1～100 个值。各条件间为 AND，同一 Values 内为 OR。 */
   Filters?: Filter[];
   /** 配额预警级别枚举值：Normal： 正常Warning： 预警NearLimit： 临近超限Exceeded： 超限 */
   AlarmLevels?: string[];
@@ -4043,6 +4373,8 @@ declare interface DescribeCloudNativeAPIGatewayMCPToolListRequest {
   Limit: number;
   /** 开始位置取值范围：[1, 100000] */
   Offset: number;
+  /** 过滤Tool类型（不传为不过滤）枚举值：DB： 数据库表映射HTTP： 其余 */
+  Type?: string;
 }
 
 declare interface DescribeCloudNativeAPIGatewayMCPToolListResponse {
@@ -4129,7 +4461,7 @@ declare interface DescribeCloudNativeAPIGatewaySecretKeyListRequest {
   Limit: number;
   /** 起始位置，从 0 开始。 */
   Offset: number;
-  /** 过滤条件。支持的 Name：Status / GenerateType / SecretType。 */
+  /** 过滤条件。支持 Status、GenerateType、SecretType、CredentialGenerateType、CreationSource，以及 ExpirationStatus。ExpirationStatus 取 Permanent、Valid、ExpiringSoon、Expired；Values 不能为空，不接受 NotApplicable，仅支持 ResourceType=Consumer 或省略。不同字段 AND，同字段多值 OR。 */
   Filters?: Filter[];
   /** 模糊匹配密钥名称。 */
   Keyword?: string;
@@ -4260,13 +4592,13 @@ declare interface ModifyCloudNativeAPIGatewayAIQuotaRequest {
   /** 配额id */
   Id: string;
   /** 配额类型枚举值：RequestCount： 请求数TotalToken： token 数Cost： 成本 */
-  QuotaType: string;
+  QuotaType?: string;
   /** 配额周期单位枚举值：Day： 天Week： 周Month： 月 */
-  PeriodUnit: string;
+  PeriodUnit?: string;
   /** 配额 */
-  QuotaLimit: number;
+  QuotaLimit?: number;
   /** 启用 */
-  Enabled: boolean;
+  Enabled?: boolean;
   /** 配额超限行为枚举值：Reject： 拒绝请求AllowOverage： 允许超支 */
   ExceedAction?: string;
   /** 缓存是否计入 */
@@ -4281,6 +4613,10 @@ declare interface ModifyCloudNativeAPIGatewayAIQuotaRequest {
   SetExceedPercentage?: boolean;
   /** 超量百分比，仅 Consumer 开启 SetExceedPercentage 时设置，范围 1～100；ConsumerGroup 不支持超量百分比。 */
   ExceedPercentage?: number;
+  /** 月度结转开关，默认 false。仅 PeriodUnit=Month 且 ResourceType=Consumer 且 SubResourceType=ModelService 且 Scope=All 时允许传 true。 */
+  QuotaCarryOverEnabled?: boolean;
+  /** 月度结转开关，默认 false。仅 PeriodUnit=Month 且 ResourceType=Consumer 且 SubResourceType=ModelService 且 Scope=All 时允许传 true。 */
+  QuotaCarryOverLimit?: number;
 }
 
 declare interface ModifyCloudNativeAPIGatewayAIQuotaResponse {
@@ -4306,6 +4642,8 @@ declare interface ModifyCloudNativeAPIGatewayAIServiceSourceRequest {
 }
 
 declare interface ModifyCloudNativeAPIGatewayAIServiceSourceResponse {
+  /** 修改服务来源返回结果 */
+  Result?: AIGWModifyAIServiceSourceResult;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4357,9 +4695,9 @@ declare interface ModifyCloudNativeAPIGatewayLLMModelAPIRequest {
   BasePath?: string;
   /** 模型 API 描述。最长 200 字符。 */
   Description?: string;
-  /** 关联的模型服务 ID 列表，长度 1-10。 */
+  /** 关联的模型服务 ID 列表，长度 1-10。修改模型服务路由时，须同时传入非空的 ListModelServiceId 和 ModelServiceRoute，两个字段也可同时省略。 */
   ListModelServiceId?: string[];
-  /** 多模型服务路由策略。ListModelServiceId 多于 1 项时必填。 */
+  /** 多模型服务路由策略。AUTO 智能压缩通过 AutoRouteConfig.CompressionEnabled 控制；修改路由为整体替换，不传此开关视为关闭智能压缩。修改模型服务路由时，须同时传入 ModelServiceRoute 和非空的 ListModelServiceId，两个字段也可同时省略。 */
   ModelServiceRoute?: CloudNativeAPIGatewayLLMModelServiceRoute;
   /** Header 路由匹配规则。当前仅支持 Operator=exact。 */
   MatchHeaders?: AIGWKVMatch[];
@@ -4375,7 +4713,7 @@ declare interface ModifyCloudNativeAPIGatewayLLMModelAPIRequest {
   LogConfig?: AIGWLogConfig;
   /** AI 网关Rerank场景最大文档数限制配置 */
   MaxDocumentsConfig?: AIGWRerankMaxDocumentsConfig;
-  /** 敏感词路由配置 */
+  /** 敏感信息路由配置。PolicyIds 可选择已启用且生效范围覆盖本模型 API 的内容安全策略，最多 10 个，不得重复。 */
   SensitiveWordRoute?: AIGWSensitiveWordRoute;
   /** 请求优先级配置 */
   PriorityScheduleConfig?: AIGWPriorityScheduleConfig;
@@ -4449,6 +4787,8 @@ declare interface ModifyCloudNativeAPIGatewayLLMModelServiceRequest {
   Protocol?: string;
   /** 自定义供应商名称 */
   CustomProviderName?: string;
+  /** 模型自定义供应商 ID */
+  CustomProviderId?: string;
   /** 负载均衡配置 */
   LoadBalanceConfig?: AIGWLoadBalanceConfig;
   /** 智能负载均衡配置 */
@@ -4553,7 +4893,7 @@ declare interface ModifyCloudNativeAPIGatewayMCPServerRequest {
   DisplayName: string;
   /** 服务 id */
   ServerId: string;
-  /** 后端类型枚举值：MCPRegistry： mcp 注册中心Registry： 普通注册中心HostIP： 域名或ipVirtualMCPServer： 虚拟MCPServerDNS： 私有域名Kubernetes： Kubernetes服务 */
+  /** 后端类型枚举值：MCPRegistry： mcp 注册中心Registry： 普通注册中心HostIP： 域名或ipVirtualMCPServer： 虚拟MCPServerDNS： 私有域名Kubernetes： Kubernetes服务Database： 数据库 */
   UpstreamType: string;
   /** 超时时间，单位ms，最大60000 */
   Timeout?: number;
@@ -4575,6 +4915,10 @@ declare interface ModifyCloudNativeAPIGatewayMCPServerRequest {
   LogConfig?: AIGWLogConfig;
   /** 服务级参数改写配置 */
   ParamRewriteConfig?: AIGWMCPServerParamRewriteConfig;
+  /** Rest2MCP类型服务，响应格式枚举值：application/json： json格式text/event-stream： 流式传输 */
+  ResponseContentType?: string;
+  /** 数据库映射配置 */
+  MappingConfig?: AIGWDBMappingConfig;
 }
 
 declare interface ModifyCloudNativeAPIGatewayMCPServerResponse {

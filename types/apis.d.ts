@@ -54,6 +54,10 @@ declare interface AgentAppModelServiceDTO {
   TokenLimitStatus?: boolean;
   /** token控制 */
   TokenLimitConfig?: TokenLimitConfigDTO;
+  /** 允许访问的模型列表 */
+  AllowedModels?: string[];
+  /** 凭据ID */
+  AgentCredentialID?: string;
 }
 
 /** secretKey的出参 */
@@ -378,7 +382,7 @@ declare interface DescribeMcpServerResponseVO {
   CustomHttpHost?: string | null;
   /** Http 请求host类型 useRequestHost 保持源请求host targetHost 修正为源站host customHost 自定义host */
   HttpHostType?: string | null;
-  /** 请求的超时时间 */
+  /** 请求的超时时间，单位：秒单位：秒 */
   Timeout?: number | null;
   /** mcp server模式 */
   Mode?: string;
@@ -622,7 +626,7 @@ declare interface HealthCheckConfigDTO {
   HealthCheckPath?: string | null;
   /** 状态码 */
   ValidHealthCheckStatusCode?: number[] | null;
-  /** 请求的超时时间 */
+  /** 请求的超时时间单位：秒请求的超时时间，单位：秒 */
   HealthCheckTimeout?: number | null;
 }
 
@@ -648,13 +652,13 @@ declare interface InvokeLimitConfigDTO {
   FunnelRate?: number | null;
   /** 滑动窗口最大请求数 */
   SlidingWindowMaxNum?: number | null;
-  /** 滑动窗口长度 */
+  /** 滑动窗口长度单位：秒滑动窗口长度，单位：秒 */
   SlidingWindowSize?: number | null;
   /** 时间窗口最大请求数 */
   TimeWindow?: number | null;
-  /** 时间窗口长度 */
+  /** 时间窗口长度单位：秒时间窗口长度，单位：秒 */
   TimeWindowInterval?: number | null;
-  /** 请求的超时时间 */
+  /** 请求的超时时间单位：秒请求的超时时间，单位：秒 */
   Timeout?: number | null;
 }
 
@@ -988,7 +992,7 @@ declare interface ServiceVO {
   PathMatchType?: string | null;
   /** 自定义匹配条件 */
   CustomMatch?: CustomMatch | null;
-  /** 请求的超时时间 */
+  /** 请求的超时时间，单位：秒单位：秒 */
   Timeout?: number | null;
   /** 绑定的mcp server数量 */
   McpServerNum?: number | null;
@@ -1277,7 +1281,7 @@ declare interface CreateAgentCredentialResponse {
 declare interface CreateMcpServerRequest {
   /** 模式：proxy代理模式； wrap封装模式； */
   Mode: string;
-  /** 版本号：2024-11-05 2025-03-26 */
+  /** 版本号：2024-11-05 2025-03-26 2025-06-18 2025-11-25 2026-07-28 */
   McpVersion: string;
   /** 实例ID */
   InstanceID: string;
@@ -1313,7 +1317,7 @@ declare interface CreateMcpServerRequest {
   CustomHttpHost?: string;
   /** Http 请求host类型：useRequestHost 保持源请求；host targetHost 修正为源站host； customHost 自定义host */
   HttpHostType?: string;
-  /** 请求的超时时间 */
+  /** 请求的超时时间单位：秒 */
   Timeout?: number;
   /** 安全规则集 */
   McpSecurityRules?: McpSecurityRule[];
@@ -2029,7 +2033,7 @@ declare interface ModifyModelRequest {
   CheckTargetCertsError?: boolean;
   /** http协议版本：1.1/2.0 */
   HttpProtocolVersion?: string;
-  /** model ID */
+  /** 模型提供方给出的模型标识 */
   ModelID?: string;
   /** 描述 */
   Description?: string;

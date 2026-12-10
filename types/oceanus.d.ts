@@ -362,6 +362,12 @@ declare interface CopyJobResult {
   JobType: number | null;
 }
 
+/** 需要删除的Tag数据结构 */
+declare interface DeletedTag {
+  /** tag key名字 */
+  TagKey?: string;
+}
+
 /** 自定义树结构遍历子节点 */
 declare interface DescribeTreeJobsRsp {
   /** 父节点ID */
@@ -642,6 +648,14 @@ declare interface JobInstanceForSubmissionLog {
   StartingMillis: number;
 }
 
+/** 本次启动的每个作业及其新建实例的编号 */
+declare interface JobRunningOrder {
+  /** 作业id */
+  JobId?: string;
+  /** 作业启动的实例序号 */
+  RunningOrderId?: number;
+}
+
 /** 作业运行时信息 */
 declare interface JobRuntimeInfo {
   /** 运行信息的key，目前支持：TaskManagers：taskmanager pod 列表； StreamGraph：作业对应的 StreamGraph；SubTasks：作业的 subtask 列表 */
@@ -760,6 +774,26 @@ declare interface JobV1 {
   IsEvent?: boolean;
   /** 是否告警 */
   IsAlarm?: boolean;
+  /** Session名称 */
+  SessionName?: string | null;
+  /** Session集群SerialId */
+  SessionClusterSerialId?: string | null;
+  /** 运行模式枚举值：0： 流1： 批2： 增量 */
+  RunningMode?: number;
+  /** 最近运行状态数组 */
+  RecentStatuses?: number[];
+  /** 作业实例数 */
+  JobInstanceCount?: number;
+  /** 增量作业调度间隔(秒) */
+  ScheduleInterval?: number;
+  /** 增量作业下次触发时间 */
+  NextRunTime?: string;
+  /** 开启调度 */
+  ScheduleEnabled?: number;
+  /** 最近运行实例 */
+  RecentInstances?: RecentInstance[];
+  /** session集群状态枚举值：3： 运行中1： 停止2： 开启中4： 开启失败 */
+  SessionClusterStatus?: number | null;
 }
 
 /** 日志查询的每行日志信息 */
@@ -820,6 +854,18 @@ declare interface Property {
   Key: string;
   /** 系统配置的Value */
   Value: string;
+}
+
+/** RecentInstance */
+declare interface RecentInstance {
+  /** 实例id */
+  JobInstanceId?: number;
+  /** 状态枚举值：1： 创建2： 运行中3： 部署中4： 完成5： 故障6： 停止-1： 历史 */
+  Status?: number;
+  /** 开始时间 */
+  StartTime?: string;
+  /** 结束时间 */
+  StopTime?: string;
 }
 
 /** 依赖作业分状态计数信息 */
@@ -1052,6 +1098,18 @@ declare interface RunJobDescription {
   CustomTimestamp?: number;
   /** timestamp; latest-offset; earliest-offset; 任选一种 */
   KafkaScanMode?: string;
+  /** 变量 */
+  RuntimeVars?: RuntimeVar[];
+}
+
+/** 该节点本次实际下发的变量列表 */
+declare interface RuntimeVar {
+  /** 变量key */
+  Key?: string;
+  /** 变量value */
+  Value?: string;
+  /** 变量type枚举值：system： 系统变量constant： 常亮global： 全局变量 */
+  Type?: string;
 }
 
 /** 描述Savepoint信息 */
@@ -1282,6 +1340,8 @@ declare interface StopJobDescription {
   JobId: string;
   /** 停止类型，1 停止 2 暂停 */
   StopType: number;
+  /** 实例id */
+  JobInstanceSerialId?: string;
 }
 
 /** 混合计费 */
@@ -1479,35 +1539,37 @@ declare interface WorkSpaceClusterItem {
 /** 工作空间详情 */
 declare interface WorkSpaceSetItem {
   /** 工作空间 SerialId */
-  SerialId: string;
+  SerialId?: string;
   /** 用户 APPID */
-  AppId: number;
+  AppId?: number;
   /** 主账号 UIN */
-  OwnerUin: string;
+  OwnerUin?: string;
   /** 创建者 UIN */
-  CreatorUin: string;
+  CreatorUin?: string;
   /** 工作空间名称 */
-  WorkSpaceName: string;
+  WorkSpaceName?: string;
   /** 区域 */
-  Region: string;
+  Region?: string;
   /** 创建时间 */
-  CreateTime: string;
+  CreateTime?: string;
   /** 更新时间 */
-  UpdateTime: string;
+  UpdateTime?: string;
   /** 1 未初始化 2 可用 -1 已删除 */
-  Status: number;
+  Status?: number;
   /** 工作空间描述 */
-  Description: string;
+  Description?: string;
   /** 工作空间包含集群信息 */
-  ClusterGroupSetItem: ClusterGroupSetItem[];
+  ClusterGroupSetItem?: ClusterGroupSetItem[];
   /** 工作空间角色的信息 */
-  RoleAuth: RoleAuth[];
+  RoleAuth?: RoleAuth[];
   /** 工作空间成员数量 */
-  RoleAuthCount: number;
+  RoleAuthCount?: number;
   /** 工作空间 SerialId */
-  WorkSpaceId: string;
+  WorkSpaceId?: string;
   /** 1 */
-  JobsCount: number | null;
+  JobsCount?: number | null;
+  /** 空间标签 */
+  Tags?: Tag[] | null;
 }
 
 declare interface CheckConnectorNameRequest {
@@ -1685,6 +1747,10 @@ declare interface CreateJobConfigRequest {
   ConfigScope?: number;
   /** 状态桶名字 */
   StateCOSBucket?: string;
+  /** Session集群SerialId */
+  SessionClusterSerialId?: string;
+  /** 增量作业调度间隔(秒) */
+  ScheduleInterval?: number;
 }
 
 declare interface CreateJobConfigResponse {
@@ -1723,6 +1789,10 @@ declare interface CreateJobRequest {
   Uid?: number;
   /** jdk版本 */
   JdkVersion?: string;
+  /** 运行模式枚举值：0： 流1： 批2： 增量 */
+  RunningMode?: number;
+  /** 增量作业开启调度 */
+  ScheduleEnabled?: number;
 }
 
 declare interface CreateJobResponse {
@@ -1899,6 +1969,8 @@ declare interface CreateWorkSpaceRequest {
   WorkSpaceName: string;
   /** 项目空间备注 */
   Description?: string;
+  /** 空间标签 */
+  Tags?: Tag[];
 }
 
 declare interface CreateWorkSpaceResponse {
@@ -2101,6 +2173,8 @@ declare interface DescribeJobDetailRequest {
   JobSerialId?: string;
   /** 请求rest api 方法 */
   Method?: string;
+  /** 作业实例id */
+  JobInstanceSerialId?: string;
 }
 
 declare interface DescribeJobDetailResponse {
@@ -2149,6 +2223,8 @@ declare interface DescribeJobRuntimeInfoRequest {
   WorkSpaceId: string;
   /** 作业运行信息 key */
   IncludeInfo: string[];
+  /** 实例id */
+  JobInstanceSerialId?: string;
 }
 
 declare interface DescribeJobRuntimeInfoResponse {
@@ -2459,6 +2535,8 @@ declare interface FetchSqlGatewayStatementResultRequest {
   OperationHandleId?: string;
   /** 下一条结果的获取url，首次获取执行结果时可以为空，当获取下一批查询结果时需要传递 */
   ResultUri?: string;
+  /** flink version */
+  FlinkVersion?: string;
 }
 
 declare interface FetchSqlGatewayStatementResultResponse {
@@ -2474,6 +2552,8 @@ declare interface FetchSqlGatewayStatementResultResponse {
   Results?: StatementResult | null;
   /** 下一次请求的uri */
   NextResultUri?: string | null;
+  /** jobId */
+  JobID?: string | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2561,6 +2641,8 @@ declare interface ModifyJobRequest {
   Description?: string;
   /** 停止持续告警 */
   ContinueAlarm?: number;
+  /** 增量作业调度开关 */
+  ScheduleEnabled?: number;
 }
 
 declare interface ModifyJobResponse {
@@ -2595,6 +2677,10 @@ declare interface ModifyWorkSpaceRequest {
   WorkSpaceName?: string;
   /** 待修改的工作空间备注 */
   Description?: string;
+  /** 可替换标签 */
+  ReplaceTags?: Tag[];
+  /** 需删除标签 */
+  DeleteTags?: DeletedTag[];
 }
 
 declare interface ModifyWorkSpaceResponse {
@@ -2640,6 +2726,8 @@ declare interface RunJobsRequest {
 }
 
 declare interface RunJobsResponse {
+  /** 作业启动的实例 */
+  JobRunningOrders?: JobRunningOrder[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

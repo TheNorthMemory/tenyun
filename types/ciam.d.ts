@@ -176,7 +176,7 @@ declare interface LogMessage {
 
 /** Map数据类型 */
 declare interface MemberMap {
-  /** 健 */
+  /** 键 */
   Name: string;
   /** 值 */
   Value: string;
