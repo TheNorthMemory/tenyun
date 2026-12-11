@@ -778,6 +778,12 @@ declare interface PreCacheImage {
   ReadyTime?: string;
   /** 该预热镜像最近一次被沙箱实例使用时间 */
   LastUsedTime?: string;
+  /** 镜像预热闲置过期清理配置 */
+  IdleTTL?: string;
+  /** 预计镜像预热过期清理时间 */
+  ExpireTime?: string;
+  /** 镜像仓库ID */
+  PreCacheImageRepositoryId?: string;
 }
 
 /** 预热镜像自动清理策略 */
@@ -2691,6 +2697,8 @@ declare interface UpdateSandboxToolRequest {
   ComputerConfiguration?: ComputerConfiguration;
   /** 按挂载名称更新沙箱工具已有镜像卷的镜像来源和镜像内目录。入参限制：每项须提供已有镜像卷的 Name，以及 StorageSource.Image 中的 Reference 和 ImageRegistryType。同一请求中的 Name 须唯一。Reference 须包含镜像标签或 SHA-256 摘要。取值参考：[{"Name":"runtime","StorageSource":{"Image":{"Reference":"ccr.ccs.tencentyun.com/example/runtime:v2","ImageRegistryType":"personal","SubPath":"assets"}}}]省略本参数或传空数组时保留原配置。SubPath 省略时保留原目录，传空字符串时使用镜像根目录，传非空路径时使用指定目录。工具沿用原有 MountPath 和 ReadOnly，镜像摘要由服务解析。 */
   StorageMounts?: StorageMount[];
+  /**  */
+  LogConfiguration?: LogConfiguration;
 }
 
 declare interface UpdateSandboxToolResponse {

@@ -1924,6 +1924,8 @@ declare interface RewriteItem {
   SourceModel?: string;
   /** 目标模型名（重写规则的 value）。 */
   TargetModel?: string;
+  /** 模型输出模态。 */
+  Capability?: string;
 }
 
 /** 转发规则之间的重定向关系 */
@@ -2693,6 +2695,8 @@ declare interface AddModelRewriteRequest {
   SourceModel: string;
   /** 目标模型名（重写规则的 value）。长度 1-255 字符；必须是已关联到该模型路由实例的模型（含 IntentRouter/* 也需先通过 AssociateModels 关联）。不允许使用 default；不允许与 SourceModel 相同（大小写不敏感）。特殊值 __reject__：仅 SourceModel=default 时可用，表示未指定模型的请求（未传、为空或 ModelRouter/auto）不走 L1 路由，直接拒绝（HTTP 400）。 */
   TargetModel: string;
+  /** 模型输出模态。不填写时默认为 chat。 */
+  Capability?: string;
 }
 
 declare interface AddModelRewriteResponse {
@@ -3281,7 +3285,7 @@ declare interface CreateModelRouterRequest {
   ImageConfig?: ImageConfig;
   /** 可选的 Realtime 路由配置，提供此参数时预置 realtime 能力的路由策略。支持 SimpleShuffle、LeastBusy、CostBasedRouting；省略配置子字段时默认 RoutingStrategy=SimpleShuffle、NumRetries=2。配置及子字段不接受 null。 */
   RealtimeConfig?: RealtimeConfig;
-  /** 推理总时限，单位秒，取值 1～900，不传默认 300取值范围：[30, 900]默认值：300 */
+  /** 推理时限，单位秒，取值 1～900，不传默认 300取值范围：[30, 900]默认值：300 */
   InferenceTimeoutSeconds?: number;
 }
 
@@ -4249,6 +4253,8 @@ declare interface DescribeModelRewriteRequest {
   ModelRouterId: string;
   /** 选填，按源模型名精确过滤（大小写敏感）。长度 1-255 字符；不传则返回该实例的全部重写规则；命中至多 1 条；未命中返回空列表（不报错）。 */
   SourceModel?: string;
+  /** 模型输出模态。不填写时默认为 chat。 */
+  Capability?: string;
 }
 
 declare interface DescribeModelRewriteResponse {
@@ -5211,7 +5217,7 @@ declare interface ModifyModelRouterAttributesRequest {
   RealtimeConfig?: RealtimeConfig;
   /** QoS配置 */
   QoSConfig?: QoSConfig;
-  /** 修改推理总时限（秒），取值 30～900，不传表示不修改。修改是异步任务，任务成功后才生效。取值范围：[30, 900]默认值：300 */
+  /** 修改推理时限（秒），取值 30～900，不传表示不修改。修改是异步任务，任务成功后才生效。取值范围：[30, 900]默认值：300 */
   InferenceTimeoutSeconds?: number;
 }
 
@@ -5539,6 +5545,8 @@ declare interface RemoveModelRewriteRequest {
   ModelRouterId: string;
   /** 要删除的源模型名（重写规则的 key）。长度 1-255 字符；支持特殊值 default 表示删除兜底规则。当指定的 SourceModel 当前不存在重写规则时，请求幂等成功。 */
   SourceModel: string;
+  /** 模型输出模态。不填写时默认为 chat。 */
+  Capability?: string;
 }
 
 declare interface RemoveModelRewriteResponse {

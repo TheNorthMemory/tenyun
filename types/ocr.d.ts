@@ -4241,11 +4241,11 @@ declare interface GeneralHandwritingOCRResponse {
 }
 
 declare interface GenerateTextEmbeddingRequest {
-  /** 选择生成向量的模型（不同模型计费单价不同）。取值：0：text-embedding-0.6b1：text-embedding-4b */
+  /** 选择生成向量的模型（不同模型计费单价不同）。取值：0：text-embedding-flash1：text-embedding */
   Model: string;
   /** 输入文本列表。单次最多 7 条，单条不超过 2000 字符。 */
   Inputs: string[];
-  /** 文本向量化类型。取值：query：查询文本，用于检索场景的查询侧document：文档文本，用于检索场景的文档侧默认为 document */
+  /** 文本向量化类型。取值：query：查询文本，用于检索场景的查询侧document：文档文本，用于检索场景的文档侧默认值：document */
   TextType?: string;
   /** 自定义任务指令词，用于指定向量化任务。最大 2000 字符。不传时按 TextType 使用系统默认指令词。 */
   Instruction?: string;
@@ -4263,7 +4263,7 @@ declare interface GenerateTextEmbeddingResponse {
 }
 
 declare interface GenerateVLEmbeddingRequest {
-  /** 选择生成向量的模型。取值：0：vl-embedding-4b1：vl-embedding-8b2：vl-embedding-2b */
+  /** 选择生成向量的模型。取值：0：vl-embedding-4b1：vl-embedding-8b2：vl-embedding-flash */
   Model: string;
   /** 内容类型标识。取值：1：文本2：图像 URL3：视频 URL4：图文混合 */
   Type: string;

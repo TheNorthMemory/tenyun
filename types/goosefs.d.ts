@@ -60,6 +60,44 @@ declare interface ClientToken {
   Token?: string | null;
 }
 
+/** 集群基本字段 */
+declare interface ClusterInfo {
+  /** 集群ID */
+  ClusterId?: string;
+  /** 集群名 */
+  Name?: string;
+  /** 子网所在的可用区 */
+  Zone?: string;
+  /** 集群类型, 可填goosefs */
+  Type?: string;
+  /** 集群状态 ACTIVE(运行中), CREATING(创建中), DESTROYING(销毁中), FAIL(创建失败),Expanding(扩容中) */
+  Status?: string;
+  /** vpc ID */
+  VpcId?: string;
+  /** 子网ID */
+  SubnetId?: string;
+  /** 创建时间 */
+  CreateTime?: string;
+  /** 更新属性时间 */
+  ModifyTime?: string;
+  /** Tag数组 */
+  Tag?: Tag[];
+  /** 集群版本号 */
+  SoftVersion?: string;
+  /** 集群部署模式 */
+  ClusterDeployType?: string;
+  /** 集群容量，master 托管模式时=纳管 worker 容量 */
+  DataCapacity?: number;
+  /** master 节点数量 */
+  MasterNodeCount?: number;
+  /** worker 节点数量 */
+  WorkerNodeCount?: number;
+  /** client 节点数 */
+  ClientNodeCount?: number;
+  /** 拥有者Uin */
+  OwnerUin?: number;
+}
+
 /** 客户端集群挂载信息 */
 declare interface ClusterMountAttr {
   /** 挂载的文件系统Id */
@@ -1122,6 +1160,22 @@ declare interface ExpandCapacityResponse {
   RequestId?: string;
 }
 
+declare interface ListClustersRequest {
+  /** 偏移量 */
+  Offset: number;
+  /** 每页的数量 */
+  Limit: number;
+}
+
+declare interface ListClustersResponse {
+  /** 总共的文件系统数量 */
+  TotalCount?: number;
+  /** 集群基本字段列表 */
+  ClusterInfoList?: ClusterInfo[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ListLoadTasksRequest {
   /** 集群 ID */
   ClusterId: string;
@@ -1371,6 +1425,8 @@ declare interface Goosefs {
   EnablePolicyRule(data: EnablePolicyRuleRequest, config?: AxiosRequestConfig): AxiosPromise<EnablePolicyRuleResponse>;
   /** 扩展文件系统容量 {@link ExpandCapacityRequest} {@link ExpandCapacityResponse} */
   ExpandCapacity(data: ExpandCapacityRequest, config?: AxiosRequestConfig): AxiosPromise<ExpandCapacityResponse>;
+  /** 列出 GooseFS 集群 {@link ListClustersRequest} {@link ListClustersResponse} */
+  ListClusters(data: ListClustersRequest, config?: AxiosRequestConfig): AxiosPromise<ListClustersResponse>;
   /** 列出 GooseFS 预热任务 {@link ListLoadTasksRequest} {@link ListLoadTasksResponse} */
   ListLoadTasks(data: ListLoadTasksRequest, config?: AxiosRequestConfig): AxiosPromise<ListLoadTasksResponse>;
   /** 修改数据流动带宽 {@link ModifyDataRepositoryBandwidthRequest} {@link ModifyDataRepositoryBandwidthResponse} */

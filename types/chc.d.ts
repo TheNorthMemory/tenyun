@@ -50,6 +50,10 @@ declare interface ContactCollectInfo {
   ContactName?: string;
   /** 联系人电话 */
   ContactPhone?: string;
+  /**  */
+  Id?: number;
+  /**  */
+  CreateTime?: string;
 }
 
 /** 客户信息 */
@@ -474,6 +478,10 @@ declare interface Personnel {
   Wechat?: string;
   /** 邮箱 */
   Email?: string;
+  /**  */
+  Id?: number;
+  /**  */
+  CreateTime?: string;
 }
 
 /** 人员到访工单基本信息 */
@@ -500,6 +508,10 @@ declare interface PersonnelVisitCar {
   DriverName: string;
   /** 驾驶人身份证号 */
   DriverNumber: string;
+  /**  */
+  Id?: number;
+  /**  */
+  CreateTime?: string;
 }
 
 /** 机位信息 */

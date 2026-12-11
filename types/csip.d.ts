@@ -22795,6 +22795,16 @@ declare interface DescribeListenerListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeLogAnalysisAccessConfigRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisAccessConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeLoginTypeGlobalConfRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -27365,6 +27375,22 @@ declare interface ModifyLogAnalysisCLSDeliveryDetailResponse {
   RequestId?: string;
 }
 
+declare interface ModifyLogAnalysisStoreRegionRequest {
+  /** 存储地域 */
+  StoreRegion: string;
+  /** 是否清理历史数据 */
+  CleanHistoryLog: boolean;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface ModifyLogAnalysisStoreRegionResponse {
+  /** 是否清理历史数据 */
+  CleanHistoryLog?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyLoginWhiteCustomEDRRequest {
   /** 规则ID；自学习为规则组ID（组内最小行ID） */
   Id?: number;
@@ -29844,6 +29870,8 @@ declare interface Csip {
   DescribeLighthouseFirewallRules(data: DescribeLighthouseFirewallRulesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLighthouseFirewallRulesResponse>;
   /** 查询clb监听器列表 {@link DescribeListenerListRequest} {@link DescribeListenerListResponse} */
   DescribeListenerList(data?: DescribeListenerListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeListenerListResponse>;
+  /** 查询日志分析接入配置 {@link DescribeLogAnalysisAccessConfigRequest} {@link DescribeLogAnalysisAccessConfigResponse} */
+  DescribeLogAnalysisAccessConfig(data?: DescribeLogAnalysisAccessConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisAccessConfigResponse>;
   /** 获取扫码登录全局配置 {@link DescribeLoginTypeGlobalConfRequest} {@link DescribeLoginTypeGlobalConfResponse} */
   DescribeLoginTypeGlobalConf(data?: DescribeLoginTypeGlobalConfRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLoginTypeGlobalConfResponse>;
   /** 获取扫码登录机器列表 {@link DescribeLoginTypeHostRequest} {@link DescribeLoginTypeHostResponse} */
@@ -30288,6 +30316,8 @@ declare interface Csip {
   ModifyImageVulWhitelist(data: ModifyImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageVulWhitelistResponse>;
   /** 保存CLS投递规则 {@link ModifyLogAnalysisCLSDeliveryDetailRequest} {@link ModifyLogAnalysisCLSDeliveryDetailResponse} */
   ModifyLogAnalysisCLSDeliveryDetail(data?: ModifyLogAnalysisCLSDeliveryDetailRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisCLSDeliveryDetailResponse>;
+  /** 修改日志分析存储地域 {@link ModifyLogAnalysisStoreRegionRequest} {@link ModifyLogAnalysisStoreRegionResponse} */
+  ModifyLogAnalysisStoreRegion(data: ModifyLogAnalysisStoreRegionRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisStoreRegionResponse>;
   /** 修改异常登录自定义白名单 {@link ModifyLoginWhiteCustomEDRRequest} {@link ModifyLoginWhiteCustomEDRResponse} */
   ModifyLoginWhiteCustomEDR(data?: ModifyLoginWhiteCustomEDRRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLoginWhiteCustomEDRResponse>;
   /** 修改异常登录自学习白名单 {@link ModifyLoginWhiteLearnEDRRequest} {@link ModifyLoginWhiteLearnEDRResponse} */

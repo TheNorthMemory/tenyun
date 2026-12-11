@@ -174,6 +174,7 @@ import Mqtt, { Versions as MqttVersions } from "./mqtt";
 import Mrs, { Versions as MrsVersions } from "./mrs";
 import Ms, { Versions as MsVersions } from "./ms";
 import Msp, { Versions as MspVersions } from "./msp";
+import Nexa, { Versions as NexaVersions } from "./nexa";
 import Nlp, { Versions as NlpVersions } from "./nlp";
 import Npp, { Versions as NppVersions } from "./npp";
 import Oceanus, { Versions as OceanusVersions } from "./oceanus";
@@ -442,6 +443,7 @@ export declare type SERVICE_VERSIONS = {
   mrs: MrsVersions,
   ms: MsVersions,
   msp: MspVersions,
+  nexa: NexaVersions,
   nlp: NlpVersions,
   npp: NppVersions,
   oceanus: OceanusVersions,
@@ -896,6 +898,8 @@ declare type TenYun = CloudInstance & CloudServices & {
   ms: Ms,
   /** {@link Msp 迁移服务平台} */
   msp: Msp,
+  /** {@link Nexa TDSQL Nexa} */
+  nexa: Nexa,
   /** {@link Nlp NLP 技术} */
   nlp: Nlp,
   /** {@link Npp 号码保护} */

@@ -1813,6 +1813,8 @@ declare interface ChannelCreateBatchQuickSignUrlRequest {
   CanSkipReadFlow?: boolean;
   /** 链接的有效时间，单位为秒。取值范围为 30分钟（1800）-90天（7776000）。如果不传，默认有效期为30分钟。注意：出于安全性考虑，若有效期大于30分钟，同设备24小时内点击链接查看合同需要进行手机验证码校验。此校验将会扣除短信份额，不建议通过设置此值来缓存签署链接，建议在用户需要签署的时候临时生成链接。动态签署方链接暂不支持修改过期时间。 */
   ExpiredOn?: number;
+  /** 批量签署场景下，是否跳过列表页，直接展示合同详情页。- true，跳过列表页- false (默认) 展示列表页 */
+  JumpToDetail?: boolean;
 }
 
 declare interface ChannelCreateBatchQuickSignUrlResponse {

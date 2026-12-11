@@ -104,6 +104,8 @@ declare interface AnalysisSpaceListItem {
   PrepareStatus?: string;
   /** 最近一次准备失败的原因，仅 FAILED 时有值 */
   PrepareError?: string;
+  /** 分析智能体绑定知识库id */
+  KbId?: string | null;
 }
 
 /** 分析空间权限信息（仅供 UI 展示，非鉴权依据）。由 ACL v2 实时计算并回填；权限服务异常时为 null，前端应按最小权限兜底。 */
@@ -1417,7 +1419,7 @@ declare interface GetQueryRunRsp {
   /** 执行开始时间 */
   CreateTime?: string;
   /** Dashboard 配置 */
-  DashBoardConf?: string;
+  DashBoardConf?: string | null;
   /** 结果数据 */
   Data?: string;
   /** 结果文件路径 */
@@ -1426,6 +1428,8 @@ declare interface GetQueryRunRsp {
   ResultSchema?: QueryResultColumn[];
   /** 结果总行数 */
   TotalCount?: string;
+  /** Dashboard 配置 */
+  DashboardConf?: string | null;
 }
 
 /** 获取schema详情的响应 */
@@ -4879,8 +4883,6 @@ declare interface DeleteComputeRequest {
   WorkspaceId: string;
   /** 计算资源 ID，可通过 ListComputes 接口获取（返回字段 Items[].BasicInfo.ResourceId）。替代已废弃的 ResourceId；过渡期 ComputeResourceId 与 ResourceId 至少传一个，同时传时必须一致 */
   ComputeResourceId?: string;
-  /** [已废弃，请使用 ComputeResourceId] 计算资源 ID，可通过 ListComputes 接口获取（返回字段 Items[].BasicInfo.ResourceId） */
-  ResourceId?: string;
   /** 是否强制删除 */
   ForceDelete?: boolean;
 }
@@ -6159,7 +6161,7 @@ declare interface ListTagsRequest {
   Control?: number;
   /** 标签类型列表（可选，多选，不传默认查询类型1和2）枚举值：1：GOVERNANCE_LABEL：治理标签2：CUSTOM_LABEL：自定义标签3：PROPERTY_LABEL：属性标签4：DESENSITIZATION_LABEL：脱敏标签 */
   Types?: number[];
-  /** 关键词（可选，模糊查询标签名称，优先级高于TagNames） */
+  /** 已废弃，请使用Keyword。关键词（可选，模糊查询标签名称，优先级高于TagNames） */
   KeyWord?: string;
   /** 排序方式列表（可选），不传默认按 ID 降序；每项格式为 "字段名 方向"支持字段：CreateTime：创建时间Id：标签ID支持方向：asc（升序）、desc（降序），不区分大小写⚠️ 字段名或方向非法时返回参数错误 */
   OrderBy?: string[];
@@ -6175,6 +6177,8 @@ declare interface ListTagsRequest {
   PageNumber?: number;
   /** 每页返回数量（可选），默认10，最小10，最大200 */
   PageSize?: number;
+  /** 关键词（可选，模糊查询标签名称，优先级高于TagNames） */
+  Keyword?: string;
 }
 
 declare interface ListTagsResponse {
@@ -6643,8 +6647,6 @@ declare interface StartComputeRequest {
   WorkspaceId: string;
   /** 计算资源 ID，可通过 ListComputes 接口获取（返回字段 Items[].BasicInfo.ResourceId）。替代已废弃的 ResourceId；过渡期 ComputeResourceId 与 ResourceId 至少传一个，同时传时必须一致 */
   ComputeResourceId?: string;
-  /** [已废弃，请使用 ComputeResourceId] 计算资源 ID，可通过 ListComputes 接口获取（返回字段 Items[].BasicInfo.ResourceId） */
-  ResourceId?: string;
 }
 
 declare interface StartComputeResponse {
@@ -6659,8 +6661,6 @@ declare interface StopComputeRequest {
   WorkspaceId: string;
   /** 计算资源 ID，可通过 ListComputes 接口获取（返回字段 Items[].BasicInfo.ResourceId）。替代已废弃的 ResourceId；过渡期 ComputeResourceId 与 ResourceId 至少传一个，同时传时必须一致 */
   ComputeResourceId?: string;
-  /** [已废弃，请使用 ComputeResourceId] 计算资源 ID，可通过 ListComputes 接口获取（返回字段 Items[].BasicInfo.ResourceId） */
-  ResourceId?: string;
 }
 
 declare interface StopComputeResponse {

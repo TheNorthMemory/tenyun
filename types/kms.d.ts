@@ -80,7 +80,7 @@ declare interface DestinationSyncConfig {
 
 /** 设备指纹 */
 declare interface DeviceFingerprint {
-  /** 指纹信息，由设备指纹采集工具采集获得，格式满足正则表达式：^[0-9a-f]{8}[\-][0-9a-f]{14}[\-][0-9a-f]{14}[\-][0-9a-f]{14}[\-][0-9a-f]{16}$ */
+  /** 指纹信息，由设备指纹采集工具采集获得，格式满足正则表达式：^[0-9a-f]{8}[-][0-9a-f]{14}[-][0-9a-f]{14}[-][0-9a-f]{14}[-][0-9a-f]{16}$ */
   Identity: string;
   /** 描述信息，如：IP，设备名称等，最大1024字节 */
   Description?: string;
@@ -345,7 +345,7 @@ declare interface CreateKeyRequest {
   Type?: number;
   /** 标签列表 */
   Tags?: Tag[];
-  /** KMS 高级版对应的 HSM 集群 ID（仅对 KMS 独占版/托管版服务实例有效）。 */
+  /** KMS 高级版对应的 HSM 集群 ID（仅对 KMS 独占版/托管版服务实例有效）。可通过查询 HSM 集群列表接口获取或在控制台查看 */
   HsmClusterId?: string;
 }
 
@@ -443,7 +443,7 @@ declare interface DecryptResponse {
 }
 
 declare interface DeleteImportedKeyMaterialRequest {
-  /** 指定需要删除密钥材料的EXTERNAL CMK。 */
+  /** 指定需要删除密钥材料的EXTERNAL CMK。可通过查询主密钥列表接口获取或在控制台 CMK 列表查看。 */
   KeyId: string;
 }
 
@@ -477,7 +477,7 @@ declare interface DescribeDataKeyResponse {
 }
 
 declare interface DescribeDataKeysRequest {
-  /** 查询DataKey的ID列表，批量查询一次最多支持100个DataKeyId */
+  /** 查询DataKey的ID列表，批量查询一次最多支持100个DataKeyId。可通过数据密钥列表接口获取或在控制台查看。 */
   DataKeyIds: string[];
   /** 可信服务成员账号信息,当前账号时管理员或者委派管理员时有效。 */
   MemberAccount?: MemberAccount;
@@ -505,7 +505,7 @@ declare interface DescribeKeyResponse {
 }
 
 declare interface DescribeKeysRequest {
-  /** 查询CMK的ID列表，批量查询一次最多支持100个KeyId */
+  /** 查询CMK的ID列表，批量查询一次最多支持100个KeyId。可通过查询主密钥列表接口获取或在控制台 CMK 列表查看。 */
   KeyIds: string[];
   /** 可信服务成员账号信息,当前账号时管理员或者委派管理员时有效。 */
   MemberAccount?: MemberAccount;
@@ -999,7 +999,7 @@ declare interface ImportDataKeyRequest {
   Description?: string;
   /** 当导入密文数据密钥时，无需传入根密钥,如果传入会校验此KeyId是否和密文中一致。当导入明文数据密钥，KeyId 不能为空，会根据指定的根密钥加密数据密钥。 */
   KeyId?: string;
-  /** KMS 独享版对应的 HSM 集群 ID。如果指定HsmClusterId，表明根密钥在此集群里，会校验KeyId是否和HsmClusterId对应。 */
+  /** KMS 独享版对应的 HSM 集群 ID。如果指定HsmClusterId，表明根密钥在此集群里，会校验KeyId是否和HsmClusterId对应。HsmClusterId可通过查询 HSM 集群列表接口获取或在控制台查看 */
   HsmClusterId?: string;
   /** 标签列表 */
   Tags?: Tag[];
@@ -1008,7 +1008,7 @@ declare interface ImportDataKeyRequest {
 declare interface ImportDataKeyResponse {
   /** CMK的全局唯一标识 */
   KeyId?: string;
-  /** DataKey的全局唯一标识 否 官网/国内&国际站展示 */
+  /** DataKey的全局唯一标识 */
   DataKeyId?: string;
   /** 标签操作的返回码. 0: 成功；1: 内部错误；2: 业务处理错误 */
   TagCode?: number;
@@ -1063,7 +1063,7 @@ declare interface ListDataKeyDetailRequest {
   SearchKeyAlias?: string;
   /** 根据DateKey类型筛选， "TENCENT_KMS" 表示筛选密钥材料由KMS创建的数据密钥， "EXTERNAL" 表示筛选密钥材料需要用户导入的 EXTERNAL类型数据密钥，"ALL" 或者不设置表示两种类型都查询，大小写敏感。 */
   Origin?: string;
-  /** KMS 高级版对应的 HSM 集群 ID。当指定集群ID时查询集群的密钥列表；当指定default时,查询公有云共享版的密钥列表；当为空，默认查询所有的密钥列表包括集群和非集群。 */
+  /** KMS 高级版对应的 HSM 集群 ID。当指定集群ID时查询集群的密钥列表；当指定default时,查询公有云共享版的密钥列表；当为空，默认查询所有的密钥列表包括集群和非集群。可通过查询 HSM 集群列表接口获取或在控制台集群页查看。 */
   HsmClusterId?: string;
   /** 根密钥全局唯一标识符 */
   KeyId?: string;
@@ -1091,7 +1091,7 @@ declare interface ListDataKeysRequest {
   Limit?: number;
   /** 根据创建者角色筛选，默认 0 表示用户自己创建的数据密钥， 1 表示授权其它云产品自动创建的数据密钥 */
   Role?: number;
-  /** KMS 高级版对应的 HSM 集群 ID（仅对 KMS 独占版/托管版服务实例有效） */
+  /** KMS 高级版对应的 HSM 集群 ID（仅对 KMS 独占版/托管版服务实例有效）。可通过查询 HSM 集群列表接口获取或在控制台集群页查看。 */
   HsmClusterId?: string;
 }
 
@@ -1123,7 +1123,7 @@ declare interface ListKeyDetailRequest {
   KeyUsage?: string;
   /** 标签过滤条件 */
   TagFilters?: TagFilter[];
-  /** KMS 高级版对应的 HSM 集群 ID（仅对 KMS 独占版/托管版服务实例有效）。当指定集群ID时查询集群的密钥列表；当指定default时,查询公有云共享版的密钥列表；当为空，默认查询所有的密钥列表包括集群和非集群。 */
+  /** KMS 高级版对应的 HSM 集群 ID（仅对 KMS 独占版/托管版服务实例有效）。当指定集群ID时查询集群的密钥列表；当指定default时,查询公有云共享版的密钥列表；当为空，默认查询所有的密钥列表包括集群和非集群。可通过查询 HSM 集群列表接口获取或在控制台集群页查看。 */
   HsmClusterId?: string;
   /** 可信服务成员账号信息数组 */
   MemberAccounts?: MemberAccount[];
@@ -1141,11 +1141,11 @@ declare interface ListKeyDetailResponse {
 declare interface ListKeysRequest {
   /** 含义跟 SQL 查询的 Offset 一致，表示本次获取从按一定顺序排列数组的第 Offset 个元素开始，缺省为0 */
   Offset?: number;
-  /** 含义跟 SQL 查询的 Limit 一致，表示本次获最多获取 Limit 个元素。缺省值为10，最大值为200 */
+  /** 含义跟 SQL 查询的 Limit 一致，表示本次最多获取 Limit 个元素。缺省值为10，最大值为200 */
   Limit?: number;
   /** 根据创建者角色筛选，默认 0 表示用户自己创建的cmk， 1 表示授权其它云产品自动创建的cmk */
   Role?: number;
-  /** KMS 高级版对应的 HSM 集群 ID（仅对 KMS 独占版/托管版服务实例有效）。 */
+  /** KMS 高级版对应的 HSM 集群 ID（仅对 KMS 独占版/托管版服务实例有效）。可通过查询 HSM 集群列表接口获取或在控制台集群页查看。 */
   HsmClusterId?: string;
 }
 
@@ -1533,9 +1533,9 @@ declare interface Kms {
   PostQuantumCryptoDecrypt(data: PostQuantumCryptoDecryptRequest, config?: AxiosRequestConfig): AxiosPromise<PostQuantumCryptoDecryptResponse>;
   /** 后量子密码算法加密 {@link PostQuantumCryptoEncryptRequest} {@link PostQuantumCryptoEncryptResponse} */
   PostQuantumCryptoEncrypt(data: PostQuantumCryptoEncryptRequest, config?: AxiosRequestConfig): AxiosPromise<PostQuantumCryptoEncryptResponse>;
-  /** 后量子密码算法签名 {@link PostQuantumCryptoSignRequest} {@link PostQuantumCryptoSignResponse} */
+  /** Dilithium密码算法签名 {@link PostQuantumCryptoSignRequest} {@link PostQuantumCryptoSignResponse} */
   PostQuantumCryptoSign(data: PostQuantumCryptoSignRequest, config?: AxiosRequestConfig): AxiosPromise<PostQuantumCryptoSignResponse>;
-  /** 后量子密码算法验签 {@link PostQuantumCryptoVerifyRequest} {@link PostQuantumCryptoVerifyResponse} */
+  /** Dilithium密码算法验签 {@link PostQuantumCryptoVerifyRequest} {@link PostQuantumCryptoVerifyResponse} */
   PostQuantumCryptoVerify(data: PostQuantumCryptoVerifyRequest, config?: AxiosRequestConfig): AxiosPromise<PostQuantumCryptoVerifyResponse>;
   /** 密文刷新 {@link ReEncryptRequest} {@link ReEncryptResponse} */
   ReEncrypt(data: ReEncryptRequest, config?: AxiosRequestConfig): AxiosPromise<ReEncryptResponse>;

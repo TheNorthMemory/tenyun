@@ -106,6 +106,8 @@ declare interface AgentVersionItem {
   CreatedTime?: string | null;
   /** 更新时间，RFC3339 UTC 格式（如 2026-08-10T15:30:00Z） */
   ModifiedTime?: string | null;
+  /** 版本发布说明；未填写时不下发该字段 */
+  Description?: string | null;
 }
 
 /** 内置模型信息 */
@@ -288,6 +290,210 @@ declare interface Header {
   Value?: string | null;
 }
 
+/** 记忆接口里的用户标识 */
+declare interface MemberRef {
+  /** 用户 ID：云上为子账号 Uin，云下为 WB 用户 ID */
+  UserId?: string | null;
+  /** 用户 ID 类型：TENCENTCLOUD（云上子账号 Uin）/ UID（云下 WB 用户 ID） */
+  UserIdType?: string | null;
+  /** 展示名。仅云下 REST 返回（创建操作时快照）；云上不返回，由前端按用户 ID 反查 */
+  DisplayName?: string | null;
+}
+
+/** 对一个冲突组的选择 */
+declare interface MemoryConflictDecision {
+  /** 冲突组 ID */
+  ConflictGroupId?: string | null;
+  /** 选择：SIDE_N（N 为正整数），或 REJECT（整组驳回，不发布任何一方） */
+  Candidate?: string | null;
+}
+
+/** 一次对话修改的状态 */
+declare interface MemoryEditStatus {
+  /** 对话修改状态：QUEUED（排队）/ RUNNING（处理中）/ SUCCEEDED（完成）/ NO_CHANGE（无需修改，合法结果而非失败）/ FAILED（失败）/ NEEDS_REVIEW（待核对） */
+  Status?: string | null;
+  /** 失败原因，仅 FAILED / NEEDS_REVIEW 返回：DREAM_UNAVAILABLE / RATE_LIMITED / TASK_FAILED / RECEIPT_EXPIRED / SUBMIT_INTERRUPTED */
+  FailureReason?: string | null;
+  /** 写入的条目数，仅 SUCCEEDED / NO_CHANGE 返回；0 是合法值（字段缺失与 0 含义不同） */
+  EntriesWritten?: number | null;
+  /** 指令的前 100 个字符 */
+  InstructionDigest?: string | null;
+  /** 操作人 */
+  Operator?: MemberRef | null;
+  /** 创建时间（RFC3339，UTC） */
+  CreatedTime?: string | null;
+  /** 结束时间（RFC3339，UTC），未结束不返回 */
+  FinishedTime?: string | null;
+}
+
+/** 一轮进化的概要 */
+declare interface MemoryEvolution {
+  /** 进化记录 ID */
+  EvolutionId?: string | null;
+  /** 整体状态：GENERATING（生成中）/ PENDING_REVIEW（待审）/ SUBMITTING（提交中）/ SUCCEEDED（成功）/ REJECTED（已驳回）/ FAILED（失败）/ EXPIRED（已过期） */
+  Status?: string | null;
+  /** 审核状态：PENDING（待审核）/ APPROVED（已通过）/ PARTIALLY_APPROVED（部分通过）/ REJECTED（已驳回）/ INVALID（已失效）。由 Status 与审批记录派生，不适用时不返回 */
+  ReviewStatus?: string | null;
+  /** 生效状态：APPLYING（生效中）/ EFFECTIVE（已生效）/ PARTIALLY_EFFECTIVE（部分生效，暂无数据来源，现阶段不会出现）/ FAILED（生效失败）。不适用时不返回；调用方对未知取值需兜底 */
+  EffectStatus?: string | null;
+  /** 这一轮的变更总数 */
+  ChangeCount?: number | null;
+  /** 被单条驳回（本轮不发布）的变更数 */
+  RejectedChangeCount?: number | null;
+  /** 还没选边的冲突组数（被单条驳回的变更不计）。大于 0 时不能批准 */
+  UnconfirmedConflictGroupCount?: number | null;
+  /** 创建时间（RFC3339，UTC） */
+  CreatedTime?: string | null;
+  /** 到期时间（RFC3339，UTC），估算值：创建时间 + 72 小时 */
+  ExpiredTime?: string | null;
+}
+
+/** 一条待审变更 */
+declare interface MemoryEvolutionChange {
+  /** 变更 ID，使用 kinfra 返回的 ID，只在所属进化记录下有效 */
+  ChangeId?: string | null;
+  /** 变更操作：ADD / UPDATE / DELETE。UPDATE / DELETE 暂无目标条目 ID 与修改前正文 */
+  Operation?: string | null;
+  /** 领域标识（平台 kebab-case 标识，中文展示名的映射待定） */
+  Domain?: string | null;
+  /** 主题标识（平台 kebab-case 标识） */
+  Topic?: string | null;
+  /** 标题 */
+  Title?: string | null;
+  /** 正文 */
+  Body?: string | null;
+  /** 变更理由 */
+  Rationale?: string | null;
+  /** 支持这条变更的人数 */
+  SupportCount?: number | null;
+  /** true 表示本条在本轮不发布 */
+  Rejected?: boolean | null;
+  /** 驳回原因，Rejected 为 true 时有值 */
+  RejectReason?: string | null;
+  /** 脱敏来源 */
+  SourceSet?: MemoryEvolutionSource[] | null;
+  /** 冲突组；一条变更可以有多个 */
+  ConflictGroupSet?: MemoryEvolutionConflict[] | null;
+}
+
+/** 一个冲突组 */
+declare interface MemoryEvolutionConflict {
+  /** 冲突组 ID，只在所属进化记录下有效 */
+  ConflictGroupId?: string | null;
+  /** 冲突点 */
+  Point?: string | null;
+  /** 冲突的各方 */
+  SideSet?: MemoryEvolutionSide[] | null;
+  /** 默认候选：SIDE_N 或 REJECT */
+  DefaultCandidate?: string | null;
+  /** 已选候选：SIDE_N，或 REJECT（整组驳回，不发布任何一方）；空串表示还没选 */
+  ChosenCandidate?: string | null;
+  /** 是否已确认。批准前所有未被驳回的变更下的冲突组都必须已确认 */
+  Confirmed?: boolean | null;
+}
+
+/** 一次审批的历史记录 */
+declare interface MemoryEvolutionReview {
+  /** 审批 ID */
+  ReviewId?: string | null;
+  /** 审批决定：APPROVE / REJECT */
+  Decision?: string | null;
+  /** 审批理由 */
+  Reason?: string | null;
+  /** 审批人 */
+  Reviewer?: MemberRef | null;
+  /** 这次审批的最终结果：SUCCEEDED / REJECTED / FAILED / NEEDS_REVIEW；跟踪中为空串 */
+  Result?: string | null;
+  /** 审批时间（RFC3339，UTC） */
+  CreatedTime?: string | null;
+}
+
+/** 冲突的一方 */
+declare interface MemoryEvolutionSide {
+  /** 候选值：SIDE_1 / SIDE_2 / … */
+  Candidate?: string | null;
+  /** 这一方的陈述 */
+  Statement?: string | null;
+  /** 支持这一方的人数 */
+  SupportCount?: number | null;
+}
+
+/** 变更的脱敏来源。不返回来源 Space（能反查到具体用户） */
+declare interface MemoryEvolutionSource {
+  /** 来源的领域标识（脱敏） */
+  Domain?: string | null;
+  /** 来源的主题标识（脱敏） */
+  Topic?: string | null;
+}
+
+/** 跨 Agent 待办里的一轮进化：MemoryEvolution 的字段加上所属 Agent 与版本 */
+declare interface MemoryEvolutionTodo {
+  /** 进化记录 ID */
+  EvolutionId?: string | null;
+  /** 整体状态：GENERATING（生成中）/ PENDING_REVIEW（待审）/ SUBMITTING（提交中）/ SUCCEEDED（成功）/ REJECTED（已驳回）/ FAILED（失败）/ EXPIRED（已过期） */
+  Status?: string | null;
+  /** 审核状态：PENDING（待审核）/ APPROVED（已通过）/ PARTIALLY_APPROVED（部分通过）/ REJECTED（已驳回）/ INVALID（已失效）。由 Status 与审批记录派生，不适用时不返回 */
+  ReviewStatus?: string | null;
+  /** 生效状态：APPLYING（生效中）/ EFFECTIVE（已生效）/ PARTIALLY_EFFECTIVE（部分生效，暂无数据来源，现阶段不会出现）/ FAILED（生效失败）。不适用时不返回；调用方对未知取值需兜底 */
+  EffectStatus?: string | null;
+  /** 这一轮的变更总数 */
+  ChangeCount?: number | null;
+  /** 被单条驳回（本轮不发布）的变更数 */
+  RejectedChangeCount?: number | null;
+  /** 还没选边的冲突组数（被单条驳回的变更不计）。大于 0 时不能批准 */
+  UnconfirmedConflictGroupCount?: number | null;
+  /** 创建时间（RFC3339，UTC） */
+  CreatedTime?: string | null;
+  /** 到期时间（RFC3339，UTC），估算值：创建时间 + 72 小时 */
+  ExpiredTime?: string | null;
+  /** Agent 业务 ID */
+  AgentId?: string | null;
+  /** Agent 名称 */
+  AgentName?: string | null;
+  /** Agent 版本 ID（十进制字符串） */
+  VersionId?: string | null;
+  /** 版本名称，如 prod-3 */
+  VersionName?: string | null;
+}
+
+/** 一次导入的状态 */
+declare interface MemoryImportStatus {
+  /** 导入 ID */
+  ImportId?: string | null;
+  /** 导入状态：RUNNING（处理中）/ SUCCEEDED（全部成功）/ PARTIAL_FAILED（部分段失败或未提交）/ FAILED（全部失败）/ NEEDS_REVIEW（待核对）。进入终态时概览已刷新（刷新重试用尽的情况除外） */
+  Status?: string | null;
+  /** 切分后的总段数 */
+  SegmentCount?: number | null;
+  /** 已提交给平台的段数；小于 SegmentCount 说明提交中途失败 */
+  SubmittedCount?: number | null;
+  /** 平台处理成功的段数。不等于写入的条目数 */
+  SucceededCount?: number | null;
+  /** 平台处理失败的段数 */
+  FailedCount?: number | null;
+  /** 操作人 */
+  Operator?: MemberRef | null;
+  /** 创建时间（RFC3339，UTC） */
+  CreatedTime?: string | null;
+  /** 结束时间（RFC3339，UTC），未结束不返回 */
+  FinishedTime?: string | null;
+}
+
+/** 一级记忆（Agent 级或个人级）的概览与最近一次修改 / 导入 */
+declare interface MemoryScopeSummary {
+  /** 调用者是否可见该级记忆。Agent 级仅创建人与管理员可见，其他人为 false 且不含任何内容 */
+  Visible?: boolean | null;
+  /** 平台已保存的概览，空串表示尚未生成或还没有记忆。只读已保存的，不触发重新生成，可能落后于最新写入 */
+  Summary?: string | null;
+  /** 概览的生成时间（RFC3339，UTC）；没有概览时不返回 */
+  GeneratedTime?: string | null;
+  /** 为 true 表示读取概览失败（平台暂时不可用），应提示稍后重试，不能当作“尚无概览”；最近一次修改 / 导入来自本地记录，不受影响 */
+  SummaryUnavailable?: boolean | null;
+  /** 最近一次对话修改；没修改过不返回 */
+  LatestEdit?: MemoryEditStatus | null;
+  /** 最近一次导入；没导入过不返回 */
+  LatestImport?: MemoryImportStatus | null;
+}
+
 /** 消息事件 */
 declare interface MessageEvent {
   /** 序号 */
@@ -302,12 +508,26 @@ declare interface MessageEvent {
   ToolCall?: MessageEventToolCall | null;
 }
 
+/** 消息中的文本片段或附件引用，按顺序组成用户可见内容。 */
+declare interface MessageEventContentBlock {
+  /** 内容块类型，用于区分文本和附件。枚举值：TEXT： 文本内容块，使用 Text 字段。ATTACHMENT： 附件内容块，使用 ArtifactId 和 FileName 字段。 */
+  Type?: string;
+  /** 文本内容块的文本；Type 为 TEXT 时用于按顺序展示用户输入。 */
+  Text?: string;
+  /** 附件对应的会话物料 ID，Type 为 ATTACHMENT 时用于识别附件并获取下载链接。 */
+  ArtifactId?: string;
+  /** 附件展示文件名，Type 为 ATTACHMENT 时可用于展示文件控件。 */
+  FileName?: string;
+}
+
 /** 消息内容 */
 declare interface MessageEventMessage {
   /** 文本内容 */
   Content?: string | null;
   /** Token用量 */
   TokenUsage?: TokenUsage | null;
+  /** 用户消息的有序内容块列表，包含文本和附件。按顺序渲染各内容块；Type 为 TEXT 时显示 Text，为 ATTACHMENT 时可根据 FileName 和 ArtifactId 显示附件控件。有内容块时避免重复渲染 Content；内容块缺省时回退显示 Content。旧消息只有文件名时不能从文本推断附件 ID。 */
+  ContentBlockSet?: MessageEventContentBlock[];
 }
 
 /** 工具调用 */
@@ -530,6 +750,14 @@ declare interface TokenUsage {
   Scope?: string | null;
 }
 
+/** 直传 PUT 需要原样携带的请求头 */
+declare interface UploadHeader {
+  /** 请求头名称 */
+  Name?: string | null;
+  /** 请求头取值 */
+  Value?: string | null;
+}
+
 declare interface BindExternalAgentRequest {
   /** TMA managed agent 业务 ID（CloudAgentID） */
   AgentId: string;
@@ -544,6 +772,96 @@ declare interface BindExternalAgentResponse {
   Status?: string | null;
   /** 绑定记录 ID（自增 ID 字符串） */
   BindingId?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateAgentMemoryEditRequest {
+  /** Agent 业务 ID */
+  AgentId: string;
+  /** Agent 版本 ID（十进制字符串，与 DescribeAgentVersionList 返回的一致）。必须属于该 Agent；记忆按版本隔离 */
+  VersionId: string;
+  /** 记忆作用域：AGENT（该版本的共享记忆，仅创建人与管理员）/ USER（调用者本人的个人记忆） */
+  Scope: string;
+  /** 自然语言指令。去除首尾空白后不能为空，且不超过 2000 个 Unicode 字符（按码点计） */
+  Instruction: string;
+  /** 防重复点击令牌，最长 64 个字符。同一 Space 同一令牌只生成一条修改，之后返回首次的结果。可空 */
+  ClientToken?: string;
+}
+
+declare interface CreateAgentMemoryEditResponse {
+  /** 回显 */
+  Scope?: string;
+  /** 受理状态：通常 QUEUED；Scope=USER 且本人尚无记忆时为 NO_CHANGE；提交平台失败为 FAILED */
+  Status?: string;
+  /** Status=FAILED 时的失败原因 */
+  FailureReason?: string;
+  /** 创建时间（RFC3339，UTC） */
+  CreatedTime?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateAgentMemoryEvolutionReviewRequest {
+  /** Agent 业务 ID */
+  AgentId: string;
+  /** Agent 版本 ID（十进制字符串，与 DescribeAgentVersionList 返回的一致）。必须属于该 Agent；记忆按版本隔离 */
+  VersionId: string;
+  /** 进化记录 ID（DescribeAgentMemoryEvolutionList / DescribeMemoryEvolutionReviewList 返回） */
+  EvolutionId: string;
+  /** 审批决定：APPROVE（发布所有未驳回的变更）/ REJECT（整轮驳回） */
+  Decision: string;
+  /** 审批理由，最长 512 个字符，可空 */
+  Reason?: string;
+  /** 防重复点击令牌，最长 64 个字符。同一轮同一令牌只产生一次审批，之后返回首次的结果（可能已是终态）。可空 */
+  ClientToken?: string;
+}
+
+declare interface CreateAgentMemoryEvolutionReviewResponse {
+  /** 进化记录 ID */
+  EvolutionId?: string;
+  /** 审批 ID */
+  ReviewId?: string;
+  /** 审批状态：受理时恒为 SUBMITTING（整轮驳回也一样，后台首次跟踪后变为 REJECTED）；命中 ClientToken 时是首次审批当前的状态，可能已是终态 */
+  Status?: string;
+  /** 发布的变更数，取自 kinfra 审批响应；响应没拿到时用最近一次拉全后的计数 */
+  AcceptedChangeCount?: number;
+  /** 未发布（被单条驳回）的变更数 */
+  RejectedChangeCount?: number;
+  /** 审批人 */
+  Reviewer?: MemberRef;
+  /** 审批时间（RFC3339，UTC） */
+  CreatedTime?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateAgentMemoryImportRequest {
+  /** Agent 业务 ID */
+  AgentId: string;
+  /** Agent 版本 ID（十进制字符串，与 DescribeAgentVersionList 返回的一致）。必须属于该 Agent；记忆按版本隔离 */
+  VersionId: string;
+  /** 记忆作用域：AGENT / USER */
+  Scope: string;
+  /** 纯文本或 Markdown，最多 100000 个 Unicode 字符（按码点计），切分后最多 50 段。文件导入由前端读取 txt / md 内容后放入此字段 */
+  Content: string;
+  /** 防重复点击令牌，最长 64 个字符。相同令牌返回首次导入的结果。可空 */
+  ClientToken?: string;
+}
+
+declare interface CreateAgentMemoryImportResponse {
+  /** 导入 ID */
+  ImportId?: string;
+  /** 回显 */
+  Scope?: string;
+  /** 受理状态：全部段已提交为 RUNNING；只提交了一部分为 PARTIAL_FAILED；一段都没提交上为 FAILED */
+  Status?: string;
+  /** 切分后的总段数 */
+  SegmentCount?: number;
+  /** 已提交给平台的段数 */
+  SubmittedCount?: number;
+  /** 创建时间（RFC3339，UTC） */
+  CreatedTime?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -776,6 +1094,94 @@ declare interface DescribeAgentListResponse {
   TotalCount?: number;
   /** Agent 列表（分页后）；元素含 A2A / 公网 API 访问开关与地址、创建人 UIN、绑定的企业账号 ID */
   AgentSet?: AgentItem[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAgentMemoryEvolutionListRequest {
+  /** Agent 业务 ID */
+  AgentId: string;
+  /** Agent 版本 ID（十进制字符串，与 DescribeAgentVersionList 返回的一致）。必须属于该 Agent；记忆按版本隔离 */
+  VersionId: string;
+  /** 按整体状态过滤：GENERATING / PENDING_REVIEW / SUBMITTING / SUCCEEDED / REJECTED / FAILED / EXPIRED；不传不过滤 */
+  Status?: string;
+  /** 偏移量，从 0 开始，缺省 0 */
+  Offset?: number;
+  /** 返回数量，缺省 20，最大 100 */
+  Limit?: number;
+}
+
+declare interface DescribeAgentMemoryEvolutionListResponse {
+  /** 满足过滤条件的进化记录总数 */
+  TotalCount?: number;
+  /** 进化记录列表（分页后），最近创建的在前；空为 [] */
+  EvolutionSet?: MemoryEvolution[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAgentMemoryEvolutionRequest {
+  /** Agent 业务 ID */
+  AgentId: string;
+  /** Agent 版本 ID（十进制字符串，与 DescribeAgentVersionList 返回的一致）。必须属于该 Agent；记忆按版本隔离 */
+  VersionId: string;
+  /** 进化记录 ID（DescribeAgentMemoryEvolutionList / DescribeMemoryEvolutionReviewList 返回） */
+  EvolutionId: string;
+  /** 偏移量，从 0 开始，缺省 0 */
+  Offset?: number;
+  /** 返回数量，缺省 20，最大 100 */
+  Limit?: number;
+}
+
+declare interface DescribeAgentMemoryEvolutionResponse {
+  /** 进化记录 ID */
+  EvolutionId?: string;
+  /** 版本名称 */
+  VersionName?: string;
+  /** 整体状态，取值同 MemoryEvolution.Status */
+  Status?: string;
+  /** 审核状态，取值同 MemoryEvolution.ReviewStatus；不适用时不返回 */
+  ReviewStatus?: string;
+  /** 生效状态，取值同 MemoryEvolution.EffectStatus；不适用时不返回 */
+  EffectStatus?: string;
+  /** 创建时间（RFC3339，UTC） */
+  CreatedTime?: string;
+  /** 到期时间（RFC3339，UTC），估算值：创建时间 + 72 小时 */
+  ExpiredTime?: string;
+  /** 还没选边的冲突组数（被单条驳回的变更不计） */
+  UnconfirmedConflictGroupCount?: number;
+  /** 被单条驳回的变更数 */
+  RejectedChangeCount?: number;
+  /** 变更总数 */
+  TotalCount?: number;
+  /** 变更列表（分页后）；有冲突组的变更排在最前 */
+  ChangeSet?: MemoryEvolutionChange[];
+  /** 为 true 表示变更暂时读取失败（只会出现在已结束的记录上），不能当作“这一轮没有变更” */
+  ChangesUnavailable?: boolean;
+  /** 审批历史，最近的在前；空为 [] */
+  ReviewHistorySet?: MemoryEvolutionReview[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAgentMemorySummaryRequest {
+  /** Agent 业务 ID */
+  AgentId: string;
+  /** Agent 版本 ID（十进制字符串，与 DescribeAgentVersionList 返回的一致）。必须属于该 Agent；记忆按版本隔离 */
+  VersionId: string;
+}
+
+declare interface DescribeAgentMemorySummaryResponse {
+  /** 回显 */
+  AgentId?: string;
+  /** 回显 */
+  VersionId?: string;
+  /** Agent 当前的记忆开关。关闭时已有概览照常返回 */
+  MemoryEnabled?: boolean;
+  /** 该版本的共享记忆（Agent 级）。仅创建人与管理员可见 */
+  AgentMemory?: MemoryScopeSummary;
+  /** 调用者本人的个人记忆，Visible 恒为 true */
+  UserMemory?: MemoryScopeSummary;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1046,6 +1452,26 @@ declare interface DescribeExternalAgentResponse {
   A2AVersion?: string;
   /** A2A card skills 集合 */
   A2ASkillSet?: A2ASkillItem[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeMemoryEvolutionReviewListRequest {
+  /** 过滤条件数组，多个 Filter 之间为 AND，同一 Filter 内多个 Values 为 OR。支持的 Name：Status（可多值，取值同整体状态，不传返回所有状态）、AgentId、EvolutionId */
+  Filters?: Filter[];
+  /** 偏移量，从 0 开始，缺省 0 */
+  Offset?: number;
+  /** 返回数量，缺省 20，最大 100 */
+  Limit?: number;
+}
+
+declare interface DescribeMemoryEvolutionReviewListResponse {
+  /** 满足过滤条件的总数 */
+  TotalCount?: number;
+  /** 待审中 48 小时内到期的数量 */
+  ExpiringSoonCount?: number;
+  /** 待办列表（分页后），最近创建的在前；空为 [] */
+  ReviewSet?: MemoryEvolutionTodo[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1332,6 +1758,38 @@ declare interface ModifyAgentA2AConfigResponse {
   RequestId?: string;
 }
 
+declare interface ModifyAgentMemoryEvolutionChangeRequest {
+  /** Agent 业务 ID */
+  AgentId: string;
+  /** Agent 版本 ID（十进制字符串，与 DescribeAgentVersionList 返回的一致）。必须属于该 Agent；记忆按版本隔离 */
+  VersionId: string;
+  /** 进化记录 ID（DescribeAgentMemoryEvolutionList / DescribeMemoryEvolutionReviewList 返回） */
+  EvolutionId: string;
+  /** 变更 ID（DescribeAgentMemoryEvolution 返回的 ChangeSet[].ChangeId） */
+  ChangeId: string;
+  /** 新标题；未传不改；去除首尾空白后不能为空，最长 200 个字符 */
+  Title?: string;
+  /** 新正文；未传不改；不能为空，最长 10000 个字符 */
+  Body?: string;
+  /** true 驳回本条（本轮不发布）；false 取消驳回；未传不改 */
+  Rejected?: boolean;
+  /** 驳回原因，只在 Rejected=true 时使用，最长 512 个字符（超出截断） */
+  RejectReason?: string;
+  /** 给本条变更下的冲突组选边；同一冲突组不能重复 */
+  ConflictDecisionSet?: MemoryConflictDecision[];
+}
+
+declare interface ModifyAgentMemoryEvolutionChangeResponse {
+  /** 修正后的该条变更 */
+  Change?: MemoryEvolutionChange;
+  /** 修正后这一轮仍未确认的冲突组数 */
+  UnconfirmedConflictGroupCount?: number;
+  /** 修正后这一轮被单条驳回的变更数 */
+  RejectedChangeCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyAgentRequest {
   /** Agent 业务 ID */
   AgentId: string;
@@ -1506,6 +1964,34 @@ declare interface UnbindExternalAgentResponse {
   RequestId?: string;
 }
 
+declare interface UploadSessionAttachmentRequest {
+  /** 目标会话 ID。内容、登记、确认三种模式都必须传。 */
+  SessionId: string;
+  /** 文件名，含扩展名；服务端只取 basename，会剥掉路径。内容模式与登记模式必填，确认模式可省略。 */
+  FileName?: string;
+  /** 文件原始字节的标准 Base64（去掉 data:...;base64, 前缀），空字符串表示空文件。仅内容模式使用：与 FileSize、ArtifactId 三者互斥。受云 API 请求包 10 MB 限制，原文件约 7.5 MB 以内；更大的文件改用 FileSize 登记直传。 */
+  FileContent?: string;
+  /** 登记模式必填：声明的文件字节数，必须与实际上传的字节数一致，也是直传 PUT 的长度约束。与 FileContent、ArtifactId 互斥。超过服务端上限返回 InvalidParameterValue.AttachmentTooLarge。 */
+  FileSize?: number;
+  /** 确认模式必填：登记步骤返回的产物 ID。确认成功后该 ID 才能随 ACP session/prompt 引用。与 FileContent、FileSize 互斥；同一 ID 可重复确认（幂等）。 */
+  ArtifactId?: string;
+  /** 文件 MIME 类型，未知时可省略，省略时按扩展名推断。登记模式下该值写入直传签名，PUT 时必须原样带上同一个值，否则存储拒绝。 */
+  ContentType?: string;
+}
+
+declare interface UploadSessionAttachmentResponse {
+  /** 会话产物 ID，随 ACP session/prompt 的 _meta["codebuddy.ai"].artifactIds 下发；三种模式都会返回。 */
+  ArtifactId?: string;
+  /** 仅登记模式返回：COS 预签名上传地址。含签名凭据，禁止写日志或持久化。前端对该地址发 PUT，body 为文件本身。 */
+  UploadUrl?: string | null;
+  /** 仅登记模式返回：PUT 必须原样携带的请求头。当前只含 Content-Type；Content-Length 由浏览器自动生成，其值必须等于登记时的 FileSize。 */
+  UploadHeaders?: UploadHeader[] | null;
+  /** 仅登记模式返回：UploadUrl 的失效时间，RFC3339 UTC，默认登记后 30 分钟。 */
+  UploadExpiredTime?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 /** {@link Workbuddyenterprise WorkBuddy Enterprise} */
 declare interface Workbuddyenterprise {
   (): Versions;
@@ -1513,6 +1999,12 @@ declare interface Workbuddyenterprise {
   BindExternalAgent(data: BindExternalAgentRequest, config?: AxiosRequestConfig): AxiosPromise<BindExternalAgentResponse>;
   /** 创建 Agent {@link CreateAgentRequest} {@link CreateAgentResponse} */
   CreateAgent(data: CreateAgentRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAgentResponse>;
+  /** 提交记忆对话修改 {@link CreateAgentMemoryEditRequest} {@link CreateAgentMemoryEditResponse} */
+  CreateAgentMemoryEdit(data: CreateAgentMemoryEditRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAgentMemoryEditResponse>;
+  /** 审批 Agent 记忆进化 {@link CreateAgentMemoryEvolutionReviewRequest} {@link CreateAgentMemoryEvolutionReviewResponse} */
+  CreateAgentMemoryEvolutionReview(data: CreateAgentMemoryEvolutionReviewRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAgentMemoryEvolutionReviewResponse>;
+  /** 导入记忆 {@link CreateAgentMemoryImportRequest} {@link CreateAgentMemoryImportResponse} */
+  CreateAgentMemoryImport(data: CreateAgentMemoryImportRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAgentMemoryImportResponse>;
   /** 创建 Agent 会话 {@link CreateAgentSessionRequest} {@link CreateAgentSessionResponse} */
   CreateAgentSession(data: CreateAgentSessionRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAgentSessionResponse>;
   /** 创建 Agent 版本 {@link CreateAgentVersionRequest} {@link CreateAgentVersionResponse} */
@@ -1531,6 +2023,12 @@ declare interface Workbuddyenterprise {
   DescribeAgent(data: DescribeAgentRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentResponse>;
   /** 查询 Agent 列表 {@link DescribeAgentListRequest} {@link DescribeAgentListResponse} */
   DescribeAgentList(data?: DescribeAgentListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentListResponse>;
+  /** 查询 Agent 记忆进化详情 {@link DescribeAgentMemoryEvolutionRequest} {@link DescribeAgentMemoryEvolutionResponse} */
+  DescribeAgentMemoryEvolution(data: DescribeAgentMemoryEvolutionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentMemoryEvolutionResponse>;
+  /** 查询 Agent 记忆进化记录列表 {@link DescribeAgentMemoryEvolutionListRequest} {@link DescribeAgentMemoryEvolutionListResponse} */
+  DescribeAgentMemoryEvolutionList(data: DescribeAgentMemoryEvolutionListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentMemoryEvolutionListResponse>;
+  /** 查询 Agent 记忆概览 {@link DescribeAgentMemorySummaryRequest} {@link DescribeAgentMemorySummaryResponse} */
+  DescribeAgentMemorySummary(data: DescribeAgentMemorySummaryRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentMemorySummaryResponse>;
   /** 查询 Agent 会话详情 {@link DescribeAgentSessionRequest} {@link DescribeAgentSessionResponse} */
   DescribeAgentSession(data: DescribeAgentSessionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentSessionResponse>;
   /** 查询 Agent 会话列表 {@link DescribeAgentSessionListRequest} {@link DescribeAgentSessionListResponse} */
@@ -1549,6 +2047,8 @@ declare interface Workbuddyenterprise {
   DescribeExternalAgent(data: DescribeExternalAgentRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeExternalAgentResponse>;
   /** 列某 managed agent 绑定的外部 agent 列表 {@link DescribeExternalAgentListRequest} {@link DescribeExternalAgentListResponse} */
   DescribeExternalAgentList(data: DescribeExternalAgentListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeExternalAgentListResponse>;
+  /** 查询记忆进化待审列表 {@link DescribeMemoryEvolutionReviewListRequest} {@link DescribeMemoryEvolutionReviewListResponse} */
+  DescribeMemoryEvolutionReviewList(data?: DescribeMemoryEvolutionReviewListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeMemoryEvolutionReviewListResponse>;
   /** 查询消息事件列表 {@link DescribeMessageEventListRequest} {@link DescribeMessageEventListResponse} */
   DescribeMessageEventList(data: DescribeMessageEventListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeMessageEventListResponse>;
   /** 查询自动化任务详情 {@link DescribeScheduledTaskRequest} {@link DescribeScheduledTaskResponse} */
@@ -1573,6 +2073,8 @@ declare interface Workbuddyenterprise {
   ModifyAgent(data: ModifyAgentRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentResponse>;
   /** 修改 Agent A2A 配置 {@link ModifyAgentA2AConfigRequest} {@link ModifyAgentA2AConfigResponse} */
   ModifyAgentA2AConfig(data: ModifyAgentA2AConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentA2AConfigResponse>;
+  /** 修正 Agent 记忆进化变更 {@link ModifyAgentMemoryEvolutionChangeRequest} {@link ModifyAgentMemoryEvolutionChangeResponse} */
+  ModifyAgentMemoryEvolutionChange(data: ModifyAgentMemoryEvolutionChangeRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentMemoryEvolutionChangeResponse>;
   /** 修改 Agent 路由 {@link ModifyAgentRoutingRequest} {@link ModifyAgentRoutingResponse} */
   ModifyAgentRouting(data: ModifyAgentRoutingRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentRoutingResponse>;
   /** 修改 Agent 版本 {@link ModifyAgentVersionRequest} {@link ModifyAgentVersionResponse} */
@@ -1583,6 +2085,8 @@ declare interface Workbuddyenterprise {
   TriggerScheduledTask(data: TriggerScheduledTaskRequest, config?: AxiosRequestConfig): AxiosPromise<TriggerScheduledTaskResponse>;
   /** 解除外部 agent 与 managed agent 的绑定 {@link UnbindExternalAgentRequest} {@link UnbindExternalAgentResponse} */
   UnbindExternalAgent(data: UnbindExternalAgentRequest, config?: AxiosRequestConfig): AxiosPromise<UnbindExternalAgentResponse>;
+  /** 上传会话附件 {@link UploadSessionAttachmentRequest} {@link UploadSessionAttachmentResponse} */
+  UploadSessionAttachment(data: UploadSessionAttachmentRequest, config?: AxiosRequestConfig): AxiosPromise<UploadSessionAttachmentResponse>;
 }
 
 export declare type Versions = ["2026-07-09"];

@@ -1593,7 +1593,7 @@ declare interface ModifyLoadBalancerModificationProtectionRequest {
   LoadBalancerId: string;
   /** 是否开启修改保护。开启后，可防止实例被意外修改或删除。\n- true：开启修改保护\n- false：关闭修改保护 */
   ModificationProtectionEnabled: boolean;
-  /** 是否只预检此次请求。取值：- true：仅执行预检，不实际操作资源。检查参数完整性、请求格式及业务限制，通过返回 DryRunOperation，不通过返回对应错误。- false（默认）：执行正常请求，检查通过后直接操作资源。 */
+  /** 是否只预检此次请求。取值：true：仅执行预检，不实际操作资源。检查参数完整性、请求格式及业务限制，通过返回 DryRunOperation，不通过返回对应错误。false（默认）：执行正常请求，检查通过后直接操作资源。 */
   DryRun?: boolean;
   /** 开启修改保护的原因说明。长度为 1~255 个字符，必须是中文和无害字符串中的字符， 可包含中文、字母、数字、短划线（-）、正斜线（/）、半角句号（.）、下划线（_）。 */
   Reason?: string;

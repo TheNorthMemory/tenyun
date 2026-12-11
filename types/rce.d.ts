@@ -144,7 +144,7 @@ declare interface Billing {
 declare interface BookingEvent {
   /** 预约场景。例如：预订机票、预订酒店 */
   BookingScene?: string;
-  /** 预约时间。要求符合ISO-8601标准的带时区的毫秒级时间，格式"YYYY-MM-DDTHH:mm:ss.sssZ" ，例如"2025-10-19T09:11:10.145+08:00"。 */
+  /** 预约时间。要求符合ISO-8601标准的带相对UTC时区偏移的毫秒级时间，格式"YYYY-MM-DDTHH:mm:ss.sssZ" ，例如"2025-10-19T09:11:10.145+08:00"。 */
   BookingTime?: string;
   /** 预约单唯一ID。 */
   BookingId?: string;
@@ -666,7 +666,7 @@ declare interface LuckyDrawEvent {
   PromotionName?: string;
   /** 营销活动描述 */
   Description?: string;
-  /** 邀请人ID */
+  /** 邀请人ID。客户系统中的用户ID。 */
   InviterUserId?: string;
   /** 抽奖次数单位：次数 */
   LuckyDrawCount?: number;
@@ -682,7 +682,7 @@ declare interface Merchant {
   MerchantId: string;
   /** 商家名称 */
   Name?: string;
-  /** 商家的注册时间参数格式：符合ISO 8601标准的带UTC时区的毫秒级时间 */
+  /** 商家的注册时间参数格式：符合ISO 8601标准的带相对UTC时区偏移的毫秒级时间 */
   RegisterTime?: string;
   /** 商家类别代码参数格式：符合ISO 18245标准的4位编号 */
   Category?: string;
@@ -824,7 +824,7 @@ declare interface Promotion {
   PromotionName?: string;
   /** 营销活动描述 */
   Description?: string;
-  /** 邀请人ID */
+  /** 邀请人ID。客户系统中的用户ID。 */
   InviterUserId?: string;
   /** 优惠券 */
   Coupon?: Coupon;
@@ -864,7 +864,7 @@ declare interface RedeemEvent {
   PromotionName?: string;
   /** 营销活动描述 */
   Description?: string;
-  /** 邀请人ID */
+  /** 邀请人ID。客户系统中的用户ID。 */
   InviterUserId?: string;
   /** 兑奖关联的订单信息 */
   Order?: Order;
@@ -950,7 +950,7 @@ declare interface ScanCodeEvent {
   PromotionName?: string;
   /** 营销活动描述 */
   Description?: string;
-  /** 邀请人ID */
+  /** 邀请人ID。客户系统中的用户ID。 */
   InviterUserId?: string;
   /** 与RCE约定的定制化信息，为K:V 格式的对象数组， 示例：[{"Key": "ApproverName", "Value": "bob"},{"Key":"ApproverPhone","Value": "+86131****5678"}] */
   Cust?: Cust[];
@@ -1381,7 +1381,7 @@ declare namespace V20201103 {
     ListName: string;
     /** 名单类型 [1 黑名单 2白名单] */
     ListType: number;
-    /** 数据类型[1 手机号 2 qqOpenId 3 2echatOpenId 4 ip 6 idfa 7 imei] */
+    /** 数据类型枚举值：1： 手机号2： qqOpenId3： wechatOpenId4： ip6： idfa7： imei */
     DataType: number;
     /** 描述 */
     Remark?: string;

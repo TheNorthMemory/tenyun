@@ -192,6 +192,14 @@ declare interface RegionInstance {
   Remark: string | null;
 }
 
+/** 腾讯云标签 */
+declare interface Tag {
+  /** 标签键 */
+  Key: string;
+  /** 标签值 */
+  Value: string;
+}
+
 /** 任务步骤信息 */
 declare interface TaskStepInfo {
   /** 步骤名称 */
@@ -227,12 +235,22 @@ declare interface CreateEtcdInstanceRequest {
   SubnetIds: string[];
   /** etcd版本 */
   EtcdVersion: string;
-  /** etcd节点个数，可选范围: 1, 3, 5, 7, 9 */
+  /** etcd节点个数，可选范围: 1, 3, 5 */
   Size: number;
   /** etcd集群描述信息 */
   Description?: string;
+  /** 节点cpu */
+  Cpu?: number;
+  /** 节点内存 */
+  Mem?: number;
+  /** 节点存储类型 */
+  StorageType?: string;
   /** 高级设置 */
   AdvancedSettings?: EtcdAdvancedSettings;
+  /** 实例绑定安全组列表 */
+  SecurityGroupIds?: string[];
+  /** 腾讯云标签 */
+  Tags?: Tag[];
   /** 付费类型：PREPAID 预付费POSTPAID_BY_HOUR 后付费按小时付费 */
   ChargeType?: string;
   /** 预付费相关配置 */

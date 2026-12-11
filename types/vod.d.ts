@@ -8041,9 +8041,9 @@ declare namespace V20180717 {
     AspectRatio?: string;
     /** 输出图片编码格式参数。 */
     EncodeConfig?: ImageSceneAigcEncodeConfig;
-    /** 输出图像宽度，仅AI扩图场景有效。 */
+    /** 输出图像宽度，仅 outpainting (AI扩图)、ai_try_on (AI换装) 场景有效。 */
     ImageWidth?: number;
-    /** 输出图像高度，仅AI扩图场景有效。 */
+    /** 输出图像高度，仅 outpainting (AI扩图)、ai_try_on (AI换装) 场景有效。 */
     ImageHeight?: number;
     /** 输出分辨率。仅ai_try_on场景有效。可选值：1K、2K、4K。 */
     Resolution?: string;

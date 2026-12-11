@@ -72,6 +72,8 @@ declare interface AudioResult {
   RequestId?: string;
   /** AIGC音频片段审核结果 */
   AIGCRecognitionResults?: AIGCRecognitionResult[];
+  /** 命中信息 */
+  HitSnippetInfos?: HitSnippetInfos[];
 }
 
 /** 音频语言种类检测结果 */
