@@ -430,6 +430,20 @@ declare interface DimensionOpt {
   Value: string | null;
 }
 
+/** 同 UniqKey/MsgId 命中的其它消息项 */
+declare interface DuplicateMsgItem {
+  /** 消息体 */
+  Body?: string | null;
+  /** 详情参数 */
+  Properties?: string | null;
+  /** 生产时间 */
+  ProduceTime?: string | null;
+  /** 消息ID */
+  MsgId?: string | null;
+  /** 生产者地址 */
+  ProducerAddr?: string | null;
+}
+
 /** 命名空间信息 */
 declare interface Environment {
   /** 命名空间名称 */
@@ -808,6 +822,8 @@ declare interface PulsarProClusterInfo {
   EncryptionStatus?: number;
   /** 是否开启磁盘自动扩容。枚举值：0-关闭，1-开启 */
   AutoExpansionEnabled?: number;
+  /** 付费类型，0：按量 ，1：包年包月枚举值：1： 包年包月 */
+  PayMode?: number;
 }
 
 /** Pulsar标准版或专业版集群规格信息 */
@@ -838,6 +854,12 @@ declare interface PulsarProClusterSpecInfo {
   MaximumElasticStorage?: number;
   /** 当前集群可使用的全量TPS，包括弹性TPS */
   TotalTps?: number;
+  /** 集群当前已使用的总分区数 */
+  TopicsPartitionsUsed?: number;
+  /** 主题已使用数 */
+  TopicsUsed?: number;
+  /** 主题可调整上限 */
+  MaxTopicsUpperBound?: number;
 }
 
 /** Pulsar标准版或专业版实例信息 */
@@ -1417,7 +1439,7 @@ declare interface RocketMQClusterInfo {
   /** 是否支持命名空间接入点 */
   SupportNamespaceEndpoint?: boolean | null;
   /** VPC信息 */
-  Vpcs?: VpcConfig[] | null;
+  Vpcs?: RocketMQVpcInfo[] | null;
   /** 是否为专享实例 */
   IsVip?: boolean | null;
   /** Rocketmq集群标识 */
@@ -1464,6 +1486,8 @@ declare interface RocketMQClusterInfo {
   EnableDeletionProtection?: boolean;
   /** 是否开启自动创建消费组 */
   AutoCreateConsumeGroupEnabled?: boolean | null;
+  /** 付费模式枚举值：后付费： 0预付费： 1 */
+  PayMode?: number;
 }
 
 /** RocketMQ近期使用量 */
@@ -1572,6 +1596,8 @@ declare interface RocketMQGroupConfig {
   Remark?: string;
   /** 协议类型，支持以下枚举值TCP;HTTP; */
   ConsumerGroupType?: string;
+  /** 绑定的标签列表 */
+  TagList?: Tag[];
 }
 
 /** RocketMQ专享集群实例配置 */
@@ -1658,6 +1684,8 @@ declare interface RocketMQMsgLog {
   DeadLetterResendTimes?: number | null;
   /** 死信重发成功次数 */
   ResendSuccessCount?: number | null;
+  /** 消息进入死信队列的时间 */
+  EnterDeadLetterTime?: string | null;
 }
 
 /** RocketMQ命名空间信息 */
@@ -1722,6 +1750,10 @@ declare interface RocketMQRouterRuleInfo {
   TenMQTTSource?: RouterTencentMQTTSource;
   /** 腾讯云 MQTT 目标集群信息 */
   TenMQTTTarget?: RouterTencentMQTTTarget;
+  /** 源的网络连接配置 */
+  SourceNetworkConnectConfig?: RouterNetworkConnectConfig;
+  /** 目标的网络连接配置 */
+  TargetNetworkConnectConfig?: RouterNetworkConnectConfig;
 }
 
 /** RocketMQ消费组订阅信息 */
@@ -1802,6 +1834,8 @@ declare interface RocketMQTopicConfig {
   Partitions: number;
   /** 备注信息 */
   Remark?: string;
+  /** 绑定的标签列表 */
+  TagList?: Tag[];
 }
 
 /** RocketMQtopic分布情况 */
@@ -1852,6 +1886,16 @@ declare interface RocketMQVipInstance {
   AclEnabled?: boolean;
   /** 销毁时间 */
   DestroyTime?: number;
+}
+
+/** VPC 信息 */
+declare interface RocketMQVpcInfo {
+  /** vpc信息 */
+  VpcId: string;
+  /** 子网信息 */
+  SubnetId: string;
+  /** VPC 名称 */
+  VpcName?: string;
 }
 
 /** 角色实例 */
@@ -1912,6 +1956,20 @@ declare interface RouterMessageServiceTarget {
   Topic?: string | null;
 }
 
+/** 路由任务源/目标的网络连接配置 */
+declare interface RouterNetworkConnectConfig {
+  /** 网络连接方式。VPC：私有网络PUBLIC：公网VGW：专线 */
+  NetworkConnectType?: string | null;
+  /** VPC ID，网络连接方式为 VPC 时必填 */
+  VpcId?: string | null;
+  /** 子网 ID，网络连接方式为 VPC 时必填 */
+  SubnetId?: string | null;
+  /** 专线类型，网络连接方式为专线时必填。CCN：云联网DCG：专线网关 */
+  VgwType?: string | null;
+  /** 云联网 ID 或专线网关 ID，网络连接方式为专线时必填 */
+  ExtraNetworkId?: string | null;
+}
+
 /** rocketmq router的rocketmq源信息 */
 declare interface RouterRocketMQSource {
   /** access key */
@@ -1934,6 +1992,10 @@ declare interface RouterRocketMQSource {
   Namespace?: string | null;
   /** 消费者并发数，0 ～ 100 */
   SourceConsumeConcurrentThreadCount?: number | null;
+  /** 是否使用阿里云 5.x Serverless 接入 */
+  AliYunServerlessPublicEndpoint?: boolean | null;
+  /** 消息体过滤与转换表达式 */
+  PayloadSql?: string | null;
 }
 
 /** rocketmq router任务的目标信息 */
@@ -1950,6 +2012,8 @@ declare interface RouterRocketMQTarget {
   Namespace?: string | null;
   /** 生产者并发数，可以不用填，可以在规则创建后修改 */
   TargetProduceConcurrentThreadCount?: number | null;
+  /** 是否使用阿里云 5.x Serverless 接入 */
+  AliYunServerlessPublicEndpoint?: boolean | null;
 }
 
 /** 待复制的 MQTT 源集群信息 */
@@ -1970,6 +2034,8 @@ declare interface RouterTencentMQTTSource {
   FilterFromTimestampMs?: number | null;
   /** MQTT集群接入点信息 */
   Endpoint?: string | null;
+  /** 消息体过滤与转换表达式 */
+  PayloadSql?: string | null;
 }
 
 /** MQTT 目标集群信息 */
@@ -2016,6 +2082,8 @@ declare interface RouterTencentRocketMQSource {
   AccessKey?: string | null;
   /** 选择腾讯云版RockeMQ类型后，RoleName对应的SecretKey值 */
   SecretKey?: string | null;
+  /** 消息体过滤与转换表达式 */
+  PayloadSql?: string | null;
 }
 
 /** rocketmq router腾讯云目标 */
@@ -2266,14 +2334,6 @@ declare interface VpcBindRecord {
   Port?: number;
   /** 说明，128个字符以内 */
   Remark?: string | null;
-}
-
-/** VPC配置信息 */
-declare interface VpcConfig {
-  /** vpc的id */
-  VpcId: string;
-  /** 子网id */
-  SubnetId: string;
 }
 
 /** VPC接入点信息 */
@@ -2550,6 +2610,14 @@ declare interface CreateRabbitMQBindingResponse {
   VirtualHost?: string;
   /** 路由关系Id */
   BindingId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateRabbitMQPrometheusEndpointRequest {
+}
+
+declare interface CreateRabbitMQPrometheusEndpointResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2859,30 +2927,38 @@ declare interface CreateRocketMQTopicV2Response {
 declare interface CreateRocketMQVipInstanceRequest {
   /** 实例名称 */
   Name: string;
+  /** VPC信息 */
+  VpcInfo: RocketMQVpcInfo;
   /** 集群规格，支持规格有 1.通用型:rocket-vip-basic-0; 2.基础型:rocket-vip-basic-1; 3.标准型:rocket-vip-basic-2; 4.高阶Ⅰ型:rocket-vip-basic-3; 5.高阶Ⅱ型:rocket-vip-basic-4 */
   Spec: string;
-  /** 单节点存储空间，GB为单位，最低200GB */
+  /** 单节点存储空间，GB为单位，最低100GB */
   StorageSize: number;
-  /** 节点部署的区域ID列表，如广州一区，则是100001，具体可查询腾讯云官网 */
-  ZoneIds: string[];
-  /** VPC信息 */
-  VpcInfo: VpcInfo;
-  /** 购买时长，月为单位 */
-  TimeSpan: number;
+  /** 节点部署的可用区域ID列表，如广州一区，则是100001，具体可查询腾讯云官网 */
+  ZoneIds?: string[];
+  /** 通用集群规格标识，新购通用集群时必填，从 DescribeRocketMQGeneralSKUs 接口返回的 GeneralSKU 字段获取。 */
+  GeneralSkuCode?: string;
   /** 节点数量，创建专享集群时必填 */
   NodeCount?: number;
-  /** 通用集群规格标识，新购通用集群时必填，从 [DescribeRocketMQGeneralSKUs](https://cloud.tencent.com/document/api/1179/127066) 接口返回的 [GeneralSKU](https://cloud.tencent.com/document/api/1179/46089) 字段获取。 */
-  GeneralSkuCode?: string;
-  /** 是否用于迁移上云，默认为false */
-  SupportsMigrateToCloud?: boolean;
   /** 是否开启公网 */
   EnablePublic?: boolean;
   /** 公网带宽，在开启公网情况下为必传字段 */
   Bandwidth?: number;
   /** 公网白名单 */
   IpRules?: PublicAccessRule[];
+  /** 公网是否按流量计费 */
+  BillingFlow?: boolean;
+  /** 最大topic数量 */
+  MaxTopicNum?: number;
+  /** 计费模式枚举值：POSTPAID： 后付费PREPAID： 预付费 */
+  PayMode?: string;
+  /** 购买时长，月为单位 */
+  TimeSpan?: number;
+  /** 是否自动续费 */
+  RenewFlag?: number;
   /** 标签 */
   Tags?: Tag[];
+  /** 是否用于迁移上云，默认为false */
+  SupportsMigrateToCloud?: boolean;
 }
 
 declare interface CreateRocketMQVipInstanceResponse {
@@ -3091,15 +3167,23 @@ declare interface DeleteRabbitMQBindingResponse {
 }
 
 declare interface DeleteRabbitMQPermissionRequest {
-  /** 实例 ID，形如 amqp-xxxxxxxx。有效的 InstanceId 可通过登录 [TDMQ RabbitMQ 控制台](https://console.cloud.tencent.com/trabbitmq/cluster?rid=1)查询。 */
+  /** 实例 ID，形如 amqp-xxxxxxxx。有效的 InstanceId 可通过登录 TDMQ RabbitMQ 控制台查询。 */
   InstanceId: string;
-  /** 用户名，形如 admin。有效的 User 名称可通过登录 [TDMQ RabbitMQ 控制台](https://console.cloud.tencent.com/trabbitmq/cluster?rid=1)查询，点击集群列表中的集群，进入集群详情，并在用户与权限页签中找到用户列表，从而找到用户名称。 */
+  /** 用户名，形如 admin。有效的 User 名称可通过登录 TDMQ RabbitMQ 控制台查询，点击集群列表中的集群，进入集群详情，并在用户与权限页签中找到用户列表，从而找到用户名称。 */
   User: string;
-  /** VirtualHost 名称，形如 testvhost。有效的 VirtualHost 名称可通过登录 [TDMQ RabbitMQ 控制台](https://console.cloud.tencent.com/trabbitmq/cluster?rid=1)查询，在左侧导航栏点击 Vhost，并在 Vhost 列表中找到 Vhost 名称。 */
+  /** VirtualHost 名称，形如 testvhost。有效的 VirtualHost 名称可通过登录 TDMQ RabbitMQ 控制台查询，在左侧导航栏点击 Vhost，并在 Vhost 列表中找到 Vhost 名称。 */
   VirtualHost: string;
 }
 
 declare interface DeleteRabbitMQPermissionResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteRabbitMQPrometheusEndpointRequest {
+}
+
+declare interface DeleteRabbitMQPrometheusEndpointResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3900,6 +3984,14 @@ declare interface DescribeRabbitMQPermissionResponse {
   RequestId?: string;
 }
 
+declare interface DescribeRabbitMQPrometheusEndpointRequest {
+}
+
+declare interface DescribeRabbitMQPrometheusEndpointResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeRabbitMQQueueDetailRequest {
   /** 实例 ID，形如 amqp-xxxxxxxx。有效的 InstanceId 可通过登录 [TDMQ RabbitMQ 控制台](https://console.cloud.tencent.com/trabbitmq/cluster?rid=1)查询 */
   InstanceId: string;
@@ -4342,6 +4434,10 @@ declare interface DescribeRocketMQMsgResponse {
   ShowTopicName?: string | null;
   /** 消费组消费情况列表总数 */
   MessageTracksCount?: number;
+  /** 同 UniqKey/MsgId 命中的其它消息列表（不含主消息本身） */
+  DuplicateMessages?: DuplicateMsgItem[] | null;
+  /** 同 UniqKey/MsgId 命中的其它消息总条数，为 0 时表示没有重复消息 */
+  DuplicateMessagesCount?: number | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4361,6 +4457,10 @@ declare interface DescribeRocketMQMsgTraceRequest {
   QueryDLQMsg?: boolean;
   /** 查询死信时该值为true */
   QueryDeadLetterMessage?: string;
+  /** 是否在查询延迟消息的轨迹枚举值：true： 查询延迟消息轨迹false： 查询非延迟消息轨迹 */
+  QueryDelayMessage?: boolean;
+  /** 是否为重试消息 */
+  QueryRetryMessage?: boolean;
 }
 
 declare interface DescribeRocketMQMsgTraceResponse {
@@ -4859,6 +4959,10 @@ declare interface ExportRocketMQMessageDetailRequest {
   IncludeMsgBody: boolean;
   /** 是否死信消息 */
   DeadLetterMsg?: boolean;
+  /** 是否为重试消息 */
+  QueryRetryMessage?: boolean;
+  /** 导出重试消息时，对应的消费组名称 */
+  GroupId?: string;
 }
 
 declare interface ExportRocketMQMessageDetailResponse {
@@ -5697,6 +5801,8 @@ declare interface Tdmq {
   CreateProCluster(data: CreateProClusterRequest, config?: AxiosRequestConfig): AxiosPromise<CreateProClusterResponse>;
   /** 创建RabbitMQ路由关系 {@link CreateRabbitMQBindingRequest} {@link CreateRabbitMQBindingResponse} */
   CreateRabbitMQBinding(data: CreateRabbitMQBindingRequest, config?: AxiosRequestConfig): AxiosPromise<CreateRabbitMQBindingResponse>;
+  /** 创建 RabbitMQ Prometheus 接入点 {@link CreateRabbitMQPrometheusEndpointRequest} {@link CreateRabbitMQPrometheusEndpointResponse} */
+  CreateRabbitMQPrometheusEndpoint(data?: CreateRabbitMQPrometheusEndpointRequest, config?: AxiosRequestConfig): AxiosPromise<CreateRabbitMQPrometheusEndpointResponse>;
   /** 创建RabbitMQ的用户 {@link CreateRabbitMQUserRequest} {@link CreateRabbitMQUserResponse} */
   CreateRabbitMQUser(data: CreateRabbitMQUserRequest, config?: AxiosRequestConfig): AxiosPromise<CreateRabbitMQUserResponse>;
   /** 创建 RabbitMQ 托管版实例 {@link CreateRabbitMQVipInstanceRequest} {@link CreateRabbitMQVipInstanceResponse} */
@@ -5749,6 +5855,8 @@ declare interface Tdmq {
   DeleteRabbitMQBinding(data: DeleteRabbitMQBindingRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteRabbitMQBindingResponse>;
   /** 删除RabbitMQ的权限 {@link DeleteRabbitMQPermissionRequest} {@link DeleteRabbitMQPermissionResponse} */
   DeleteRabbitMQPermission(data: DeleteRabbitMQPermissionRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteRabbitMQPermissionResponse>;
+  /** 删除 RabbitMQ Prometheus 接入点 {@link DeleteRabbitMQPrometheusEndpointRequest} {@link DeleteRabbitMQPrometheusEndpointResponse} */
+  DeleteRabbitMQPrometheusEndpoint(data?: DeleteRabbitMQPrometheusEndpointRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteRabbitMQPrometheusEndpointResponse>;
   /** 删除RabbitMQ的用户 {@link DeleteRabbitMQUserRequest} {@link DeleteRabbitMQUserResponse} */
   DeleteRabbitMQUser(data: DeleteRabbitMQUserRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteRabbitMQUserResponse>;
   /** 删除 RabbitMQ 托管版实例 {@link DeleteRabbitMQVipInstanceRequest} {@link DeleteRabbitMQVipInstanceResponse} */
@@ -5829,6 +5937,8 @@ declare interface Tdmq {
   DescribeRabbitMQNodeList(data: DescribeRabbitMQNodeListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRabbitMQNodeListResponse>;
   /** 查询RabbitMQ权限列表 {@link DescribeRabbitMQPermissionRequest} {@link DescribeRabbitMQPermissionResponse} */
   DescribeRabbitMQPermission(data: DescribeRabbitMQPermissionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRabbitMQPermissionResponse>;
+  /** 查询 RabbitMQ Prometheus 接入点 {@link DescribeRabbitMQPrometheusEndpointRequest} {@link DescribeRabbitMQPrometheusEndpointResponse} */
+  DescribeRabbitMQPrometheusEndpoint(data?: DescribeRabbitMQPrometheusEndpointRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRabbitMQPrometheusEndpointResponse>;
   /** 查询RabbitMQ队列详情 {@link DescribeRabbitMQQueueDetailRequest} {@link DescribeRabbitMQQueueDetailResponse} */
   DescribeRabbitMQQueueDetail(data: DescribeRabbitMQQueueDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRabbitMQQueueDetailResponse>;
   /** 查询RabbitMQ队列列表 {@link DescribeRabbitMQQueuesRequest} {@link DescribeRabbitMQQueuesResponse} */

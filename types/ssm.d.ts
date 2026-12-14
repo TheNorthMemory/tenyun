@@ -4,7 +4,7 @@ import { AxiosPromise, AxiosRequestConfig } from "axios";
 
 /** 凭据关联产品时被赋予的权限 */
 declare interface ProductPrivilegeUnit {
-  /** 权限名称，当前可选：GlobalPrivilegesDatabasePrivilegesTablePrivilegesColumnPrivileges当权限为DatabasePrivileges时，必须通过参数Database指定数据库名；当权限为TablePrivileges时，必须通过参数Database和TableName指定数据库名以及数据库中的表名；当权限为ColumnPrivileges时，必须通过参数Database、TableName和CoulmnName指定数据库、数据库中的表名以及表中的列名。 */
+  /** 权限名称。权限名称，当前可选：GlobalPrivilegesDatabasePrivilegesTablePrivilegesColumnPrivileges当权限为DatabasePrivileges时，必须通过参数Database指定数据库名；当权限为TablePrivileges时，必须通过参数Database和TableName指定数据库名以及数据库中的表名；当权限为ColumnPrivileges时，必须通过参数Database、TableName和ColumnName指定数据库、数据库中的表名以及表中的列名。 */
   PrivilegeName: string;
   /** 权限列表。对于Mysql产品来说，可选权限值为：1. GlobalPrivileges 中权限的可选值为："SELECT","INSERT","UPDATE","DELETE","CREATE", "PROCESS", "DROP","REFERENCES","INDEX","ALTER","SHOW DATABASES","CREATE TEMPORARY TABLES","LOCK TABLES","EXECUTE","CREATE VIEW","SHOW VIEW","CREATE ROUTINE","ALTER ROUTINE","EVENT","TRIGGER"。注意，不传该参数表示清除该权限。2. DatabasePrivileges 权限的可选值为："SELECT","INSERT","UPDATE","DELETE","CREATE", "DROP","REFERENCES","INDEX","ALTER","CREATE TEMPORARY TABLES","LOCK TABLES","EXECUTE","CREATE VIEW","SHOW VIEW","CREATE ROUTINE","ALTER ROUTINE","EVENT","TRIGGER"。注意，不传该参数表示清除该权限。3. TablePrivileges 权限的可选值为：权限的可选值为："SELECT","INSERT","UPDATE","DELETE","CREATE", "DROP","REFERENCES","INDEX","ALTER","CREATE VIEW","SHOW VIEW", "TRIGGER"。注意，不传该参数表示清除该权限。4. ColumnPrivileges 权限的可选值为："SELECT","INSERT","UPDATE","REFERENCES"。注意，不传该参数表示清除该权限。 */
   Privileges: string[];
@@ -32,11 +32,11 @@ declare interface ProductPrivilegeUnit {
 
 /** 凭据账户信息 */
 declare interface SecretAccount {
-  /**  */
+  /** 凭据拥有者账号的主账号 UIN。 */
   AccountUin?: string;
-  /**  */
+  /** 凭据拥有者账号的名称。拥有者为请求者本人（单账号场景）时，没有名称数据来源，返回空字符串。 */
   AccountName?: string;
-  /**  */
+  /** 凭据拥有者账号的 AppID。 */
   AccountAppID?: string;
 }
 
@@ -62,7 +62,7 @@ declare interface SecretMetadata {
   KmsKeyId?: string;
   /** 创建者UIN */
   CreateUin?: number;
-  /** 凭据状态：Enabled、Disabled、PendingDelete、Creating、Failed */
+  /** 凭据状态，取值如下：枚举值：Enabled： 凭据已启用Disabled： 凭据已禁用PendingDelete： 计划删除中PendingCreate： 云产品凭据创建中CreateFailed： 云产品凭据创建失败Deleting： 云产品凭据异步删除中DeleteFailed： 云产品凭据异步删除失败 */
   Status?: string;
   /** 凭据删除日期，对于status为PendingDelete 的有效，unix时间戳 */
   DeleteTime?: number;
@@ -72,7 +72,7 @@ declare interface SecretMetadata {
   KmsKeyType?: string;
   /** 1:--开启轮转；0--禁止轮转 */
   RotationStatus?: number;
-  /** 下一次轮转开始时间，uinx 时间戳 */
+  /** 下一次轮转开始时间，unix 时间戳 */
   NextRotationTime?: number;
   /** 0 -- 用户自定义凭据；1 -- 云产品凭据；2 -- SSH密钥对凭据；3 -- 云API密钥对凭据；4 -- Redis类型凭据； */
   SecretType?: number;
@@ -100,7 +100,7 @@ declare interface SecretMetadata {
   CreateUinString?: string;
   /** 所属者 UIN 字符串用以兼容uint64,防止精度丢失 */
   TargetUinString?: string;
-  /**  */
+  /** 凭据归属账号信息 */
   Owner?: SecretAccount;
 }
 
@@ -116,7 +116,7 @@ declare interface Tag {
 declare interface TagFilter {
   /** 标签键 */
   TagKey: string;
-  /** 标签值 */
+  /** 标签值。标签值 */
   TagValue?: string[];
 }
 
@@ -133,11 +133,11 @@ declare interface VersionInfo {
 declare interface CreateProductSecretRequest {
   /** 凭据名称，同一region内不可重复，最长128字节，使用字母、数字或者 - _ 的组合，第一个字符必须为字母或者数字。 */
   SecretName: string;
-  /** 创建的云产品账号名称。入参限制：账号名称的格式和长度限制以对应云产品为准，并需预留轮转账号名称所需的长度。 */
+  /** 创建的云产品账号名称。入参限制：以字母开头，只能包含字母、数字和下划线；长度不能超过对应云产品账号名的最大长度，并需为轮转账号名预留 _r 后缀所占的 2 个字符。 */
   UserNamePrefix: string;
   /** 凭据所绑定的云产品名称，如Mysql，可以通过DescribeSupportedProducts接口获取所支持的云产品名称。 */
   ProductName: string;
-  /** 云产品实例ID。 */
+  /** 云产品实例ID。取值参考：DescribeInstanceInfoDescribeDBInstancesDescribeInstancesDescribeInstances实例ID为凭据所绑定云产品的实例ID，请通过对应云产品的实例查询接口获取；PostgreSQL、TDSQL-C 等产品可在对应产品的控制台实例列表中查看。 */
   InstanceID: string;
   /** 账号的域名，IP形式，支持填入%。 */
   Domains: string[];
@@ -155,7 +155,7 @@ declare interface CreateProductSecretRequest {
   EnableRotation?: boolean;
   /** 轮转周期，以天为单位，默认为1天。 */
   RotationFrequency?: number;
-  /** KMS的独享集群的ID。当KmsKeyId为空,并且用户的KMS存在有效的HsmClusterId时有效。 */
+  /** KMS的独享集群的ID。当KmsKeyId为空,并且用户的KMS存在有效的HsmClusterId时有效。取值参考：DescribeClusters可通过云加密机服务的 DescribeClusters 接口查询集群列表获取。 */
   KmsHsmClusterId?: string;
   /** 账户备注 */
   AccountRemark?: string;
@@ -193,7 +193,7 @@ declare interface CreateSSHKeyPairSecretRequest {
   Tags?: Tag[];
   /** 用户自定义输入的SSH密钥对的名称，可由数字，字母和下划线组成，只能以数字和字母开头，长度不超过25个字符。 */
   SSHKeyName?: string;
-  /** KMS的独享集群的ID。当KmsKeyId为空,并且用户的KMS存在有效的HsmClusterId时有效。 */
+  /** KMS的独享集群的ID。当KmsKeyId为空,并且用户的KMS存在有效的HsmClusterId时有效。取值参考：DescribeClusters可通过云加密机服务的 DescribeClusters 接口查询集群列表获取。 */
   KmsHsmClusterId?: string;
   /** 凭据加密类型枚举值：0： KMS 密钥1： 软件密钥默认值：0 */
   EncryptType?: number;
@@ -235,7 +235,7 @@ declare interface CreateSecretRequest {
   AdditionalConfig?: string;
   /** 标签列表 */
   Tags?: Tag[];
-  /** KMS的独享集群的ID。当KmsKeyId为空,并且用户的KMS存在有效的HsmClusterId时有效。 */
+  /** KMS的独享集群的ID。当KmsKeyId为空,并且用户的KMS存在有效的HsmClusterId时有效。取值参考：DescribeClusters可通过云加密机服务的 DescribeClusters 接口查询集群列表获取。 */
   KmsHsmClusterId?: string;
   /** 凭据加密类型枚举值：0： KMS 密钥加密1： 软密钥加密 */
   EncryptType?: number;
@@ -264,7 +264,7 @@ declare interface CreateServiceRequest {
 }
 
 declare interface CreateServiceResponse {
-  /** 义SSM 服务资源 ID，供调用方保存并标识该服务资源。参数格式：一期后付费为 ssm_ 加 AppId，如 ssm_1250000000。默认值：留空。返回时资源可能仍在发货，不代表服务已可用。 */
+  /** SSM 服务资源 ID，供调用方保存并标识该服务资源。参数格式：一期后付费为 ssm_ 加 AppId，如 ssm_1250000000。默认值：留空。返回时资源可能仍在发货，不代表服务已可用。 */
   ResourceId?: string;
   /** 计费交易订单号，用于核对本次开通订单参数格式：留空；不承诺固定长度或纯数字格式。默认值：留空。来自计费返回的订单号；订单形成不代表发货完成。 */
   OrderId?: string;
@@ -277,7 +277,7 @@ declare interface DeleteSecretRequest {
   SecretName: string;
   /** 指定计划删除日期，单位（天），0（默认）表示立即删除， 1-30 表示预留的天数，超出该日期之后彻底删除。当凭据类型为SSH密钥对凭据时，此字段只能取值只能为0。 */
   RecoveryWindowInDays?: number;
-  /** 当凭据类型为SSH密钥对凭据时，此字段有效，取值：True -- 表示不仅仅清理此凭据中存储的SSH密钥信息，还会将SSH密钥对从CVM侧进行清理。注意，如果SSH密钥此时绑定了CVM实例，那么会清理失败。False -- 表示仅仅清理此凭据中存储的SSH密钥信息，不在CVM进侧进行清理。 */
+  /** 当凭据类型为SSH密钥对凭据时，此字段有效，取值：True -- 表示不仅仅清理此凭据中存储的SSH密钥信息，还会将SSH密钥对从CVM侧进行清理。注意，如果SSH密钥此时绑定了CVM实例，那么会清理失败。False -- 表示仅仅清理此凭据中存储的SSH密钥信息，不在CVM侧进行清理。 */
   CleanSSHKey?: boolean;
   /** 删除模式枚举值：0： 仅删除凭据1： 删除凭据和账号默认值为 0。值为 1 仅支持部分云产品凭据（SecretType 为 1 或 4）；PostgreSQL 和 MongoDB 不支持。对拟删除且非受保护的云账号，若被其他凭据引用会拒绝删除。 */
   DeleteMode?: number;
@@ -338,7 +338,7 @@ declare interface DescribeRotationDetailRequest {
 }
 
 declare interface DescribeRotationDetailResponse {
-  /** 否允许轮转，true表示开启轮转，false表示禁止轮转。 */
+  /** 是否允许轮转，true表示开启轮转，false表示禁止轮转。 */
   EnableRotation?: boolean;
   /** 凭据配置的轮转周期。云产品凭据和访问密钥凭据以天为单位。 */
   Frequency?: number;
@@ -386,7 +386,7 @@ declare interface DescribeSecretResponse {
   CreateUin?: number;
   /** 凭据状态：Enabled、Disabled、PendingDelete, Creating, Failed。 */
   Status?: string;
-  /** 删除日期，uinx 时间戳，非计划删除状态的凭据为0。 */
+  /** 删除日期，unix 时间戳，非计划删除状态的凭据为0。 */
   DeleteTime?: number;
   /** 创建日期。 */
   CreateTime?: number;
@@ -681,7 +681,7 @@ declare interface UpdateDescriptionResponse {
 declare interface UpdateRotationStatusRequest {
   /** 云产品凭据名称。 */
   SecretName: string;
-  /** 是否开启轮转。true -- 开启轮转；false -- 禁止轮转。 */
+  /** 是否开启轮转。枚举值：true： 开启轮转false： 禁止轮转 */
   EnableRotation: boolean;
   /** 轮转周期，以天为单位。开启轮转时需传入符合该凭据类型要求的周期。 */
   Frequency?: number;

@@ -8340,6 +8340,12 @@ declare interface Location {
   City?: string;
 }
 
+/** 日志接入源信息 */
+declare interface LogAccessSourceEntry {
+  /** 日志过期时间。为空表示未过期参数格式：YYYY-DD-MM hh:mm:ss */
+  LogExpireTime?: string;
+}
+
 /** 一个日志分类的投递配置 */
 declare interface LogAnalysisDeliveryCategory {
   /** 产品名称 */
@@ -27363,6 +27369,20 @@ declare interface ModifyImageVulWhitelistResponse {
   RequestId?: string;
 }
 
+declare interface ModifyLogAnalysisAccessConfigRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 日志接入配置信息列表 */
+  LogAccessChangeList?: LogAccessSourceEntry[];
+}
+
+declare interface ModifyLogAnalysisAccessConfigResponse {
+  /** 修改结果信息 */
+  ReturnMessage?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyLogAnalysisCLSDeliveryDetailRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -30314,6 +30334,8 @@ declare interface Csip {
   ModifyImageVirusWhitelist(data: ModifyImageVirusWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageVirusWhitelistResponse>;
   /** 修改容器镜像漏洞白名单 {@link ModifyImageVulWhitelistRequest} {@link ModifyImageVulWhitelistResponse} */
   ModifyImageVulWhitelist(data: ModifyImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageVulWhitelistResponse>;
+  /** 修改日志分析接入配置 {@link ModifyLogAnalysisAccessConfigRequest} {@link ModifyLogAnalysisAccessConfigResponse} */
+  ModifyLogAnalysisAccessConfig(data?: ModifyLogAnalysisAccessConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisAccessConfigResponse>;
   /** 保存CLS投递规则 {@link ModifyLogAnalysisCLSDeliveryDetailRequest} {@link ModifyLogAnalysisCLSDeliveryDetailResponse} */
   ModifyLogAnalysisCLSDeliveryDetail(data?: ModifyLogAnalysisCLSDeliveryDetailRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisCLSDeliveryDetailResponse>;
   /** 修改日志分析存储地域 {@link ModifyLogAnalysisStoreRegionRequest} {@link ModifyLogAnalysisStoreRegionResponse} */

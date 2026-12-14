@@ -1129,6 +1129,32 @@ declare namespace V20180416 {
     GpuType?: string;
   }
 
+  /** 灰度计划中的一个执行批次。 */
+  interface GrayBatch {
+    /** 灰度批次 */
+    BatchIndex?: number;
+    /** 节点灰度状态 */
+    Nodes?: GrayNodeState[];
+  }
+
+  /** 单个节点在灰度流程中的灰度状态。 */
+  interface GrayNodeState {
+    /** 节点ID */
+    NodeId?: string;
+    /** 节点灰度状态枚举值：todo： 待开始running： 进行中done： 已完成failed： 失败 */
+    Status?: string;
+  }
+
+  /** 灰度升级流程详情 */
+  interface GrayUpgradeOperation {
+    /** 灰度升级流程状态枚举值：rolling： 滚动中waiting_decision： 待决策rolling_back： 回滚中succeeded： 已成功rolled_back： 已回滚failed： 失败 */
+    Status?: string;
+    /** 灰度流程当前节点可执行动作枚举值：continue： 继续replace： 下线并补扩恢复pause： 暂停 */
+    AvailableActions?: string[];
+    /** 灰度批次详情 */
+    Batches?: GrayBatch[];
+  }
+
   /** 索引元数据字段 */
   interface IndexMetaField {
     /** 索引类型 */
@@ -2151,6 +2177,8 @@ declare namespace V20180416 {
     AutoScaleTag?: number;
     /** 流程异常原因 */
     SuspendedReason?: string;
+    /** 灰度升级详情 */
+    GrayUpgrade?: GrayUpgradeOperation;
   }
 
   /** 操作详情 */
@@ -4084,6 +4112,10 @@ declare namespace V20180416 {
     RestartMode?: number;
     /** 重启时选择是否升级内核patch版本 */
     UpgradeKernel?: boolean;
+    /** 是否启用灰度升级功能 */
+    EnableGrayUpgrade?: boolean;
+    /** 是否接受灰度流程导致集群不健康风险，如yellow状态 */
+    AcceptUnhealthyRisk?: boolean;
   }
 
   interface RestartInstanceResponse {
@@ -4650,6 +4682,10 @@ declare namespace V20180416 {
     EnableScheduleRecoverGroup?: boolean;
     /** 置放群组异步任务时间段 */
     EnableScheduleOperationDuration?: EnableScheduleOperationDuration;
+    /** 是否启用灰度升级功能 */
+    EnableGrayUpgrade?: boolean;
+    /** 是否接受灰度流程导致集群不健康风险，如yellow状态 */
+    AcceptUnhealthyRisk?: boolean;
   }
 
   interface UpgradeInstanceResponse {

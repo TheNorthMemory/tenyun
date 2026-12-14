@@ -419,6 +419,8 @@ declare namespace V20180717 {
     SubtitleInfoSet?: SubtitleInfoInput[];
     /** 第三方DRM加密信息。暂不支持任务流的方式使用第三方DRM信息发起任务。 */
     DrmInfo?: ThirdPartyDrmInfo;
+    /** 输出文件的保存路径。需要设置OutputAsIndependentMedia=ON需要与 FileID + Path 模式的应用配合使用 */
+    OutputObjectPath?: string;
   }
 
   /** 转自适应码流模板详情 */
@@ -2171,6 +2173,10 @@ declare namespace V20180717 {
   interface AigcImageTaskOutput {
     /** AIGC 生图任务的输出文件信息。 */
     FileInfos?: AigcImageTaskOutputFileInfo[];
+    /** AIGC 生图任务的用量。 */
+    Usage?: AigcImageTaskUsage;
+    /** AIGC 生图任务的AVG用量。 */
+    SvgUsage?: AigcImageTaskSvgUsage;
   }
 
   /** AIGC 生图任务的输出文件信息。 */
@@ -2193,11 +2199,35 @@ declare namespace V20180717 {
     MetaData?: MediaMetaData;
   }
 
+  /** AIGC 生图任务的SVG用量。 */
+  interface AigcImageTaskSvgUsage {
+    /** 本次任务输入 Token 数 */
+    InputTokens?: number;
+    /** 本次任务使用的模型名称 */
+    Model?: string;
+    /** 本次任务输出 Token 数 */
+    OutputTokens?: number;
+    /** 本次任务思考 Token 数 */
+    ReasoningTokens?: number;
+    /** 本次任务总 Token 数 */
+    TotalTokens?: number;
+  }
+
+  /** AIGC 生图任务的用量。 */
+  interface AigcImageTaskUsage {
+    /** 输入文本的 Token 数目。 */
+    InputTextTokens?: number;
+    /** 输入图片的 Token 数目 */
+    InputImageTokens?: number;
+    /** 输出图片的 Token 数目 */
+    OutputImageTokens?: number;
+  }
+
   /** AIGC 单配额模型。 */
   interface AigcModelQuota {
     /** 模型名称。 */
     ModelName: string;
-    /** 任务的配额数。单位：张/秒。当 QuotaType 为 Image 时，单位为张；当 QuotaType 为 Video 时，单位为秒； */
+    /** 任务的配额数。单位按 QuotaType 区分：当 QuotaType 为 Image 时，单位为张；当 QuotaType 为 Video 时，单位为秒； */
     QuotaLimit: number;
     /** 模型版本。 */
     ModelVersion?: string;
@@ -2211,7 +2241,7 @@ declare namespace V20180717 {
     ModelVersion?: string;
     /** 任务的配额数。单位：张/秒。当 QuotaType 为 Image 时，单位为张；当 QuotaType 为 Video 时，单位为秒； */
     QuotaLimit?: number;
-    /** 已经使用的用量数单位：当QuotaLimit=Image时，单位为张当QuotaLimit=Video时，单位为秒 */
+    /** 已经使用的用量数。单位按 QuotaType 区分：当 QuotaType 为 Image 时，单位为张；当 QuotaType 为 Video 时，单位为秒； */
     Usage?: number;
   }
 
@@ -2527,7 +2557,7 @@ declare namespace V20180717 {
     FileInfos?: AigcVideoTaskOutputFileInfo[];
     /** 任务类型为 Procedure 的任务 ID。若发起创建 AIGC 生视频任务时指定了任务流模板(Procedure)，当该任务流模板指定了 MediaProcessTask、AiAnalysisTask、AiRecognitionTask 中的一个或多个时发起该任务。 */
     ProcedureTaskIds?: string[];
-    /** 输入视频时长。 */
+    /** 输入视频时长，单位：秒。 */
     TotalInputVideoDuration?: number;
     /** AIGC 生视频任务的用量信息。 */
     Usage?: AigcVideoTaskUsage;
@@ -2569,7 +2599,7 @@ declare namespace V20180717 {
     InputSeconds?: number;
     /** 输出视频时长。单位：秒。所有模型版本取值均有效。 */
     OutputSeconds?: number;
-    /** 输入输出总时长。默认值：秒。 仅使用 Hailuo(H3/H3-Max)、wand-vega-video(1.0-lite/1.0-pro/1.5-pro)、Wan(3.0/3.0-prime) 时取值有效。 */
+    /** 输入输出总时长，单位：秒。默认值：秒。 仅使用 Hailuo(H3/H3-Max)、wand-vega-video(1.0-lite/1.0-pro/1.5-pro)、Wan(3.0/3.0-prime) 时取值有效。 */
     TotalSeconds?: number;
   }
 
@@ -2623,9 +2653,9 @@ declare namespace V20180717 {
   interface AreaCLSTargetInfo {
     /** 日志集所属地区：ap-guangzhou：广州；ap-beijing：北京；ap-chengdu：成都；ap-chongqing：重庆；ap-nanjing：南京；ap-shanghai：上海；ap-singapore：新加坡。 */
     CLSRegion: string;
-    /** 投递的目标主题 ID。 */
+    /** 投递的目标日志主题 ID，可在 CLS 控制台的主题列表查看，或通过 CLS 查询日志主题接口（DescribeTopics）获取。 */
     TopicId: string;
-    /** 投递的目标集 ID。 */
+    /** 投递的目标日志集 ID，可在 CLS 控制台的日志集列表查看，或通过 CLS 查询日志集接口（DescribeLogsets）获取。 */
     LogsetId: string;
     /** 日志投递状态。 ON：启用； OFF：停用。 */
     Switch?: string;
@@ -5065,7 +5095,7 @@ declare namespace V20180717 {
   interface MPSAiAnalysisTaskInput {
     /** 视频内容分析模板 ID。 */
     Definition: number;
-    /** 扩展参数，其值为序列化的 json字符串。注意：此参数为定制需求参数，参考如下：智能檫除智能拆条高光集锦智能横转竖 */
+    /** 扩展参数，其值为序列化的 json字符串。注意：此参数为定制需求参数，参考如下：智能擦除智能拆条高光集锦智能横转竖 */
     ExtendedParameter?: string;
   }
 
@@ -5141,7 +5171,7 @@ declare namespace V20180717 {
 
   /** 用于描述 MPS 视频处理任务中的返回文件结果。 */
   interface MPSOutputFile {
-    /** 文件类型。用于标识 MPS 视频处理任务执行结果中的特定返回文件。取值：AiAnalysis.DeLogo.Video: 智能擦除任务中产生的擦除后视频文件，默认以原文件类型存储；AiAnalysis.DeLogo.OriginSubtitle: 智能擦除任务中基于画面提取的字幕文件；AiAnalysis.DeLogo.TranslateSubtitle: 智能擦除任务中基于画面提取的字幕翻译文件。MediaProcess.Transcode.Video: 音视频增强任务中增强后的音视频文件，默认以转码文件类型存储。AiAnalysis.HorizontalToVerticalTask.Video: 横转竖任务中生成的视频文件，默认以智能媒体文件类型存储。AiAnalysis.VideoRemakeTaskk.Video: 智能去重任务中生成的视频文件，默认以智能媒体文件类型存储。AiAnalysis.SegmentTask.Video: 智能拆条任务中生成的视频文件，默认以智能媒体文件类型存储。SmartErase.Video: 智能擦除任务中生成的视频文件，默认以智能媒体文件类型存储。 */
+    /** 文件类型。用于标识 MPS 视频处理任务执行结果中的特定返回文件。取值：AiAnalysis.DeLogo.Video: 智能擦除任务中产生的擦除后视频文件，默认以原文件类型存储；AiAnalysis.DeLogo.OriginSubtitle: 智能擦除任务中基于画面提取的字幕文件；AiAnalysis.DeLogo.TranslateSubtitle: 智能擦除任务中基于画面提取的字幕翻译文件。MediaProcess.Transcode.Video: 音视频增强任务中增强后的音视频文件，默认以转码文件类型存储。AiAnalysis.HorizontalToVerticalTask.Video: 横转竖任务中生成的视频文件，默认以智能媒体文件类型存储。AiAnalysis.VideoRemakeTask.Video: 智能去重任务中生成的视频文件，默认以智能媒体文件类型存储。AiAnalysis.SegmentTask.Video: 智能拆条任务中生成的视频文件，默认以智能媒体文件类型存储。SmartErase.Video: 智能擦除任务中生成的视频文件，默认以智能媒体文件类型存储。 */
     FileType?: string;
     /** 存储形式。用于表示该结果文件的存储形式，取值有： Permanent：永久存储； Temporary：临时存储。 */
     StorageMode?: string;
@@ -5417,11 +5447,11 @@ declare namespace V20180717 {
   interface MPSSubtitleBoardConfig {
     /** 字幕压制模块背景配置开关，0关闭，1开启，默认0 */
     SubtitleBoardConfigSwitch?: number;
-    /** 字幕背景底板的x轴坐标位置；支持像素和百分比格式： - 像素：Npx，N范围：[-4096,4096]。 - 百分百：N%，N范围：[-100,100]；例如10%表示字幕背景底板x坐标=10%*源视频宽度。 默认值：0px。 注意：坐标轴原点位于源视频的中轴线底部，字幕底板的基准点在其中轴线底部，参考下图： */
+    /** 字幕背景底板的x轴坐标位置，取值为整数，单位由 BoardXUnit 指定： - 当 BoardXUnit 为 0（默认，像素）时，取值即像素值，范围为 [-4096,4096]。 - 当 BoardXUnit 为 1（百分比）时，取值表示源视频宽度的百分比，范围为 [-100,100]，例如 10 表示字幕背景底板 x 坐标为源视频宽度的 10%。 默认值：0。 注意：坐标轴原点位于源视频的中轴线底部，字幕底板的基准点在其中轴线底部，参考下图： */
     BoardX?: number;
     /** BoardX单位, 0 像素，1百分比，默认为0，像素 */
     BoardXUnit?: number;
-    /** 字幕背景底板的y轴坐标位置；支持像素和百分比格式： - 像素：Npx，N范围：[0,4096]。 - 百分百：N%，N范围：[0,100]；例如10%表示字幕背景底板y坐标=10%*源视频高度。 不传表示不开启字幕背景底板。 注意：坐标轴原点位于源视频的中轴线底部，字幕背景底板的基准点在其中轴线底部，参考下图： */
+    /** 字幕背景底板的y轴坐标位置，取值为整数，单位由 BoardYUnit 指定： - 当 BoardYUnit 为 0（默认，像素）时，取值即像素值，范围为 [0,4096]。 - 当 BoardYUnit 为 1（百分比）时，取值表示源视频高度的百分比，范围为 [0,100]，例如 10 表示字幕背景底板 y 坐标为源视频高度的 10%。 不传表示不开启字幕背景底板。 注意：坐标轴原点位于源视频的中轴线底部，字幕底板的基准点在其中轴线底部，参考下图： */
     BoardY?: number;
     /** BoardY单位, 0 像素，1百分比，默认为0，像素 */
     BoardYUnit?: number;
@@ -5445,7 +5475,7 @@ declare namespace V20180717 {
     FontType?: string;
     /** 自定义字体文件url地址 */
     FontPath?: string;
-    /** 字体大小，不指定则以字幕文件中为准。支持像素和百分比格式：像素：Npx，N范围：(0,4096]。百分百：N%，N范围：(0,100]；例如10%表示字幕字体大小=10%*源视频高度。不填且字幕文件无设置时，默认源视频高度的5%。 */
+    /** 字体大小，不指定则以字幕文件中为准。支持像素和百分比格式：像素：Npx，N范围：(0,4096]。百分比：N%，N范围：(0,100]；例如10%表示字幕字体大小=10%*源视频高度。不填且字幕文件无设置时，默认源视频高度的5%。 */
     FontSize?: number;
     /** FontSize单位, 0 像素，1百分比，默认为0，像素 */
     FontSizeUnit?: number;
@@ -5453,11 +5483,11 @@ declare namespace V20180717 {
     FontColor?: string;
     /** 文字透明度，取值范围：(0, 1]0：完全透明1：完全不透明默认值：1。 */
     FontAlpha?: number;
-    /** 字幕x轴坐标位置，指定此参数会忽略字幕文件自带坐标；支持像素和百分比格式：像素：Npx，N范围：[-4096,4096]。百分百：N%，N范围：[-100,100]；例如10%表示字幕x坐标=10%*源视频宽度。默认值：0px。注意：坐标轴原点在源视频中轴线底部，字幕基准点在字幕中轴线底部，参考下图： */
+    /** 字幕x轴坐标位置，指定此参数会忽略字幕文件自带坐标；支持像素和百分比格式：像素：Npx，N范围：[-4096,4096]。百分比：N%，N范围：[-100,100]；例如10%表示字幕x坐标=10%*源视频宽度。默认值：0px。注意：坐标轴原点在源视频中轴线底部，字幕基准点在字幕中轴线底部，参考下图： */
     PosX?: number;
     /** PosX单位, 0 像素，1百分比，默认为0，像素 */
     PosXUnit?: number;
-    /** 字幕y轴坐标位置，指定此参数会忽略字幕文件自带坐标；支持像素和百分比格式：像素：Npx，N范围：[0,4096]。百分百：N%，N范围：[0,100]；例如10%表示字幕y坐标=10%*源视频高度。默认值：源视频高度*4%。注意：坐标轴原点在源视频中轴线底部，字幕基准点在字幕中轴线底部，参考下图： */
+    /** 字幕y轴坐标位置，指定此参数会忽略字幕文件自带坐标；支持像素和百分比格式：像素：Npx，N范围：[0,4096]。百分比：N%，N范围：[0,100]；例如10%表示字幕y坐标=10%*源视频高度。默认值：源视频高度*4%。注意：坐标轴原点在源视频中轴线底部，字幕基准点在字幕中轴线底部，参考下图： */
     PosY?: number;
     /** PosY单位, 0 像素，1百分比，默认为0，像素 */
     PosYUnit?: number;
@@ -6547,7 +6577,7 @@ declare namespace V20180717 {
     TranscodeDefinition?: number;
     /** 允许输出的雪碧图模板 ID。 */
     ImageSpriteDefinition?: number;
-    /** 播放器对不于不同分辨率的子流展示名字。 */
+    /** 播放器对于不同分辨率的子流展示名字。 */
     ResolutionNameSet?: ResolutionNameInfo[];
     /** 播放器配置创建时间，使用 ISO 日期格式。 */
     CreateTime?: string;
@@ -7575,7 +7605,7 @@ declare namespace V20180717 {
     UpdateTime?: string;
   }
 
-  /** 音画质重生视频控制控制信息。 */
+  /** 音画质重生视频控制信息。 */
   interface RebuildVideoInfo {
     /** 画质修复控制参数。 */
     RepairInfo?: RepairInfo | null;
@@ -7953,7 +7983,7 @@ declare namespace V20180717 {
   interface RoundPlayListItemInfo {
     /** 媒体文件标识。 */
     FileId: string;
-    /** 播放的音视频类型，可选值：Transcode：转码输出；转码输出会有多个模版，必须指定 Definition 字段Original：原始音视频。Type 对应的格式必须为 HLS 格式。 */
+    /** 播放的音视频类型，Type 对应的格式必须为 HLS 格式。枚举值：Transcode： 转码输出；转码输出会有多个模版，必须指定 Definition。 字段Original： 原始音视频。JustInTimeTranscode： 即时转码。 */
     AudioVideoType: string;
     /** 播放节目的 ID，由系统分配。 */
     ItemId?: string;
@@ -8425,7 +8455,7 @@ declare namespace V20180717 {
     YPos?: string;
     /** 贴图的宽度。支持 %、px 两种格式：当字符串以 % 结尾，表示贴图 Width 为画布宽度的百分比大小，如 10% 表示 Width 为画布宽度的 10%。当字符串以 px 结尾，表示贴图 Width 单位为像素，如 100px 表示 Width 为 100 像素。当 Width、Height 均为空，则 Width 和 Height 取贴图素材本身的 Width、Height。当 Width 为空0，Height 非空，则 Width 按比例缩放当 Width 非空，Height 为空，则 Height 按比例缩放。 */
     Width?: string;
-    /** 贴图的高度。支持 %、px 两种格式：当字符串以 % 结尾，表示贴图 Height 为画布高度的百分比大小，如 10% 表示 Height 为画布高度的 10%。当字符串以 px 结尾，表示贴图 Height 单位为像素，如 100px 表示 Hieght 为 100 像素。当 Width、Height 均为空，则 Width 和 Height 取贴图素材本身的 Width、Height。当 Width 为空，Height 非空，则 Width 按比例缩放当 Width 非空，Height 为空，则 Height 按比例缩放。 */
+    /** 贴图的高度。支持 %、px 两种格式：当字符串以 % 结尾，表示贴图 Height 为画布高度的百分比大小，如 10% 表示 Height 为画布高度的 10%。当字符串以 px 结尾，表示贴图 Height 单位为像素，如 100px 表示 Height 为 100 像素。当 Width、Height 均为空，则 Width 和 Height 取贴图素材本身的 Width、Height。当 Width 为空，Height 非空，则 Width 按比例缩放当 Width 非空，Height 为空，则 Height 按比例缩放。 */
     Height?: string;
     /** 对贴图进行的操作，如图像旋转等。 */
     ImageOperations?: ImageTransform[];
@@ -8469,13 +8499,13 @@ declare namespace V20180717 {
     SubAppIdName?: string;
     /** 子应用简介。 */
     Description?: string;
-    /** 子应用创建时间，采用 [ISO 日期格式](https://cloud.tencent.com/document/product/266/11732)。 */
+    /** 子应用创建时间，采用 ISO 日期格式。 */
     CreateTime?: string;
     /** 子应用状态，有效值：On：启用；Off：停用。Destroying：销毁中。Destroyed：销毁完成。 */
     Status?: string;
     /** 子应用名称（该字段已不推荐使用，建议使用新的子应用名称字段 SubAppIdName）。 */
     Name?: string;
-    /** 此应用的模式，可选值为：- fileid：仅FileID模式- - fileid+path：FileID & Path模式留空时默认选择仅FileID模式 */
+    /** 此应用的模式，可选值为：fileid：仅FileID模式fileid+path：FileID &amp; Path模式留空时默认选择仅FileID模式 */
     Mode?: string;
     /** 子应用已启用的存储地域。 */
     StorageRegions?: string[];
@@ -8567,7 +8597,7 @@ declare namespace V20180717 {
   interface TEHDConfig {
     /** 极速高清类型，可选值：TEHD-100 表示极速高清-100; OFF 表示关闭极速高清。不填表示 OFF。 */
     Type: string;
-    /** 视频码率上限，当 Type 指定了极速高清类型时有效。不填或填0表示由云点播自动设置码率上限。 */
+    /** 视频码率上限，单位：kbps。当 Type 指定了极速高清类型时有效。不填或填 0 表示由云点播自动设置码率上限。 */
     MaxVideoBitrate?: number;
   }
 
@@ -8575,7 +8605,7 @@ declare namespace V20180717 {
   interface TEHDConfigForUpdate {
     /** 极速高清类型，可选值：TEHD-100 表示极速高清-100; OFF 表示关闭极速高清。不填表示不修改。 */
     Type?: string;
-    /** 视频码率上限，不填代表不修改。 */
+    /** 视频码率上限，单位：kbps。不填代表不修改。 */
     MaxVideoBitrate?: number;
   }
 
@@ -8889,6 +8919,8 @@ declare namespace V20180717 {
     OverrideParameter?: OverrideTranscodeParameter;
     /** 字幕压制信息列表。最大可支持 2 个。 */
     SubtitleInfoSet?: SubtitleInfoInput[];
+    /** 输出文件的保存路径。需要设置OutputAsIndependentMedia=ON需要与 FileID + Path 模式的应用配合使用 */
+    OutputObjectPath?: string;
   }
 
   /** 转码模板详情 */
@@ -8915,7 +8947,7 @@ declare namespace V20180717 {
     TEHDConfig?: TEHDConfig | null;
     /** 音视频增强配置。 */
     EnhanceConfig?: EnhanceConfig | null;
-    /** 封装格式过滤条件，可选值：Video：视频格式，可以同时包含视频流和音频流的封装格式；PureAudio：纯音频格式，只能包含音频流的封装格式板。 */
+    /** 封装格式过滤条件，可选值：Video：视频格式，可以同时包含视频流和音频流的封装格式；PureAudio：纯音频格式，只能包含音频流的封装格式。 */
     ContainerType?: string;
     /** 模板创建时间，使用 ISO 日期格式。 */
     CreateTime?: string;
@@ -9842,7 +9874,7 @@ declare namespace V20180717 {
     ElementDescription?: string;
     /** 主体参考方式。通过视频定制的主体和通过图片定制的主体的可用范围不同。枚举值：video_refer： 视频角色主体，此时将参考element_video_list定义主体外表。image_refer： 多图主体，此时将参考element_image_list定义主体外表。 */
     ReferenceType?: string;
-    /** 主体音色，可绑定音色库中已有音色。当前参数为空时，当前主体不绑定音色。仅视频定制的主体支持绑定音色。 */
+    /** 主体音色，可绑定音色库中已有音色。当前参数为空时，当前主体不绑定音色。仅视频定制的主体支持绑定音色。音色 ID 可在云点播控制台的音色库页面查看，或通过查询音色列表（DescribeVoices）接口获取。 */
     ElementVoiceId?: string;
     /** 主体参考视频，可通过视频设定主体及其细节。可上传有声视频，有声视频包含人声则触发音色定制（定制+入音色库+与主体绑定）参考视频时当前参数必填，参考图片时当前参数无效用key:value承载，如下：{ "refer_videos":[ { "video_url":"video_url_1" } ]}● 视频格式仅支持MP4/MOV● 仅支持时长介于3s～8s之间、宽高比例需为16:9或9:16的1080P视频● 至多仅支持上传1段视频，视频大小不超过200MB● video_url参数值不得为空 */
     ElementVideoList?: string;
@@ -9964,7 +9996,7 @@ declare namespace V20180717 {
     VoiceName?: string;
     /** 音色数据文件获取链接，支持 .mp3 / .wav / .mp4 / .mov 格式的音视频文件。音频中人声需干净无杂音，有且只能有一种人声，时长不短于 5 秒且不长于 30 秒。 */
     VoiceUrl?: string;
-    /** 历史作品 ID，可通过引用历史作品提供音频素材。 */
+    /** 历史作品 ID，可通过引用历史作品提供音频素材。历史作品的 VideoId 即该作品的媒体文件 ID，可在云点播控制台的媒资列表中查看。 */
     VideoId?: string;
     /** 若已开通海外自定义音色库，可传入True使用海外自定义音色库。枚举值：True： 使用海外自定义音色库。False： 不使用海外自定义音色库。 */
     DisableModeration?: string;
@@ -10098,7 +10130,7 @@ declare namespace V20180717 {
     SubjectImages?: string[];
     /** 视频参考支持上传 1 个主体视频注1：仅参考生viduq2-pro模型支持使用视频主体注2：最多支持上传 1个5秒 的视频注3：视频支持 mp4、avi、mov格式注4：视频像素不能小于 128*128，且比例需要小于1:4或者4:1，且大小不超过100M。 */
     SubjectVideos?: string[];
-    /** 主体音色Id，该信息仅在创建音视频直出任务时使用注1：不传音色id 生成音视频直出任务时，系统会自动推荐音色注2：q2-pro不支持使用音色id */
+    /** 主体音色Id，该信息仅在创建音视频直出任务时使用注1：不传音色id 生成音视频直出任务时，系统会自动推荐音色注2：q2-pro不支持使用音色id音色 ID 可在云点播控制台的音色库页面查看，或通过查询音色列表（DescribeVoices）接口获取。 */
     VoiceId?: string;
     /** 用于去重的识别码，如果三天内曾有过相同的识别码的请求，则本次的请求会返回错误。最长 50 个字符，不带或者带空字符串表示不做去重。 */
     SessionId?: string;
@@ -10148,7 +10180,7 @@ declare namespace V20180717 {
     ModelName: string;
     /** 模型版本。取值：当 ModelName 是 Hailuo，可选值为 02、2.3、2.3-fast、H3、H3_regen、H3-Max；当 ModelName 是 Kling，可选值为 1.6、2.0、2.1、2.5、2.6、O1、3.0、3.0-Omni、3.0-turbo、scene；当 ModelName 是 Vidu，可选值为 q2、q2-pro、q2-turbo、q3、q3-pro、q3-turbo、q3-mix、q3-drama、q3-ad、scene、avatar-q2-pro、avatar-q2-turbo、lip-sync；当 ModelName 是 GV，可选值为 3.1、3.1-fast、3.1-lite、omni；当 ModelName 是 OS，可选值为 2.0；当 ModelName 是 Hunyuan，可选值为 1.5、3d_2.0；当 ModelName 是 Mingmou，可选值为 1.0；当 ModelName 是 PixVerse，可选值为 v5.6、v6、c1； */
     ModelVersion: string;
-    /** 用于描述模型在生成视频时要使用的资源文件，分为首尾帧模式、参考图片/视频/声音生成、视频编辑等模式。首尾帧视频生成：首帧图片的Usage字段为FirstFrame，尾帧图片的Usage字段为LastFrame，支持各一张，可以单独传首帧，不能单独传尾帧。首尾帧生成会参考图片比例。参考图片/视频/声音生成：可传入单个或者多个图片/视频/声音作为参考，Usage字段为Reference；参考模式，可以调整生成视频的宽高比例。视频编辑：Vidu、Kling可输入视频进行编辑。传入视频的同时也可以传入图片，图片的Usage字段为Reference。注意：图片大小不超过10M。支持的图片格式：jpeg、jpg、png。x0b关于模型某个版本是否支持参考图片/视频/声音、首尾帧、视频编辑等功能，可向我们索取文档或者参考原厂文档信息。 */
+    /** 用于描述模型在生成视频时要使用的资源文件，分为首尾帧模式、参考图片/视频/声音生成、视频编辑等模式。首尾帧视频生成：首帧图片的Usage字段为FirstFrame，尾帧图片的Usage字段为LastFrame，支持各一张，可以单独传首帧，不能单独传尾帧。首尾帧生成会参考图片比例。参考图片/视频/声音生成：可传入单个或者多个图片/视频/声音作为参考，Usage字段为Reference；参考模式，可以调整生成视频的宽高比例。视频编辑：Vidu、Kling可输入视频进行编辑。传入视频的同时也可以传入图片，图片的Usage字段为Reference。注意：图片大小不超过10M。支持的图片格式：jpeg、jpg、png。关于模型某个版本是否支持参考图片/视频/声音、首尾帧、视频编辑等功能，可向我们索取文档或者参考原厂文档信息。 */
     FileInfos?: AigcVideoTaskInputFileInfo[];
     /** 主体输入信息。 */
     SubjectInfos?: AigcVideoTaskInputSubjectInfo[];
@@ -10358,9 +10390,9 @@ declare namespace V20180717 {
     Name?: string;
     /** 模板描述信息，长度限制：256 个字符。 */
     Comment?: string;
-    /** 音画质重生视频控制控制信息。 */
+    /** 音画质重生视频控制信息。 */
     RebuildVideoInfo?: RebuildVideoInfo;
-    /** 音画质重生音频控制控制信息。 */
+    /** 音画质重生音频控制信息。 */
     RebuildAudioInfo?: RebuildAudioInfo;
     /** 输出目标视频控制信息。 */
     TargetVideoInfo?: RebuildMediaTargetVideoStream;
@@ -10662,9 +10694,9 @@ declare namespace V20180717 {
     Name?: string;
     /** 模板描述。 */
     Comment?: string;
-    /** 音画质重生视频控制控制信息。 */
+    /** 音画质重生视频控制信息。 */
     RebuildVideoInfo?: RebuildVideoInfo;
-    /** 音画质重生音频控制控制信息。 */
+    /** 音画质重生音频控制信息。 */
     RebuildAudioInfo?: RebuildAudioInfo;
     /** 输出目标视频控制信息。 */
     TargetVideoInfo?: RebuildMediaTargetVideoStream;
@@ -11566,7 +11598,7 @@ declare namespace V20180717 {
     QuotaType: string;
     /** 仅当QuotaType=Text时有效，用于选择需要进行配额限制ApiToken */
     ApiToken?: string;
-    /** 分页返回的记录条数，将返回第 Offset 到第 Offset+Limit-1 条。取值范围：[1, 100]默认值：10 */
+    /** 分页返回的记录条数，将返回第 Offset 到第 Offset+Limit-1 条。填 0 或不填时默认返回 10 条。取值范围：[0, 100]默认值：10 */
     Limit?: number;
     /** 分页返回的起始偏移量，默认值：0。将返回第 Offset 到第 Offset+Limit-1 条。默认值：0 */
     Offset?: number;
@@ -12328,7 +12360,7 @@ declare namespace V20180717 {
     Offset?: number;
     /** 返回记录条数，默认值：10，最大值：100。 */
     Limit?: number;
-    /** 指定字段对返回结果进行生序或者降序Sort.Field 目前只支持 CreateTime 。Sort.Order 为 desc（降序）或者 asc（升序）入参限制：当前仅支持排序字段为CreateTime */
+    /** 指定字段对返回结果进行升序或者降序。Sort.Field 目前只支持 CreateTime 。Sort.Order 为 desc（降序）或者 asc（升序）入参限制：当前仅支持排序字段为CreateTime */
     SortBy?: SortBy[];
   }
 
@@ -12794,7 +12826,7 @@ declare namespace V20180717 {
   }
 
   interface DescribeVodDomainsRequest {
-    /** 域名列表。当该字段不填时，则默认列出所有域名信息。本字段限制如下：域名个数度最大为 20。 */
+    /** 域名列表。当该字段不填时，则默认列出所有域名信息。本字段限制如下：域名个数最大为 20。 */
     Domains?: string[];
     /** 分页拉取的最大返回结果数。默认值：20。 */
     Limit?: number;
@@ -13210,7 +13242,7 @@ declare namespace V20180717 {
     Prefix?: string;
     /** 一个字符的分隔符，用于对对象键进行分组。所有对象键中从 prefix 或从头（如未指定 prefix）到首个 delimiter 之间相同的部分将作为 CommonPrefixes 下的一个 Prefix 节点。被分组的对象键不再出现在后续对象列表中。 */
     Delimiter?: string;
-    /** ys 单次返回最大的条目数量，默认值为100，最小为1，最大为100。 */
+    /** 单次返回最大的条目数量，默认值为100，最小为1，最大为100。 */
     MaxKeys?: number;
     /** 起始对象键标记 */
     Marker?: string;
@@ -13258,7 +13290,7 @@ declare namespace V20180717 {
     Host?: string;
     /** 剪辑的直播流信息：默认剪辑直播原始流。当StreamInfo中指定的Type为Transcoding，则剪辑TemplateId对应的直播转码流。 */
     StreamInfo?: LiveRealTimeClipStreamInfo;
-    /** 系统保留字段，请勿填写。 */
+    /** 系统保留字段。 */
     ExtInfo?: string;
   }
 
@@ -13532,9 +13564,9 @@ declare namespace V20180717 {
     Name?: string;
     /** 模板描述信息，长度限制：256 个字符。 */
     Comment?: string;
-    /** 音画质重生视频控制控制信息。 */
+    /** 音画质重生视频控制信息。 */
     RebuildVideoInfo?: RebuildVideoInfo;
-    /** 音画质重生音频控制控制信息。 */
+    /** 音画质重生音频控制信息。 */
     RebuildAudioInfo?: RebuildAudioInfo;
     /** 输出目标视频控制信息。 */
     TargetVideoInfo?: RebuildMediaTargetVideoStream;
@@ -14342,7 +14374,7 @@ declare namespace V20180717 {
     ExtInfo?: string;
     /** FileID为空时有效，拉取Url生成新媒资产生新FileID，媒体处理产物将作为新媒资的附属产物。注意：新媒资会产生存储费用 */
     Url?: string;
-    /** 媒体处理转码结果输出为独立媒资, 开启该选项会使产物输出为独立媒资，生成全新FileID，目前仅支持TranscodeTask转码任务输出为独立媒资。枚举值：ON： 开启OFF： 关闭默认值：OFF注意：新媒资会产生存储费用，转码任务中片头片尾、溯源水印等暂不支持开启该选项。 */
+    /** 媒体处理转码结果输出为独立媒资, 开启该选项会使产物输出为独立媒资，生成全新FileID，目前仅TranscodeTask转码任务和AdaptiveDynamicStreamingTask自适应码流任务支持输出为独立媒资。枚举值：ON： 开启OFF： 关闭默认值：OFF注意：新媒资会产生存储费用，转码任务中片头片尾、溯源水印等暂不支持开启该选项。 */
     OutputAsIndependentMedia?: string;
   }
 
@@ -14968,7 +15000,7 @@ declare namespace V20180717 {
     Domain: string;
     /** 点播[应用](/document/product/266/14574) ID。从2024年12月25日起开通点播的客户，如访问点播应用中的资源（无论是默认应用还是新创建的应用），必须将该字段填写为应用 ID。 */
     SubAppId?: number;
-    /** 验证方式：dns：DNS 解析验证；fIle：文件验证。默认值：dns。 */
+    /** 验证方式：dns：DNS 解析验证；file：文件验证。默认值：dns。 */
     VerifyType?: string;
   }
 

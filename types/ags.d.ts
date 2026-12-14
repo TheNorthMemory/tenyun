@@ -14,6 +14,8 @@ declare interface APIKeyInfo {
   MaskedKey?: string;
   /** API密钥创建时间 */
   CreatedAt?: string;
+  /** API密钥最后使用时间参数格式：遵循RFC3339规范的UTC时间格式，例如2025-09-12T09:05:00Z密钥从未使用过时不返回该字段；使用时间异步聚合更新，存在分钟级延迟。 */
+  LastUsedAt?: string;
 }
 
 /** 主账号配额总览 */
@@ -1919,6 +1921,10 @@ declare interface DescribePreCacheImageListRequest {
   NextToken?: string;
   /** 默认 false；仅控制是否返回精确总数 */
   NeedTotalCount?: boolean;
+  /** 返回数量取值范围：[1, 100]默认值：20 */
+  Limit?: number;
+  /** 偏移量默认值：0 */
+  Offset?: number;
 }
 
 declare interface DescribePreCacheImageListResponse {

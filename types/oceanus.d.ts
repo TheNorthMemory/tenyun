@@ -2245,6 +2245,8 @@ declare interface DescribeJobSavepointRequest {
   WorkSpaceId?: string;
   /** 2 是checkpoint1 是触发savepoint3 停止触发的savepoint */
   RecordTypes?: number[];
+  /** 实例id */
+  JobInstanceSerialId?: string;
 }
 
 declare interface DescribeJobSavepointResponse {

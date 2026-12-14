@@ -846,6 +846,8 @@ declare interface EnvBillingInfoItem {
   EnvCharged?: string;
   /** 是否已激活，可取值：yes/no。 */
   EnvActivated?: string;
+  /** 环境QPS配置信息 */
+  EnvQps?: QpsConfig;
 }
 
 /** 环境信息 */
@@ -863,19 +865,19 @@ declare interface EnvInfo {
   /** 环境状态。包含以下取值：NORMAL：正常可用UNAVAILABLE：服务不可用，可能是尚未初始化或者初始化过程中 */
   Status?: string;
   /** 数据库列表 */
-  Databases?: DatabasesInfo[];
+  Databases?: DatabasesInfo[] | null;
   /** 存储列表 */
-  Storages?: StorageInfo[];
+  Storages?: StorageInfo[] | null;
   /** 函数列表 */
-  Functions?: FunctionInfo[];
+  Functions?: FunctionInfo[] | null;
   /** tcb产品套餐ID，参考DescribePackages接口的返回值。 */
   PackageId?: string;
   /** 套餐中文名称，参考DescribePackages接口的返回值。 */
   PackageName?: string;
   /** 云日志服务列表 */
-  LogServices?: LogServiceInfo[];
+  LogServices?: LogServiceInfo[] | null;
   /** 静态资源信息 */
-  StaticStorages?: StaticStorageInfo[];
+  StaticStorages?: StaticStorageInfo[] | null;
   /** 是否到期自动降为免费版 */
   IsAutoDegrade?: boolean;
   /** 环境渠道 */
@@ -887,9 +889,9 @@ declare interface EnvInfo {
   /** 环境所属地域 */
   Region?: string;
   /** 环境标签列表 */
-  Tags?: Tag[];
+  Tags?: Tag[] | null;
   /** 自定义日志服务 */
-  CustomLogServices?: ClsInfo[];
+  CustomLogServices?: ClsInfo[] | null;
   /** 环境类型：baas, run, hoting, weda */
   EnvType?: string;
   /** 是否是dau新套餐 */
@@ -904,6 +906,8 @@ declare interface EnvInfo {
   Meta?: KVPair[];
   /** pg信息 */
   PostgreSQL?: PostgreSQLInfo[];
+  /** 平台版套餐id */
+  PlatformId?: string;
 }
 
 /** 模块内资源点用量及原始用量数据结构 */
@@ -1010,6 +1014,8 @@ declare interface FunctionInfo {
   Namespace?: string;
   /** 所属地域。当前支持ap-shanghai */
   Region?: string;
+  /** backend */
+  Backend?: string;
 }
 
 /** 云函数Layer版本 */
@@ -2060,6 +2066,14 @@ declare interface ProviderResponseParametersMap {
   PhoneNumber?: string | null;
   /** 用户角色/分组（groups）的映射字段名。对应 OIDC 标准中的 groups 字段，值为第三方平台返回的用户信息 JSON 中表示用户所属角色或分组的字段路径。支持字符串数组类型的返回值。 */
   Groups?: string | null;
+}
+
+/** 环境qps配置 */
+declare interface QpsConfig {
+  /**  */
+  QpsQuota?: number;
+  /**  */
+  QpsCustomLimit?: number;
 }
 
 /** 资源权限 */
@@ -3807,6 +3821,8 @@ declare interface DescribeEnvAccountCircleResponse {
 }
 
 declare interface DescribeEnvInfoRequest {
+  /** 环境Id */
+  EnvId: string;
 }
 
 declare interface DescribeEnvInfoResponse {
@@ -5660,7 +5676,7 @@ declare interface Tcb {
   /** 查询环境当前计费周期 {@link DescribeEnvAccountCircleRequest} {@link DescribeEnvAccountCircleResponse} */
   DescribeEnvAccountCircle(data: DescribeEnvAccountCircleRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEnvAccountCircleResponse>;
   /** 根据环境ID查询环境详情 {@link DescribeEnvInfoRequest} {@link DescribeEnvInfoResponse} */
-  DescribeEnvInfo(data?: DescribeEnvInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEnvInfoResponse>;
+  DescribeEnvInfo(data: DescribeEnvInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEnvInfoResponse>;
   /** 查询环境个数上限接口 {@link DescribeEnvLimitRequest} {@link DescribeEnvLimitResponse} */
   DescribeEnvLimit(data?: DescribeEnvLimitRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEnvLimitResponse>;
   /** 查询环境套餐信息 {@link DescribeEnvPlansRequest} {@link DescribeEnvPlansResponse} */

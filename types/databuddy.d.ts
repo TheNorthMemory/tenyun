@@ -1418,8 +1418,6 @@ declare interface GetQueryRunRsp {
   CostTime?: string;
   /** 执行开始时间 */
   CreateTime?: string;
-  /** Dashboard 配置 */
-  DashBoardConf?: string | null;
   /** 结果数据 */
   Data?: string;
   /** 结果文件路径 */
@@ -2868,7 +2866,7 @@ declare interface RolePermission {
   Permissions?: string;
 }
 
-/** 单个操作项的执行结果。 由 RunWorkflow / RerunWorkflowRun / KillWorkflowRun 共用： RunWorkflow—— WorkflowId / WorkflowName 有值，WorkflowRunId 为空 RerunWorkflowRun —— WorkflowId / WorkflowName / WorkflowRunId 均有值 KillWorkflowRun —— WorkflowId / WorkflowName / WorkflowRunId 均有值 */
+/** 单个操作项的执行结果。 由 RunWorkflow / RerunWorkflowRun / KillWorkflowRun 共用： RunWorkflow—— WorkflowId / WorkflowName 有值，WorkflowRunId 为本次新创建的运行ID RerunWorkflowRun —— WorkflowId / WorkflowName / WorkflowRunId 均有值 KillWorkflowRun —— WorkflowId / WorkflowName / WorkflowRunId 均有值 */
 declare interface RunActionBrief {
   /** 工作流ID */
   WorkflowId?: string | null;
@@ -2880,7 +2878,7 @@ declare interface RunActionBrief {
   ErrorMessage?: string | null;
   /** 操作状态，true 表示成功，false 表示失败 */
   OpStatus?: boolean | null;
-  /** 工作流运行ID。重跑 / 终止场景返回被操作的运行ID；运行工作流场景为空 */
+  /** 工作流运行ID。运行工作流场景为本次新创建的运行ID；重跑 / 终止场景为被操作的运行ID */
   WorkflowRunId?: string | null;
 }
 

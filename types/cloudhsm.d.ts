@@ -217,14 +217,14 @@ declare interface VsmInfo {
 }
 
 declare interface DescribeHSMBySubnetIdRequest {
-  /** Subnet标识符 */
+  /** SubnetId，查询子网列表接口获取或在子网控制台查看。 */
   SubnetId: string;
 }
 
 declare interface DescribeHSMBySubnetIdResponse {
   /** HSM数量 */
   TotalCount?: number;
-  /** 作为查询条件的SubnetId */
+  /** SubnetId，可通过子网控制台查看。 */
   SubnetId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -249,7 +249,7 @@ declare interface DescribeSubnetRequest {
   Limit: number;
   /** 偏移量。偏移量最小为0。 */
   Offset: number;
-  /** 查询指定VpcId下的子网信息。 */
+  /** VpcId，可通过查询私有网络列表接口 DescribeVpc 获取或在vpc控制台查看。 */
   VpcId: string;
   /** 过滤条件 */
   SearchWord?: string;
@@ -265,7 +265,7 @@ declare interface DescribeSubnetResponse {
 }
 
 declare interface DescribeSupportedHsmRequest {
-  /** Hsm类型，可选值all、virtulization、GHSM、EHSM、SHSM */
+  /** Hsm类型，可选值all、virtualization、GHSM、EHSM、SHSM */
   HsmType?: string;
 }
 
@@ -449,7 +449,7 @@ declare interface InquiryPriceBuyVsmRequest {
   GoodsNum: number;
   /** 付费模式：0表示按需计费/后付费，1表示预付费 */
   PayMode: number;
-  /** 商品的时间大小，整型参数，举例：当TimeSpan为1，TImeUnit为m时，表示询价购买时长为1个月时的价格 */
+  /** 商品的时间大小，整型参数，举例：当TimeSpan为1，TimeUnit为m时，表示询价购买时长为1个月时的价格 */
   TimeSpan: string;
   /** 商品的时间单位，m表示月，y表示年 */
   TimeUnit: string;
@@ -462,7 +462,7 @@ declare interface InquiryPriceBuyVsmRequest {
 }
 
 declare interface InquiryPriceBuyVsmResponse {
-  /** 原始总金额，浮点型参数，精确到小数点后两位，如：2000.99 */
+  /** 原始总金额，浮点型参数，精确到小数点后两位，如：2000.99单位：元 */
   TotalCost?: number;
   /** 购买的实例数量 */
   GoodsNum?: number;
@@ -470,14 +470,14 @@ declare interface InquiryPriceBuyVsmResponse {
   TimeSpan?: string;
   /** 商品的时间单位，m表示月，y表示年 */
   TimeUnit?: string;
-  /** 应付总金额，浮点型参数，精确到小数点后两位，如：2000.99 */
+  /** 应付总金额，浮点型参数，精确到小数点后两位，如：2000.99单位：元 */
   OriginalCost?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
 
 declare interface ModifyAlarmEventRequest {
-  /** 告警事件，支持CPU、MEM、TCP */
+  /** 告警事件，支持CPU、MEM、TCP，ClusterSync */
   Event: string;
   /** 告警阈值 */
   Limit: number;
@@ -501,11 +501,11 @@ declare interface ModifyVsmAttributesRequest {
   Type: string[];
   /** 资源名称 */
   ResourceName?: string;
-  /** 安全组Id */
+  /** 安全组Id，可通过查询安全组列表接口或安全组控制台获取。 */
   SgIds?: string[];
-  /** 虚拟专网Id */
+  /** VpcId，可通过查询私有网络列表接口获取或在VPC控制台查看。 */
   VpcId?: string;
-  /** 子网Id */
+  /** 子网Id，通过查询子网列表接口获取或在子网控制台查看。 */
   SubnetId?: string;
   /** 告警开关，0表示关闭告警，1表示启用告警 */
   AlarmStatus?: number;

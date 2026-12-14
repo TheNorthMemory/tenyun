@@ -1899,7 +1899,7 @@ declare interface ControlVoiceConversationRequest {
   SdkAppId: number;
   /** 对话任务的唯一Id，在启动对话成功后会返回。 */
   TaskId: string;
-  /** 控制指令。枚举值："Interrupt"： 强制打断"invokellm"： 文本注入 LLM：向当前对话上下文注入一段文本，触发一轮 LLM 回复。S2S模式不支持该指令invoketts： 文本注入TTS：向当前TTS注入文本，触发TTS播报。S2S模式不支持该指令 */
+  /** 控制指令。枚举值："Interrupt"： 强制打断"invokellm"： 文本注入 LLM：向当前对话上下文注入一段文本，触发一轮 LLM 回复。S2S模式不支持该指令invoketts： 文本注入TTS：向当前TTS注入文本，触发TTS播报。S2S模式不支持该指令avatarctrl： avatar控制指令 */
   Command: string;
   /** 注入LLM的配置，Command=invokellm 时必填 */
   InvokeLLM?: VoiceConversationInvokeLLM;

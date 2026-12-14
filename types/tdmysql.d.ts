@@ -1029,16 +1029,16 @@ declare interface CreateCloneInstanceRequest {
   StorageNodeNum: number;
   /** 源实例id */
   InstanceId: string;
+  /** 存储节点CPU核数 */
+  StorageNodeCpu?: number;
+  /** 存储节点内存大小 */
+  StorageNodeMem?: number;
   /** 实例名称，要求长度1-60，允许包含中文、英文大小写、数字、-、_ */
   InstanceName?: string;
   /** 标签键值对数组 */
   ResourceTags?: ResourceTag[];
   /** 备份回档名称 */
   BackupName?: string;
-  /** 存储节点CPU核数 */
-  StorageNodeCpu?: number;
-  /** 存储节点内存大小 */
-  StorageNodeMem?: number;
   /** 创建版本 */
   CreateVersion?: string;
   /** 创建端口号 */

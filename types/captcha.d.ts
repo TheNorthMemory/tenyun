@@ -18,9 +18,9 @@ declare interface CaptchaOperDataInterceptUnit {
 declare interface CaptchaOperDataLoadTimeUnit {
   /** 时间 */
   DateKey?: string;
-  /** Market加载时间 */
+  /** Market加载时间单位：毫秒 */
   MarketLoadTime?: number;
-  /** AppId加载时间 */
+  /** AppId加载时间单位：毫秒 */
   AppIdLoadTime?: number;
 }
 
@@ -132,7 +132,7 @@ declare interface OutputManageMarketingRiskValue {
   UserIp?: string;
   /** 风险值 pass : 无恶意review：需要人工审核reject：拒绝，高风险恶意 */
   RiskLevel?: string;
-  /** 风险类型，请查看下面详细说明 账号风险 账号信用低	1	账号近期存在因恶意被处罚历史，网络低活跃，被举报等因素	疑似 低活跃账号	11	账号活跃度与正常用户有差异	垃圾账号	2	疑似批量注册小号，近期存在严重违规或大量举报	疑似小号	21	账号有疑似线上养号，小号等行为	疑似 违规账号	22	账号曾有违规行为、曾被举报过、曾因违规被处罚过等	无效账号	3	送检账号参数无法成功解析，请检查微信 openid 是否有	黑名单	4	该账号在业务侧有过拉黑记录	白名单 5	业务自行有添加过白名单记录行为风险 批量操作	101	存在 ip/设备/环境等因素的聚集性异常	疑似 IP 属性聚集 1011	出现 IP 聚集	疑似 设备属性聚集 1012	出现设备聚集	自动机 103	疑似自动机批量请求	微信登录态无效 104	检查 wxtoken 参数，是否已经失效环境风险 环境异常 201	操作 ip/设备/环境存在异常。当前 ip 为非常用 ip 或恶意 ip 段	疑似 非常用IP请求 2011	当前请求 IP 非该账号常用 IP	疑似 IP 异常 2012	使用 idc 机房 ip 或 使用代理 ip 或 使用恶意 ip 非公网有效 ip 205	传进来的 IP 地址为内网 ip 地址或者 ip 保留地 */
+  /** 风险类型，请查看下面详细说明账号风险 账号信用低 1 账号近期存在因恶意被处罚历史，网络低活跃，被举报等因素 疑似 低活跃账号 11 账号活跃度与正常用户有差异 垃圾账号 2 疑似批量注册小号，近期存在严重违规或大量举报 疑似小号 21 账号有疑似线上养号，小号等行为 疑似 违规账号 22 账号曾有违规行为、曾被举报过、曾因违规被处罚过等 无效账号 3 送检账号参数无法成功解析，请检查微信 openid 是否有 黑名单 4 该账号在业务侧有过拉黑记录 白名单 5 业务自行有添加过白名单记录行为风险 批量操作 101 存在 ip/设备/环境等因素的聚集性异常 疑似 IP 属性聚集 1011 出现 IP 聚集 疑似 设备属性聚集 1012 出现设备聚集 自动机 103 疑似自动机批量请求 微信登录态无效 104 检查 wxtoken 参数，是否已经失效环境风险 环境异常 201 操作 ip/设备/环境存在异常。当前 ip 为非常用 ip 或恶意 ip 段 疑似 非常用IP请求 2011 当前请求 IP 非该账号常用 IP 疑似 IP 异常 2012 使用 idc 机房 ip 或 使用代理 ip 或 使用恶意 ip 非公网有效 ip 205 传进来的 IP 地址为内网 ip 地址或者 ip 保留地 */
   RiskType?: number[] | null;
 }
 
@@ -383,9 +383,9 @@ declare interface DescribeCaptchaMiniResultRequest {
   Ticket: string;
   /** 业务侧获取到的验证码使用者的外网IP */
   UserIp: string;
-  /** 验证码应用ID。登录 [验证码控制台](https://console.cloud.tencent.com/captcha/graphical)，在验证列表的【密钥】列，即可查看到CaptchaAppId。 */
+  /** 验证码应用ID。登录 验证码控制台，在验证列表的【密钥】列，即可查看到CaptchaAppId。 */
   CaptchaAppId: number;
-  /** 验证码应用密钥。登录 [验证码控制台](https://console.cloud.tencent.com/captcha/graphical)，在验证列表的【密钥】列，即可查看到AppSecretKey。AppSecretKey属于服务器端校验验证码票据的密钥，请妥善保密，请勿泄露给第三方。 */
+  /** 验证码应用密钥。登录 验证码控制台，在验证列表的【密钥】列，即可查看到AppSecretKey。AppSecretKey属于服务器端校验验证码票据的密钥，请妥善保密，请勿泄露给第三方。 */
   AppSecretKey: string;
   /** 业务 ID，网站或应用在多个业务中使用此服务，通过此 ID 区分统计数据 */
   BusinessId?: number;
@@ -473,9 +473,9 @@ declare interface DescribeCaptchaRceResultRequest {
   UserIp: string;
   /** 前端回调函数返回的随机字符串 */
   Randstr: string;
-  /** 验证码应用ID。登录 [验证码控制台](https://console.cloud.tencent.com/captcha/graphical)，在验证列表的【密钥】列，即可查看到CaptchaAppId。 */
+  /** 验证码应用ID。登录 验证码控制台，在验证列表的【密钥】列，即可查看到CaptchaAppId。 */
   CaptchaAppId: number;
-  /** 验证码应用密钥。登录 [验证码控制台](https://console.cloud.tencent.com/captcha/graphical)，在验证列表的【密钥】列，即可查看到AppSecretKey。AppSecretKey属于服务器端校验验证码票据的密钥，请妥善保密，请勿泄露给第三方。 */
+  /** 验证码应用密钥。登录 验证码控制台，在验证列表的【密钥】列，即可查看到AppSecretKey。AppSecretKey属于服务器端校验验证码票据的密钥，请妥善保密，请勿泄露给第三方。 */
   AppSecretKey: string;
   /** 预留字段 */
   BusinessId?: number;
@@ -490,7 +490,7 @@ declare interface DescribeCaptchaRceResultRequest {
 }
 
 declare interface DescribeCaptchaRceResultResponse {
-  /** 1 OK 验证通过7 captcha no match 传入的Randstr不合法，请检查Randstr是否与前端返回的Randstr一致8 ticket expired 传入的Ticket已过期（Ticket有效期5分钟），请重新生成Ticket、Randstr进行校验9 ticket reused 传入的Ticket被重复使用，请重新生成Ticket、Randstr进行校验15 decrypt fail 传入的Ticket不合法，请检查Ticket是否与前端返回的Ticket一致16 appid-ticket mismatch 传入的CaptchaAppId错误，请检查CaptchaAppId是否与前端传入的CaptchaAppId一致，并且保障CaptchaAppId是从验证码控制台【验证管理】->【基础配置】中获取21 diff 票据校验异常，可能的原因是（1）若Ticket包含trerror前缀，一般是由于用户网络较差，导致前端自动容灾，而生成了容灾票据，业务侧可根据需要进行跳过或二次处理。（2）若Ticket不包含trerror前缀，则是由于验证码风控系统发现请求有安全风险，业务侧可根据需要进行拦截。100 appid-secretkey-ticket mismatch 参数校验错误，（1）请检查CaptchaAppId与AppSecretKey是否正确，CaptchaAppId、AppSecretKey需要在验证码控制台【验证管理】>【基础配置】中获取（2）请检查传入的Ticket是否由传入的CaptchaAppId生成 */
+  /** 状态码枚举值：1： OK 验证通过7： captcha no match 传入的Randstr不合法，请检查Randstr是否与前端返回的Randstr一致8： ticket expired 传入的Ticket已过期（Ticket有效期5分钟），请重新生成Ticket、Randstr进行校验9： ticket reused 传入的Ticket被重复使用，请重新生成Ticket、Randstr进行校验15： decrypt fail 传入的Ticket不合法，请检查Ticket是否与前端返回的Ticket一致16： appid-ticket mismatch 传入的CaptchaAppId错误，请检查CaptchaAppId是否与前端传入的CaptchaAppId一致，并且保证CaptchaAppId是从验证码控制台【验证管理】->【基础配置】中获取21： diff 票据校验异常，可能的原因是（1）若Ticket包含trerror前缀，一般是由于用户网络较差，导致前端自动容灾，而生成了容灾票据，业务侧可根据需要进行跳过或二次处理。（2）若Ticket不包含trerror前缀，则是由于验证码风控系统发现请求有安全风险，业务侧可根据需要进行拦截。100： appid-secretkey-ticket mismatch 参数校验错误，（1）请检查CaptchaAppId与AppSecretKey是否正确，CaptchaAppId、AppSecretKey需要在验证码控制台【验证管理】>【基础配置】中获取（2）请检查传入的Ticket是否由传入的CaptchaAppId生成 */
   CaptchaCode?: number;
   /** 状态描述及验证错误信息 */
   CaptchaMsg?: string;
@@ -536,7 +536,7 @@ declare interface DescribeCaptchaResultRequest {
 }
 
 declare interface DescribeCaptchaResultResponse {
-  /** 1 OK 验证通过7 captcha no match 传入的Randstr不合法，请检查Randstr是否与前端返回的Randstr一致8 ticket expired 传入的Ticket已过期（Ticket有效期5分钟），请重新生成Ticket、Randstr进行校验9 ticket reused 传入的Ticket被重复使用，请重新生成Ticket、Randstr进行校验15 decrypt fail 传入的Ticket不合法，请检查Ticket是否与前端返回的Ticket一致16 appid-ticket mismatch 传入的CaptchaAppId错误，请检查CaptchaAppId是否与前端传入的CaptchaAppId一致，并且保障CaptchaAppId是从验证码控制台【验证管理】->【基础配置】中获取21 diff 票据校验异常，可能的原因是（1）若Ticket包含trerror前缀，一般是由于用户网络较差，导致前端自动容灾，而生成了容灾票据，业务侧可根据需要进行跳过或二次处理。（2）若Ticket不包含trerror前缀，则是由于验证码风控系统发现请求有安全风险，业务侧可根据需要进行拦截。100 appid-secretkey-ticket mismatch 参数校验错误，（1）请检查CaptchaAppId与AppSecretKey是否正确，CaptchaAppId、AppSecretKey需要在验证码控制台【验证管理】>【基础配置】中获取（2）请检查传入的Ticket是否由传入的CaptchaAppId生成 */
+  /** 状态码枚举值：1： OK 验证通过7： captcha no match 传入的Randstr不合法，请检查Randstr是否与前端返回的Randstr一致8： ticket expired 传入的Ticket已过期（Ticket有效期5分钟），请重新生成Ticket、Randstr进行校验9： ticket reused 传入的Ticket被重复使用，请重新生成Ticket、Randstr进行校验15： decrypt fail 传入的Ticket不合法，请检查Ticket是否与前端返回的Ticket一致16： appid-ticket mismatch 传入的CaptchaAppId错误，请检查CaptchaAppId是否与前端传入的CaptchaAppId一致，并且保证CaptchaAppId是从验证码控制台【验证管理】->【基础配置】中获取21： diff 票据校验异常，可能的原因是（1）若Ticket包含trerror前缀，一般是由于用户网络较差，导致前端自动容灾，而生成了容灾票据，业务侧可根据需要进行跳过或二次处理。（2）若Ticket不包含trerror前缀，则是由于验证码风控系统发现请求有安全风险，业务侧可根据需要进行拦截。100： appid-secretkey-ticket mismatch 参数校验错误，（1）请检查CaptchaAppId与AppSecretKey是否正确，CaptchaAppId、AppSecretKey需要在验证码控制台【验证管理】>【基础配置】中获取（2）请检查传入的Ticket是否由传入的CaptchaAppId生成 */
   CaptchaCode?: number;
   /** 状态描述及验证错误信息 */
   CaptchaMsg?: string;

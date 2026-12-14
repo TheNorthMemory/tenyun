@@ -170,8 +170,12 @@ declare interface PullSmsSendStatus {
   ReportStatus?: string;
   /** 用户接收短信状态描述。 */
   Description?: string;
-  /** 用户的 session 内容。与请求中的 SessionContext 一致，默认为空，如需开通请联系 [腾讯云短信小助手](https://cloud.tencent.com/document/product/382/3773) 评估。 */
+  /** 用户的 session 内容。与请求中的 SessionContext 一致，默认为空，如需开通请联系 腾讯云短信小助手 评估。 */
   SessionContext?: string;
+  /** 子错误码，描述失败具体原因 参数格式：515 */
+  SubError?: string;
+  /** 子错误码对应的失败原因描述 */
+  SubErrorDesc?: string;
 }
 
 /** 转化率上报响应。 */
@@ -220,6 +224,10 @@ declare interface SendRecord {
   SendTime?: number;
   /** 用户实际收到短信的时间，UNIX 时间戳（秒），仅发送状态为2（提交成功，送达成功）时有值 ，其余状态默认为 0 。单位：秒 */
   UserReceiveTime?: number;
+  /** 子错误码，描述失败具体原因参数格式：515 */
+  SubError?: string;
+  /** 子错误码对应的失败原因描述 */
+  SubErrorDesc?: string;
 }
 
 /** 发送短信状态 */
@@ -795,6 +803,10 @@ declare namespace V20190711 {
     ReportStatus?: string;
     /** 用户接收短信状态描述。 */
     Description?: string;
+    /** 子错误码，描述失败具体原因参数格式：515 */
+    SubError?: string;
+    /** 子错误码对应的失败原因描述 */
+    SubErrorDesc?: string;
   }
 
   /** 发送短信状态 */
