@@ -1080,6 +1080,10 @@ declare interface DataEngineInfo {
   SizeWithElastic?: number;
   /** 最大弹性值，包含负载弹性或分时弹性 */
   MaxElasticSize?: number;
+  /** 当前查询身份及地域的租户类型枚举值：0： Hybris1： TCC单租2： TCC多租 */
+  EngineTenantType?: number;
+  /** 是否支持多租 */
+  SupportTccMultiTenant?: boolean;
 }
 
 /** 引擎规格详情 */
@@ -1324,6 +1328,10 @@ declare interface DatasourceConnectionInfo {
   CustomConfig?: CustomConfig[];
   /** 是否允许回退 */
   AllowRollback?: boolean;
+  /** 当前 Catalog 场景的租户类型枚举值：0： Hybris1： TCC单租2： TCC多租 */
+  CatalogTenantType?: number;
+  /** 是否支持多租 */
+  SupportTccMultiTenant?: boolean;
 }
 
 /** 数据源连接的网络信息 */

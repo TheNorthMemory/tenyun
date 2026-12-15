@@ -4387,10 +4387,14 @@ declare interface YamlSummary {
 }
 
 declare interface AddConsoleUsersRequest {
-  /** 用户 UIN 列表，单次最多100个 */
-  UserUins: string[];
-  /** 角色 ID 列表枚举值：2001： 控制台管理员2002： 控制台成员可通过 ListConsoleRoles 接口获取 */
+  /** 角色 ID 列表，可通过 ListConsoleRoles 接口获取枚举值：2001： 控制台管理员2002： 控制台成员 */
   RoleIds: string[];
+  /** 用户 UIN 列表，单次最多100个，与 UserNames 二选一必传，同时传入或均不传入将返回错误。仅支持添加 CAM 中已存在的账号。 */
+  UserUins?: string[];
+  /** 要创建的角色SSO账号名列表，与 UserUins 二选一必传，同时传入或均不传入将返回错误入参限制：字母、数字以及 +=,.@-_ 字符，最长 64 个字符 */
+  UserNames?: string[];
+  /** Cam角色ID身份提供商类型为SAML，且支持控制台登录的角色ID，您可以调用GetRole接口获取Role id：https://cloud.tencent.com/document/product/598/36221 */
+  CamRoleId?: string;
 }
 
 declare interface AddConsoleUsersResponse {
@@ -6159,8 +6163,6 @@ declare interface ListTagsRequest {
   Control?: number;
   /** 标签类型列表（可选，多选，不传默认查询类型1和2）枚举值：1：GOVERNANCE_LABEL：治理标签2：CUSTOM_LABEL：自定义标签3：PROPERTY_LABEL：属性标签4：DESENSITIZATION_LABEL：脱敏标签 */
   Types?: number[];
-  /** 已废弃，请使用Keyword。关键词（可选，模糊查询标签名称，优先级高于TagNames） */
-  KeyWord?: string;
   /** 排序方式列表（可选），不传默认按 ID 降序；每项格式为 "字段名 方向"支持字段：CreateTime：创建时间Id：标签ID支持方向：asc（升序）、desc（降序），不区分大小写⚠️ 字段名或方向非法时返回参数错误 */
   OrderBy?: string[];
   /** 来源类型筛选（可选，不传不过滤）枚举值：1：系统标签（由系统初始化注入）2：自定义标签（用户创建） */

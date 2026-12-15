@@ -4355,6 +4355,14 @@ declare namespace V20180717 {
     OutputFile?: FaceRecognitionOutputFileInfo[];
   }
 
+  /** 视频形象信息 */
+  interface FaceSwapPerson {
+    /** 源人脸数组。需输入该人物的全部参考图（同一个人的不同角度/表情）。 */
+    SrcImages: string[];
+    /** 目标人脸图。 */
+    DstImage: string;
+  }
+
   /** 快速媒体编辑操作的输入媒体类型 */
   interface FastEditMediaFileInfo {
     /** 媒体的 ID。 */
@@ -9083,6 +9091,78 @@ declare namespace V20180717 {
     ReviewConfidence?: number;
   }
 
+  /** 视频人物重建任务信息。 */
+  interface VideoCharacterSwap {
+    /** 任务 ID。 */
+    TaskId?: string;
+    /** 任务状态。枚举值：PROCESSING： 处理中。FINISH： 已完成。 */
+    Status?: string;
+    /** 错误码。源异常时返回非0错误码，返回0时请使用各个具体任务的 ErrCode。 */
+    ErrCode?: number;
+    /** 扩展错误码。空字符串表示成功，其它值表示失败。 */
+    ErrCodeExt?: string;
+    /** 错误信息。 */
+    Message?: string;
+    /** 任务进度，取值范围 [0-100] 。 */
+    Progress?: number;
+    /** 视频人物重建任务输入。 */
+    Input?: VideoCharacterSwapInput;
+    /** 视频人物重建任务输出。 */
+    Output?: VideoCharacterSwapOutput;
+    /** 用于去重的识别码，如果七天内曾有过相同的识别码的请求，则本次的请求会返回错误。最长 50 个字符，不带或者带空字符串表示不做去重。 */
+    SessionId?: string;
+    /** 来源上下文，用于透传用户请求信息，任务流状态变更回调将返回该字段值，最长 1000 个字符。 */
+    SessionContext?: string;
+  }
+
+  /** 视频人物重建任务输入。 */
+  interface VideoCharacterSwapInput {
+    /** 需编辑的输入视频 URL。 */
+    Url?: string;
+    /** 新角色图片 URL。 */
+    CharacterUrl?: string;
+    /** 视频任务重建任务输出配置。 */
+    OutputConfig?: VideoCharacterSwapOutputConfig;
+  }
+
+  /** 视频人物重建任务输出 */
+  interface VideoCharacterSwapOutput {
+    /** 视频任务重建任务输出文件信息。 */
+    FileInfos?: VideoCharacterSwapOutputFileInfo[];
+  }
+
+  /** 视频人物重建任务输出配置信息。 */
+  interface VideoCharacterSwapOutputConfig {
+    /** 存储模式。枚举值：Temporary： 临时存储，生成的视频文件不会存储到云点播，可在事件通知中获取到临时访问的 URL，有效期 7 天。Permanent： 永久存储，生成的视频文件将存储到云点播，可在事件通知中获取到 FileId。默认值：Temporary */
+    StorageMode?: string;
+    /** 输出媒体文件名，最长 64 个字符。缺省由系统指定生成文件名。 */
+    MediaName?: string;
+    /** 分类ID，用于对媒体进行分类管理，可通过 创建分类 接口，创建分类，获得分类 ID。默认值：0，表示其他分类。 */
+    ClassId?: number;
+    /** 输出文件的过期时间，超过该时间文件将被删除，默认为永久不过期，格式按照 ISO 8601标准表示，详见 ISO 日期格式说明。 */
+    ExpireTime?: string;
+  }
+
+  /** 视频人物重建任务输出文件信息 */
+  interface VideoCharacterSwapOutputFileInfo {
+    /** 存储模式。枚举值：Permanent： 永久存储。Temporary： 临时存储。默认值：Temporary */
+    StorageMode?: string;
+    /** 输出文件名，最长 64 个字符。缺省由系统指定生成文件名。当 StorageMode 为 Permanent 时有效。 */
+    MediaName?: string;
+    /** 分类ID，用于对媒体进行分类管理，可通过 创建分类 接口，创建分类，获得分类 ID。当 StorageMode 为 Permanent 时有效。 */
+    ClassId?: number;
+    /** 输出文件的过期时间，超过该时间文件将被删除，默认为永久不过期，格式按照 ISO 8601标准表示，详见 ISO 日期格式说明。 */
+    ExpireTime?: string;
+    /** 文件类型，例如 mp4 等。 */
+    FileType?: string;
+    /** 媒体文件播放地址。 */
+    FileUrl?: string;
+    /** 媒体文件 ID。当 StorageMode 为 Permanent 时有效。 */
+    FileId?: string;
+    /** 输出视频的元信息。 */
+    MetaData?: MediaMetaData;
+  }
+
   /** 即时转码视频模板配置。 */
   interface VideoConfigureInfo {
     /** 视频流宽度（或长边）的最大值，取值范围：0 和 [128, 1920]，单位：px。当 Width、Height 均为 0，则分辨率同源；当 Width 为 0，Height 非 0，则 Width 按比例缩放；当 Width 非 0，Height 为 0，则 Height 按比例缩放；当 Width、Height 均非 0，则分辨率按用户指定。默认值：0。 */
@@ -9247,6 +9327,78 @@ declare namespace V20180717 {
     DiffusionEnhance?: DiffusionEnhanceInfo | null;
     /** 插帧帧率配置，支持分数。注意与FrameRate二选一。源帧率大于等于目标帧率时能力不会生效。 */
     FrameRateWithDen?: FrameRateWithDenInfo | null;
+  }
+
+  /** 视频形象重建任务信息。 */
+  interface VideoFaceSwap {
+    /** 任务 ID。 */
+    TaskId?: string;
+    /** 任务状态。枚举值：PROCESSING： 处理中。FINISH： 已完成。 */
+    Status?: string;
+    /** 错误码。源异常时返回非0错误码，返回0时请使用各个具体任务的 ErrCode。 */
+    ErrCode?: number;
+    /** 扩展错误码。空字符串表示成功，其它值表示失败。 */
+    ErrCodeExt?: string;
+    /** 错误信息。 */
+    Message?: string;
+    /** 任务进度，取值范围 [0-100] 。 */
+    Progress?: number;
+    /** 视频形象重建任务输入。 */
+    Input?: VideoFaceSwapInput;
+    /** 视频形象重建任务输出。 */
+    Output?: VideoFaceSwapOutput;
+    /** 用于去重的识别码，如果七天内曾有过相同的识别码的请求，则本次的请求会返回错误。最长 50 个字符，不带或者带空字符串表示不做去重。 */
+    SessionId?: string;
+    /** 来源上下文，用于透传用户请求信息，任务流状态变更回调将返回该字段值，最长 1000 个字符。 */
+    SessionContext?: string;
+  }
+
+  /** 视频形象重建任务输入 */
+  interface VideoFaceSwapInput {
+    /** 需编辑的输入视频 URL。 */
+    Url?: string;
+    /** 需编辑的人物。 */
+    Persons?: FaceSwapPerson[];
+    /** 视频形象重建任务输出配置。 */
+    OutputConfig?: VideoFaceSwapOutputConfig;
+  }
+
+  /** 视频形象重建任务输出 */
+  interface VideoFaceSwapOutput {
+    /** 视频形象重建任务输出文件信息。 */
+    FileInfos?: VideoFaceSwapOutputFileInfo[];
+  }
+
+  /** 视频形象重制任务输出配置 */
+  interface VideoFaceSwapOutputConfig {
+    /** 存储模式枚举值：Temporary： 临时存储，生成的视频文件不会存储到云点播，可在事件通知中获取到临时访问的 URL，有效期 7 天Permanent： 永久存储，生成的视频文件将存储到云点播，可在事件通知中获取到 FileId默认值：Temporary */
+    StorageMode?: string;
+    /** 输出文件名，最长 64 个字符。缺省由系统指定生成文件名。 */
+    MediaName?: string;
+    /** 分类ID，用于对媒体进行分类管理，可通过 创建分类 接口，创建分类，获得分类 ID。默认值：0，表示其他分类。 */
+    ClassId?: number;
+    /** 输出文件的过期时间，超过该时间文件将被删除，默认为永久不过期，格式按照 ISO 8601标准表示，详见 ISO 日期格式说明。 */
+    ExpireTime?: string;
+  }
+
+  /** 视频形象重建任务输出文件信息 */
+  interface VideoFaceSwapOutputFileInfo {
+    /** 存储模式。枚举值：Permanent： 永久存储。Temporary： 临时存储。默认值：Temporary */
+    StorageMode?: string;
+    /** 输出文件名，最长 64 个字符。缺省由系统指定生成文件名。当 StorageMode 为 Permanent 时有效。 */
+    MediaName?: string;
+    /** 分类ID，用于对媒体进行分类管理，可通过 创建分类 接口，创建分类，获得分类 ID。当 StorageMode 为 Permanent 时有效。 */
+    ClassId?: number;
+    /** 输出文件的过期时间，超过该时间文件将被删除，默认为永久不过期，格式按照 ISO 8601标准表示，详见 ISO 日期格式说明。 */
+    ExpireTime?: string;
+    /** 文件类型，例如 mp4 等。 */
+    FileType?: string;
+    /** 媒体文件播放地址。 */
+    FileUrl?: string;
+    /** 媒体文件 ID。当 StorageMode 为 Permanent 时有效。 */
+    FileId?: string;
+    /** 输出视频的元信息。 */
+    MetaData?: MediaMetaData;
   }
 
   /** 智能插帧控制参数 */
@@ -12661,7 +12813,7 @@ declare namespace V20180717 {
   }
 
   interface DescribeTaskDetailResponse {
-    /** 任务类型，取值：Procedure：视频处理任务；EditMedia：视频编辑任务；SplitMedia：视频拆条任务；ComposeMedia：制作媒体文件任务；WechatPublish：微信发布任务；WechatMiniProgramPublish：微信小程序视频发布任务；PullUpload：拉取上传媒体文件任务；FastClipMedia：快速剪辑任务；RemoveWatermarkTask：智能去除水印任务；DescribeFileAttributesTask：获取文件属性任务；RebuildMedia：音画质重生任务（不推荐使用）；ReviewAudioVideo：音视频审核任务；ExtractTraceWatermark：提取溯源水印任务；ExtractCopyRightWatermark：提取版权水印任务；QualityInspect：音画质检测任务；QualityEnhance：音画质重生任务；ComplexAdaptiveDynamicStreaming：复杂自适应码流任务；ProcessMediaByMPS：MPS 视频处理任务；AigcImageTask：AIGC 生图任务；SceneAigcImageTask：场景化 AIGC 生图任务；AigcVideoTask：AIGC 生视频任务；AigcAudioTask：AIGC 生音频任务；ImportMediaKnowledge：导入媒体知识任务。SceneAigcVideoTask：场景化 AIGC 生视频任务； ExtractBlindWatermark：提取数字水印任务。 ExtractBlindWatermark：提取数字水印任务。 CreateAigcAdvancedCustomElement：创建自定义主体任务CreateAigcCustomVoice：创建自定义音色任务CreateAigcSubject：创建主体任务AigcVideoRedrawTask：AIGC 视频转绘任务CreateAigcAudioClone：AIGC 声音复刻任务DescribeAigcFaceInfoAsync：异步获取 AIGC 人脸信息任务WandAsrTask：WAND 语音识别AigcHunyuan3DTask：AIGC 混元 3D 任务DesignVoiceAsync：音色设计CloneVoiceAsync：音色克隆TextToSpeechAsync：语音生成VideoDubbingAsync：视频翻译配音VideoDepthEstimation: 视频深度估计任务 */
+    /** 任务类型，取值：Procedure：视频处理任务；EditMedia：视频编辑任务；SplitMedia：视频拆条任务；ComposeMedia：制作媒体文件任务；WechatPublish：微信发布任务；WechatMiniProgramPublish：微信小程序视频发布任务；PullUpload：拉取上传媒体文件任务；FastClipMedia：快速剪辑任务；RemoveWatermarkTask：智能去除水印任务；DescribeFileAttributesTask：获取文件属性任务；RebuildMedia：音画质重生任务（不推荐使用）；ReviewAudioVideo：音视频审核任务；ExtractTraceWatermark：提取溯源水印任务；ExtractCopyRightWatermark：提取版权水印任务；QualityInspect：音画质检测任务；QualityEnhance：音画质重生任务；ComplexAdaptiveDynamicStreaming：复杂自适应码流任务；ProcessMediaByMPS：MPS 视频处理任务；AigcImageTask：AIGC 生图任务；SceneAigcImageTask：场景化 AIGC 生图任务；AigcVideoTask：AIGC 生视频任务；AigcAudioTask：AIGC 生音频任务；ImportMediaKnowledge：导入媒体知识任务。SceneAigcVideoTask：场景化 AIGC 生视频任务； ExtractBlindWatermark：提取数字水印任务。 ExtractBlindWatermark：提取数字水印任务。 CreateAigcAdvancedCustomElement：创建自定义主体任务CreateAigcCustomVoice：创建自定义音色任务CreateAigcSubject：创建主体任务AigcVideoRedrawTask：AIGC 视频转绘任务CreateAigcAudioClone：AIGC 声音复刻任务DescribeAigcFaceInfoAsync：异步获取 AIGC 人脸信息任务WandAsrTask：WAND 语音识别AigcHunyuan3DTask：AIGC 混元 3D 任务DesignVoiceAsync：音色设计CloneVoiceAsync：音色克隆TextToSpeechAsync：语音生成VideoDubbingAsync：视频翻译配音VideoDepthEstimation: 视频深度估计任务VideoCharacterSwap: 视频人物重建任务VideoFaceSwap: 视频形象重建任务 */
     TaskType?: string;
     /** 任务状态，取值：WAITING：等待中；PROCESSING：处理中；FINISH：已完成；ABORTED：已终止。 */
     Status?: string;
@@ -12763,6 +12915,10 @@ declare namespace V20180717 {
     SearchMediaBySemanticsAsync?: SearchMediaBySemanticsAsync;
     /** 爆款复刻信息，仅当 TaskType 为 CloneViral 时，该字段有值。 */
     CloneViralTask?: CloneViralTask;
+    /** 视频形象重建任务信息，仅当 TaskType 为 VideoFaceSwap 时，该字段有值。 */
+    VideoFaceSwapTask?: VideoFaceSwap;
+    /** 视频人物重建任务信息，仅当 TaskType 为 VideoCharacterSwap 时，该字段有值。 */
+    VideoCharacterSwapTask?: VideoCharacterSwap;
     /** 唯一请求 ID，每次请求都会返回。 */
     RequestId?: string;
   }

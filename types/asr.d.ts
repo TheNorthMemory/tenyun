@@ -186,6 +186,10 @@ declare interface TaskStatus {
   LlmResults?: LlmResult[];
   /** 说话人上下文 ID */
   SpeakerContextId?: string;
+  /** 本音频的语种（仅用于 16k_auto_lang） */
+  LangType?: string;
+  /** 本音频识别使用的引擎名（仅用于 16k_auto_lang） */
+  EngineModelType?: string;
 }
 
 /** 用户用量信息 */

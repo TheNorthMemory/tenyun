@@ -2463,6 +2463,12 @@ declare namespace V20180525 {
     ImageCacheType?: string;
     /** 镜像缓存所属snapshotter类型 */
     Snapshotter?: string;
+    /** 镜像缓存盘的动态容量区间 */
+    ImageCacheSizeRange?: ImageCacheSizeRange;
+    /** SnapshotId 对应的源盘容量单位：GiB */
+    SnapshotDiskSize?: number;
+    /** SnapshotId 对应的快照实际占用量单位：MiB */
+    SnapshotUsedSizeMiB?: number;
   }
 
   /** 镜像缓存的事件 */
@@ -2479,6 +2485,16 @@ declare namespace V20180525 {
     FirstTimestamp?: string;
     /** 事件最后一次出现时间 */
     LastTimestamp?: string;
+  }
+
+  /** 手动镜像缓存盘的动态容量区间，单位为 GiB。满足 `10 ≤ Min ≤ Max ≤ 32000`。`Step` 为每次扩容的增量，取值 `1–32000`，省略时默认 `20`。 */
+  interface ImageCacheSizeRange {
+    /** 动态扩容镜像缓存盘下限 */
+    Min: number;
+    /** 动态扩容镜像缓存盘最大值 */
+    Max: number;
+    /** 动态扩容镜像缓存盘每次扩容大小 */
+    Step?: number;
   }
 
   /** 镜像信息 */
@@ -5036,7 +5052,7 @@ declare namespace V20180525 {
     AutoCreateEip?: boolean;
     /** 自动创建EIP的可选参数。若传此参数，则会自动创建EIP。另外此参数和ExistedEipIds互斥 */
     AutoCreateEipAttribute?: EipAttribute;
-    /** 镜像缓存的大小。默认为20 GiB。取值范围参考[云硬盘类型](https://cloud.tencent.com/document/product/362/2353)中的高性能云盘类型的大小限制。 */
+    /** 镜像缓存的大小。默认为20 GiB。取值范围参考云硬盘类型中的高性能云盘类型的大小限制。 */
     ImageCacheSize?: number;
     /** 镜像缓存保留时间天数，过期将会自动清理，默认为0，永不过期。 */
     RetentionDays?: number;
@@ -5048,6 +5064,8 @@ declare namespace V20180525 {
     ResolveConfig?: string;
     /** 腾讯云标签 */
     Tags?: Tag[];
+    /** 镜像缓存盘的动态容量区间 */
+    ImageCacheSizeRange?: ImageCacheSizeRange;
   }
 
   interface CreateImageCacheResponse {
@@ -8962,7 +8980,7 @@ declare namespace V20180525 {
     ImageRegistryCredentials?: ImageRegistryCredential[];
     /** 用于制作镜像缓存的容器镜像列表 */
     Images?: string[];
-    /** 镜像缓存的大小。默认为20 GiB。取值范围参考[云硬盘类型](https://cloud.tencent.com/document/product/362/2353)中的高性能云盘类型的大小限制。 */
+    /** 镜像缓存的大小。默认为20 GiB。取值范围参考云硬盘类型中的高性能云盘类型的大小限制。 */
     ImageCacheSize?: number;
     /** 镜像缓存保留时间天数，过期将会自动清理，默认为0，永不过期。 */
     RetentionDays?: number;
@@ -8970,6 +8988,8 @@ declare namespace V20180525 {
     SecurityGroupIds?: string[];
     /** 腾讯云标签 */
     Tags?: Tag[];
+    /** 镜像缓存盘的动态容量区间 */
+    ImageCacheSizeRange?: ImageCacheSizeRange;
   }
 
   interface UpdateImageCacheResponse {

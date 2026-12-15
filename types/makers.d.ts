@@ -430,6 +430,40 @@ declare interface EnvironmentEnvVar {
   Env?: string[] | null;
 }
 
+/** 环境专属环境变量 */
+declare interface EnvironmentVariableInput {
+  /** 环境变量 ID。仅 ModifyEnvironment 使用：传入已有变量的 ID 表示按 ID 修改该变量（可改 Key）；CreateEnvironment 忽略此字段 */
+  Id?: number;
+  /** 变量名，最长 255 个字符，同一请求内不可重复 */
+  Key?: string;
+  /** 变量值，最长 1000 个字符 */
+  Value?: string;
+  /** 备注，最长 255 个字符 */
+  Comment?: string;
+}
+
+/** 事件订阅详情 */
+declare interface EventSubscription {
+  /** 订阅 ID */
+  SubscriptionId?: string | null;
+  /** 站点 ID */
+  ZoneId?: string | null;
+  /** 订阅的项目 ID 列表；为 null 表示订阅站点下全部项目 */
+  ProjectIds?: string[] | null;
+  /** 订阅的事件类型列表 */
+  EventTypes?: string[] | null;
+  /** 通知方式：webhook（Webhook 推送）、internal（站内信） */
+  NotificationType?: string | null;
+  /** Webhook 推送地址；非 webhook 方式为 null */
+  TargetUrl?: string | null;
+  /** 是否启用 */
+  IsActive?: boolean | null;
+  /** 创建时间，ISO 8601 格式（UTC） */
+  CreatedAt?: string | null;
+  /** 更新时间，ISO 8601 格式（UTC） */
+  UpdatedAt?: string | null;
+}
+
 /** 文件归属校验信息 */
 declare interface FileVerification {
   /** 校验文件路径 */
@@ -848,6 +882,56 @@ declare interface CreateDeploymentResponse {
   RequestId?: string;
 }
 
+declare interface CreateEnvironmentRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 项目 ID */
+  ProjectId: string;
+  /** 环境名称，2~32 个字符 */
+  Name: string;
+  /** 环境标识，2~32 个字符，仅支持字母、数字和中划线，且必须以字母或数字开头和结尾；项目内唯一（不区分大小写）。不传时由 Name 自动生成 */
+  Slug?: string;
+  /** 关联的 Git 分支规则列表，支持 glob 通配符，单条最长 255 个字符；不能与项目内其他环境的分支规则重叠。不传默认为空 */
+  Branches?: string[];
+  /** 推送关联分支时是否自动部署，默认 false */
+  AutoDeploy?: boolean;
+  /** 环境专属环境变量，创建后作用域固定为当前环境 */
+  EnvVars?: EnvironmentVariableInput[];
+}
+
+declare interface CreateEnvironmentResponse {
+  /** 创建成功的环境标识 */
+  Slug?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateEventSubscriptionsRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 订阅的事件类型列表，至少 1 个。取值：deployment.created（部署创建）、deployment.building（部署构建中）、deployment.succeeded（部署成功）、deployment.failed（部署失败）、deployment.promoted（部署发布）、project.created（项目创建）、project.deleted（项目删除）、project.updated（项目更新）、domain.added（域名添加）、domain.verified（域名验证通过）、domain.ssl.issued（域名证书签发） */
+  EventTypes: string[];
+  /** 通知方式。取值：webhook（Webhook 推送）、internal（站内信） */
+  NotificationType: string;
+  /** 订阅的项目 ID 列表，单个 ID 长度 6~64。不传表示订阅站点下全部项目（含后续新建项目） */
+  ProjectIds?: string[];
+  /** Webhook 推送地址，必须以 http:// 或 https:// 开头，最长 500 个字符。NotificationType 为 webhook 时必填 */
+  TargetUrl?: string;
+  /** Webhook 鉴权 Token，长度 8~128，推送时携带供接收方校验来源。不传时自动生成并在出参中返回 */
+  WebhookToken?: string;
+  /** 是否启用订阅，默认 true */
+  IsActive?: boolean;
+}
+
+declare interface CreateEventSubscriptionsResponse {
+  /** 订阅 ID */
+  SubscriptionId?: string | null;
+  /** Webhook 鉴权 Token。请妥善保存，查询接口不会再返回 */
+  WebhookToken?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateProjectRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -956,6 +1040,32 @@ declare interface DeleteDatabaseResponse {
   DatabaseId?: string | null;
   /** 成功时为 DELETED。成功为 DELETED */
   Status?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteEnvironmentRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 项目 ID */
+  ProjectId: string;
+  /** 要删除的环境标识（不区分大小写） */
+  Slug: string;
+}
+
+declare interface DeleteEnvironmentResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteEventSubscriptionsRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 要删除的订阅 ID 列表，每项为数字字符串，最多 100 个 */
+  SubscriptionIds: string[];
+}
+
+declare interface DeleteEventSubscriptionsResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1318,6 +1428,32 @@ declare interface DescribeEnvironmentsResponse {
   RequestId?: string;
 }
 
+declare interface DescribeEventSubscriptionsRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 页码，从 1 开始 */
+  PageNumber: number;
+  /** 每页条数，取值 1~100 */
+  PageSize: number;
+  /** 按项目 ID 筛选，返回订阅了该项目或订阅了全部项目的记录 */
+  ProjectId?: string;
+  /** 按事件类型筛选，返回包含该事件类型的订阅。取值同 CreateEventSubscriptions 的 EventTypes */
+  EventType?: string;
+  /** 按通知方式筛选。取值：webhook（Webhook 推送）、internal（站内信） */
+  NotificationType?: string;
+  /** 按启用状态筛选 */
+  IsActive?: boolean;
+}
+
+declare interface DescribeEventSubscriptionsResponse {
+  /** 符合条件的订阅总数 */
+  TotalCount?: number | null;
+  /** 订阅列表 */
+  SubscriptionList?: EventSubscription[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeProjectDatabasesRequest {
   /** 工作空间 ID，必须属于当前账号。Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
   ZoneId: string;
@@ -1558,6 +1694,52 @@ declare interface ModifyDatabaseBindingResponse {
   RequestId?: string;
 }
 
+declare interface ModifyEnvironmentRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 项目 ID */
+  ProjectId: string;
+  /** 要修改的环境标识（不区分大小写），内置环境为 Production、Preview */
+  Slug: string;
+  /** 环境名称，2~32 个字符；内置环境不允许修改 */
+  Name?: string;
+  /** 关联的 Git 分支规则列表，支持 glob 通配符，单条最长 255 个字符；传入即整体替换，不能与项目内其他环境重叠 */
+  Branches?: string[];
+  /** 推送关联分支时是否自动部署；对 Production 环境不生效 */
+  AutoDeploy?: boolean;
+  /** 环境专属环境变量。不传则保持不变；传入（包括空数组）则全量替换：未出现在列表中的变量会被删除，新 Key 会新增 */
+  EnvVars?: EnvironmentVariableInput[];
+}
+
+declare interface ModifyEnvironmentResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyEventSubscriptionsRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 要修改的订阅 ID，即 CreateEventSubscriptions / DescribeEventSubscriptions 返回的 SubscriptionId */
+  SubscriptionId: string;
+  /** 订阅的项目 ID 列表，单个 ID 长度 6~64。传入即整体替换，不传则保持不变 */
+  ProjectIds?: string[];
+  /** 订阅的事件类型列表，传入时至少 1 个，整体替换；不传则保持不变。取值：deployment.created（部署创建）、deployment.building（部署构建中）、deployment.succeeded（部署成功）、deployment.failed（部署失败）、deployment.promoted（部署发布）、project.created（项目创建）、project.deleted（项目删除）、project.updated（项目更新）、domain.added（域名添加）、domain.verified（域名验证通过）、domain.ssl.issued（域名证书签发） */
+  EventTypes?: string[];
+  /** Webhook 推送地址，最长 500 个字符；不传则保持不变 */
+  TargetUrl?: string;
+  /** Webhook 鉴权 Token，长度 8~128；不传则保持不变 */
+  WebhookToken?: string;
+  /** 是否启用订阅；不传则保持不变 */
+  IsActive?: boolean;
+}
+
+declare interface ModifyEventSubscriptionsResponse {
+  /** 被修改的订阅 ID */
+  SubscriptionId?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyProjectEnvsRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -1715,6 +1897,10 @@ declare interface Makers {
   CreateDatabase(data: CreateDatabaseRequest, config?: AxiosRequestConfig): AxiosPromise<CreateDatabaseResponse>;
   /** 创建部署 {@link CreateDeploymentRequest} {@link CreateDeploymentResponse} */
   CreateDeployment(data: CreateDeploymentRequest, config?: AxiosRequestConfig): AxiosPromise<CreateDeploymentResponse>;
+  /** 创建项目环境 {@link CreateEnvironmentRequest} {@link CreateEnvironmentResponse} */
+  CreateEnvironment(data: CreateEnvironmentRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEnvironmentResponse>;
+  /** 创建事件订阅 {@link CreateEventSubscriptionsRequest} {@link CreateEventSubscriptionsResponse} */
+  CreateEventSubscriptions(data: CreateEventSubscriptionsRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEventSubscriptionsResponse>;
   /** 创建项目 {@link CreateProjectRequest} {@link CreateProjectResponse} */
   CreateProject(data: CreateProjectRequest, config?: AxiosRequestConfig): AxiosPromise<CreateProjectResponse>;
   /** 签发子 API Token {@link CreateTenantTokenRequest} {@link CreateTenantTokenResponse} */
@@ -1723,6 +1909,10 @@ declare interface Makers {
   CreateZoneCustomDomain(data: CreateZoneCustomDomainRequest, config?: AxiosRequestConfig): AxiosPromise<CreateZoneCustomDomainResponse>;
   /** 删除数据库 {@link DeleteDatabaseRequest} {@link DeleteDatabaseResponse} */
   DeleteDatabase(data: DeleteDatabaseRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDatabaseResponse>;
+  /** 删除项目环境 {@link DeleteEnvironmentRequest} {@link DeleteEnvironmentResponse} */
+  DeleteEnvironment(data: DeleteEnvironmentRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEnvironmentResponse>;
+  /** 删除事件订阅 {@link DeleteEventSubscriptionsRequest} {@link DeleteEventSubscriptionsResponse} */
+  DeleteEventSubscriptions(data: DeleteEventSubscriptionsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEventSubscriptionsResponse>;
   /** 删除项目 {@link DeleteProjectRequest} {@link DeleteProjectResponse} */
   DeleteProject(data: DeleteProjectRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteProjectResponse>;
   /** 删除项目自定义域名 {@link DeleteProjectCustomDomainsRequest} {@link DeleteProjectCustomDomainsResponse} */
@@ -1757,6 +1947,8 @@ declare interface Makers {
   DescribeDeployments(data: DescribeDeploymentsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDeploymentsResponse>;
   /** 查询环境列表 {@link DescribeEnvironmentsRequest} {@link DescribeEnvironmentsResponse} */
   DescribeEnvironments(data: DescribeEnvironmentsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEnvironmentsResponse>;
+  /** 查询事件订阅列表 {@link DescribeEventSubscriptionsRequest} {@link DescribeEventSubscriptionsResponse} */
+  DescribeEventSubscriptions(data: DescribeEventSubscriptionsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEventSubscriptionsResponse>;
   /** 查询项目绑定的数据库 {@link DescribeProjectDatabasesRequest} {@link DescribeProjectDatabasesResponse} */
   DescribeProjectDatabases(data: DescribeProjectDatabasesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeProjectDatabasesResponse>;
   /** 获取项目环境变量 {@link DescribeProjectEnvsRequest} {@link DescribeProjectEnvsResponse} */
@@ -1777,6 +1969,10 @@ declare interface Makers {
   ExecuteDatabaseStatement(data: ExecuteDatabaseStatementRequest, config?: AxiosRequestConfig): AxiosPromise<ExecuteDatabaseStatementResponse>;
   /** 修改数据库绑定 {@link ModifyDatabaseBindingRequest} {@link ModifyDatabaseBindingResponse} */
   ModifyDatabaseBinding(data: ModifyDatabaseBindingRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDatabaseBindingResponse>;
+  /** 修改项目环境 {@link ModifyEnvironmentRequest} {@link ModifyEnvironmentResponse} */
+  ModifyEnvironment(data: ModifyEnvironmentRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyEnvironmentResponse>;
+  /** 修改事件订阅 {@link ModifyEventSubscriptionsRequest} {@link ModifyEventSubscriptionsResponse} */
+  ModifyEventSubscriptions(data: ModifyEventSubscriptionsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyEventSubscriptionsResponse>;
   /** 编辑项目基本信息 {@link ModifyProjectRequest} {@link ModifyProjectResponse} */
   ModifyProject(data: ModifyProjectRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyProjectResponse>;
   /** 编辑项目环境变量 {@link ModifyProjectEnvsRequest} {@link ModifyProjectEnvsResponse} */

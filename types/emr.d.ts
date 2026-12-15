@@ -28,6 +28,8 @@ declare interface AirflowGitCredentialInput {
   Username?: string;
   /** 用户凭证 */
   Token?: string;
+  /** 用户名 */
+  UserName?: string;
 }
 
 /** airflow dag目录git源配置 */
@@ -278,6 +280,18 @@ declare interface CFSVolume {
   SubPath?: string;
 }
 
+/** cfs简要信息 */
+declare interface CFSVolumeInfo {
+  /** cfs类型 */
+  Type?: string;
+  /** cfs的id */
+  FileSystemId?: string;
+  /** 挂载的子目录 */
+  SubPath?: string;
+  /** 是否禁用cfs */
+  Disable?: boolean;
+}
+
 /** 容器集群Pod服务CLB设置 */
 declare interface CLBSetting {
   /** CLB类型，PUBLIC_IP表示支持公网CLB和INTERNAL_IP表示支持内网CLB字段 */
@@ -514,6 +528,16 @@ declare interface ClusterInstancesInfo {
   IsIOHungSelfRecovery?: boolean;
   /** 元数据信息 */
   MetaDBGroupInfo?: CustomMetaDBInfo[] | null;
+  /** 是否开启实例保护 */
+  IsTerminateProtection?: boolean;
+  /** CFS挂载信息 */
+  CFSVolumeList?: CFSVolumeInfo[];
+  /** 集群是否支持多db场景 */
+  SupportMultiDB?: boolean;
+  /** 元数据库信息 */
+  MetaDB?: string;
+  /** KDC来源 */
+  KdcSource?: string;
 }
 
 /** 集群间绑定使用信息 */
@@ -678,6 +702,8 @@ declare interface CustomMetaDBInfo {
   DefaultMetaVersion?: string;
   /** CDBId */
   LinkInstanceId?: string;
+  /**  */
+  Clustertype?: string;
 }
 
 /** 用户自建Hive-MetaDB信息 */
@@ -1272,6 +1298,48 @@ declare interface ExternalAccess {
   CLBServer?: CLBSetting | null;
 }
 
+/** 外部HDFS信息 */
+declare interface ExternalHdfsInfo {
+  /** 是否依赖外部 */
+  Depend?: boolean;
+  /** namenode服务id */
+  NameService?: string;
+  /** namenode地址 */
+  NameNodes?: ExternalHdfsNameNode[];
+}
+
+/** 外部hdfs信息 */
+declare interface ExternalHdfsNameNode {
+  /** namenode名称 */
+  Name?: string;
+  /** rpc地址 */
+  RpcAddress?: string;
+  /** http地址 */
+  HttpAddress?: string;
+}
+
+/** 外部KDC信息 */
+declare interface ExternalKdcInfo {
+  /** realm域名 */
+  RealmName?: string;
+  /** kdc地址 */
+  KdcHosts?: string[];
+  /** 凭据模式 */
+  CredentialMode?: string;
+  /** KAdmin地址 */
+  KAdminHosts?: string[];
+  /** KAdmin的principal */
+  KAdminPrincipal?: string;
+  /** KAdmin密码 */
+  KAdminPassword?: string;
+  /** 凭据 */
+  ServiceCredentials?: ServiceCredential[];
+  /** 依赖HDFS服务 */
+  DependServicesHDFS?: ExternalHdfsInfo;
+  /** 依赖zookeeper服务 */
+  DependServicesZooKeeper?: ExternalZkInfo;
+}
+
 /** 共用组件信息 */
 declare interface ExternalService {
   /** 共用组件类型，EMR/CUSTOM */
@@ -1282,6 +1350,14 @@ declare interface ExternalService {
   InstanceId: string;
   /** 自定义参数集合 */
   CustomServiceDefineList: CustomServiceDefine[];
+}
+
+/** 外部zk信息 */
+declare interface ExternalZkInfo {
+  /** 是否依赖外部 */
+  Depend?: boolean;
+  /** 主机ip端口 */
+  Hosts?: string[];
 }
 
 /** 资源调度-公平调度器的全局配置 */
@@ -1328,6 +1404,8 @@ declare interface FlowParamsDesc {
   PKey?: string;
   /** 参数value */
   PValue?: string;
+  /** 提示信息 */
+  Tips?: string;
 }
 
 /** GooseFSVolume */
@@ -1512,6 +1590,8 @@ declare interface ImageInfoV2 {
   ImagePullSecret?: ImagePullSecret;
   /** 镜像拉取策略 */
   ImagePullPolicy?: string;
+  /** 用户名 */
+  UserName?: string;
 }
 
 /** 镜像获取密钥 */
@@ -2146,6 +2226,8 @@ declare interface NodeHardwareInfo {
   InstanceType?: string;
   /** 是否已安装EMR Agent */
   AgentInstalled?: boolean;
+  /** 弹性伸缩组名称 */
+  AutoScaleGroupName?: string;
 }
 
 /** 节点标记信息 */
@@ -2680,7 +2762,7 @@ declare interface PreExecuteFileSetting {
   Domain?: string;
   /** 执行顺序 */
   RunOrder?: number;
-  /** resourceAfter 或 clusterAfter */
+  /** resourceAfter（资源申请完成、主机初始化完成后）、clusterBefore（软件安装完成后、集群启动前）、clusterAfter（集群启动完成后）、serviceBefore（节点销毁（缩容）流程中） */
   WhenRun?: string;
   /** 脚本文件名 */
   CosFileName?: string;
@@ -2694,6 +2776,10 @@ declare interface PreExecuteFileSetting {
   AppId?: string;
   /** 备注 */
   Remark?: string;
+  /** 节点类型 */
+  NodeTypes?: string[];
+  /** 脚本执行规则 */
+  FailurePolicy?: string;
 }
 
 /** 预执行脚本配置 */
@@ -3162,6 +3248,20 @@ declare interface ServiceBasicRestartInfo {
   ComponentInfoList?: ComponentBasicRestartInfo[];
 }
 
+/** 组件在kdc相关配置信息 */
+declare interface ServiceCredential {
+  /** 服务 */
+  Service?: string;
+  /** principal名称 */
+  Principal?: string;
+  /** keytab的下载地址 */
+  KeyTabUrl?: string;
+  /** 下载文件的md5 */
+  KeyTabMd5?: string;
+  /** 服务的principal */
+  HttpPrincipal?: string;
+}
+
 /** 节点部署配置信息，给tf侧同学使用 */
 declare interface ServiceDeploy {
   /** 组件名称 */
@@ -3336,9 +3436,9 @@ declare interface StageInfoDetail {
   Desc?: string;
   /** 运行进度 */
   Progress?: number;
-  /** 开始时间 */
-  Starttime?: string | null;
   /** 结束时间 */
+  Starttime?: string | null;
+  /** 开始时间 */
   Endtime?: string | null;
   /** 是否有详情信息 */
   HadWoodDetail?: boolean;
@@ -3352,6 +3452,10 @@ declare interface StageInfoDetail {
   TimeConsuming?: string;
   /** id，前端用 */
   Id?: number;
+  /** 开始时间 */
+  EndTime?: string;
+  /** 结束时间 */
+  StartTime?: string;
 }
 
 /** StarRocks 查询信息 */
@@ -3468,6 +3572,18 @@ declare interface SubnetInfo {
   SubnetName?: string;
   /** 子网信息（ID） */
   SubnetId?: string;
+}
+
+/** TcqaSoftware */
+declare interface TCQASoftware {
+  /** 软件名称 */
+  SoftName?: string;
+  /** 加速空间ID */
+  SpaceId?: string;
+  /** 加速空间名称 */
+  SpaceName?: string;
+  /** 容量大小 */
+  Capacity?: number;
 }
 
 /** 表格schema信息 */
@@ -3712,6 +3828,10 @@ declare interface UserInfoForUserManager {
   ReMark?: string;
   /** 用户副组 */
   Groups?: string[];
+  /** 密码 */
+  Password?: string;
+  /** 备注 */
+  Remark?: string;
 }
 
 /** 用户管理列表过滤器 */
@@ -4203,6 +4323,12 @@ declare interface CreateClusterRequest {
   EnableCbsSysEncryptFlag?: boolean;
   /** 自定义metadb数据 */
   MetaDBGroupInfo?: CustomMetaDBInfo[];
+  /** CFS信息 */
+  CFSVolumes?: CFSVolume[];
+  /** kdc来源 */
+  KdcSource?: string;
+  /** 外部kdc信息 */
+  ExternalKdcInfo?: ExternalKdcInfo;
 }
 
 declare interface CreateClusterResponse {
@@ -5214,6 +5340,8 @@ declare interface DescribeMetaDBInfoRequest {
 declare interface DescribeMetaDBInfoResponse {
   /** 自定义db数据 */
   MetaDBGroupInfo?: CustomMetaDBInfo[];
+  /** TCQA元数据信息 */
+  TCQASoftwareList?: TCQASoftware[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5721,6 +5849,10 @@ declare interface InquiryPriceCreateInstanceRequest {
   NeedCdbAudit?: number;
   /** 自定义db数据 */
   MetaDBGroupInfo?: CustomMetaDBInfo[];
+  /** kdc来源 */
+  KdcSource?: string;
+  /** 外部kdc信息 */
+  ExternalKdcInfo?: ExternalKdcInfo;
 }
 
 declare interface InquiryPriceCreateInstanceResponse {
@@ -6181,6 +6313,8 @@ declare interface ModifySLInstanceRequest {
   ClientToken?: string;
   /** 存储空间大小，需要是100的倍数，且不允许比当前存储空间小（只允许扩容）单位：GB */
   DiskSize?: number;
+  /** 实例节点规格，可填写4C16G、8C32G、16C64G、32C128G，不区分大小写。 */
+  NodeType?: string;
 }
 
 declare interface ModifySLInstanceResponse {
@@ -6771,7 +6905,7 @@ declare interface Emr {
   DescribeServiceNodeInfos(data: DescribeServiceNodeInfosRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeServiceNodeInfosResponse>;
   /** 获取Spark任务列表 {@link DescribeSparkApplicationsRequest} {@link DescribeSparkApplicationsResponse} */
   DescribeSparkApplications(data: DescribeSparkApplicationsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSparkApplicationsResponse>;
-  /** 查询Spark查询列表 {@link DescribeSparkQueriesRequest} {@link DescribeSparkQueriesResponse} */
+  /** 查询EMR on CVM集群的Spark查询列表 {@link DescribeSparkQueriesRequest} {@link DescribeSparkQueriesResponse} */
   DescribeSparkQueries(data: DescribeSparkQueriesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSparkQueriesResponse>;
   /** 查询StarRocks查询信息 {@link DescribeStarRocksQueryInfoRequest} {@link DescribeStarRocksQueryInfoResponse} */
   DescribeStarRocksQueryInfo(data: DescribeStarRocksQueryInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeStarRocksQueryInfoResponse>;

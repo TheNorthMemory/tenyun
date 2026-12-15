@@ -86,11 +86,11 @@ declare interface Acl {
   AllowClipTextDown?: boolean;
   /** 是否开启文件传输上传 */
   AllowFileUp?: boolean;
-  /** 文件传输上传大小限制（预留参数，暂未启用） */
+  /** 文件传输上传大小限制（预留参数，暂未启用）单位：Byte */
   MaxFileUpSize?: number;
   /** 是否开启文件传输下载 */
   AllowFileDown?: boolean;
-  /** 文件传输下载大小限制（预留参数，暂未启用） */
+  /** 文件传输下载大小限制（预留参数，暂未启用）单位：Byte */
   MaxFileDownSize?: number;
   /** 是否允许任意账号登录 */
   AllowAnyAccount?: boolean;
@@ -502,7 +502,7 @@ declare interface Domain {
   DomainName?: string;
   /** 堡垒机id */
   ResourceId?: string;
-  /** ip，网段 */
+  /** ip或网段参数格式：ip：192.168.0.1；网段 192.168.0.0/24 */
   WhiteIpSet?: string[];
   /** 是否启用 默认 1启用 0禁用 */
   Enabled?: number;
@@ -648,7 +648,7 @@ declare interface LoginEvent {
   SourceIp?: string;
   /** 登录入口：1-字符界面,2-图形界面，3-web页面, 4-API */
   Entry?: number;
-  /** 操作结果，1-成功，2-失败 */
+  /** 操作结果枚举值：1： 成功2： 失败3： 失败（账号已锁定） */
   Result?: number;
 }
 
@@ -720,11 +720,11 @@ declare interface OperationTask {
   RealName?: string;
   /** 任务类型，1 - 手工执行任务， 2 - 周期性任务 */
   Type?: number;
-  /** 周期性任务执行间隔，单位天 */
+  /** 周期性任务执行间隔时间单位：天 */
   Period?: number;
-  /** 执行账户 */
+  /** 下次执行时间 */
   NextTime?: string;
-  /** 下一次执行时间 */
+  /** 首次执行时间 */
   FirstTime?: string;
 }
 
@@ -978,7 +978,7 @@ declare interface SearchCommandResult {
   DeviceDepartmentId?: string;
   /** 设备部门名称 */
   DeviceDepartmentName?: string;
-  /** 会话大小 */
+  /** 会话大小单位：Byte */
   Size?: number;
   /** 签名值 */
   SignValue?: string;
@@ -1008,7 +1008,7 @@ declare interface SearchFileBySidResult {
   FileCurr?: string;
   /** method为重命名、移动文件时代表移动后的新位置.其他情况为null */
   FileNew?: string;
-  /** method为上传文件、下载文件、删除文件时显示文件大小。其他情况为null */
+  /** 文件大小单位：Byte仅method为上传文件、下载文件、删除文件时显示文件大小。其他情况为0 */
   Size?: number;
   /** 堡垒机拦截情况, 1-已放行， 2-已阻断 */
   Action?: number;
@@ -1058,7 +1058,7 @@ declare interface SearchFileResult {
   FromIp?: string;
   /** 协议 */
   Protocol?: string;
-  /** 文件大小 */
+  /** 文件大小单位：Byte */
   Size?: number;
   /** 复核时间 */
   ConfirmTime?: string;
@@ -1114,7 +1114,7 @@ declare interface SessionResult {
   StartTime?: string;
   /** 结束时间 */
   EndTime?: string;
-  /** 会话大小 */
+  /** 会话大小单位：Byte */
   Size?: number;
   /** 设备ID */
   InstanceId?: string;
@@ -1126,7 +1126,7 @@ declare interface SessionResult {
   PublicIp?: string;
   /** 来源Ip */
   FromIp?: string;
-  /** 会话持续时长 */
+  /** 会话持续时长单位：秒 */
   Duration?: number;
   /** 该会话内命令数量 ，搜索图形会话时该字段无意义 */
   Count?: number;
@@ -1503,7 +1503,7 @@ declare interface BindDeviceAccountKubeconfigRequest {
   Id: number;
   /** 容器账号凭据 */
   Kubeconfig: string;
-  /** 托管维度。1-集群 */
+  /** 托管维度（未使用） */
   ManageDimension?: number;
 }
 
@@ -1625,11 +1625,11 @@ declare interface CreateAclRequest {
   AllowClipTextDown?: boolean;
   /** 是否开启 SFTP 文件上传 */
   AllowFileUp?: boolean;
-  /** 文件传输上传大小限制（预留参数，目前暂未使用） */
+  /** 文件传输上传大小限制（预留参数，目前暂未使用）单位：Byte */
   MaxFileUpSize?: number;
   /** 是否开启 SFTP 文件下载 */
   AllowFileDown?: boolean;
-  /** 文件传输下载大小限制（预留参数，目前暂未使用） */
+  /** 文件传输下载大小限制（预留参数，目前暂未使用）单位：Byte */
   MaxFileDownSize?: number;
   /** 关联的用户ID集合 */
   UserIdSet?: number[];
@@ -1821,7 +1821,7 @@ declare interface CreateResourceRequest {
   VpcId: string;
   /** 部署堡垒机的SubnetId */
   SubnetId: string;
-  /** 资源类型。取值:standard/pro */
+  /** 资源类型枚举值：free： 免费版standard： 标准版pro： 专业版gm： 国密版 */
   ResourceEdition: string;
   /** 资源节点数 */
   ResourceNode: number;
@@ -1893,7 +1893,7 @@ declare interface CreateUserDirectoryResponse {
 declare interface CreateUserGroupRequest {
   /** 用户组名，最大长度32字符 */
   Name: string;
-  /** 用户组所属部门的ID，如：1.2.3 */
+  /** 用户组所属部门的ID，如：1.2.3若未开启部门管理，不用设置该字段。来源：API接口 DescribeDepartments 结果返回的部门ID */
   DepartmentId?: string;
 }
 
@@ -2179,7 +2179,7 @@ declare interface DescribeAclsRequest {
   AuthorizedDeviceIdSet?: number[];
   /** 有访问权限的应用资产ID集合 */
   AuthorizedAppAssetIdSet?: number[];
-  /** 访问权限状态，1 - 已生效，2 - 未生效，3 - 已过期 */
+  /** 访问权限状态枚举值：0： 所有状态1： 已生效2： 未生效3： 已过期默认值：0 */
   Status?: number;
   /** 访问权限状态，1 - 已生效，2 - 未生效，3 - 已过期 */
   StatusSet?: number[];
@@ -2225,7 +2225,7 @@ declare interface DescribeAssetSyncStatusResponse {
 declare interface DescribeChangePwdTaskDetailRequest {
   /** 改密任务Id */
   OperationId: string;
-  /** 所属部门ID，如：“1.2.3” */
+  /** 所属部门ID若未开启部门管理，不用设置该字段。来源：API接口 DescribeDepartments 结果返回的部门ID */
   DepartmentId?: string;
   /** 过滤数组，支持：InstanceId 资产ID，DeviceName 资产名称，Ip 内外IP，Account 资产账号，LastChangeStatus 上次改密状态。 */
   Filters?: Filter[];
@@ -2303,7 +2303,7 @@ declare interface DescribeDepartmentsResponse {
 declare interface DescribeDeviceAccountsRequest {
   /** 主机账号ID集合，非必需，如果使用IdSet则忽略其他过滤参数 */
   IdSet?: number[];
-  /** 主机账号名，模糊查询，不能单独出现，必须于DeviceId一起提交 */
+  /** 主机账号名模糊查询，不能单独出现，必须与入参 DeviceId 一起提交 */
   Account?: string;
   /** 主机ID，未使用IdSet时必须携带 */
   DeviceId?: number;
@@ -2433,7 +2433,7 @@ declare interface DescribeDevicesRequest {
   ResourceIdSet?: string[];
   /** 可提供按照多种类型过滤, 1 - Linux, 2 - Windows, 3 - MySQL, 4 - SQLServer */
   KindSet?: number[];
-  /** 资产是否包含托管账号。1，包含；0，不包含 */
+  /** 资产是否包含托管账号。1，包含；0，不包含已废弃 */
   ManagedAccount?: string;
   /** 过滤条件，可按照部门ID进行过滤 */
   DepartmentId?: string;
@@ -2463,7 +2463,7 @@ declare interface DescribeDevicesResponse {
 declare interface DescribeDomainsRequest {
   /** 每页条目数量，默认20，最大500 */
   Limit?: number;
-  /** 过滤数组 */
+  /** 条件过滤 */
   Filters?: Filter[];
   /** 分页偏移位置，默认值为0 */
   Offset?: number;
@@ -2603,7 +2603,7 @@ declare interface DescribeOperationTaskResponse {
 declare interface DescribeResourcesRequest {
   /** 地域码, 如: ap-guangzhou */
   ApCode?: string;
-  /** 按照堡垒机开通的 VPC 实例ID查询 */
+  /** 堡垒机开通时指定的VPC ID */
   VpcId?: string;
   /** 资源ID集合，当传入ID集合时忽略 ApCode 和 VpcId */
   ResourceIds?: string[];
@@ -2847,7 +2847,7 @@ declare interface EnableExternalAccessResponse {
 declare interface EnableIntranetAccessRequest {
   /** 堡垒机实例id */
   ResourceId?: string;
-  /** 开通内网访问的vpc id */
+  /** 开通内网访问的vpc idvpc id 通过 vpc 接口 DescribeVpcs 查询获取 */
   VpcId?: string;
   /** vpc名称 */
   VpcName?: string;
@@ -2893,7 +2893,7 @@ declare interface ImportExternalDeviceResponse {
 }
 
 declare interface ModifyAccessWhiteListAutoStatusRequest {
-  /** true：放开自动添加IP；false：不放开自动添加IP */
+  /** 是否放开自动添加IP枚举值：true： 放开false： 不放开 */
   AllowAuto: boolean;
 }
 
@@ -2945,11 +2945,11 @@ declare interface ModifyAclRequest {
   AllowClipTextDown?: boolean;
   /** 是否开启文件传输上传，不传时默认为false */
   AllowFileUp?: boolean;
-  /** 文件传输上传大小限制（预留参数，目前暂未使用），不传时默认为0 */
+  /** 文件传输上传大小限制（预留参数，目前暂未使用），不传时默认为0单位：Byte */
   MaxFileUpSize?: number;
   /** 是否开启文件传输下载，不传时默认为false */
   AllowFileDown?: boolean;
-  /** 文件传输下载大小限制（预留参数，目前暂未使用），不传时默认为0 */
+  /** 文件传输下载大小限制（预留参数，目前暂未使用），不传时默认为0单位：Byte */
   MaxFileDownSize?: number;
   /** 关联的用户ID */
   UserIdSet?: number[];
@@ -3151,7 +3151,7 @@ declare interface ModifyLDAPSettingRequest {
   AutoSync?: boolean;
   /** 覆盖用户信息，false-不开启，true-开启 */
   Overwrite?: boolean;
-  /** 同步周期，30～60000之间的整数 */
+  /** 同步周期取值范围：[30, 60000]单位：分 */
   SyncPeriod?: number;
   /** 是否同步全部，false-不开启，true-开启 */
   SyncAll?: boolean;
@@ -3483,7 +3483,7 @@ declare interface SearchCommandResponse {
 }
 
 declare interface SearchFileBySidRequest {
-  /** 若入参为Id，则其他入参字段不作为搜索依据，仅按照Id来搜索会话 */
+  /** 会话Id若该字段设置值，则其他入参字段不作为搜索依据，仅按照Id值作为唯一过滤条件搜索会话信息 */
   Sid: string;
   /** 是否创建审计日志,通过查看按钮调用时为true,其他为false */
   AuditLog: boolean;
@@ -3599,7 +3599,7 @@ declare interface SearchSessionRequest {
   Status?: number;
   /** 状态，1为活跃，2为结束，3为强制离线 */
   StatusSet?: number[];
-  /** 若入参为Id，则其他入参字段不作为搜索依据，仅按照Id来搜索会话 */
+  /** 会话Id若该字段有设置值，则其他入参字段不作为搜索依据，仅按照入参Id作为过滤条件搜索会话 */
   Id?: string;
   /** 应用资产类型, 1-web */
   AppAssetKindSet?: number[];

@@ -131,7 +131,7 @@ declare interface CreateVRSTaskRequest {
   VoiceName: string;
   /** 音色性别:1-male2-female */
   VoiceGender: number;
-  /** 语言类型：1-中文 */
+  /** 语言类型：1-中文2-英文3-粤语说明：3-粤语仅当 EngineType 为 YTLX_V2 时支持。 */
   VoiceLanguage: number;
   /** 音频ID集合。（一句话声音复刻仅需填写一个音质检测接口返回的AudioId） */
   AudioIdList: string[];

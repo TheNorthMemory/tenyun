@@ -7942,6 +7942,24 @@ declare interface ModifyResourcePackagesDeductionPriorityResponse {
   RequestId?: string;
 }
 
+declare interface ModifySSLRequest {
+  /** 集群ID */
+  ClusterId: string;
+  /** 实例ID */
+  InstanceId: string;
+  /** 证书类型枚举值：platform： 云端证书custom： 自定义证书 */
+  CertType: string;
+  /** 证书ID，CertType=custom 时必传 */
+  CertId?: string;
+}
+
+declare interface ModifySSLResponse {
+  /** 任务id */
+  TaskId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyServerlessStrategyRequest {
   /** serverless集群id */
   ClusterId: string;
@@ -9339,6 +9357,8 @@ declare interface Cynosdb {
   ModifyResourcePackageName(data: ModifyResourcePackageNameRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyResourcePackageNameResponse>;
   /** 修改已绑定资源包抵扣优先级 {@link ModifyResourcePackagesDeductionPriorityRequest} {@link ModifyResourcePackagesDeductionPriorityResponse} */
   ModifyResourcePackagesDeductionPriority(data: ModifyResourcePackagesDeductionPriorityRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyResourcePackagesDeductionPriorityResponse>;
+  /** 更换SSL证书 {@link ModifySSLRequest} {@link ModifySSLResponse} */
+  ModifySSL(data: ModifySSLRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySSLResponse>;
   /** 修改serverless策略 {@link ModifyServerlessStrategyRequest} {@link ModifyServerlessStrategyResponse} */
   ModifyServerlessStrategy(data: ModifyServerlessStrategyRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyServerlessStrategyResponse>;
   /** 修改快照备份跨地域配置 {@link ModifySnapBackupCrossRegionConfigRequest} {@link ModifySnapBackupCrossRegionConfigResponse} */

@@ -392,6 +392,14 @@ declare interface ApiKeyListItem {
   UpdateTime?: number;
 }
 
+/** 日志附加信息 */
+declare interface AppendFieldConfigInfo {
+  /** 系统来源字段，系统自动获取对应值。可选值：uin、region、topic_id、logset_id */
+  SourceFields?: string[];
+  /** 自定义字段键值对。入参限制：最多可以创建5个自定义字段键值对；自定义字段名非空、同一任务内不重复、不得与已选来源字段 Key 重复。 */
+  CustomFields?: CustomField[];
+}
+
 /** 元数据Pod label标签结构体 */
 declare interface AppointLabel {
   /** 指定标签类型。- 0：所有Pod label，Keys字段无效- 1：指定Pod label，Keys字段不能为空 */
@@ -448,6 +456,8 @@ declare interface CLSDeliverTaskInfo {
   CreateTime?: number;
   /** 更新时间单位：秒级时间戳 */
   UpdateTime?: number;
+  /** 日志附加信息配置 */
+  AppendFieldConfig?: AppendFieldConfigInfo;
 }
 
 /** 回调配置 */
@@ -966,6 +976,14 @@ declare interface CsvInfo {
   NonExistingField: string;
 }
 
+/** 自定义字段键值对 */
+declare interface CustomField {
+  /** 自定义字段键入参限制：不能以“source_”开头；不能为空字符串；长度最多为64 */
+  Key?: string;
+  /** 自定义字段值入参限制：长度最多为128；不能为空字符串 */
+  Value?: string;
+}
+
 /** 自定义 KMS 密钥 */
 declare interface CustomKmsInfo {
   /** KMS支持的地域，详见 腾讯云-密钥管理系统 官方文档参数格式：ap-guangzhou */
@@ -1192,8 +1210,12 @@ declare interface DeliverConfig {
 
 /** 投递规则 */
 declare interface DeliverRule {
-  /** 数据投递范围。枚举值：1： 历史+新增数据2： 自定义时间范围3： 仅新增本次仅支持3新增数据。后续支持： 2自定义时间范围和1历史+新增数据 */
+  /** 数据投递范围。枚举值：1： 历史+新增数据2： 自定义时间范围3： 仅新增 */
   DataScope: number;
+  /** 开始时间单位：秒级时间戳DataScope为1、2时必填；DataScope为3时不填写 */
+  StartTime?: number;
+  /** 结束时间，不填则持续投递单位：秒级时间戳DataScope为2时必填；DataScope为1、3时不填写 */
+  EndTime?: number;
 }
 
 /** 返回的内容 */
@@ -3695,6 +3717,8 @@ declare interface CreateCLSDeliverTaskRequest {
   Compliance: number;
   /** 是否开启投递服务日志。枚举值：1： 关闭2： 开启默认值：2 */
   HasServicesLog?: number;
+  /** 日志附加信息配置 */
+  AppendFieldConfig?: AppendFieldConfigInfo;
 }
 
 declare interface CreateCLSDeliverTaskResponse {
@@ -6963,6 +6987,8 @@ declare interface ModifyCLSDeliverTaskRequest {
   Enable?: number;
   /** 是否开启投递服务日志。枚举值：1： 关闭2： 开启 */
   HasServicesLog?: number;
+  /** 日志附加信息配置 */
+  AppendFieldConfig?: AppendFieldConfigInfo;
 }
 
 declare interface ModifyCLSDeliverTaskResponse {

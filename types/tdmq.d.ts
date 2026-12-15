@@ -2615,9 +2615,21 @@ declare interface CreateRabbitMQBindingResponse {
 }
 
 declare interface CreateRabbitMQPrometheusEndpointRequest {
+  /** RabbitMQ 实例 ID，形如 amqp-xxxxxxxx */
+  InstanceId: string;
+  /** 私有网络 VPC ID */
+  VpcId: string;
+  /** 子网 ID */
+  SubnetId: string;
 }
 
 declare interface CreateRabbitMQPrometheusEndpointResponse {
+  /** 接入点状态。取值：CREATING（创建中）、ON（已开启）、CREATE_FAILURE（创建失败） */
+  Status?: string;
+  /** 失败原因（仅 Status 为 CREATE_FAILURE 时存在） */
+  ErrorMessage?: string | null;
+  /** 接入点详情（仅 Status 为 ON 时存在，幂等复用场景） */
+  PrometheusEndpointInfo?: PrometheusEndpointInfo | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3181,9 +3193,19 @@ declare interface DeleteRabbitMQPermissionResponse {
 }
 
 declare interface DeleteRabbitMQPrometheusEndpointRequest {
+  /** RabbitMQ 实例 ID，形如 amqp-xxxxxxxx */
+  InstanceId: string;
+  /** 私有网络 VPC ID */
+  VpcId: string;
+  /** 子网 ID */
+  SubnetId: string;
+  /** 接入点端点地址，格式为 <IP>:<Port>，例如 10.0.0.1:15692 */
+  VpcEndpoint: string;
 }
 
 declare interface DeleteRabbitMQPrometheusEndpointResponse {
+  /** 处理说明信息 */
+  Message?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3985,9 +4007,17 @@ declare interface DescribeRabbitMQPermissionResponse {
 }
 
 declare interface DescribeRabbitMQPrometheusEndpointRequest {
+  /** RabbitMQ 实例 ID，形如 amqp-xxxxxxxx */
+  InstanceId: string;
 }
 
 declare interface DescribeRabbitMQPrometheusEndpointResponse {
+  /** 接入点状态。取值：CREATING（创建中）、ON（已开启）、OFF（已关闭）、CREATE_FAILURE（创建失败） */
+  Status?: string;
+  /** 失败原因（仅 Status 为 CREATE_FAILURE 时存在） */
+  ErrorMessage?: string | null;
+  /** 接入点详情（仅 Status 为 ON 时存在） */
+  PrometheusEndpointInfo?: PrometheusEndpointInfo | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5802,7 +5832,7 @@ declare interface Tdmq {
   /** 创建RabbitMQ路由关系 {@link CreateRabbitMQBindingRequest} {@link CreateRabbitMQBindingResponse} */
   CreateRabbitMQBinding(data: CreateRabbitMQBindingRequest, config?: AxiosRequestConfig): AxiosPromise<CreateRabbitMQBindingResponse>;
   /** 创建 RabbitMQ Prometheus 接入点 {@link CreateRabbitMQPrometheusEndpointRequest} {@link CreateRabbitMQPrometheusEndpointResponse} */
-  CreateRabbitMQPrometheusEndpoint(data?: CreateRabbitMQPrometheusEndpointRequest, config?: AxiosRequestConfig): AxiosPromise<CreateRabbitMQPrometheusEndpointResponse>;
+  CreateRabbitMQPrometheusEndpoint(data: CreateRabbitMQPrometheusEndpointRequest, config?: AxiosRequestConfig): AxiosPromise<CreateRabbitMQPrometheusEndpointResponse>;
   /** 创建RabbitMQ的用户 {@link CreateRabbitMQUserRequest} {@link CreateRabbitMQUserResponse} */
   CreateRabbitMQUser(data: CreateRabbitMQUserRequest, config?: AxiosRequestConfig): AxiosPromise<CreateRabbitMQUserResponse>;
   /** 创建 RabbitMQ 托管版实例 {@link CreateRabbitMQVipInstanceRequest} {@link CreateRabbitMQVipInstanceResponse} */
@@ -5856,7 +5886,7 @@ declare interface Tdmq {
   /** 删除RabbitMQ的权限 {@link DeleteRabbitMQPermissionRequest} {@link DeleteRabbitMQPermissionResponse} */
   DeleteRabbitMQPermission(data: DeleteRabbitMQPermissionRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteRabbitMQPermissionResponse>;
   /** 删除 RabbitMQ Prometheus 接入点 {@link DeleteRabbitMQPrometheusEndpointRequest} {@link DeleteRabbitMQPrometheusEndpointResponse} */
-  DeleteRabbitMQPrometheusEndpoint(data?: DeleteRabbitMQPrometheusEndpointRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteRabbitMQPrometheusEndpointResponse>;
+  DeleteRabbitMQPrometheusEndpoint(data: DeleteRabbitMQPrometheusEndpointRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteRabbitMQPrometheusEndpointResponse>;
   /** 删除RabbitMQ的用户 {@link DeleteRabbitMQUserRequest} {@link DeleteRabbitMQUserResponse} */
   DeleteRabbitMQUser(data: DeleteRabbitMQUserRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteRabbitMQUserResponse>;
   /** 删除 RabbitMQ 托管版实例 {@link DeleteRabbitMQVipInstanceRequest} {@link DeleteRabbitMQVipInstanceResponse} */
@@ -5938,7 +5968,7 @@ declare interface Tdmq {
   /** 查询RabbitMQ权限列表 {@link DescribeRabbitMQPermissionRequest} {@link DescribeRabbitMQPermissionResponse} */
   DescribeRabbitMQPermission(data: DescribeRabbitMQPermissionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRabbitMQPermissionResponse>;
   /** 查询 RabbitMQ Prometheus 接入点 {@link DescribeRabbitMQPrometheusEndpointRequest} {@link DescribeRabbitMQPrometheusEndpointResponse} */
-  DescribeRabbitMQPrometheusEndpoint(data?: DescribeRabbitMQPrometheusEndpointRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRabbitMQPrometheusEndpointResponse>;
+  DescribeRabbitMQPrometheusEndpoint(data: DescribeRabbitMQPrometheusEndpointRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRabbitMQPrometheusEndpointResponse>;
   /** 查询RabbitMQ队列详情 {@link DescribeRabbitMQQueueDetailRequest} {@link DescribeRabbitMQQueueDetailResponse} */
   DescribeRabbitMQQueueDetail(data: DescribeRabbitMQQueueDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRabbitMQQueueDetailResponse>;
   /** 查询RabbitMQ队列列表 {@link DescribeRabbitMQQueuesRequest} {@link DescribeRabbitMQQueuesResponse} */

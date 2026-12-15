@@ -404,6 +404,8 @@ declare interface BuildStepStatus {
 declare interface CloudAppFilter {
   /** 云应用过滤列表 */
   ServiceNameList?: string[];
+  /** 同时过滤多种类型资源 */
+  DeployTypes?: string[];
 }
 
 /** 云应用关联服务 */

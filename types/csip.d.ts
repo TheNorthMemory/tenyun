@@ -2,6 +2,16 @@
 
 import { AxiosPromise, AxiosRequestConfig } from "axios";
 
+/** 主机上的单个 AI Agent 信息 */
+declare interface AIAgentAgentInfo {
+  /** AI Agent 名称，如 OpenClaw、ClaudeCode、Hermes */
+  AgentName?: string;
+  /** AI Agent 使用的模型列表 */
+  AgentModel?: string[];
+  /** 该 Agent 的发现时间（首次识别时间） */
+  IdentityTimeFirst?: string;
+}
+
 /** Ai Agent 资产信息列表项 */
 declare interface AIAgentAsset {
   /** ID 标识 */
@@ -72,6 +82,70 @@ declare interface AIAgentCredentialLocation {
   DelegateID?: number;
 }
 
+/** AI Agent 主机信息 */
+declare interface AIAgentHost {
+  /** 主机 UUID */
+  UUID?: string;
+  /** 实例 ID */
+  InstanceID?: string;
+  /** 实例名称 */
+  InstanceName?: string;
+  /** 该主机上的 AI Agent 列表 */
+  AgentList?: AIAgentAgentInfo[];
+  /** 主机元数据风险列表，主机上任一 Agent 命中即计入枚举值：AK_TMP：元数据可获取临时密钥USER_DATA：元数据可获取用户数据 */
+  MetadataRiskList?: string[];
+  /** 首次识别时间 */
+  IdentityTimeFirst?: string;
+  /** 最近识别时间 */
+  IdentityTimeLast?: string;
+  /** 资产识别方式枚举值：ASSET：资产识别NETWORK：网络识别 */
+  IdentityMethod?: string;
+  /** 该主机的沙箱信息：流量/命令沙箱插件状态与各模块统计 */
+  SandboxStat?: AIAgentHostSandbox;
+  /** 该主机的技能扫描统计 */
+  SkillStat?: SkillHostStat;
+  /** 主机付费版本枚举值：空（付费版本不可知：云主机信息缺失）BASIC：基础版PRO：专业版ULTIMATE：旗舰版CHEAP_PRO：普惠版 */
+  PayStatus?: string;
+  /** 主机基础信息，包括机器类型、IP、标签、主机唯一标识和地域 */
+  MachineInfo?: AIAgentMachineInfo;
+}
+
+/** 主机沙箱信息：插件状态为主机级，ModuleStat 为各沙箱模块统计 */
+declare interface AIAgentHostSandbox {
+  /** 流量沙箱插件安装状态枚举值：UNINSTALL：未安装INSTALLING：安装中INSTALLED：已安装INSTALL_FAIL：安装失败 */
+  TrafficPluginInstallStatus?: string;
+  /** 流量沙箱插件最近活跃时间 */
+  TrafficPluginActivityTime?: string;
+  /** 流量沙箱插件细分状态，安装失败时给出具体原因枚举值：SUCCESS：成功NOT_SUPPORT：cgroup/netns/内核不支持CONTAINER_NOT_FOUND：容器未找到REQUIRE_RESTART：需重启目标进程CA_FAILED：CA 证书安装失败EBPF_FAILED：eBPF 挂载失败IPTABLE_FAILED：iptables 规则安装失败REDIRECT_FAILED：重定向器失效 */
+  TrafficPluginStatus?: string;
+  /** 流量沙箱插件状态文案（由细分状态按请求语言生成） */
+  TrafficPluginMessage?: string;
+  /** 命令沙箱插件安装状态枚举值：UNINSTALL：未安装INSTALLING：安装中INSTALLED：已安装INSTALL_FAIL：安装失败 */
+  CommandPluginInstallStatus?: string;
+  /** 流量沙箱自动 hook 开关，true：开启，false：关闭 */
+  AutoHookEnable?: boolean;
+  /** 各沙箱模块统计（ACL/DLP/LLM_AUDIT） */
+  ModuleStat?: SandboxHostStat[];
+}
+
+/** 主机基础信息，包括机器类型、IP、标签、主机唯一标识和地域 */
+declare interface AIAgentMachineInfo {
+  /** 机器所属专区类型枚举值：CVM：云服务器BM：黑石ECM：边缘计算LH：轻量应用服务器EKS-NATIVE：TKE原生节点Other：混合云专区 */
+  MachineType?: string;
+  /** 主机 agent 状态枚举值：在线： ONLINE离线： OFFLINE未安装： UNINSTALL */
+  AgentStatus?: string;
+  /** 公网 IP */
+  WanIP?: string;
+  /** 内网 IP */
+  PrivateIP?: string;
+  /** 资产标签列表，包含标签 ID、键值、中英文名称和颜色 */
+  TagItems?: MiniTagItem[];
+  /** 云主机唯一标识 */
+  Quuid?: string;
+  /** 地域数字 ID */
+  RegionId?: number;
+}
+
 /** AI Agent 的 skill 详情 */
 declare interface AIAgentSkillInfo {
   /** skill 名称 */
@@ -82,6 +156,14 @@ declare interface AIAgentSkillInfo {
   Version?: string;
   /** skill 描述 */
   Description?: string;
+}
+
+/** AI Agent 资产统计项（按主机资产 AgentName 分组） */
+declare interface AIAgentStat {
+  /** AI Agent 名称 */
+  Name?: string;
+  /** 该 AgentName 下的主机资产数 */
+  Count?: number;
 }
 
 /** AI安全助手会话信息 */
@@ -4224,6 +4306,14 @@ declare interface CreatedTaskItem {
   TaskType?: string | null;
   /** 任务所属账号AppId */
   AppId?: number | null;
+}
+
+/** 资产凭据统计（按凭据指纹去重的凭据组数） */
+declare interface CredStat {
+  /** 未托管的凭据组数（按凭据指纹去重） */
+  LocalCount?: number;
+  /** 已托管的凭据组数（按凭据指纹去重） */
+  EscrowCount?: number;
 }
 
 /** 生效机器范围，用于指定凭证在哪些机器上生效 */
@@ -10686,6 +10776,36 @@ declare interface STSCredentialOutput {
   SecretKey?: string;
 }
 
+/** 主机列表中单台主机的沙箱模块统计 */
+declare interface SandboxHostStat {
+  /** 沙箱模块名枚举值：ACL：访问控制DLP：数据防泄漏LLM_AUDIT：LLM 审计 */
+  Name?: string;
+  /** 该模块规则在本主机的生效状态枚举值：ON：有已开启规则覆盖该主机OFF：无已开启规则覆盖该主机 */
+  Status?: string;
+  /** 覆盖该主机的主机规则数（未删除，含已关闭） */
+  RuleCount?: number;
+  /** 该主机的未处理告警数 */
+  AlertCount?: number;
+}
+
+/** 概览页沙箱模块统计（资产口径仅主机） */
+declare interface SandboxStat {
+  /** 沙箱模块名枚举值：ACL：访问控制DLP：数据防泄漏LLM_AUDIT：LLM 审计 */
+  Name?: string;
+  /** 已开启规则数 */
+  RuleEnabledCount?: number;
+  /** 规则总数，即未删除的自定义规则数 */
+  RuleCount?: number;
+  /** 已生效资产数，即至少被该模块一条已开启的主机规则覆盖的主机数 */
+  AssetEnabledCount?: number;
+  /** 资产总数，即 AI Agent 主机数 */
+  AssetCount?: number;
+  /** 未处理告警数 */
+  AlertCount?: number;
+  /** 今日新增告警数，按告警首次产生时间统计 */
+  AlertNewCount?: number;
+}
+
 /** 扫描任务详情 */
 declare interface ScanTaskInfo {
   /** 任务Id */
@@ -10984,6 +11104,12 @@ declare interface SkillCapabilityTag {
   Name?: string;
 }
 
+/** 主机列表中单台主机的技能扫描统计 */
+declare interface SkillHostStat {
+  /** 该主机的技能扫描未处理告警数 */
+  AlertCount?: number;
+}
+
 /** 融合规则目录项 */
 declare interface SkillRuleCatalogItem {
   /** 融合规则 ID参数格式：形如 9xxxx */
@@ -11092,6 +11218,16 @@ declare interface SkillScanRuleHit {
   RuleID?: string;
   /** 风险发现描述 */
   Description?: string;
+}
+
+/** 技能扫描统计（租户维度） */
+declare interface SkillScanStat {
+  /** 技能扫描未处理告警数 */
+  AlertCount?: number;
+  /** 今日新增告警数，按告警首次产生时间统计 */
+  AlertNewCount?: number;
+  /** AI Agent 主机总数 */
+  AssetCount?: number;
 }
 
 /** Skill 扫描任务列表项 */
@@ -16325,6 +16461,40 @@ declare interface DescribeAIAgentCredentialLocationListResponse {
   Locations?: AIAgentCredentialLocation[];
   /** 该凭据的泄露位置总数 */
   TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAIAgentHostListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选器 */
+  Filter?: Filter;
+}
+
+declare interface DescribeAIAgentHostListResponse {
+  /** AI Agent 主机列表 */
+  HostList?: AIAgentHost[];
+  /** 主机总数 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAIAgentOverviewRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeAIAgentOverviewResponse {
+  /** AI Agent 资产统计列表（按主机资产 AgentName 分组） */
+  AIAgentStat?: AIAgentStat[];
+  /** 沙箱模块统计列表（ACL/DLP/LLM_AUDIT），含规则开启数、主机生效覆盖、未处理告警与今日新增告警 */
+  SandboxStat?: SandboxStat[];
+  /** 技能扫描统计 */
+  SkillScanStat?: SkillScanStat;
+  /** 资产凭据统计（按凭据指纹去重的凭据组数） */
+  CredStat?: CredStat;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -29258,6 +29428,10 @@ declare interface Csip {
   DescribeAIAgentCredentialList(data?: DescribeAIAgentCredentialListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIAgentCredentialListResponse>;
   /** 查询 AI Agent 凭据泄露位置列表 {@link DescribeAIAgentCredentialLocationListRequest} {@link DescribeAIAgentCredentialLocationListResponse} */
   DescribeAIAgentCredentialLocationList(data: DescribeAIAgentCredentialLocationListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIAgentCredentialLocationListResponse>;
+  /** 获取 AI Agent 主机列表 {@link DescribeAIAgentHostListRequest} {@link DescribeAIAgentHostListResponse} */
+  DescribeAIAgentHostList(data?: DescribeAIAgentHostListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIAgentHostListResponse>;
+  /** 获取 AI Agent 概览统计数据 {@link DescribeAIAgentOverviewRequest} {@link DescribeAIAgentOverviewResponse} */
+  DescribeAIAgentOverview(data?: DescribeAIAgentOverviewRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIAgentOverviewResponse>;
   /** 获取 AI Agent Skill 列表 {@link DescribeAIAgentSkillListRequest} {@link DescribeAIAgentSkillListResponse} */
   DescribeAIAgentSkillList(data?: DescribeAIAgentSkillListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIAgentSkillListResponse>;
   /** 获取AI分析文件下载链接 {@link DescribeAIAnalysisFileDownloadURLRequest} {@link DescribeAIAnalysisFileDownloadURLResponse} */

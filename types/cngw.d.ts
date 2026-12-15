@@ -3271,11 +3271,11 @@ declare interface CreateCloudNativeAPIGatewayAIServiceSourceResponse {
 declare interface CreateCloudNativeAPIGatewayConsumerGroupRequest {
   /** 网关实例id */
   GatewayId: string;
-  /** 消费者组名称，最长 60 字符。同一网关下唯一。CustomOrganization 时非空、最大 255 字符；Legacy 原规则不变。 */
+  /** 消费者组名称，最长 60 字符。同一网关下唯一。 */
   Name: string;
-  /** 启用状态。枚举值：Enable：启用Disable：禁用CustomOrganization 时传 Active 或 Disabled；保持 Status 必填。Legacy 原 Enable/Disable 不变。 */
+  /** 启用状态。枚举值：Enable：启用Disable：禁用 */
   Status: string;
-  /** 消费者组描述。最长 200 字符。CustomOrganization 时最大 500 字符；Legacy 原规则不变。 */
+  /** 消费者组描述。最长 200 字符。 */
   Description?: string;
   /** 调用业务来源，可选 Legacy 或 CustomOrganization；省略或空串按 Legacy。Legacy 保持原行为，CustomOrganization 用于自定义组织架构。该字段不替代鉴权，不改变资源归属，不覆盖 RequestSource。来源保存在操作记录请求内容中。 */
   OperationSource?: string;

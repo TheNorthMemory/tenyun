@@ -976,6 +976,18 @@ declare interface TerminateInstancesResponse {
   RequestId?: string;
 }
 
+declare interface UpdateInferServiceRenewFlagRequest {
+  /** 服务ID */
+  ServiceId: string;
+  /** 自动续费标识：NOTIFY_AND_AUTO_RENEW/NOTIFY_AND_MANUAL_RENEW/DISABLE_NOTIFY_AND_MANUAL_RENEW */
+  RenewFlag: string;
+}
+
+declare interface UpdateInferServiceRenewFlagResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface UpdateServiceConfigsRequest {
   /** 服务ID */
   ServiceId: string;
@@ -1047,6 +1059,8 @@ declare interface Hai {
   StopInstance(data: StopInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<StopInstanceResponse>;
   /** 销毁实例 {@link TerminateInstancesRequest} {@link TerminateInstancesResponse} */
   TerminateInstances(data: TerminateInstancesRequest, config?: AxiosRequestConfig): AxiosPromise<TerminateInstancesResponse>;
+  /** 修改推理服务自动续费开关 {@link UpdateInferServiceRenewFlagRequest} {@link UpdateInferServiceRenewFlagResponse} */
+  UpdateInferServiceRenewFlag(data: UpdateInferServiceRenewFlagRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateInferServiceRenewFlagResponse>;
   /** 更新服务配置 {@link UpdateServiceConfigsRequest} {@link UpdateServiceConfigsResponse} */
   UpdateServiceConfigs(data: UpdateServiceConfigsRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateServiceConfigsResponse>;
 }
