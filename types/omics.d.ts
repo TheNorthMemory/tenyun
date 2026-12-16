@@ -250,6 +250,8 @@ declare interface HPCCluster {
   IsolateTime?: string;
   /** 消息 */
   Message?: string;
+  /** 是否开启删除保护 */
+  DeleteProtected?: boolean;
 }
 
 /** HPC实例硬盘 */

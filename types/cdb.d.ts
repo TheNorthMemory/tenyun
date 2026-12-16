@@ -28,6 +28,8 @@ declare interface AccountInfo {
   MaxUserConnections?: number;
   /** 用户账号是否开启了密码轮转 */
   OpenCam?: boolean;
+  /** 账号锁定状态枚举值：locked： 账号已锁定normal： 账号正常not_supported： 此实例的账号不支持锁定MySQL5.7版本及以上支持此功能 */
+  AccountLockStatus?: string;
 }
 
 /** 实例地址信息 */
@@ -4698,6 +4700,14 @@ declare interface IsolateDBInstanceResponse {
   RequestId?: string;
 }
 
+declare interface LockAccountRequest {
+}
+
+declare interface LockAccountResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyAccountDescriptionRequest {
   /** 实例 ID，格式如：cdb-c1nl9rpv，与云数据库控制台页面中显示的实例 ID 相同。 */
   InstanceId: string;
@@ -5662,6 +5672,14 @@ declare interface SwitchForUpgradeResponse {
   RequestId?: string;
 }
 
+declare interface UnlockAccountRequest {
+}
+
+declare interface UnlockAccountResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface UpgradeCDBProxyVersionRequest {
   /** 实例 ID。可通过 DescribeDBInstances 接口获取。 */
   InstanceId: string;
@@ -6029,6 +6047,8 @@ declare interface Cdb {
   InquiryPriceUpgradeInstances(data: InquiryPriceUpgradeInstancesRequest, config?: AxiosRequestConfig): AxiosPromise<InquiryPriceUpgradeInstancesResponse>;
   /** 隔离云数据库实例 {@link IsolateDBInstanceRequest} {@link IsolateDBInstanceResponse} */
   IsolateDBInstance(data: IsolateDBInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<IsolateDBInstanceResponse>;
+  /** 锁定云数据库账号 {@link LockAccountRequest} {@link LockAccountResponse} */
+  LockAccount(data?: LockAccountRequest, config?: AxiosRequestConfig): AxiosPromise<LockAccountResponse>;
   /** 修改云数据库实例账号的备注信息 {@link ModifyAccountDescriptionRequest} {@link ModifyAccountDescriptionResponse} */
   ModifyAccountDescription(data: ModifyAccountDescriptionRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAccountDescriptionResponse>;
   /** 修改云数据库实例账号的主机 {@link ModifyAccountHostRequest} {@link ModifyAccountHostResponse} */
@@ -6149,6 +6169,8 @@ declare interface Cdb {
   SwitchDrInstanceToMaster(data: SwitchDrInstanceToMasterRequest, config?: AxiosRequestConfig): AxiosPromise<SwitchDrInstanceToMasterResponse>;
   /** 切换访问新实例 {@link SwitchForUpgradeRequest} {@link SwitchForUpgradeResponse} */
   SwitchForUpgrade(data: SwitchForUpgradeRequest, config?: AxiosRequestConfig): AxiosPromise<SwitchForUpgradeResponse>;
+  /** 解锁云数据库账号 {@link UnlockAccountRequest} {@link UnlockAccountResponse} */
+  UnlockAccount(data?: UnlockAccountRequest, config?: AxiosRequestConfig): AxiosPromise<UnlockAccountResponse>;
   /** 升级数据库代理版本 {@link UpgradeCDBProxyVersionRequest} {@link UpgradeCDBProxyVersionResponse} */
   UpgradeCDBProxyVersion(data: UpgradeCDBProxyVersionRequest, config?: AxiosRequestConfig): AxiosPromise<UpgradeCDBProxyVersionResponse>;
   /** 调整云数据库实例的配置 {@link UpgradeDBInstanceRequest} {@link UpgradeDBInstanceResponse} */

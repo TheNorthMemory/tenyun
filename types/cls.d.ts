@@ -3304,6 +3304,8 @@ declare interface TopicInfo {
   BillingMode?: number;
   /** 如果有异步任务，任务成功后的新计费模式枚举值：0： 按使用功能计费1： 按原始日志量计费（目前仅面向少部分客户支持） */
   NewBillingMode?: number;
+  /** 是否开启查询记录日志 */
+  EnableClsAuditLog?: boolean;
 }
 
 /** Partitions */

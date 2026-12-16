@@ -298,7 +298,7 @@ declare interface DescribeAccountGroupsData {
 
 /** 账户分组详情响应数据 */
 declare interface DescribeAccountGroupsPageResp {
-  /** 账户分响应对象集合 */
+  /** 账户分组响应对象集合 */
   Items?: DescribeAccountGroupsData[];
   /** 分页公共对象 */
   Page?: Paging;
@@ -336,7 +336,7 @@ declare interface DescribeAccountResourcesItems {
   IsInheritedSwitch?: number | null;
   /** 关系id(只支持32位) */
   Id?: number | null;
-  /** 资源名称 */
+  /** 所属资源组名称 */
   AreaName?: string | null;
 }
 
@@ -632,7 +632,7 @@ declare interface DescribeDLPFileDetectTaskResult {
   FileName?: string;
   /** 检测执行状态：0未执行 1等待执行 2执行中 3执行失败 4执行完成 */
   Status?: number;
-  /** FileAbstract:文件摘要 FileAttr:文件属性 FileCategory:命中分级分类 array FileContent:命中信息json(array) RuleId:规则Id RuleName:规则名称 RuleLevel:规则等级 Hits：命中词库内容 LibraryId：词库Id LibraryType:词库类型 LibraryName:词库名称 Attribute: 命中属性 doc.Content文件内容|doc.FileSize文件大小|doc.Name文件名|doc.Type文件类型 String 待匹配内容 Content 命中内容 HitsTotal 规则命中次数 FileMd5 文件ND5 FileName 文件名 FileSize 文件大小 FileType 文件后缀 FileTypeName 文件类型名称 FinalDataLevel 命中最高等级 NodeId 节点唯一Id NodeIp 节点IP NodeName 节点名称 OperateTime 文件操作时间 Url 文件下载Url */
+  /** FileAbstract:文件摘要 FileAttr:文件属性 FileCategory:命中分级分类 array FileContent:命中信息json(array) RuleId:规则Id RuleName:规则名称 RuleLevel:规则等级 Hits：命中词库内容 LibraryId：词库Id LibraryType:词库类型 LibraryName:词库名称 Attribute: 命中属性 doc.Content文件内容|doc.FileSize文件大小|doc.Name文件名|doc.Type文件类型 String 待匹配内容 Content 命中内容 HitsTotal 规则命中次数 FileMd5 文件MD5 FileName 文件名 FileSize 文件大小 FileType 文件后缀 FileTypeName 文件类型名称 FinalDataLevel 命中最高等级 NodeId 节点唯一Id NodeIp 节点IP NodeName 节点名称 OperateTime 文件操作时间 Url 文件下载Url */
   DetectResult?: string;
   /** 检测执行状态描述 */
   Message?: string;
@@ -940,7 +940,7 @@ declare interface DescribeVirtualAccountsData {
   AccountGroupId?: number | null;
   /** 账户组名称 */
   GroupName?: string | null;
-  /** 关联服务器名称(只支持32位) */
+  /** 账户 ID（只支持 32 位） */
   AccountId?: number | null;
   /** 账户源(只支持32位) */
   Source?: number | null;
@@ -1588,18 +1588,18 @@ declare interface RulePayload {
 
 /** 条件 */
 declare interface RulePayloadItem {
-  /** 字段Key */
-  FieldKey?: string | null;
-  /** 选项（eq:等于,neq:不等于,like,nlike,gt:大于,lt:小于,egt:大于等于,elt:小于等于） */
-  Option?: string | null;
-  /** 值 */
-  Value?: string[] | null;
-  /** 嵌套条件组 */
-  Groups?: RulePayloadItem[] | null;
-  /** RelateOption 关系操作符（and/or），用于根级别条件关系 */
-  RelateOption?: string | null;
-  /** 值类型 */
-  ValueType?: string | null;
+  /** 条件字段名，须为该接口条件字段声明中已注册的 Key；与 Option、Value 组成叶子条件，Groups 为空时生效，未注册会返回字段未注册错误 */
+  FieldKey?: string;
+  /** 条件操作符。通用取值：eq、neq、like、nlike、ilike（包含文本，不区分大小写）、nilike、gt、lt、egt、elt、any（数组列）；like/ilike 按字面子串匹配，% 与 _ 会转义。具体字段可用操作符以该接口条件字段声明的子集为准，未声明的操作符会被拒绝 */
+  Option?: string;
+  /** 条件值列表，同一条件多个值之间按 OR 连接（等价 IN 语义）；为空时该条件被跳过；模糊匹配时自动包裹 % 并转义通配符 */
+  Value?: string[];
+  /** 嵌套条件组，递归引用本结构；非空时本节点为分组节点，组内条件由本节点的 RelateOption 连接，叶子节点传空数组 */
+  Groups?: RulePayloadItem[];
+  /** 组内条件关系操作符，取值 and 或 or，用于当前节点下多个子条件（含嵌套组）的连接；子条件多于 1 个时必须显式指定 */
+  RelateOption?: string;
+  /** 条件值类型，取值 string、int、float、bool、json；用于条件值的校验与转换 */
+  ValueType?: string;
 }
 
 /** 简单规则表达式 */
@@ -1661,7 +1661,7 @@ declare interface UnbindVirtualAccountData {
 declare interface BindBusinessResourceConnectorGroupRequest {
   /** 要绑定连接器的业务资源id，创建时候响应会返回，修改调用端自己获取传递 */
   ServiceId: number;
-  /** 业务资源要绑定的连接器id */
+  /** 业务资源要绑定的连接器 ID，可通过查询连接器分组列表接口获取，或在控制台查看 */
   ConnectorGroupId: string;
 }
 
@@ -2093,7 +2093,7 @@ declare interface DescribeDLPFileDetectResultResponse {
 }
 
 declare interface DescribeDLPFileDetectTaskResultRequest {
-  /** 管理域实例ID，用于CAM管理域权限分配。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD，具体CRUD的影响范围限制于相应接口的入参。 */
+  /** 管理域ID，用于表示管理员当前所处的管辖范围。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD。若企业配置了管理域划分，可结合当前管理员有权限管辖的域，传入对应的域 ID，域 ID 对应数值在页面「系统通用设置」-「管理员及权限」-「管理域列表」-“域ID”列 */
   DomainInstanceId?: string;
   /** 任务请求Id */
   TaskRequestId?: string;
@@ -2639,7 +2639,7 @@ declare interface ModifyDeviceTrustStatusResponse {
 declare interface ModifyVirtualDeviceGroupsRequest {
   /** 必填，操作的设备列表数据 */
   DeviceList: ModifyVirtualDeviceGroupsReqItem[];
-  /** 管理域实例ID，用于CAM管理域权限分配。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD，具体CRUD的影响范围限制于相应接口的入参。 */
+  /** 管理域ID，用于表示管理员当前所处的管辖范围。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD。若企业配置了管理域划分，可结合当前管理员有权限管辖的域，传入对应的域 ID，域 ID 对应数值在页面「系统通用设置」-「管理员及权限」-「管理域列表」-“域ID”列 */
   DomainInstanceId?: string;
   /** 添加到的终端自定义分组id。和DeviceVirtualGroupIds互斥，必填其一，优先使用本参数 */
   DeviceVirtualGroupId?: number;

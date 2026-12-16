@@ -701,12 +701,12 @@ declare interface CreateGroupResponse {
 declare interface CreateMessageReceiverRequest {
   /** 消息接收人的用户名 */
   Name: string;
-  /** 手机号国际区号，国内为86 */
-  CountryCode: string;
   /** 邮箱，例如：57*@qq.com */
   Email: string;
+  /** 手机号国际区号，国内为86 */
+  CountryCode?: string;
   /** 手机号码, 例如：132****2492 */
-  PhoneNumber: string;
+  PhoneNumber?: string;
   /** 消息接收人的备注，选填 */
   Remark?: string;
 }

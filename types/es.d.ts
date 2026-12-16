@@ -817,6 +817,12 @@ declare namespace V20180416 {
     InputPath?: string | null;
   }
 
+  /** 数据接入serverless目的端 */
+  interface DiSinkServerless {
+    /** serverless实例ID */
+    ServerlessId: string | null;
+  }
+
   /** 数据接入cvm数据源 */
   interface DiSourceCvm {
     /** 数据源所属vpc id，创建后不允许修改 */
@@ -4617,6 +4623,24 @@ declare namespace V20180416 {
     RequestId?: string;
   }
 
+  interface UpdateServerlessDiRequest {
+    /** 数据接入id */
+    DiId: string;
+    /** 变更cvm数据源配置 */
+    DiSourceCvm?: DiSourceCvm;
+    /** 变更tke数据源配置 */
+    DiSourceTke?: DiSourceTke;
+    /** 目的端serverless */
+    DiSinkServerless?: DiSinkServerless;
+    /** 目的端serverless索引id */
+    ServerlessId?: string;
+  }
+
+  interface UpdateServerlessDiResponse {
+    /** 唯一请求 ID，每次请求都会返回。 */
+    RequestId?: string;
+  }
+
   interface UpdateServerlessInstanceRequest {
     /** Serveless实例ID */
     InstanceId: string;
@@ -4913,6 +4937,8 @@ declare interface Es {
   UpdatePlugins(data: V20180416.UpdatePluginsRequest, config: AxiosRequestConfig & V20180416.VersionHeader): AxiosPromise<V20180416.UpdatePluginsResponse>;
   /** 更新接收客户端请求的节点类型 {@link V20180416.UpdateRequestTargetNodeTypesRequest} {@link V20180416.UpdateRequestTargetNodeTypesResponse} */
   UpdateRequestTargetNodeTypes(data: V20180416.UpdateRequestTargetNodeTypesRequest, config: AxiosRequestConfig & V20180416.VersionHeader): AxiosPromise<V20180416.UpdateRequestTargetNodeTypesResponse>;
+  /** 更新serverless数据接入 {@link V20180416.UpdateServerlessDiRequest} {@link V20180416.UpdateServerlessDiResponse} */
+  UpdateServerlessDi(data: V20180416.UpdateServerlessDiRequest, config: AxiosRequestConfig & V20180416.VersionHeader): AxiosPromise<V20180416.UpdateServerlessDiResponse>;
   /** 更新Serverless索引 {@link V20180416.UpdateServerlessInstanceRequest} {@link V20180416.UpdateServerlessInstanceResponse} */
   UpdateServerlessInstance(data: V20180416.UpdateServerlessInstanceRequest, config: AxiosRequestConfig & V20180416.VersionHeader): AxiosPromise<V20180416.UpdateServerlessInstanceResponse>;
   /** 更新Serverless索引空间 {@link V20180416.UpdateServerlessSpaceRequest} {@link V20180416.UpdateServerlessSpaceResponse} */

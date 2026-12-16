@@ -724,6 +724,16 @@ declare interface CustomServiceDefine {
   Value?: string;
 }
 
+/** 周期任务 */
+declare interface Cycle {
+  /** 周期类型 */
+  Unit?: number | null;
+  /** 执行天数 */
+  Days?: number[] | null;
+  /** 执行时间参数格式：hh-mm-ss */
+  Time?: string | null;
+}
+
 /** DAG信息 */
 declare interface DAGInfo {
   /** 查询ID */
@@ -4127,11 +4137,21 @@ declare interface AddShellScriptTaskRequest {
   ShellFileList: PreExecuteFileSettings[];
   /** 单节点的任务超时时间 */
   TimeOut?: number;
+  /** 周期任务设置 */
+  Cycle?: Cycle;
+  /** 周期开始时间 */
+  StartDate?: string;
+  /** 周期结束时间 */
+  EndDate?: string;
+  /** 周期任务/单次任务枚举值：0： 单次任务1： 周期任务 */
+  ExecuteType?: number;
 }
 
 declare interface AddShellScriptTaskResponse {
   /** 流程ID */
   FlowId?: number;
+  /** 周期任务id */
+  ScheduleId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

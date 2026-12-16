@@ -748,6 +748,90 @@ declare interface DeadlockTransaction {
   Sessions?: DeadlockSession[];
 }
 
+/** MongoDB 产品会话查询特有参数。 */
+declare interface DescribeProcessListMongodbParams {
+  /** 线程的ID，用于筛选线程列表。 */
+  Id?: number;
+  /** 线程的操作主机地址，用于筛选线程列表。 */
+  Host?: string;
+  /** 线程的操作数据库，用于筛选线程列表，如果是多个使用 ',' 分割。 */
+  Db?: string;
+  /** 命令过滤条件（本地扩展参数，非 v1 官方入参）。 */
+  Command?: string;
+  /** 线程的操作时长最小值，单位秒，用于筛选操作时长大于该值的线程列表。 */
+  Time?: number;
+  /** 命令类型，如果是多个使用 ',' 分割。 */
+  Type?: string;
+}
+
+/** MySQL 系列产品（mysql/cynosdb/tdstore/dcdb/mariadb）会话查询特有参数。 */
+declare interface DescribeProcessListMysqlParams {
+  /** 用户名过滤条件。 */
+  User?: string;
+  /** 主机地址过滤条件。 */
+  Host?: string;
+  /** 数据库名过滤条件。 */
+  Db?: string;
+  /** 命令过滤条件，支持 "Not Sleep" 表示非睡眠连接。 */
+  Command?: string;
+  /** 执行时间阈值（秒）过滤条件。 */
+  Time?: number;
+  /** 会话ID过滤条件。 */
+  Id?: number;
+  /** 会话状态过滤条件。 */
+  State?: string;
+  /** SQL信息过滤条件。 */
+  Info?: string;
+  /** 会话统计维度，目前仅支持 SqlTag。示例：[{"Dimension":"SqlTag","Data":["p=position","c=idCard"]}]。 */
+  StatDimensions?: StatDimension[];
+}
+
+/** PostgreSQL 产品会话查询特有参数。 */
+declare interface DescribeProcessListPostgresParams {
+  /** 会话状态过滤条件。 */
+  State?: string;
+  /** 进程ID过滤条件。 */
+  Pid?: number;
+  /** 主机地址过滤条件。 */
+  Host?: string;
+  /** 数据库名过滤条件。 */
+  DbName?: string;
+  /** 用户名过滤条件。 */
+  UserName?: string;
+  /** SQL信息过滤条件。 */
+  Info?: string;
+  /** 应用名过滤条件。 */
+  AppName?: string;
+  /** 语句开始时间过滤条件。 */
+  StatementStart?: string;
+}
+
+/** Redis 产品会话查询特有参数。 */
+declare interface DescribeProcessListRedisParams {
+  /** 偏移量，默认为0。 */
+  Offset?: number;
+}
+
+/** SQL Server 产品会话查询特有参数。列名与 PAAS ExecuteDBBrainQuery SqlNo=2 模板 Filter 白名单对齐（id/user/host/db/command/state/time/info）。 */
+declare interface DescribeProcessListSqlServerParams {
+  /** 会话ID过滤条件。 */
+  SessionId?: number;
+  /** 主机名过滤条件，模糊匹配。 */
+  HostName?: string;
+  /** 登录名过滤条件。 */
+  LoginName?: string;
+  /** 数据库名过滤条件。 */
+  DbName?: string;
+  /** 会话状态过滤条件，如 running / sleeping / suspended。 */
+  Status?: string;
+  /** 命令类型过滤条件，支持 "Not Sleep" 表示非睡眠连接。 */
+  Command?: string;
+  /** SQL 文本模糊过滤条件。 */
+  SqlText?: string;
+  /** 执行时长阈值（秒）过滤条件，仅返回执行时长不小于该值的会话。 */
+  Time?: number;
+}
+
 /** 实例诊断历史事件 */
 declare interface DiagHistoryEventItem {
   /** 诊断类型。支持值包括"高危账号","自增键耗尽","连接性检查","CPU利用率","死锁","全表扫描","高并发/压力请求","预编译语句过多","内存利用率","Metadata lock","磁盘超限","内存超限","只读锁","只读实例剔除","行锁","活跃会话","慢SQL","数据库快照","磁盘空间利用率","执行计划变化","主从切换","Table open cache命中率低","大表","事务未提交","事务导致复制延迟"等。 */
@@ -1214,7 +1298,7 @@ declare interface MongoDBSchemaSpaceItem {
   DatabaseRatio?: string | null;
 }
 
-/** MongoDB 产品集合级空间对象项，包含顶层标识字段与嵌套 Collection 明细。 */
+/** MongoDB 产品表级（集合级）空间对象项，描述单个集合的空间使用统计信息。 */
 declare interface MongoDBTableSpaceItem {
   /** 应用 Id（AppId）。 */
   AppId?: number | null;
@@ -1228,6 +1312,12 @@ declare interface MongoDBTableSpaceItem {
   SizeOnDisk?: number | null;
   /** 集合级空间使用明细。 */
   Collection?: MongoCollectionDetail | null;
+}
+
+/** MongoDB 产品的会话列表结果。 */
+declare interface MongodbProcessResult {
+  /** 会话列表数据。 */
+  ProcessList?: MongoDBProcessList | null;
 }
 
 /** MongoDB 产品表空间数据对象。对应 V1 底层返回的顶层包装结构，包含集合级空间明细数组 SpaceSchemas 与外层采集时间戳 Timestamp。 */
@@ -1296,6 +1386,40 @@ declare interface MySqlProcess {
   SqlType?: string | null;
 }
 
+/** MySQL 系列产品单个会话项。 */
+declare interface MySqlProcessItem {
+  /** 线程ID。 */
+  ID?: string | null;
+  /** 线程的操作账号名。 */
+  User?: string | null;
+  /** 线程的操作主机地址。 */
+  Host?: string | null;
+  /** 线程的操作数据库。 */
+  DB?: string | null;
+  /** 线程的操作状态。 */
+  State?: string | null;
+  /** 线程的执行类型。 */
+  Command?: string | null;
+  /** 线程的操作时长，单位秒。 */
+  Time?: string | null;
+  /** 线程的操作语句。 */
+  Info?: string | null;
+  /** SQL 类型。 */
+  SqlType?: string | null;
+  /** 节点ID（仅 TDStore 产品返回）。 */
+  NodeId?: string | null;
+}
+
+/** MySQL 系列产品（mysql/cynosdb/tdstore/dcdb/mariadb）的会话列表结果。 */
+declare interface MysqlProcessResult {
+  /** 实时线程列表。 */
+  ProcessList?: MySqlProcessItem[] | null;
+  /** SQL 会话统计信息。仅当请求参数中包含 StatDimensions 时可能返回。 */
+  Statistics?: ProcessStatisticInfo[] | null;
+  /** 会话统计信息（仅在请求中 Statistics=true 时返回）。 */
+  ProcessStatistics?: ProcessStatistics | null;
+}
+
 /** MySQL 系列产品空间对象项（单表明细）。 */
 declare interface MysqlSpaceObjectItem {
   /** 数据库名。 */
@@ -1322,6 +1446,16 @@ declare interface MysqlSpaceObjectItem {
   PhysicalFileSize?: number | null;
 }
 
+/** 节点维度的会话统计项（仅 TDStore 产品返回）。 */
+declare interface NodeStatItem {
+  /** 节点ID。 */
+  NodeId?: string | null;
+  /** 总数。 */
+  Count?: number | null;
+  /** 活跃数。 */
+  Running?: number | null;
+}
+
 /** 持有该锁资源的进程列表（死锁环的持有边）。 */
 declare interface OwnerItem {
   /** 锁模式。常见值：X（排他）/ U（更新）/ S（共享）/ IX / IU / RangeS-U / RangeX-X 等。 */
@@ -1332,6 +1466,48 @@ declare interface OwnerItem {
   ProcessId?: string;
   /** SQL Server 会话 ID。日志排查主键。 */
   SessionId?: number;
+}
+
+/** PostgreSQL 单个会话详情，列名全大写（对齐 v1 handler upperNames）。 */
+declare interface PostgresProcessItem {
+  /** 进程ID（后端进程 pid）。 */
+  PID?: string | null;
+  /** 客户端 IP。 */
+  Host?: string | null;
+  /** 客户端端口。 */
+  ClientPort?: string | null;
+  /** 数据库名。 */
+  DB?: string | null;
+  /** 用户名。 */
+  User?: string | null;
+  /** SQL 语句。 */
+  Info?: string | null;
+  /** 应用名。 */
+  AppName?: string | null;
+  /** 语句开始时间。 */
+  StatementStart?: string | null;
+  /** 会话状态。 */
+  State?: string | null;
+  /** SQL ID（模板 ID）。 */
+  SqlId?: string | null;
+  /** 运行时间，单位秒。 */
+  TimeSec?: string | null;
+}
+
+/** PostgreSQL 会话列表数据结构：{"Names":[...], "Data":[{...}, ...]}。 */
+declare interface PostgresProcessList {
+  /** 列名字段。 */
+  Names?: string[] | null;
+  /** 接口返回数据详情。 */
+  Data?: PostgresProcessItem[] | null;
+}
+
+/** PostgreSQL 产品的会话列表结果。 */
+declare interface PostgresProcessResult {
+  /** 会话列表数据。 */
+  ProcessList?: PostgresProcessList | null;
+  /** 会话统计信息（仅在请求中 Statistics=true 时返回）。 */
+  ProcessStatistics?: ProcessStatistics | null;
 }
 
 /** PostgreSQL 产品空间对象项（单表明细）。字段语义与 MySQL 不同：使用 pg_relation_size / pg_total_relation_size 等 PG 特有指标。 */
@@ -1386,6 +1562,28 @@ declare interface ProcessStatistic {
   AllConnSum: number;
   /** 总活跃连接数。 */
   ActiveConnSum: number;
+}
+
+/** 会话统计信息（按指定维度聚合，维度值由 Dimension 字段标识，如 SqlTag）。 */
+declare interface ProcessStatisticInfo {
+  /** 统计分析的维度，如 SqlTag。 */
+  Dimension?: string | null;
+  /** 统计分析的维度下的统计数据详情。 */
+  Data?: StatisticDataInfo[] | null;
+}
+
+/** 会话统计信息（仅在请求 Statistics=true 时返回）。按 User/Host/DB/SqlTpl/Node 维度返回。 */
+declare interface ProcessStatistics {
+  /** 按用户维度的统计列表。 */
+  UserStatistics?: StatItem[] | null;
+  /** 按主机维度的统计列表。 */
+  HostStatistics?: StatItem[] | null;
+  /** 按数据库维度的统计列表。 */
+  DBStatistics?: StatItem[] | null;
+  /** 按SQL模板维度的统计列表。 */
+  SqlTplStatistics?: SqlTplStatItem[] | null;
+  /** 按节点维度的统计列表（仅TDStore产品返回）。 */
+  NodeStatistics?: NodeStatItem[] | null;
 }
 
 /** 用户配置的信息 */
@@ -1530,6 +1728,38 @@ declare interface RedisPreKeySpaceData {
   Count: number;
   /** 最大元素长度。 */
   MaxElementSize: number;
+}
+
+/** Redis 单个会话详情。ProxyId 与 NodeId 二选一：proxy 模式下返回 ProxyId，直连模式下返回 NodeId。 */
+declare interface RedisProcessItem {
+  /** 会话 ID。 */
+  Id?: number | null;
+  /** 访问来源，IP 地址和端口号。格式：IP:Port。 */
+  Address?: string | null;
+  /** 文件描述符。 */
+  FileDescriptor?: number | null;
+  /** 会话名称，使用 CLIENT SETNAME 命令设置。 */
+  Name?: string | null;
+  /** 最后一次执行的命令。 */
+  LastCommand?: string | null;
+  /** 会话存活时间，单位：秒。 */
+  Age?: number | null;
+  /** 最后一次执行命令后空闲的时间，单位：秒。 */
+  Idle?: number | null;
+  /** 会话所属的 Proxy 节点 ID（仅在 proxy 模式下返回）。 */
+  ProxyId?: string | null;
+  /** 会话所属的 Node 节点 ID（仅在直连模式下返回）。 */
+  NodeId?: string | null;
+}
+
+/** Redis 产品的会话列表结果。Proxy 模式返回 Processes + ProxyCount；直连模式返回 Processes + NodeCount。 */
+declare interface RedisProcessResult {
+  /** 实时会话详情列表。 */
+  Processes?: RedisProcessItem[] | null;
+  /** 该实例的 Proxy 节点数量，可用于分页查询（仅在 proxy 模式下返回）。 */
+  ProxyCount?: number | null;
+  /** 该实例的 Node 节点数量，可用于分页查询（仅在直连模式下返回）。 */
+  NodeCount?: number | null;
 }
 
 /** 实例SQL限流任务。 */
@@ -1820,15 +2050,51 @@ declare interface SqlExplainTableRefV2 {
   TableSchema?: string;
 }
 
-/** SQL Server 产品空间对象项（单表明细）。字段命名与 MySQL 同构（TableSchema/TableName/Engine/TableRows/TotalLength/DataLength/IndexLength/DataFree，单位 MB），无 FragRatio / PhysicalFileSize。 */
+/** SQL Server 单个会话详情，字段与前端会话列表页面保持精简 8 列结构，来源于 sys.dm_exec_sessions + sys.dm_exec_requests + sys.dm_exec_sql_text。 */
+declare interface SqlServerProcessItem {
+  /** 会话ID。 */
+  ID?: string | null;
+  /** 登录用户名。 */
+  User?: string | null;
+  /** 客户端主机名或 IP。 */
+  Host?: string | null;
+  /** 所在数据库。 */
+  DB?: string | null;
+  /** 命令类型。 */
+  Command?: string | null;
+  /** 会话状态，如 running / sleeping / suspended。 */
+  State?: string | null;
+  /** 运行时间，单位秒。 */
+  TimeSec?: string | null;
+  /** 当前执行的 SQL 文本。 */
+  Info?: string | null;
+}
+
+/** SQL Server 会话列表数据结构：{"Names":[...], "Data":[{...}, ...]}。 */
+declare interface SqlServerProcessList {
+  /** 列名字段。 */
+  Names?: string[] | null;
+  /** 接口返回数据详情。 */
+  Data?: SqlServerProcessItem[] | null;
+}
+
+/** SQL Server 产品的会话列表结果。 */
+declare interface SqlServerProcessResult {
+  /** 会话列表数据。 */
+  ProcessList?: SqlServerProcessList | null;
+  /** 会话统计信息（仅在请求中 Statistics=true 时返回）。 */
+  ProcessStatistics?: ProcessStatistics | null;
+}
+
+/** SQL Server 产品空间对象项。字段结构与 MysqlSpaceObjectItem 同构，无 FragRatio / PhysicalFileSize。库级查询额外返回 LogLength（日志空间，MB），恒等式：DataLength + LogLength = TotalLength。 */
 declare interface SqlServerSpaceObjectItem {
   /** 数据库名。 */
   TableSchema?: string | null;
-  /** 表名（库内限定名 schema.table，如 dbo.users）。 */
+  /** 表名（Level=TABLE 时返回），库内限定名 schema.table。 */
   TableName?: string | null;
-  /** 存储引擎标识，固定为 SqlServer。 */
+  /** 存储引擎标识（Level=TABLE 时返回），固定为 SqlServer。 */
   Engine?: string | null;
-  /** 表状态（仅单表查询 DescribeTableSpaceDataV2 返回；取值：-1 表示库表最新一次采集不到或实例超限不拉取，0 正在拉取，1 拉取完成；该字段仅针对实例级别）。 */
+  /** 表状态（仅单表查询返回；取值：-1 库表最新一次采集不到或实例超限不拉取，0 正在拉取，1 拉取完成；该字段仅针对实例级别）。 */
   TableStatus?: number | null;
   /** 行数。 */
   TableRows?: number | null;
@@ -1838,16 +2104,58 @@ declare interface SqlServerSpaceObjectItem {
   DataLength?: number | null;
   /** 索引空间（MB）。 */
   IndexLength?: number | null;
+  /** 日志空间（MB），SQL Server 库级查询独有指标；恒等式：DataLength + LogLength = TotalLength。 */
+  LogLength?: number | null;
   /** 碎片空间（MB），对应保留空洞 reserved-used。 */
   DataFree?: number | null;
 }
 
-/** 会话统计的维度信息,可以多个维度 */
+/** SQL 模板维度的会话统计项。 */
+declare interface SqlTplStatItem {
+  /** SQL模板。 */
+  SqlTpl?: string | null;
+  /** SQL类型。 */
+  SqlType?: string | null;
+  /** SQL示例。 */
+  SqlExample?: string | null;
+  /** Schema示例。 */
+  SchemaExample?: string | null;
+  /** 总数。 */
+  Count?: number | null;
+  /** 活跃数。 */
+  Running?: number | null;
+  /** 总执行时间。 */
+  TimeSum?: number | null;
+  /** 最大执行时间。 */
+  TimeMax?: number | null;
+  /** 平均执行时间。 */
+  TimeAvg?: number | null;
+}
+
+/** 会话统计维度定义。 */
 declare interface StatDimension {
   /** 维度名称，目前仅支持：SqlTag。 */
   Dimension: string;
-  /** SQL 标签过滤与统计信息示例：示例 1：[p=position] 统计包含 p=position 标签的 SQL 会话。示例 2：[p] 统计包含 p 标签的 SQL 会话。示例 3：[p=position, c=idCard] 统计同时包含 p=position 标签和 c=idCard 标签的 SQL 会话。 */
+  /** SQL 标签过滤与统计信息。示例：["p=position","c=idCard"]。 */
   Data?: string[];
+}
+
+/** 会话统计基础项，按 User/Host/DB 维度使用。 */
+declare interface StatItem {
+  /** 用户名（按用户维度统计时返回）。 */
+  User?: string | null;
+  /** 主机地址（按主机维度统计时返回）。 */
+  Host?: string | null;
+  /** 数据库名（按数据库维度统计时返回）。 */
+  DB?: string | null;
+  /** 总数。 */
+  Count?: number | null;
+  /** 活跃数。 */
+  Running?: number | null;
+  /** 总执行时间。 */
+  TimeSum?: number | null;
+  /** 平均执行时间。 */
+  TimeAvg?: number | null;
 }
 
 /** 统计分析维度下的统计数据详情。 */
@@ -3498,6 +3806,46 @@ declare interface DescribeNoPrimaryKeyTablesResponse {
   RequestId?: string;
 }
 
+declare interface DescribeProcessListV2Request {
+  /** 服务产品类型，支持值包括：mysql（云数据库 MySQL）、cynosdb（云原生数据库 CynosDB）、tdstore（TDSQL TDStore）、postgres（云数据库 PostgreSQL）、mongodb（云数据库 MongoDB）、redis（云数据库 Redis）。 */
+  Product: string;
+  /** 实例ID。 */
+  InstanceId: string;
+  /** 实例节点ID。 */
+  InstanceNodeId?: string;
+  /** 节点ID列表。 */
+  NodeIds?: string[];
+  /** 查询数目，默认为20。 */
+  Limit?: number;
+  /** 是否返回统计信息。 */
+  Statistics?: boolean;
+  /** MySQL系列产品(mysql, cynosdb, dcdb, mariadb, tdstore, dbbrain-mysql)特有参数。 */
+  Mysql?: DescribeProcessListMysqlParams;
+  /** MongoDB特有参数。 */
+  Mongodb?: DescribeProcessListMongodbParams;
+  /** PostgreSQL特有参数。 */
+  Postgres?: DescribeProcessListPostgresParams;
+  /** Redis特有参数。 */
+  Redis?: DescribeProcessListRedisParams;
+  /** SQL Server特有参数。 */
+  Sqlserver?: DescribeProcessListSqlServerParams;
+}
+
+declare interface DescribeProcessListV2Response {
+  /** MySQL系列产品（mysql/cynosdb/tdstore/dcdb/mariadb）的会话列表结果。当产品为 mysql/cynosdb/tdstore/dcdb/mariadb 时返回。 */
+  MysqlResult?: MysqlProcessResult | null;
+  /** MongoDB产品的会话列表结果。当产品为 mongodb 时返回。 */
+  MongodbResult?: MongodbProcessResult | null;
+  /** PostgreSQL产品的会话列表结果。当产品为 postgres 时返回。 */
+  PostgresResult?: PostgresProcessResult | null;
+  /** Redis产品的会话列表结果。当产品为 redis 时返回。 */
+  RedisResult?: RedisProcessResult | null;
+  /** SQL Server产品的会话列表结果。当产品为 sqlserver 时返回。 */
+  SqlserverResult?: SqlServerProcessResult | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeProxyProcessStatisticsRequest {
   /** 实例 ID。可通过 [DescribeDiagDBInstances](https://cloud.tencent.com/document/api/1130/57798) 接口获取。 */
   InstanceId: string;
@@ -4188,6 +4536,8 @@ declare interface DescribeTopSpaceSchemasV2Response {
   PostgresObjects?: PostgresSpaceObjectItem[] | null;
   /** MongoDB 产品库级空间对象列表。当产品为 mongodb 时返回。 */
   MongodbObjects?: MongoDBSchemaSpaceItem[] | null;
+  /** SQL Server 产品库级空间对象列表。当产品为 sqlserver 时返回。字段结构与 MysqlSpaceObjectItem 同构，库级查询额外返回 LogLength（日志空间，MB）。 */
+  SqlServerObjects?: SqlServerSpaceObjectItem[] | null;
   /** 数据采集时间戳（秒）。 */
   Timestamp?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
@@ -4256,6 +4606,8 @@ declare interface DescribeTopSpaceTablesV2Response {
   PostgresObjects?: PostgresSpaceObjectItem[] | null;
   /** MongoDB 产品表级（集合级）空间对象列表。当产品为 mongodb 时返回。 */
   MongodbObjects?: MongoDBTableSpaceItem[] | null;
+  /** SQL Server 产品表级空间对象列表。当产品为 sqlserver 时返回。字段结构与 MysqlSpaceObjectItem 同构（TableName 为库内限定名 schema.table）。 */
+  SqlServerObjects?: SqlServerSpaceObjectItem[] | null;
   /** 数据采集时间戳（秒）。 */
   Timestamp?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
@@ -5801,6 +6153,8 @@ declare interface Dbbrain {
   DescribeMySqlProcessList(data: DescribeMySqlProcessListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeMySqlProcessListResponse>;
   /** 查询实例无主键表 {@link DescribeNoPrimaryKeyTablesRequest} {@link DescribeNoPrimaryKeyTablesResponse} */
   DescribeNoPrimaryKeyTables(data: DescribeNoPrimaryKeyTablesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeNoPrimaryKeyTablesResponse>;
+  /** 查询实时会话列表接口 {@link DescribeProcessListV2Request} {@link DescribeProcessListV2Response} */
+  DescribeProcessListV2(data: DescribeProcessListV2Request, config?: AxiosRequestConfig): AxiosPromise<DescribeProcessListV2Response>;
   /** 获取单个proxy实时会话统计详情 {@link DescribeProxyProcessStatisticsRequest} {@link DescribeProxyProcessStatisticsResponse} */
   DescribeProxyProcessStatistics(data: DescribeProxyProcessStatisticsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeProxyProcessStatisticsResponse>;
   /** 查询代理节点 kill 会话任务执行状态 {@link DescribeProxySessionKillTasksRequest} {@link DescribeProxySessionKillTasksResponse} */

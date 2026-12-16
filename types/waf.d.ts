@@ -670,11 +670,11 @@ declare interface AreaBanRule {
 declare interface AttackLogInfo {
   /** 攻击日志的详情内容 */
   Content?: string;
-  /** CLS返回内容 */
+  /** 日志文件名称 */
   FileName?: string;
-  /** CLS返回内容 */
+  /** 日志来源 */
   Source?: string;
-  /** CLS返回内容 */
+  /** 日志时间 */
   TimeStamp?: string;
 }
 
@@ -2596,7 +2596,7 @@ declare interface IpAccessControlItem {
   ValidTs?: number;
   /** 生效状态 */
   ValidStatus?: number;
-  /** 55000001 */
+  /** 黑白名单规则ID */
   RuleId?: number;
   /** IP列表 */
   IpList?: string[];
@@ -4100,9 +4100,9 @@ declare interface TopicInfo {
   Describes?: string | null;
   /** 开启日志沉降，标准存储的生命周期， hotPeriod < Period。标准存储为 hotPeriod, 低频存储则为 Period-hotPeriod。（主题类型需为日志主题）HotPeriod=0为没有开启日志沉降。 */
   HotPeriod?: number | null;
-  /** 主题类型。- 0: 日志主题 - 1: 指标主题 */
+  /** 主题类型。0: 日志主题 1: 指标主题 */
   BizType?: number | null;
-  /** 免鉴权开关。 false：关闭； true：开启。开启后将支持指定操作匿名访问该日志主题。详情请参见[日志主题](https://cloud.tencent.com/document/product/614/41035)。 */
+  /** 免鉴权开关。 false：关闭； true：开启。开启后将支持指定操作匿名访问该日志主题。详情请参见日志主题。 */
   IsWebTracking?: boolean | null;
   /** 日志主题扩展信息 */
   Extends?: TopicExtendInfo | null;
@@ -5239,7 +5239,7 @@ declare interface DeleteBatchCustomWhiteRuleResponse {
 }
 
 declare interface DeleteBatchIpAccessControlRequest {
-  /** 规则ID列表，支持批量删除 */
+  /** 规则ID列表，支持批量删除，可通过查询批量IP黑白名单接口（DescribeBatchIpAccessControl）获取或在控制台查看 */
   Ids?: number[];
 }
 
@@ -5276,7 +5276,7 @@ declare interface DeleteCCRuleRequest {
 }
 
 declare interface DeleteCCRuleResponse {
-  /** 一般为null */
+  /** 删除结果信息，正常情况下为null */
   Data?: string;
   /** 操作的规则Id */
   RuleId?: number;
@@ -5287,7 +5287,7 @@ declare interface DeleteCCRuleResponse {
 declare interface DeleteCustomRuleRequest {
   /** 删除的域名 */
   Domain: string;
-  /** 删除的规则ID说明：支持批量删除，多个规则ID用英文逗号分隔与DomainRuleIdList二选一，优先使用DomainRuleIdList */
+  /** 删除的规则ID，可通过查询自定义规则列表接口（DescribeCustomRuleList）获取或在控制台查看说明：支持批量删除，多个规则ID用英文逗号分隔与DomainRuleIdList二选一，优先使用DomainRuleIdList */
   RuleId: string;
   /** WAF的版本，clb-waf代表负载均衡WAF、sparta-waf代表SaaS WAF，默认是sparta-waf。 */
   Edition?: string;
@@ -5324,7 +5324,7 @@ declare interface DeleteDomainWhiteRulesRequest {
 }
 
 declare interface DeleteDomainWhiteRulesResponse {
-  /** 出参 */
+  /** 删除结果信息，正常情况下为null */
   Data?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -5383,7 +5383,7 @@ declare interface DeleteIpAccessControlV2Request {
   RuleIds?: number[];
   /** 是否删除对应的域名下的所有黑/白IP名单，true表示全部删除，false表示只删除指定IP名单，批量防护不支持 */
   DeleteAll?: boolean;
-  /** 数据来源，'batch'表示批量黑白名单规则，空/不传表示单域名黑白名单规则 */
+  /** 数据来源，'batch'表示批量黑白名单规则，'custom'或空/不传表示单域名黑白名单规则 */
   SourceType?: string;
   /** IP黑白名单类型，40为IP白名单，42为IP黑名单，在DeleteAll为true的时候必传此参数 */
   ActionType?: number;
@@ -5491,7 +5491,7 @@ declare interface DeleteRateLimitsV2Response {
 declare interface DeleteSessionRequest {
   /** 域名 */
   Domain: string;
-  /** clb-waf 或者 sprta-waf */
+  /** clb-waf 或者 sparta-waf */
   Edition?: string;
   /** 要删除的SessionID */
   SessionID?: number;
@@ -6028,7 +6028,7 @@ declare interface DescribeBatchCustomRuleListRequest {
 }
 
 declare interface DescribeBatchCustomRuleListResponse {
-  /** 操作成功 */
+  /** 批量自定义规则列表数据 */
   Data?: BatchCustomRuleListData;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -7663,7 +7663,7 @@ declare interface ExportLLMKeywordLibResponse {
 declare interface FreshAntiFakeUrlRequest {
   /** 域名 */
   Domain: string;
-  /** Id */
+  /** 防篡改配置记录 ID，可通过查询防篡改规则列表接口（DescribeAntiFakeRules）获取或在控制台查看 */
   Id: number;
 }
 
@@ -7821,7 +7821,7 @@ declare interface ModifyAntiFakeUrlResponse {
 declare interface ModifyAntiFakeUrlStatusRequest {
   /** 域名 */
   Domain: string;
-  /** 防篡改规则状态，0表示关闭，1表示开启 */
+  /** 防篡改规则状态，0或2表示关闭，1或3表示开启 */
   Status: number;
   /** Id列表 */
   Ids: number[];
@@ -8018,7 +8018,7 @@ declare interface ModifyAttackWhiteRuleRequest {
 }
 
 declare interface ModifyAttackWhiteRuleResponse {
-  /** 规则总数 */
+  /** 被修改的规则ID */
   RuleId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -8575,7 +8575,7 @@ declare interface ModifyIpAccessControlRequest {
   InstanceId?: string;
   /** WAF实例类型，sparta-waf表示SAAS型WAF，clb-waf表示负载均衡型WAF */
   Edition?: string;
-  /** 是否为批量防护IP黑白名单，当为批量防护IP黑白名单时，取值为batch，否则为空 */
+  /** 数据来源，batch表示批量防护IP黑白名单，custom或空表示单域名自定义IP黑白名单 */
   SourceType?: string;
   /** 备注 */
   Note?: string;
@@ -9527,7 +9527,7 @@ declare interface UpsertCCAutoStatusRequest {
   Domain: string;
   /** 状态值 */
   Value: number;
-  /** 版本：clb-waf, spart-waf */
+  /** 版本：clb-waf, sparta-waf */
   Edition?: string;
 }
 
@@ -9589,11 +9589,11 @@ declare interface UpsertCCRuleRequest {
   ActionRatio?: number;
   /** 规则来源 */
   Source?: string;
-  /** forever */
+  /** 定时任务类型：forever（永久生效）、TimedJob（定时执行）、CronJob（周期执行） */
   JobType?: string;
-  /** 无 */
+  /** 定时或周期任务时间配置 */
   JobDateTime?: JobDateTime;
-  /** 0 */
+  /** 规则过期时间（秒级Unix时间戳），0表示永不过期 */
   ExpireTime?: number;
   /** 有效性 */
   ValidStatus?: number;

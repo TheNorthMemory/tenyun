@@ -126,6 +126,14 @@ declare interface CompareDetailInfo {
   InFlight?: CompareTableInfo;
 }
 
+/** 一致性校验任务额外参数 */
+declare interface CompareKeyValuePairOpt {
+  /** 选项key */
+  Key?: string;
+  /** 选项value */
+  Value?: string;
+}
+
 /** 一致性对比对象配置 */
 declare interface CompareObject {
   /** 对象模式 整实例-all,部分对象-partial */
@@ -134,6 +142,8 @@ declare interface CompareObject {
   ObjectItems?: CompareObjectItem[];
   /** 高级对象类型，目前只支持mongodb链路。如index(索引),shardkey(片键),schema(库表) */
   AdvancedObjects?: string[] | null;
+  /** 透传额外参数，支持redis链路在一致性校验时可设置迁移过滤规则的子集。透传示例：{ "Key": "ComparePrefixCollect", //需要校验的key前缀，集合元素必须小于等于配置迁移任务中PrefixCollect元素，若不传默认为PrefixCollect "Value": "["prefix-1","prefix-2"]" //key前缀值，值为array字符串},{ "Key": "ComparePrefixFilter", //校验时需要过滤的key前缀，集合元素必须大于等于配置迁移任务中PrefixFilter元素，若不传默认为PrefixFilter "Value": "["prefix-1","prefix-2","prefix-3","prefix-4"]" //key前缀值，值为array字符串} */
+  ExtraAttr?: CompareKeyValuePairOpt[];
 }
 
 /** 一致性校验库表对象 */

@@ -610,6 +610,26 @@ declare interface CreateUserResp {
   Uid?: string;
 }
 
+/** 资源监控曲线返回数据 */
+declare interface CurveDataItem {
+  /** 资源id */
+  ResourceID?: string;
+  /** 子资源id */
+  SubresourceID?: string;
+  /** 监控曲线数值列表 */
+  Values?: number[];
+  /** 监控曲线对应的时间戳列表 */
+  Time?: number[];
+}
+
+/** 查询指定资源监控曲线的参数 */
+declare interface CurveResource {
+  /** 资源id */
+  ResourceID?: string;
+  /** 子资源id */
+  SubresourceID?: string;
+}
+
 /** 自定义OAuth Provider */
 declare interface CustomAuthProvider {
   /** Provider主键(UUID) */
@@ -3729,6 +3749,8 @@ declare interface DescribeCurveDataRequest {
   ThirdResource?: string;
   /** 统计周期(单位秒)，非必传，传入时仅支持传入300，3600，86400。不传采用默认以下默认规则：当时间区间为1天内, 统计周期为300；当时间区间选择为1天以上, 15天以下, 统计周期为3600； 当时间区间选择为15天以上, 180天以下, 统计周期为86400。如果传入period，需遵循以下规则。EndTime-StartTime的时间范围不超过1 天，Period可以取300或3600；EndTime-StartTime的时间范围满足超过1天且不超过3 天，Period可以取300或3600或86400；EndTime-StartTime的时间范围超过3天时，Period可以取3600或86400。 */
   Period?: number;
+  /** 批量查询监控数据的资源id列表，支持的指标如下：云函数相关指标 FunctionCU: 资源用量 FunctionInvocation: 调用次数 FunctionFlux: 外网出流量, 单位千字节(KB) FunctionThrottle: 受限次数 FunctionConcurrentExecutions: 并发执行个数 FunctionTimeout: 函数执行超时次数 FunctionGBs: 资源用量, 单位Mb*Ms FunctionError: 云错误次数 FunctionDuration: 运行时间, 单位毫秒 FunctionConcurrencyMemoryMB: 并发执行内存量 FunctionMemOverFlow：内存超限次数 FunctionIdleProvisioned: 预置并发闲置量 FunctionProvisionedConcurrency: 预置并发个数 文档型数据库相关指标 DbRead: 数据库读请求数 DbWrite: 数据库写请求数 DbCostTime10ms: 数据库耗时在10ms-50ms请求数 DbCostTime50ms: 数据库耗时在50ms-100ms请求数 DbCostTime100ms: 数据库耗时在100ms以上请求数 DbSizepkg: 数据库容量，单位MB 数据库连接器相关指标 MongoConnectorRead: 数据库连接器读请求数 MongoConnectorWrite: 数据库连接器写请求数 MongoConnectorCostTime10ms: 数据库连接器耗时在10ms-50ms请求数 MongoConnectorCostTime50ms: 数据库连接器耗时在50ms-100ms请求数 MongoConnectorCostTime100ms: 数据库连接器耗时在100ms以上请求数 MongoConnectorInvokeNum: 数据库连接器调用次数大模型相关指标AIPromptTokenNumPkg：输入TokenAICompletionTokenNumPkg：输出TokenAITotalTokenNumPkg：总Token知识库相关指标KnowledgeBaseCapacity：容量，单位bytesHTTP 网关展示相关指标 GatewayShowHttpInvokeNum: HTTP 请求次数 GatewayShowHttpCostTotal: HTTP 请求累计耗时 GatewayShowHttpHTTP2XX: HTTP 2xx 响应次数 GatewayShowHttpHTTP4XX: HTTP 4xx 响应次数 GatewayShowHttpHTTP5XX: HTTP 5xx 响应次数 GatewayShowHttpHTTPError: HTTP 错误响应次数 GatewayShowHttpHTTP401: HTTP 401 响应次数 GatewayShowHttpHTTP403: HTTP 403 响应次数 GatewayShowHttpHTTP502: HTTP 502 响应次数网关资源 QPS 相关指标 GatewayTraceResourceQPS: 资源在统计周期内的峰值每秒请求数 */
+  Resources?: CurveResource[];
 }
 
 declare interface DescribeCurveDataResponse {
@@ -3748,6 +3770,8 @@ declare interface DescribeCurveDataResponse {
   NewValues?: number[];
   /** 聚合方式， "last" 表示取时间段内最后一个值，“max”表示取时间段内最大值，“avg”表示取时间段内的平均值 */
   Statistics?: string;
+  /** 批量返回的资源的监控曲线列表 */
+  CurveDataList?: CurveDataItem[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

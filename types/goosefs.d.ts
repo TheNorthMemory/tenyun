@@ -134,7 +134,7 @@ declare interface CustomerClusterAttr {
   StorageFileSystemId?: string;
 }
 
-/** 数据流通任务属性 */
+/** 数据流动任务属性 */
 declare interface DataRepositoryTaskAttribute {
   /** 数据流通任务类型, FS_TO_COS(文件系统到COS Bucket),或者Bucket到文件系统(COS_TO_FS) */
   TaskType?: string;
@@ -186,6 +186,10 @@ declare interface DataRepositoryTaskAttribute {
   EnableCustomSrcPath?: boolean | null;
   /** 自定义数据源路径(暂时仅支持清单过滤使用) */
   CustomSrcPath?: string | null;
+  /** 每秒完成文件数（非实时速率）单位：Count */
+  FilePerSec?: number;
+  /** 每秒完成字节数（非实时速率）单位：B/s */
+  BytesPerSec?: number;
 }
 
 /** 数据预热任务参数 */
@@ -972,10 +976,10 @@ declare interface DescribeDataRepositoryTasksRequest {
 }
 
 declare interface DescribeDataRepositoryTasksResponse {
-  /** 数据流通任务列表 */
-  DataRepositoryTaskList: DataRepositoryTaskAttribute[];
+  /** 数据流动任务列表 */
+  DataRepositoryTaskList?: DataRepositoryTaskAttribute[];
   /** 任务总数 */
-  TotalCount: number;
+  TotalCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1399,7 +1403,7 @@ declare interface Goosefs {
   DescribeCustomerCluster(data?: DescribeCustomerClusterRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCustomerClusterResponse>;
   /** 获取数据流动任务实时状态 {@link DescribeDataRepositoryTaskStatusRequest} {@link DescribeDataRepositoryTaskStatusResponse} */
   DescribeDataRepositoryTaskStatus(data: DescribeDataRepositoryTaskStatusRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDataRepositoryTaskStatusResponse>;
-  /** 列出数据流通任务 {@link DescribeDataRepositoryTasksRequest} {@link DescribeDataRepositoryTasksResponse} */
+  /** 列出数据流动任务 {@link DescribeDataRepositoryTasksRequest} {@link DescribeDataRepositoryTasksResponse} */
   DescribeDataRepositoryTasks(data: DescribeDataRepositoryTasksRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDataRepositoryTasksResponse>;
   /** 罗列文件系统关联的Bucket映射 {@link DescribeFileSystemBucketsRequest} {@link DescribeFileSystemBucketsResponse} */
   DescribeFileSystemBuckets(data: DescribeFileSystemBucketsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeFileSystemBucketsResponse>;
