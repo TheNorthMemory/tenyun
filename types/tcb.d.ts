@@ -1806,7 +1806,7 @@ declare interface OwnershipVerificationInfo {
 declare interface PGConfig {
   /** 规格pg.it.micro1：0.5核 1 GiB，磁盘 20～16000 GB pg.it.small2：1 核 2 GiB，磁盘 20～32000 GB pg.it.medium4：2 核 4 GiB，磁盘 20～32000 GB pg.it.medium6：2 核 6 GiB，磁盘 20～32000 GB pg.it.large8：4 核 8 GiB，磁盘 20～32000 GB pg.it.2xlarge16：8 核 16 GiB，磁盘 20～32000 GB pg.it.4xlarge32：16 核 32 GiB，磁盘 20～32000 GB pg.it.8xlarge64：32 核 64 GiB，磁盘 20～32000 GB */
   PGSpec?: string;
-  /** 磁盘大小单位：GB */
+  /** 磁盘大小；取值必须大于或等于20且为10的倍数。单位：GB */
   PGStorage?: number;
   /** 实例类型（微型/标准）SHARED：微型DEDICATED：标准仅满足要求的套餐支持标准pg；仅有标准pg支持指定pg参数（如规格、磁盘） */
   TenantType?: string;
@@ -5829,7 +5829,7 @@ declare interface Tcb {
   PreviewPGUserMigrations(data: PreviewPGUserMigrationsRequest, config?: AxiosRequestConfig): AxiosPromise<PreviewPGUserMigrationsResponse>;
   /** 清除HTTP服务域名缓存 {@link PurgeHTTPServiceCacheRequest} {@link PurgeHTTPServiceCacheResponse} */
   PurgeHTTPServiceCache(data: PurgeHTTPServiceCacheRequest, config?: AxiosRequestConfig): AxiosPromise<PurgeHTTPServiceCacheResponse>;
-  /** 清除平台下HTTP服务域名缓存 {@link PurgePlatformHTTPServiceCacheRequest} {@link PurgePlatformHTTPServiceCacheResponse} */
+  /** 清除平台HTTP服务域名缓存 {@link PurgePlatformHTTPServiceCacheRequest} {@link PurgePlatformHTTPServiceCacheResponse} */
   PurgePlatformHTTPServiceCache(data: PurgePlatformHTTPServiceCacheRequest, config?: AxiosRequestConfig): AxiosPromise<PurgePlatformHTTPServiceCacheResponse>;
   /** 批量应用 Migrations {@link PushPGUserMigrationsRequest} {@link PushPGUserMigrationsResponse} */
   PushPGUserMigrations(data: PushPGUserMigrationsRequest, config?: AxiosRequestConfig): AxiosPromise<PushPGUserMigrationsResponse>;

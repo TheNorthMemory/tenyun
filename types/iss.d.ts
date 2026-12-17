@@ -2271,6 +2271,8 @@ declare interface DescribeRecordPlaybackUrlRequest {
   IsInternal?: boolean;
   /** 云录像回放时，是否需要开启时间戳矫正，主要解决时间戳反转、回退等问题导致无法播放 */
   CorrectTimestamp?: boolean;
+  /** 播放倍速，仅对 flv 地址生效。可选值：0.25、0.5、1、2、4、8。不带默认是 1 倍速默认值：1 */
+  Scale?: number;
 }
 
 declare interface DescribeRecordPlaybackUrlResponse {

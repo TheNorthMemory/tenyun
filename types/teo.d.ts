@@ -3116,6 +3116,36 @@ declare interface LogItem {
   LogJson?: string;
 }
 
+/** 日志分析日志库。 */
+declare interface LogStore {
+  /** 日志库所属站点 ID 。 */
+  ZoneId?: string;
+  /** 日志库 ID 。 */
+  LogStoreId?: string;
+  /** 日志类型。取值有：l7-access-logs ：七层访问日志；web-attack ：托管规则日志。 */
+  LogType?: string;
+  /** 数据区域。取值有：mainland ：中国大陆；overseas ：全球（不含中国大陆）。 */
+  Area?: string;
+  /** 日志库当前存储量，单位：Byte 。 */
+  UsedStorageSize?: number;
+  /** 日志库内日志留存时长，单位：天。取值有：31；183；365。 */
+  RetentionDays?: number;
+  /** 日志库内日志来源明细列表。 */
+  DataSources?: LogStoreDataSource[];
+  /** 创建时间。 */
+  CreateTime?: string;
+  /** 更新时间。 */
+  UpdateTime?: string;
+}
+
+/** 日志库内日志来源，当前支持的日志来源为实时日志投递任务。可通过 [DescribeRealtimeLogDeliveryTasks](https://cloud.tencent.com/document/product/1552/104110) 接口查询对应实时日志投递任务详情。 */
+declare interface LogStoreDataSource {
+  /** 实时日志投递任务归属站点 ID 。 */
+  ZoneId?: string;
+  /** 写入本日志库的实时日志投递任务 ID 。 */
+  RealtimeLogDeliveryTaskId?: string;
+}
+
 /** 投递到 EdgeOne 日志库的配置信息，可通过 DescribeLogStores 接口查询可配置的日志库。 */
 declare interface LogStoreDeliveryInfo {
   /** 推送目标日志库所属站点 ID。 */
@@ -5518,6 +5548,16 @@ declare interface CheckFreeCertificateVerificationResponse {
   RequestId?: string;
 }
 
+declare interface CheckResourceRequest {
+}
+
+declare interface CheckResourceResponse {
+  /** 资源是否存在 */
+  IsExistsResource?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ConfirmMultiPathGatewayOriginACLRequest {
   /** 站点 ID。 */
   ZoneId: string;
@@ -6022,6 +6062,24 @@ declare interface CreateLogAnalysisDownloadTaskRequest {
 declare interface CreateLogAnalysisDownloadTaskResponse {
   /** 日志分析下载任务 ID。 */
   TaskId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLogStoreRequest {
+  /** 日志库所属站点 ID 。 */
+  ZoneId: string;
+  /** 日志类型。取值有：l7-access-logs ：七层访问日志；web-attack ：托管规则日志。 */
+  LogType: string;
+  /** 数据区域。取值有：mainland ：中国大陆；overseas ：全球（不含中国大陆）。 */
+  Area: string;
+  /** 日志库内日志留存时长，单位：天。可选值：31 ；183 ；365 。 */
+  RetentionDays: number;
+}
+
+declare interface CreateLogStoreResponse {
+  /** 本次创建出的日志库 ID 。 */
+  LogStoreId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6596,6 +6654,18 @@ declare interface DeleteLoadBalancerRequest {
 }
 
 declare interface DeleteLoadBalancerResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteLogStoreRequest {
+  /** 待删除的日志库所属站点 ID 。 */
+  ZoneId: string;
+  /** 待删除的日志库 ID 。 */
+  LogStoreId: string;
+}
+
+declare interface DeleteLogStoreResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -7798,6 +7868,26 @@ declare interface DescribeLogAnalysisStatisticsResponse {
   Columns?: string[];
   /** 日志分析统计结果的数据行，每行值下标与列下标一一对应。示例：Columns = ["status","cnt"]Records = [["miss","9695"],["other","278"]] */
   Records?: StatisticsRecord[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogStoresRequest {
+  /** 站点 ID 集合。最多传入 100 个站点 ID，若需查询腾讯云主账号下所有站点数据，请用 ["*"] 代替，查询账号级别数据需具备本接口全部站点资源权限。 */
+  ZoneIds: string[];
+  /** 过滤条件，Filters.Values 的上限为 20。详细的过滤条件如下：log-store-id：按日志库 ID 过滤；area：按数据区域过滤，取值有： mainland：中国大陆;overseas：全球（不含中国大陆）；log-type：按日志类型过滤，取值有： l7-access-logs：七层访问日志；web-attack：托管规则日志。 */
+  Filters?: AdvancedFilter[];
+  /** 分页查询限制数目，默认值：20，最大值 100。 */
+  Limit?: number;
+  /** 分页查询偏移量，默认为 0。 */
+  Offset?: number;
+}
+
+declare interface DescribeLogStoresResponse {
+  /** 符合条件的日志库列表。 */
+  LogStores?: LogStore[];
+  /** 符合条件的日志库总数。 */
+  TotalCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -9370,6 +9460,20 @@ declare interface ModifyLoadBalancerResponse {
   RequestId?: string;
 }
 
+declare interface ModifyLogStoreRequest {
+  /** 待修改的日志库所属站点 ID。 */
+  ZoneId: string;
+  /** 待修改的日志库 ID 。 */
+  LogStoreId: string;
+  /** 日志库内日志留存时长，单位：天。可选值：31 ；183 ；365 。注意：修改日志存储时长后，已有日志与新增日志将统一按照修改后存储时长淘汰，预计 24 小时左右生效。上一次修改生效前不可再次修改，请谨慎修改。 */
+  RetentionDays?: number;
+}
+
+declare interface ModifyLogStoreResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyMultiPathGatewayLineRequest {
   /** 站点 ID。 */
   ZoneId: string;
@@ -10129,6 +10233,8 @@ declare interface Teo {
   CheckCnameStatus(data: CheckCnameStatusRequest, config?: AxiosRequestConfig): AxiosPromise<CheckCnameStatusResponse>;
   /** 检查免费证书申请结果 {@link CheckFreeCertificateVerificationRequest} {@link CheckFreeCertificateVerificationResponse} */
   CheckFreeCertificateVerification(data: CheckFreeCertificateVerificationRequest, config?: AxiosRequestConfig): AxiosPromise<CheckFreeCertificateVerificationResponse>;
+  /** 检查资源是否存在 {@link CheckResourceRequest} {@link CheckResourceResponse} */
+  CheckResource(data?: CheckResourceRequest, config?: AxiosRequestConfig): AxiosPromise<CheckResourceResponse>;
   /** 确认多通道安全加速网关回源 IP 网段更新 {@link ConfirmMultiPathGatewayOriginACLRequest} {@link ConfirmMultiPathGatewayOriginACLResponse} */
   ConfirmMultiPathGatewayOriginACL(data: ConfirmMultiPathGatewayOriginACLRequest, config?: AxiosRequestConfig): AxiosPromise<ConfirmMultiPathGatewayOriginACLResponse>;
   /** 确认回源 IP 网段更新 {@link ConfirmOriginACLUpdateRequest} {@link ConfirmOriginACLUpdateResponse} */
@@ -10179,6 +10285,8 @@ declare interface Teo {
   CreateLoadBalancer(data: CreateLoadBalancerRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLoadBalancerResponse>;
   /** 创建日志分析的日志下载任务 {@link CreateLogAnalysisDownloadTaskRequest} {@link CreateLogAnalysisDownloadTaskResponse} */
   CreateLogAnalysisDownloadTask(data: CreateLogAnalysisDownloadTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLogAnalysisDownloadTaskResponse>;
+  /** 创建日志库 {@link CreateLogStoreRequest} {@link CreateLogStoreResponse} */
+  CreateLogStore(data: CreateLogStoreRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLogStoreResponse>;
   /** 创建多通道安全加速网关 {@link CreateMultiPathGatewayRequest} {@link CreateMultiPathGatewayResponse} */
   CreateMultiPathGateway(data: CreateMultiPathGatewayRequest, config?: AxiosRequestConfig): AxiosPromise<CreateMultiPathGatewayResponse>;
   /** 创建多通道安全加速网关线路 {@link CreateMultiPathGatewayLineRequest} {@link CreateMultiPathGatewayLineResponse} */
@@ -10251,6 +10359,8 @@ declare interface Teo {
   DeleteL7AccRules(data: DeleteL7AccRulesRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteL7AccRulesResponse>;
   /** 删除负载均衡实例 {@link DeleteLoadBalancerRequest} {@link DeleteLoadBalancerResponse} */
   DeleteLoadBalancer(data: DeleteLoadBalancerRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteLoadBalancerResponse>;
+  /** 删除日志库 {@link DeleteLogStoreRequest} {@link DeleteLogStoreResponse} */
+  DeleteLogStore(data: DeleteLogStoreRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteLogStoreResponse>;
   /** 删除多通道安全加速网关 {@link DeleteMultiPathGatewayRequest} {@link DeleteMultiPathGatewayResponse} */
   DeleteMultiPathGateway(data: DeleteMultiPathGatewayRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteMultiPathGatewayResponse>;
   /** 删除多通道安全加速网关线路 {@link DeleteMultiPathGatewayLineRequest} {@link DeleteMultiPathGatewayLineResponse} */
@@ -10377,6 +10487,8 @@ declare interface Teo {
   DescribeLogAnalysisDownloadTasks(data: DescribeLogAnalysisDownloadTasksRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisDownloadTasksResponse>;
   /** 查询日志分析统计结果 {@link DescribeLogAnalysisStatisticsRequest} {@link DescribeLogAnalysisStatisticsResponse} */
   DescribeLogAnalysisStatistics(data: DescribeLogAnalysisStatisticsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisStatisticsResponse>;
+  /** 查询日志库列表 {@link DescribeLogStoresRequest} {@link DescribeLogStoresResponse} */
+  DescribeLogStores(data: DescribeLogStoresRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogStoresResponse>;
   /** 查询多通道安全加速网关详情 {@link DescribeMultiPathGatewayRequest} {@link DescribeMultiPathGatewayResponse} */
   DescribeMultiPathGateway(data: DescribeMultiPathGatewayRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeMultiPathGatewayResponse>;
   /** 查询多通道安全加速网关线路详情 {@link DescribeMultiPathGatewayLineRequest} {@link DescribeMultiPathGatewayLineResponse} */
@@ -10551,6 +10663,8 @@ declare interface Teo {
   ModifyL7AccSetting(data: ModifyL7AccSettingRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyL7AccSettingResponse>;
   /** 修改负载均衡实例 {@link ModifyLoadBalancerRequest} {@link ModifyLoadBalancerResponse} */
   ModifyLoadBalancer(data: ModifyLoadBalancerRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLoadBalancerResponse>;
+  /** 修改日志库 {@link ModifyLogStoreRequest} {@link ModifyLogStoreResponse} */
+  ModifyLogStore(data: ModifyLogStoreRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogStoreResponse>;
   /** 修改多通道安全加速网关信息 {@link ModifyMultiPathGatewayRequest} {@link ModifyMultiPathGatewayResponse} */
   ModifyMultiPathGateway(data: ModifyMultiPathGatewayRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyMultiPathGatewayResponse>;
   /** 修改多通道安全加速网关线路信息 {@link ModifyMultiPathGatewayLineRequest} {@link ModifyMultiPathGatewayLineResponse} */

@@ -1756,20 +1756,24 @@ declare interface NatGatewayDestinationIpPortTranslationNatRule {
 
 /** nat网关流量监控明细。 */
 declare interface NatGatewayFlowMonitorDetail {
-  /** 来源`IP`。 */
+  /** 来源IP。 */
   PrivateIpAddress?: string;
   /** 入包量。 */
   InPkg?: number;
   /** 出包量。 */
   OutPkg?: number;
-  /** 入流量，单位：`Byte`。 */
+  /** 入流量，单位：Byte。 */
   InTraffic?: number;
-  /** 出流量，单位：`Byte`。 */
+  /** 出流量，单位：Byte。 */
   OutTraffic?: number;
   /** 并发连接数。仅标准型nat支持此参数。 */
   ConcurrentConnectionCount?: number;
   /** 新建连接速率。仅标准型nat支持此参数。 */
   NewConnectionRate?: number;
+  /** 入方向带宽限速值。当值为 -1 时，表示未限速；当值大于等于 0 时，表示入方向带宽限速上限。单位：Mbps默认值：-1 */
+  InBandwidthLimit?: number;
+  /** 出方向带宽限速值。当值为 -1 时，表示未限速；当值大于等于 0 时，表示出方向带宽限速上限。单位：Mbps默认值：-1 */
+  OutBandwidthLimit?: number;
 }
 
 /** NAT地域地区对象 */
@@ -6953,13 +6957,15 @@ declare interface DescribeNatGatewayDirectConnectGatewayRouteResponse {
 }
 
 declare interface DescribeNatGatewayFlowMonitorDetailRequest {
-  /** 时间点。表示要查询的时刻。聚合粒度为60、300时，会查询最近一个整分钟开始的聚合周期；聚合粒度为3600时，会查询最近一个整点开始的聚合周期；聚合粒度为86400时，会查询最近一个整天开始的聚合周期。形如：`2019-03-24T10:51:23+08:00`。 */
+  /** 时间点。表示要查询的时刻。聚合粒度为60、300时，会查询最近一个整分钟开始的聚合周期；聚合粒度为3600时，会查询最近一个整点开始的聚合周期；聚合粒度为86400时，会查询最近一个整天开始的聚合周期。形如：2019-03-24T10:51:23+08:00。 */
   TimePoint: string;
-  /** NAT网关的ID，形如：`nat-ig8xpno8`。 */
+  /** NAT网关的ID，形如：nat-ig8xpno8。 */
   NatGatewayId: string;
   /** 展示排序靠前的数据。默认值：10，表示默认展示排序前 10 的数据。最大值：100。 */
   TopN?: number;
-  /** 排序字段。支持：入包量`InPkg`、出包量`OutPkg`、入流量`InTraffic`、出流量`OutTraffic`，标准型nat额外支持 并发连接数`ConcurrentConnectionCount` 、新建连接速率`NewConnectionRate`。默认值`OutTraffic`。 */
+  /** VPC内部IPv4地址，精确匹配 */
+  PrivateIpAddress?: string;
+  /** 排序字段。支持：入包量InPkg、出包量OutPkg、入流量InTraffic、出流量OutTraffic，标准型nat额外支持 并发连接数ConcurrentConnectionCount 、新建连接速率NewConnectionRate。默认值OutTraffic。 */
   OrderField?: string;
   /** 聚合时间粒度。支持：60、300、3600、86400，即按照1分钟、5分钟、1小时、1天进行聚合查询。 */
   AggregationTimeRange?: number;

@@ -347,6 +347,14 @@ declare interface ChatAIRequest {
   KnowledgeBaseIds?: string[];
   /** 版本信息 */
   ArchVersion?: string;
+  /** 新增。提交幂等键：前端生成并持久化，断线重试必须保持原值；不填时后台自动生成，但重试将无法命中幂等（可能重复提交）。冲突时后台返回 409 */
+  ClientRequestId?: string;
+  /** 队列操作枚举值：submit： 默认，发消息/运行中自动入队run_now： 立即执行排队消息 */
+  Operation?: string;
+  /** 目标排队消息 ID，run_now 必填 */
+  QueueId?: string;
+  /** 立即执行幂等键，重试保持不变，run_now 必填 */
+  CommandId?: string;
 }
 
 declare interface ChatAIResponse {
@@ -669,6 +677,10 @@ declare interface StopChatAIRequest {
   SessionId?: string;
   /** 实例ID */
   InstanceId?: string;
+  /** 项目id */
+  ProjectId?: string;
+  /** 指定停止某个 Run；省略时停止当前活动 Run */
+  RunId?: string;
 }
 
 declare interface StopChatAIResponse {

@@ -814,6 +814,8 @@ declare interface IntentRouterItem {
   DecisionModelConfig?: IntentRouterDecisionModelConfig;
   /** 更新时间（ISO 8601格式）。 */
   UpdatedTime?: string;
+  /** 兜底置信度阈值，范围 [0, 1]。取值范围：[0, 1] */
+  DecisionThreshold?: number;
 }
 
 /** IntentRouter Tier 字典项 */
@@ -830,8 +832,10 @@ declare interface IntentRouterTierDictItem {
 declare interface IntentRouterTierItem {
   /** 该分层下的模型显示名称列表。 */
   Models?: string[];
-  /** Tier 标识。枚举值：复杂度分层（4 个固定值，需全部包含）：SIMPLE、MEDIUM、COMPLEX、REASONINGdefault： 默认general_chat： 通用对话transformation_rewrite： 转换与改写knowledge_qa： 知识问答summarization： 摘要extraction_structuring： 抽取与结构化输出content_generation： 内容生成coding_technical： 编码与技术data_math_analysis： 数据、数学与分析reasoning_planning： 推理与规划tool_agentic_workflow： 工具与智能体工作流 */
+  /** Tier 标识。 */
   TierName?: string;
+  /** 该 tier 的语义描述，作为 Jev 分类的依据。语义路由的非 default tier 必填；default tier 禁止传； */
+  TierDescription?: string;
 }
 
 /** 网络计费模式，最大出带宽 */
@@ -2552,12 +2556,14 @@ declare interface TestConnectionRequestInfo {
   RequestHeaders?: string;
 }
 
-/** 意图路由分层配置对象。支持两种分层协议（二选一，不可混用）：① 复杂度分层——必须包含全部 4 个固定分层：SIMPLE/MEDIUM/COMPLEX/REASONING；② 语义分层——包含 default 及各语义 Tier。TierName 取值见下。 */
+/** 意图路由分层配置对象。 */
 declare interface TierItem {
   /** 该分层下的模型显示名称列表。至少包含一个模型，模型名称必须是已关联到该模型路由实例的模型。同一分层内不允许重复模型名称。 */
   Models: string[];
-  /** Tier 标识。枚举值：复杂度分层（4 个固定值，需全部包含）：SIMPLE、MEDIUM、COMPLEX、REASONINGdefault：默认general_chat：通用对话transformation_rewrite：转换与改写knowledge_qa：知识问答summarization：摘要extraction_structuring：抽取与结构化输出content_generation：内容生成coding_technical：编码与技术data_math_analysis：数据、数学与分析reasoning_planning：推理与规划tool_agentic_workflow：工具与智能体工作流 */
+  /** Tier 标识。 */
   TierName: string;
+  /** 该 tier 的语义描述，作为 Jev 分类的依据。语义路由的非 default tier 必填；default tier 禁止传； */
+  TierDescription?: string;
 }
 
 /** 运营商类型信息 */
@@ -2969,6 +2975,8 @@ declare interface CreateIntentRouterRequest {
   RouterDescribe?: string;
   /** 意图路由使用决策模型配置 */
   DecisionModelConfig?: IntentRouterDecisionModelConfig;
+  /** 兜底置信度阈值，范围 [0, 1]。取值范围：[0, 1] */
+  DecisionThreshold?: number;
 }
 
 declare interface CreateIntentRouterResponse {
@@ -4959,6 +4967,8 @@ declare interface ModifyIntentRouterAttributeRequest {
   Tiers?: TierItem[];
   /** 意图路由使用决策模型配置 */
   DecisionModelConfig?: IntentRouterDecisionModelConfig;
+  /** 兜底置信度阈值，范围 [0, 1]。取值范围：[0, 1] */
+  DecisionThreshold?: number;
 }
 
 declare interface ModifyIntentRouterAttributeResponse {

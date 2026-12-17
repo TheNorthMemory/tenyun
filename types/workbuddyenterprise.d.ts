@@ -682,6 +682,106 @@ declare interface SessionArtifactDetail {
   ExpiredTime?: string;
 }
 
+/** 会话级临时配置（可选），六类：Skills / Experts / Mcp / SystemPrompt / Model / Envs；只叠加到当前会话，不改 Agent 发布版本、不影响其他会话。 */
+declare interface SessionConfig {
+  /** 会话级 Skill 声明集合；不传=不动 */
+  Skills?: SessionConfigSkillSet | null;
+  /** 会话级专家声明集合；不传=不动 */
+  Experts?: SessionConfigExpertSet | null;
+  /** 会话级 MCP 声明集合（connectorId 简写或自定义 mcpJson）；不传=不动 */
+  Mcp?: SessionConfigMCPSet | null;
+  /** 会话级系统提示词调整；不传=不动 */
+  SystemPrompt?: SessionConfigSystemPrompt | null;
+  /** 会话级临时模型覆盖（单值，只有覆盖语义）；空串=不动 */
+  Model?: string | null;
+  /** 会话级环境变量集合；不传=不动 */
+  Envs?: SessionConfigEnvSet | null;
+}
+
+/** 一条会话级环境变量 */
+declare interface SessionConfigEnv {
+  /** 环境变量名 */
+  Key?: string | null;
+  /** 环境变量值 */
+  Value?: string | null;
+}
+
+/** 会话级环境变量集合 */
+declare interface SessionConfigEnvSet {
+  /** append（默认）| override；env 仅同 key 覆盖 */
+  Mode?: string | null;
+  /** 环境变量条目列表；缺省=不动，[]=按 mode 执行 */
+  Items?: SessionConfigEnv[] | null;
+}
+
+/** 一条会话级专家声明 */
+declare interface SessionConfigExpert {
+  /** 专家标识（必填） */
+  Id?: string | null;
+  /** 专家来源：market（市场/内置）| custom（本企业自建），空=market */
+  Source?: string | null;
+}
+
+/** 会话级专家声明集合 */
+declare interface SessionConfigExpertSet {
+  /** append（默认）追加 | override 覆盖 */
+  Mode?: string | null;
+  /** 专家条目列表；缺省=不动，[]=按 mode 执行 */
+  Items?: SessionConfigExpert[] | null;
+}
+
+/** 一条会话级 MCP 声明，connectorId 与 name+mcpJson 二选一 */
+declare interface SessionConfigMCP {
+  /** 连接器 id（简写形态必填，与 mcpJson 互斥） */
+  ConnectorId?: string | null;
+  /** 条目名（自定义形态必填） */
+  Name?: string | null;
+  /** 自定义 MCP 配置原文（对象形态，≤64KB，{"mcpServers":{...}}） */
+  McpJson?: SessionConfigMCPJson | null;
+}
+
+/** 自定义 MCP 配置原文（JSON 对象，仅允许 mcpServers，形如 {"mcpServers":{...}}） */
+declare interface SessionConfigMCPJson {
+  /** mcpServers 映射（JSON Map：key 为 server 名，value 为 {type,url,headers} 对象） */
+  McpServers?: string | null;
+}
+
+/** 会话级 MCP 声明集合 */
+declare interface SessionConfigMCPSet {
+  /** append（默认）追加 | override 覆盖 */
+  Mode?: string | null;
+  /** MCP 条目列表；缺省=不动，[]=按 mode 执行 */
+  Items?: SessionConfigMCP[] | null;
+}
+
+/** 一条会话级 Skill 声明 */
+declare interface SessionConfigSkill {
+  /** 资源来源：builtin（平台内置/市场）| custom（本企业自建） */
+  Type?: string | null;
+  /** 资源标识（必填） */
+  Id?: string | null;
+  /** 期望版本（可选，空=最新可用） */
+  Version?: string | null;
+  /** 授权方企业 ID（仅 authorized 使用，本期保留字段） */
+  AuthEnterpriseId?: string | null;
+}
+
+/** 会话级 Skill 声明集合 */
+declare interface SessionConfigSkillSet {
+  /** append（默认）追加 | override 覆盖 */
+  Mode?: string | null;
+  /** Skill 条目列表；缺省=不动，[]=按 mode 执行 */
+  Items?: SessionConfigSkill[] | null;
+}
+
+/** 会话级系统提示词调整 */
+declare interface SessionConfigSystemPrompt {
+  /** append（默认，拼在基础 SP 之后）| replace（整体替换基础 SP） */
+  Mode?: string | null;
+  /** 追加或替换的内容 */
+  Content?: string | null;
+}
+
 /** 会话列表项 */
 declare interface SessionItem {
   /** 会话 ID */
@@ -945,6 +1045,8 @@ declare interface CreateAgentSessionRequest {
   VersionId?: string;
   /** 会话创建来源，仅用于监控统计，不参与鉴权。page 表示页面端，adk 表示 ADK/API；不传或无法识别时统计为 unknown。 */
   MetricEntry?: string;
+  /** 会话级临时配置（可选），六类：Skills / Experts / Mcp / SystemPrompt / Model / Envs；只叠加到当前会话，不改 Agent 发布版本、不影响其他会话。 */
+  SessionConfig?: SessionConfig;
 }
 
 declare interface CreateAgentSessionResponse {

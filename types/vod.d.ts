@@ -15167,6 +15167,32 @@ declare namespace V20180717 {
     RequestId?: string;
   }
 
+  interface VideoCharacterSwapRequest {
+    /** 需编辑的输入视频 URL。 */
+    Url: string;
+    /** 新角色图片 URL。 */
+    CharacterUrl: string;
+    /** 点播应用 ID。从2023年12月25日起开通点播的客户，如访问点播应用中的资源（无论是默认应用还是新创建的应用），必须将该字段填写为应用 ID。 */
+    SubAppId?: number;
+    /** 编辑任务的输出媒体文件配置。 */
+    OutputConfig?: VideoCharacterSwapOutputConfig;
+    /** 用于去重的识别码，如果三天内曾有过相同的识别码的请求，则本次的请求会返回错误。最长 50 个字符，不带或者带空字符串表示不做去重。 */
+    SessionId?: string;
+    /** 来源上下文，用于透传用户请求信息，任务完成回调将返回该字段值，最长 1000 个字符。 */
+    SessionContext?: string;
+    /** 任务的优先级，数值越大优先级越高，取值范围是 -10 到 10，不填代表 0。 */
+    TasksPriority?: number;
+    /** 保留字段，特殊用途时使用。 */
+    ExtInfo?: string;
+  }
+
+  interface VideoCharacterSwapResponse {
+    /** 任务 ID。 */
+    TaskId?: string;
+    /** 唯一请求 ID，每次请求都会返回。 */
+    RequestId?: string;
+  }
+
   interface VideoDepthEstimationRequest {
     /** 点播应用 ID。从2023年12月25日起开通点播的客户，如访问点播应用中的资源（无论是默认应用还是新创建的应用），必须将该字段填写为应用 ID。 */
     SubAppId?: number;
@@ -15185,6 +15211,32 @@ declare namespace V20180717 {
   }
 
   interface VideoDepthEstimationResponse {
+    /** 任务 ID。 */
+    TaskId?: string;
+    /** 唯一请求 ID，每次请求都会返回。 */
+    RequestId?: string;
+  }
+
+  interface VideoFaceSwapRequest {
+    /** 需编辑的输入视频 URL。 */
+    Url: string;
+    /** 需编辑的角色。 */
+    Persons: FaceSwapPerson[];
+    /** 点播应用 ID。从2023年12月25日起开通点播的客户，如访问点播应用中的资源（无论是默认应用还是新创建的应用），必须将该字段填写为应用 ID。 */
+    SubAppId?: number;
+    /** 编辑任务的输出媒体文件配置。 */
+    OutputConfig?: VideoFaceSwapOutputConfig;
+    /** 用于去重的识别码，如果三天内曾有过相同的识别码的请求，则本次的请求会返回错误。最长 50 个字符，不带或者带空字符串表示不做去重。 */
+    SessionId?: string;
+    /** 来源上下文，用于透传用户请求信息，任务完成回调将返回该字段值，最长 1000 个字符。 */
+    SessionContext?: string;
+    /** 任务的优先级，数值越大优先级越高，取值范围是 -10 到 10，不填代表 0。 */
+    TasksPriority?: number;
+    /** 保留字段，特殊用途时使用。 */
+    ExtInfo?: string;
+  }
+
+  interface VideoFaceSwapResponse {
     /** 任务 ID。 */
     TaskId?: string;
     /** 唯一请求 ID，每次请求都会返回。 */
@@ -15707,8 +15759,12 @@ declare interface Vod {
   UpdateVoice(data: V20180717.UpdateVoiceRequest, config: AxiosRequestConfig & V20180717.VersionHeader): AxiosPromise<V20180717.UpdateVoiceResponse>;
   /** 验证域名解析 {@link V20180717.VerifyDomainRecordRequest} {@link V20180717.VerifyDomainRecordResponse} */
   VerifyDomainRecord(data: V20180717.VerifyDomainRecordRequest, config: AxiosRequestConfig & V20180717.VersionHeader): AxiosPromise<V20180717.VerifyDomainRecordResponse>;
+  /** 视频人物重制 {@link V20180717.VideoCharacterSwapRequest} {@link V20180717.VideoCharacterSwapResponse} */
+  VideoCharacterSwap(data: V20180717.VideoCharacterSwapRequest, config: AxiosRequestConfig & V20180717.VersionHeader): AxiosPromise<V20180717.VideoCharacterSwapResponse>;
   /** 视频深度估计 {@link V20180717.VideoDepthEstimationRequest} {@link V20180717.VideoDepthEstimationResponse} */
   VideoDepthEstimation(data: V20180717.VideoDepthEstimationRequest, config: AxiosRequestConfig & V20180717.VersionHeader): AxiosPromise<V20180717.VideoDepthEstimationResponse>;
+  /** 视频形象重制 {@link V20180717.VideoFaceSwapRequest} {@link V20180717.VideoFaceSwapResponse} */
+  VideoFaceSwap(data: V20180717.VideoFaceSwapRequest, config: AxiosRequestConfig & V20180717.VersionHeader): AxiosPromise<V20180717.VideoFaceSwapResponse>;
   /** 微信小程序视频发布 {@link V20180717.WeChatMiniProgramPublishRequest} {@link V20180717.WeChatMiniProgramPublishResponse} */
   WeChatMiniProgramPublish(data: V20180717.WeChatMiniProgramPublishRequest, config: AxiosRequestConfig & V20180717.VersionHeader): AxiosPromise<V20180717.WeChatMiniProgramPublishResponse>;
 }

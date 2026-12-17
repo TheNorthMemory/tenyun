@@ -3366,6 +3366,26 @@ declare interface DeleteCloudStorageEventResponse {
   RequestId?: string;
 }
 
+declare interface DeleteCloudStorageVideoRequest {
+  /** 产品id */
+  ProductId: string;
+  /** 设备名 */
+  DeviceName: string;
+  /** 指定删除视频的开始时间参数格式：秒级时间戳 */
+  StartTime?: string;
+  /** 指定删除视频的结束时间参数格式：秒级时间戳 */
+  EndTime?: string;
+  /** 通道id */
+  ChannelId?: string;
+  /** 视频fileId,与时间范围(StartTIme/EndTime)二选一 */
+  FileId?: string;
+}
+
+declare interface DeleteCloudStorageVideoResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteDeviceRequest {
   /** 产品ID。 */
   ProductId: string;
@@ -7485,6 +7505,8 @@ declare interface Iotexplorer {
   CreateTopicRule(data: CreateTopicRuleRequest, config?: AxiosRequestConfig): AxiosPromise<CreateTopicRuleResponse>;
   /** 删除云存事件 {@link DeleteCloudStorageEventRequest} {@link DeleteCloudStorageEventResponse} */
   DeleteCloudStorageEvent(data: DeleteCloudStorageEventRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudStorageEventResponse>;
+  /** 删除云存视频 {@link DeleteCloudStorageVideoRequest} {@link DeleteCloudStorageVideoResponse} */
+  DeleteCloudStorageVideo(data: DeleteCloudStorageVideoRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudStorageVideoResponse>;
   /** 删除设备 {@link DeleteDeviceRequest} {@link DeleteDeviceResponse} */
   DeleteDevice(data: DeleteDeviceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDeviceResponse>;
   /** 删除设备SDP请求 {@link DeleteDeviceSDPRequest} {@link DeleteDeviceSDPResponse} */

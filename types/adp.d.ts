@@ -4318,7 +4318,7 @@ declare interface TimeRange {
 
 /** TimerPushConfig */
 declare interface TimerPushConfig {
-  /** 枚举值:| uint | 描述 || --- | --- || 0 | || 1 | 不推送 || 2 | 微信公众号 || 3 | 企业微信 AI 机器人 | */
+  /** 枚举值:| uint | 描述 || --- | --- || 0 | || 1 | 不推送 || 2 | 微信公众号 || 3 | 企业微信 AI 机器人 || 4 | 企业微信 webhook 推送机器人 || 5 | 钉钉机器人 || 6 | 飞书机器人 | */
   PushChannel?: number;
   /** 推送会话ID */
   PushTargetId?: string;

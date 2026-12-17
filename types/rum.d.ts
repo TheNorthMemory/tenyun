@@ -412,6 +412,8 @@ declare interface EventView {
   Measurements?: FloatKeyValue[] | null;
   /** 标签 */
   Tags?: StringKeyValue[] | null;
+  /** 原始URL */
+  RawResourceUrl?: string;
 }
 
 /** 异常维度同批计数桶；IncludedInTotal 表示计入父行总数，ParentKey 表示包含关系。 */
@@ -516,6 +518,8 @@ declare interface ExplorationEventItem {
   ExceptionStacks?: ExplorationExceptionStack[] | null;
   /** 事件标签列表。APM 全链路时包含 Key=trace_id，Value 为 32 位 hex TraceId（不是整段 traceparent）。无标签时省略或空数组。 */
   Tags?: StringKeyValue[];
+  /** 原始URL */
+  RawResourceUrl?: string;
 }
 
 /** 探索列表异常栈摘要 */

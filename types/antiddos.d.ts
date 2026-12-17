@@ -297,7 +297,7 @@ declare interface TrafficSignatureConfig {
 declare interface CreateProtectionRequest {
   /** 防护实例名称。入参限制：防护实例名称最多 60 个字符，同一主账号下不可重名。 */
   Name: string;
-  /** 防护实例的防护级别。枚举值：advanced： 增强防护；ultimate： 卓越防护，仅在当前主账号已订阅任意扩展包时可用。不同订阅套餐版本下可用的防护级别不同，可接入的防护资源类型与防护容量也相应不同，具体请参见 DDoS 防护容量说明。 */
+  /** 防护实例的防护级别。枚举值：advanced： 增强防护；ultimate： 卓越防护，仅在当前主账号已订阅任意扩展包时可用。默认值：advanced不同订阅套餐版本下可用的防护级别不同，可接入的防护资源类型与防护容量也相应不同，具体请参见 DDoS 防护容量说明。 */
   ProtectionLevel?: string;
   /** 标签。用于对防护实例进行分权限管控与分账。需要先前往 标签控制台 创建对应标签，方可在此处传入标签键与标签值。 */
   Tags?: TagInfo[];

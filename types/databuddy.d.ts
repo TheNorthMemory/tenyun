@@ -284,11 +284,11 @@ declare interface Audit {
   LastModifierName?: string | null;
 }
 
-/** AutoML配置 */
+/** AutoML配置（仅 Type 为 CLASSIFICATION/REGRESSION/FORECASTING 时需要）。未传时默认值：MaxRuntimeMinutes=60、MaxRunCount=100、MaxConcurrency=1；EvaluationMetric 与 SearchSpace 的默认值见字段说明 */
 declare interface AutoMlConf {
-  /** 评估指标：acc/auc/f1/mse/mae/rmse */
+  /** 评估指标（必填）。取值范围随实验类型不同：CLASSIFICATION：auto/f1/log_loss/precision/accuracy/roc_auc/rmse/mae（默认 auto，等价 log_loss）；REGRESSION：auto/deviance/rmse/mae/r2/mse（默认 auto，等价 deviance）；FORECASTING：smape/mse/rmse/mae/mdape（默认 smape） */
   EvaluationMetric: string;
-  /** 搜索空间列表 */
+  /** 搜索空间算法框架列表（必填）。取值范围随实验类型不同：CLASSIFICATION、REGRESSION：sklearn/xgboost/lightgbm；FORECASTING：Prophet/ARIMA/Deep-AR。未传或为空时默认使用该实验类型支持的全部算法 */
   SearchSpace: string[];
   /** 最大运行时间（分钟），默认60 */
   MaxRuntimeMinutes?: number;
@@ -964,11 +964,11 @@ declare interface EntityTypeMeta {
   DisplayName?: string;
 }
 
-/** 实验标签 */
+/** 实验标签（调用方自定义的 key/value 键值对，非数据资产标签） */
 declare interface ExperimentTag {
-  /** 标签键 */
+  /** 标签键（调用方自定义，系统保留 key 会被忽略） */
   Key?: string;
-  /** 标签值 */
+  /** 标签值（调用方自定义） */
   Value?: string;
 }
 
@@ -994,13 +994,13 @@ declare interface ExpressionVO {
 
 /** FeatureLookup */
 declare interface FeatureLookup {
-  /** 特征表全名 */
+  /** 特征表全名（必填，三段式：catalog.schema.table_name），可通过 ListCatalogs、ListSchemas、ListTables 接口获取 */
   TableName?: string;
-  /** 关联键 */
+  /** 关联键（必填），列名可通过 GetTable 接口获取（返回 Table.Columns[].Name）；事实表中用于 join 特征表 primary key 的列名；事实表与特征表 PK 列名一致时填一个，不一致时数量需与特征表 PK 一致 */
   LookupKey?: string[];
-  /** 时间戳关联键 */
+  /** 时间戳关联键（可选，TimeSeries 特征表 / point-in-time join 时必填），列名可通过 GetTable 接口获取（返回 Table.Columns[].Name）；时序预测场景下若不指定，运行时默认使用事实表的 TimestampColumn */
   TimestampLookupKey?: string;
-  /** 特征列名列表 */
+  /** 特征列名列表，列名可通过 GetTable 接口获取（返回 Table.Columns[].Name） */
   FeatureNames?: string[];
 }
 
@@ -1788,7 +1788,7 @@ declare interface KVPair {
 
 /** 标签列信息 */
 declare interface Label {
-  /** 列名 */
+  /** 列名，可通过 GetTable 接口获取（返回 Table.Columns[].Name） */
   ColumnName?: string;
   /** 缺失值填充 */
   MissingValueImputation?: string;
@@ -3424,6 +3424,12 @@ declare interface TagItem {
   SecurityTypes?: string[];
   /** 关联的脱敏策略简要信息（仅Type=4时回填） */
   MaskPolicy?: TagMaskPolicyBrief;
+  /** 是否已软删进回收站（v3.5 新增）；ListTags 恒返回 false（回收站不通过 OpenAPI 暴露） */
+  IsDeleted?: boolean;
+  /** 删除人 UIN（仅 IsDeleted=true 时有值） */
+  DeletedBy?: string;
+  /** 删除时间（13 位毫秒时间戳，仅 IsDeleted=true 时有值；0 表示未知） */
+  DeletedTime?: string;
 }
 
 /** 标签关联的脱敏策略简要信息（ListTags 返回的 Items[].MaskPolicy） */
@@ -3564,29 +3570,29 @@ declare interface TaskTypeProperty {
 
 /** 训练数据配置 */
 declare interface TrainingData {
-  /** Catalog名称 */
+  /** Catalog名称（必填，三段式第一部分），可通过 ListCatalogs 接口获取（返回 Items[].Name） */
   Catalog: string;
-  /** Schema名称 */
+  /** Schema名称（必填，三段式第二部分），可通过 ListSchemas 接口获取（返回 Items[].Name） */
   Schema: string;
-  /** Table名称 */
+  /** Table名称（必填，三段式第三部分），可通过 ListTables 接口获取（返回 Items[].Name） */
   Table: string;
-  /** 目标标签列 */
+  /** 目标标签列（必填），列名可通过 GetTable 接口获取（返回 Table.Columns[].Name）；分类为结果列、回归为标签列、时序预测为预测目标列 */
   TargetLabel?: Label;
-  /** 忽略的列 */
+  /** 忽略的列（可选），列名可通过 GetTable 接口获取（返回 Table.Columns[].Name） */
   DiscardedLabels?: Label[];
-  /** 预测列 */
+  /** 时序预测 时间列（可选，仅预测类型需要），列名可通过 GetTable 接口获取（返回 Table.Columns[].Name） */
   PredictionLabel?: Label;
   /** 时间间隔单位 */
   EvaluationInterval?: string;
   /** 时序步长 */
   ForecastHorizon?: number;
-  /** 结果集Catalog名称 */
+  /** 结果集Catalog名称（可选，三段式第一部分），可通过 ListCatalogs 接口获取（返回 Items[].Name） */
   StorageCatalog?: string;
-  /** 结果集Schema名称 */
+  /** 结果集Schema名称（可选，三段式第二部分），可通过 ListSchemas 接口获取（返回 Items[].Name） */
   StorageSchema?: string;
-  /** 结果集Table名称 */
+  /** 结果集Table名称（可选，三段式第三部分），可通过 ListTables 接口获取（返回 Items[].Name） */
   StorageTable?: string;
-  /** 选中的列 */
+  /** 选中的列（可选），列名可通过 GetTable 接口获取（返回 Table.Columns[].Name） */
   SelectedLabels?: Label[];
   /** 特征查找配置 */
   FeatureLookup?: FeatureLookup[];
@@ -4537,7 +4543,7 @@ declare interface CreateConsoleGroupResponse {
 }
 
 declare interface CreateExperimentRequest {
-  /** 工作空间ID（必填），可通过 ListWorkspaces 接口获取 */
+  /** 工作空间ID（必填），可通过 ListWorkspaces 接口获取（返回 Items[].WorkspaceId） */
   WorkspaceId: string;
   /** 实验名称（必填），同一工作空间内唯一 */
   Name: string;
@@ -4545,15 +4551,15 @@ declare interface CreateExperimentRequest {
   Type: string;
   /** 实验描述（可选），建议长度不超过 1024 字符 */
   Description?: string;
-  /** Studio目录树文件夹节点ID，即实验所在的目录节点，可通过 ListFiles 接口获取 */
+  /** Studio目录树文件夹节点ID（可选），即实验所在的目录节点，可通过 ListFiles 接口获取（返回 Items[].Node.FileId） */
   StudioId?: string;
-  /** 实验标签列表（可选），key/value 均为字符串 */
+  /** 实验标签列表（可选），由调用方自定义的 key/value 键值对（key、value 均为字符串），无需从其他接口获取；系统保留标签 key 会被忽略 */
   Tags?: ExperimentTag[];
-  /** AutoML配置（可选，仅 Type 为 CLASSIFICATION/REGRESSION/FORECASTING 时需要），包含评估指标、搜索空间、最大运行时间/次数/并发等 */
+  /** AutoML配置（可选，仅 Type 为 CLASSIFICATION/REGRESSION/FORECASTING 时需要），包含评估指标、搜索空间、最大运行时间/次数/并发等。未传时默认值：MaxRuntimeMinutes=60、MaxRunCount=100、MaxConcurrency=1；EvaluationMetric 与 SearchSpace 默认值见字段说明 */
   AutoMlConf?: AutoMlConf;
-  /** 训练数据配置（可选，仅 AutoML 类型实验需要），指定训练数据表（Catalog.Schema.Table 三段式）与目标标签列 */
+  /** 训练数据配置（可选，仅 AutoML 类型实验需要），指定训练数据表（Catalog.Schema.Table 三段式，可通过 ListCatalogs/ListSchemas/ListTables 接口获取）与目标标签列 */
   TrainingData?: TrainingData;
-  /** 计算资源组ID（可选），指定实验运行所使用的计算资源，可通过 ListComputeResourceOptions 接口获取 */
+  /** 计算资源组ID（Type 为 CLASSIFICATION/REGRESSION/FORECASTING 时必填，其他类型可选），指定实验运行所使用的计算资源，可通过 ListComputeResourceOptions 接口获取（返回 Resources[].BasicInfo.ResourceId） */
   ResourceGroupId?: string;
 }
 

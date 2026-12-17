@@ -4688,6 +4688,24 @@ declare interface DescribeDeliverLogDownListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeDomainBlackWhiteIpListRequest {
+  /** 域名 */
+  Domain: string;
+}
+
+declare interface DescribeDomainBlackWhiteIpListResponse {
+  /** 黑白名单标识。1: 白名单。2: 黑名单。 */
+  Type?: number;
+  /** ip、ip段，逗号分隔。为空标识未配置。 */
+  Ips?: string;
+  /** 调度状态：open 表示打开。stop 表示关闭。 */
+  Action?: string;
+  /** 配置状态：on 表示开启状态。opening 表示正在开启。stopping 表示正在关闭。off 表示关闭状态。 */
+  Status?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeGroupProIspPlayInfoListRequest {
   /** 起始时间点，使用UTC格式时间，例如：2019-01-08T10:00:00Z。注意：北京时间值为 UTC 时间值 + 8 小时，格式按照 ISO 8601 标准表示，详见 [ISO 日期格式说明](https://cloud.tencent.com/document/product/267/38543)。 */
   StartTime: string;
@@ -8003,6 +8021,8 @@ declare interface Live {
   DescribeDeliverBandwidthList(data: DescribeDeliverBandwidthListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDeliverBandwidthListResponse>;
   /** 批量获取转推日志的URL {@link DescribeDeliverLogDownListRequest} {@link DescribeDeliverLogDownListResponse} */
   DescribeDeliverLogDownList(data: DescribeDeliverLogDownListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDeliverLogDownListResponse>;
+  /** 获取域名黑白名单信息。 {@link DescribeDomainBlackWhiteIpListRequest} {@link DescribeDomainBlackWhiteIpListResponse} */
+  DescribeDomainBlackWhiteIpList(data: DescribeDomainBlackWhiteIpListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDomainBlackWhiteIpListResponse>;
   /** 查询按省份和运营商分组的下行播放数据 {@link DescribeGroupProIspPlayInfoListRequest} {@link DescribeGroupProIspPlayInfoListResponse} */
   DescribeGroupProIspPlayInfoList(data: DescribeGroupProIspPlayInfoListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeGroupProIspPlayInfoListResponse>;
   /** 查询播放http状态码明细数据 {@link DescribeHttpStatusInfoListRequest} {@link DescribeHttpStatusInfoListResponse} */

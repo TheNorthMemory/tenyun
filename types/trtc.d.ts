@@ -116,6 +116,8 @@ declare interface AmbientSound {
 declare interface AsrParam {
   /** 转录服务使用的模型类型。示例值"bigmodel-zh"。语音转文本不同套餐版本支持的语言如下：V2版本(优先推荐)"bigmodel-xxx" ：大模型引擎，推荐使用。"xxx"填写具体语言，例如"bigmodel-zh"。"xxx"可以填写中文 ("zh")，英语 ("en")，粤语 ("yue")，阿拉伯语 ("ar")，德语 ("de")，法语 ("fr")，西班牙语 ("es")，葡萄牙语 ("pt")，印度尼西亚语 ("id")，意大利语 ("it")，韩语 ("ko")，俄语 ("ru")，泰语 ("th")，越南语 ("vi")，日语 ("ja")，土耳其语 ("tr")，印地语 ("hi")，马来语 ("ms")，荷兰语 ("nl")，瑞典语 ("sv")，丹麦语 ("da")，芬兰语 ("fi")，波兰语 ("pl")，捷克语 ("cs")，菲律宾语 ("fil")，波斯语 ("fa")，希腊语 ("el")，匈牙利语 ("hu")，马其顿语 ("mk")，罗马尼亚语 ("ro")。V1版本(旧版)标准语言引擎："16k_zh_large": 16k 大模型引擎，同时支持中文、英文、多种中文方言口音等语言的识别。"16k_zh_en": 最新 16k 中英大模型引擎，同时支持中文、英语、多种中文方言口音的识别，对中英混说场景识别更优。高级语言引擎："zh-yue": 中文粤语"vi": 越南语"ja": 日语"ko": 韩语"id": 印度尼西亚语"th": 泰语"pt": 葡萄牙语"tr": 土耳其语"ar": 阿拉伯语"es": 西班牙语"hi": 印地语"fr": 法语"ms": 马来语"fil": 菲律宾语"de": 德语"it": 意大利语"ru": 俄语"sv": 瑞典语"da": 丹麦语"no": 挪威语注意：如果缺少满足您需求的语言，请联系我们技术人员。 */
   Lang: string;
+  /** ASR模型类型。ASR模型高级参数，使用请联系我们技术人员。 */
+  ModelType?: string;
   /** 语音识别vad的时间，范围为240-2000，默认为1000，单位为ms。更小的值会让语音识别分句更快。示例值：1000 */
   VadSilenceTime?: number;
   /** 临时热词表：该参数用于提升识别准确率。单个热词限制："热词|权重"，单个热词不超过30个字符（最多10个汉字），权重[1-11]或者100，如："腾讯云|5" 或 "ASR|11"。临时热词表限制：多个热词用英文逗号分割，最多支持128个热词，如："腾讯云|10,语音识别|5,ASR|11"。注意：热词权重设置为11时，当前热词将升级为超级热词，建议仅将重要且必须生效的热词设置到11，设置过多权重为11的热词将影响整体字准率。热词权重设置为100时，当前热词开启热词增强同音同调替换功能，举例：热词配置"蜜制|100"时，与"蜜制"同拼音（mizhi）的"秘制"的识别结果会被强制替换成"蜜制"。因此建议客户根据自己的实际情况开启该功能。建议仅将重要且必须生效的热词设置到100，设置过多权重为100的热词将影响整体字准率。热词不能包含空格，如：ASR 腾讯云示例值：语音助理|10 */
@@ -130,6 +132,8 @@ declare interface AsrParam {
   FilterModal?: number;
   /** 是否过滤句末的句号（目前仅支持填写基础语言引擎和标准语言引擎），范围为[0, 1]，默认值为 0。0：不过滤句末的句号；1：过滤句末的句号。 */
   FilterPunc?: number;
+  /** ASR模型扩展参数。 */
+  AsrExtendParams?: string;
 }
 
 /** AsyncTTSTextSegment对应的结果 */
@@ -2072,6 +2076,50 @@ declare interface CreateCloudTranscriptionResponse {
   RequestId?: string;
 }
 
+declare interface CreateImageModerationSyncRequest {
+  /** sdkappid app账号 */
+  Sdkappid?: number;
+  /** BizType为策略的具体的编号, GME业务 2_2_3_sdkappid */
+  BizType?: string;
+  /** 数据标识，可以由英文字母、数字、下划线、-、@#组成，不超过64个字符 */
+  DataId?: string;
+  /** 图片格式： jpg/jpeg/png/bmp/webp/gif/tiff/heic */
+  FileFormat?: string;
+  /** 文件名称，可以由英文字母、数字、下划线、-、@#组成，不超过64个字符 示例值：file_name */
+  FileName?: string;
+  /** 数据Base64编码，图片内容； 支持范围：文件大小不能超过5M */
+  FileContent?: string;
+  /** 图片资源访问链接，与FileContent参数必须二选一输入； 支持范围及格式：同FileContent； */
+  FileUrl?: string;
+}
+
+declare interface CreateImageModerationSyncResponse {
+  /** 返回传入的DataId */
+  DataId?: string;
+  /** 审核返回的任务id */
+  TaskId?: string;
+  /** 文件名 */
+  FileName?: string;
+  /** 1：语音。 2：图片。 */
+  MediaType?: number;
+  /** 0：建议通过。 1 ：建议人工重新内容识别。 2：建议屏蔽。 */
+  Suggest?: number;
+  /** 置信度分数，取值范围：0（置信度最低）-100（置信度最高 ），越高代表越有可能属于当前返回的标签。 实例值：100 */
+  Rate?: number;
+  /** Normal：正常文本 Ad:广告 Porn：色情 Abuse：谩骂 Illegal: 违禁 Polity: 涉政 Terror: 暴恐 Sexy: 性感 Moan: 呻吟/娇喘 QRCode: 二维码 Custom: 自定义 */
+  Label?: string;
+  /** 子标签 */
+  SubLabel?: string;
+  /** 图片链接地址 */
+  Image?: string;
+  /** 图片ocr识别文字 */
+  ImageOcr?: string;
+  /** 审核明细 */
+  CheckDetail?: ModerationCheckDetail[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateLiveStreamModerationRequest {
   /** TRTC的SdkAppId。 */
   SdkAppId: number;
@@ -3867,6 +3915,8 @@ declare interface Trtc {
   CreateCloudSliceTask(data: CreateCloudSliceTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudSliceTaskResponse>;
   /** 开始云端转录任务 {@link CreateCloudTranscriptionRequest} {@link CreateCloudTranscriptionResponse} */
   CreateCloudTranscription(data: CreateCloudTranscriptionRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudTranscriptionResponse>;
+  /** 图片内容理解同步接口 {@link CreateImageModerationSyncRequest} {@link CreateImageModerationSyncResponse} */
+  CreateImageModerationSync(data?: CreateImageModerationSyncRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageModerationSyncResponse>;
   /** 启动直播流AI 内容理解 {@link CreateLiveStreamModerationRequest} {@link CreateLiveStreamModerationResponse} */
   CreateLiveStreamModeration(data: CreateLiveStreamModerationRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLiveStreamModerationResponse>;
   /** 上传图片 {@link CreatePictureRequest} {@link CreatePictureResponse} */
