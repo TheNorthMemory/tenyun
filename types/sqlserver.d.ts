@@ -4616,6 +4616,20 @@ declare interface OpenLogResponse {
   RequestId?: string;
 }
 
+declare interface PauseDBInstanceRequest {
+  /** 实例ID */
+  InstanceId: string;
+  /** 暂停设置，默认0枚举值：立刻暂停： 0维护时间窗口内暂停： 1 */
+  WaitSwitch?: number;
+}
+
+declare interface PauseDBInstanceResponse {
+  /** 任务id */
+  FlowId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface QueryMigrationCheckProcessRequest {
   /** 迁移任务ID */
   MigrateId: number;
@@ -4800,6 +4814,20 @@ declare interface StartBackupMigrationRequest {
 declare interface StartBackupMigrationResponse {
   /** 流程ID */
   FlowId: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface StartDBInstanceRequest {
+  /** 实例ID */
+  InstanceId: string;
+  /** 暂停设置，0-立刻暂停，1-维护时间窗口内暂停，默认0枚举值：立刻暂停： 0维护时间窗口内暂停： 1 */
+  WaitSwitch?: number;
+}
+
+declare interface StartDBInstanceResponse {
+  /** 任务id */
+  FlowId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5193,6 +5221,8 @@ declare interface Sqlserver {
   OpenInterCommunication(data: OpenInterCommunicationRequest, config?: AxiosRequestConfig): AxiosPromise<OpenInterCommunicationResponse>;
   /** 开启日志 {@link OpenLogRequest} {@link OpenLogResponse} */
   OpenLog(data: OpenLogRequest, config?: AxiosRequestConfig): AxiosPromise<OpenLogResponse>;
+  /** 暂停实例 {@link PauseDBInstanceRequest} {@link PauseDBInstanceResponse} */
+  PauseDBInstance(data: PauseDBInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<PauseDBInstanceResponse>;
   /** 查询迁移校验任务进度 {@link QueryMigrationCheckProcessRequest} {@link QueryMigrationCheckProcessResponse} */
   QueryMigrationCheckProcess(data: QueryMigrationCheckProcessRequest, config?: AxiosRequestConfig): AxiosPromise<QueryMigrationCheckProcessResponse>;
   /** 主动回收实例 {@link RecycleDBInstanceRequest} {@link RecycleDBInstanceResponse} */
@@ -5217,6 +5247,8 @@ declare interface Sqlserver {
   RunMigration(data: RunMigrationRequest, config?: AxiosRequestConfig): AxiosPromise<RunMigrationResponse>;
   /** 启动备份导入任务 {@link StartBackupMigrationRequest} {@link StartBackupMigrationResponse} */
   StartBackupMigration(data: StartBackupMigrationRequest, config?: AxiosRequestConfig): AxiosPromise<StartBackupMigrationResponse>;
+  /** 启动实例 {@link StartDBInstanceRequest} {@link StartDBInstanceResponse} */
+  StartDBInstance(data: StartDBInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<StartDBInstanceResponse>;
   /** 启动增量备份导入任务 {@link StartIncrementalMigrationRequest} {@link StartIncrementalMigrationResponse} */
   StartIncrementalMigration(data: StartIncrementalMigrationRequest, config?: AxiosRequestConfig): AxiosPromise<StartIncrementalMigrationResponse>;
   /** 开启、关闭扩展事件 {@link StartInstanceXEventRequest} {@link StartInstanceXEventResponse} */

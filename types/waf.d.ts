@@ -1566,6 +1566,58 @@ declare interface CronJob {
   EndTime?: string;
 }
 
+/** 自定义拦截页面的自定义头部信息 */
+declare interface CustomHeader {
+  /** 自定义头部Key信息 */
+  Key?: string;
+  /** 自定义头部Value信息 */
+  Value?: string;
+  /** 自定义头部类型：default: 内置; custom: 自定义 */
+  Type?: string;
+}
+
+/** 自定义页面信息 */
+declare interface CustomPageItem {
+  /** 自定义页面ID */
+  ID?: string;
+  /** 页面名 */
+  Name?: string;
+  /** 拦截或响应 */
+  Type?: string;
+  /** 系统默认或自定义 */
+  Source?: string;
+  /** 响应码 */
+  Status?: number;
+  /** HTTP返回的Content-Type，可选的为application/json、application/html、text/html */
+  ContentType?: string;
+  /** 自定义页面的HTML代码，长度不能超过10240个字符 */
+  Html?: string;
+  /** 自定义头部信息 */
+  CustomHeaders?: CustomHeader[];
+  /** 0待审核，1审核通过，2审核拒绝 */
+  Mode?: number;
+  /** 页面描述 */
+  Description?: string;
+  /** 页面的引用次数 */
+  PageRuleCount?: number;
+  /** 插入时间 */
+  CreateTime?: string;
+  /** 标签信息 */
+  TagInfos?: TagInfo[];
+}
+
+/** 拦截页面或响应页面的引用规则 */
+declare interface CustomPageRuleItem {
+  /** 域名 */
+  Domain?: string;
+  /** 规则属于哪个模块，可选值为：domain、bot、api_limit、applet、acl、cc */
+  Type?: string;
+  /** 规则ID，为空表示应用在整个域名 */
+  RuleID?: string;
+  /** 场景ID，如果是bot自定义规则，则返回场景ID用于跳转查询 */
+  SceneID?: string;
+}
+
 /** 计费下单响应实体 */
 declare interface DealData {
   /** 订单号列表，元素个数与请求包的goods数组的元素个数一致，商品详情与订单按顺序对应 */
@@ -4510,6 +4562,32 @@ declare interface AddBatchCustomWhiteRuleResponse {
   RequestId?: string;
 }
 
+declare interface AddBlockPageRequest {
+  /** 展示的名称，长度不能超过30个字符 */
+  Name: string;
+  /** HTTP状态码，可选的为2XX、4XX、624（CLB-WAF类型的域名只允许应用状态码为624的自定义拦截页面） */
+  Status: number;
+  /** HTTP返回的Content-Type，可选的为application/json、application/html、text/html */
+  ContentType: string;
+  /** 自定义页面的HTML代码，长度不能超过10240个字符 */
+  Html: string;
+  /** 自定义头部信息 */
+  CustomHeaders?: CustomHeader[];
+  /** 记录ID，新增传空；编辑则传对应ID接口 */
+  Id?: string;
+  /** 页面描述 */
+  Desc?: string;
+  /** 标签信息 */
+  Tags?: TagInfo[];
+}
+
+declare interface AddBlockPageResponse {
+  /** 页面id */
+  Id?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface AddBypassAllRuleRequest {
 }
 
@@ -4630,6 +4708,32 @@ declare interface AddLLMSdkAccessRequest {
 declare interface AddLLMSdkAccessResponse {
   /** 服务id */
   Domain?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface AddResponsePageRequest {
+  /** 展示的名称，长度不能超过30个字符 */
+  Name: string;
+  /** HTTP状态码，可选的为5XX */
+  Status: number;
+  /** HTTP返回的Content-Type，可选的为application/json、application/html、text/html */
+  ContentType: string;
+  /** 自定义页面的HTML代码，长度不能超过10240个字符 */
+  Html: string;
+  /** 自定义头部信息 */
+  CustomHeaders?: CustomHeader[];
+  /** 记录ID，新增传空；编辑则传对应ID接口 */
+  Id?: string;
+  /** 页面描述 */
+  Desc?: string;
+  /** 标签信息 */
+  Tags?: TagInfo[];
+}
+
+declare interface AddResponsePageResponse {
+  /** 页面id */
+  Id?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5248,6 +5352,16 @@ declare interface DeleteBatchIpAccessControlResponse {
   RequestId?: string;
 }
 
+declare interface DeleteBlockPageRequest {
+  /** 拦截页面的Id */
+  Id: number;
+}
+
+declare interface DeleteBlockPageResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteBotSceneUCBRuleRequest {
   /** 域名 */
   Domain: string;
@@ -5484,6 +5598,16 @@ declare interface DeleteRateLimitsV2Request {
 declare interface DeleteRateLimitsV2Response {
   /** 操作结果 */
   BaseInfo?: RateLimitCommonRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteResponsePageRequest {
+  /** 响应页面的Id */
+  Id: number;
+}
+
+declare interface DeleteResponsePageResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6290,6 +6414,44 @@ declare interface DescribeCiphersDetailRequest {
 declare interface DescribeCiphersDetailResponse {
   /** 加密套件信息 */
   Ciphers?: TLSCiphers[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCustomPageRequest {
+  /** 过滤条件，支持Type、Source、ContentType、Mode进行过滤 */
+  Filters?: FiltersItemNew[];
+  /** 偏移 */
+  Offset?: number;
+  /** 容量 */
+  Limit?: number;
+}
+
+declare interface DescribeCustomPageResponse {
+  /** 用户自定义页面 */
+  Pages?: CustomPageItem[];
+  /** 此appid支持的自定义拦截页面数量上限 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCustomPageRuleRequest {
+  /** 自定义页面ID */
+  PageId: string;
+  /** 支持Domain、RuleID进行过滤 */
+  Filters?: FiltersItemNew[];
+  /** 偏移 */
+  Offset?: number;
+  /** 容量 */
+  Limit?: number;
+}
+
+declare interface DescribeCustomPageRuleResponse {
+  /** 页面引用的规则列表 */
+  RuleList?: CustomPageRuleItem[];
+  /** 规则条数 */
+  TotalCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -9681,6 +9843,8 @@ declare interface Waf {
   AddBatchCustomRule(data: AddBatchCustomRuleRequest, config?: AxiosRequestConfig): AxiosPromise<AddBatchCustomRuleResponse>;
   /** 添加批量精准白名单规则 {@link AddBatchCustomWhiteRuleRequest} {@link AddBatchCustomWhiteRuleResponse} */
   AddBatchCustomWhiteRule(data: AddBatchCustomWhiteRuleRequest, config?: AxiosRequestConfig): AxiosPromise<AddBatchCustomWhiteRuleResponse>;
+  /** 添加自定义拦截页面 {@link AddBlockPageRequest} {@link AddBlockPageResponse} */
+  AddBlockPage(data: AddBlockPageRequest, config?: AxiosRequestConfig): AxiosPromise<AddBlockPageResponse>;
   /** 添加一键bypass规则 {@link AddBypassAllRuleRequest} {@link AddBypassAllRuleResponse} */
   AddBypassAllRule(data?: AddBypassAllRuleRequest, config?: AxiosRequestConfig): AxiosPromise<AddBypassAllRuleResponse>;
   /** 新增自定义规则 {@link AddCustomRuleRequest} {@link AddCustomRuleResponse} */
@@ -9691,6 +9855,8 @@ declare interface Waf {
   AddDomainWhiteRule(data?: AddDomainWhiteRuleRequest, config?: AxiosRequestConfig): AxiosPromise<AddDomainWhiteRuleResponse>;
   /** 创建服务id接口 {@link AddLLMSdkAccessRequest} {@link AddLLMSdkAccessResponse} */
   AddLLMSdkAccess(data: AddLLMSdkAccessRequest, config?: AxiosRequestConfig): AxiosPromise<AddLLMSdkAccessResponse>;
+  /** 添加自定义响应页面 {@link AddResponsePageRequest} {@link AddResponsePageResponse} */
+  AddResponsePage(data: AddResponsePageRequest, config?: AxiosRequestConfig): AxiosPromise<AddResponsePageResponse>;
   /** 添加SaaS型WAF防护域名 {@link AddSpartaProtectionRequest} {@link AddSpartaProtectionResponse} */
   AddSpartaProtection(data: AddSpartaProtectionRequest, config?: AxiosRequestConfig): AxiosPromise<AddSpartaProtectionResponse>;
   /** 批量操作Tiga规则 {@link BatchOperateUserSignatureRulesRequest} {@link BatchOperateUserSignatureRulesResponse} */
@@ -9737,6 +9903,8 @@ declare interface Waf {
   DeleteBatchCustomWhiteRule(data: DeleteBatchCustomWhiteRuleRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteBatchCustomWhiteRuleResponse>;
   /** 批量IP黑白名单删除接口 {@link DeleteBatchIpAccessControlRequest} {@link DeleteBatchIpAccessControlResponse} */
   DeleteBatchIpAccessControl(data?: DeleteBatchIpAccessControlRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteBatchIpAccessControlResponse>;
+  /** 删除自定义拦截页面 {@link DeleteBlockPageRequest} {@link DeleteBlockPageResponse} */
+  DeleteBlockPage(data: DeleteBlockPageRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteBlockPageResponse>;
   /** 场景化后删除Bot的UCB自定义规则 {@link DeleteBotSceneUCBRuleRequest} {@link DeleteBotSceneUCBRuleResponse} */
   DeleteBotSceneUCBRule(data: DeleteBotSceneUCBRuleRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteBotSceneUCBRuleResponse>;
   /** Waf CC V2 Delete接口 {@link DeleteCCRuleRequest} {@link DeleteCCRuleResponse} */
@@ -9771,6 +9939,8 @@ declare interface Waf {
   DeleteProtectGroupDomain(data: DeleteProtectGroupDomainRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteProtectGroupDomainResponse>;
   /** 删除自研版限流规则列表 {@link DeleteRateLimitsV2Request} {@link DeleteRateLimitsV2Response} */
   DeleteRateLimitsV2(data: DeleteRateLimitsV2Request, config?: AxiosRequestConfig): AxiosPromise<DeleteRateLimitsV2Response>;
+  /** 删除自定义响应页面 {@link DeleteResponsePageRequest} {@link DeleteResponsePageResponse} */
+  DeleteResponsePage(data: DeleteResponsePageRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteResponsePageResponse>;
   /** 删除CC攻击的session设置 {@link DeleteSessionRequest} {@link DeleteSessionResponse} */
   DeleteSession(data: DeleteSessionRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteSessionResponse>;
   /** 删除SaaS型WAF防护域名 {@link DeleteSpartaProtectionRequest} {@link DeleteSpartaProtectionResponse} */
@@ -9839,6 +10009,10 @@ declare interface Waf {
   DescribeCertificateVerifyResult(data: DescribeCertificateVerifyResultRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCertificateVerifyResultResponse>;
   /** 查询加密套件信息 {@link DescribeCiphersDetailRequest} {@link DescribeCiphersDetailResponse} */
   DescribeCiphersDetail(data?: DescribeCiphersDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCiphersDetailResponse>;
+  /** 展示自定义页面 {@link DescribeCustomPageRequest} {@link DescribeCustomPageResponse} */
+  DescribeCustomPage(data?: DescribeCustomPageRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCustomPageResponse>;
+  /** 展示自定义页面的引用规则 {@link DescribeCustomPageRuleRequest} {@link DescribeCustomPageRuleResponse} */
+  DescribeCustomPageRule(data: DescribeCustomPageRuleRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCustomPageRuleResponse>;
   /** 查询访问控制规则 {@link DescribeCustomRuleListRequest} {@link DescribeCustomRuleListResponse} */
   DescribeCustomRuleList(data: DescribeCustomRuleListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCustomRuleListResponse>;
   /** 查询精准白名单规则 {@link DescribeCustomWhiteRuleRequest} {@link DescribeCustomWhiteRuleResponse} */

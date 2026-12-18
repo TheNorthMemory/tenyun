@@ -5470,6 +5470,10 @@ declare interface UserInfo {
   UserAlias?: string;
   /** 账号类型 */
   AccountType?: string;
+  /** policy集合长度单位：个默认值：1 */
+  PolicySetLength?: number;
+  /** workgroup集合长度单位：个默认值：1 */
+  WorkGroupSetLength?: number;
 }
 
 /** 用户部分信息 */

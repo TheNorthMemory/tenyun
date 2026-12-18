@@ -5833,32 +5833,32 @@ declare interface InvokeAISearchServiceRequest {
   ProductId: string;
   /** 设备名称 */
   DeviceName: string;
-  /** 自然语言查询 */
+  /** 用户输入的自然语言检索文本 */
   Query: string;
-  /** 搜索结果总结的语言类型，支持的类型有：en-US、zh-CN、id-ID、th-TH */
-  SummaryLang?: string;
-  /** 通道ID */
-  ChannelId?: number;
-  /** 是否需要返回总结，默认为True； 开启后会加大接口响应时长 */
+  /** 是否需要返回搜索结果的总结文本枚举值：true： 返回搜索结果总结（默认）false： 不返回搜索结果总结默认值：true开启该功能会略微增大响应时延 */
   EnableSummary?: boolean;
-  /** 开始时间。注：单位为毫秒（ms）如果同时指定了StartTimeMs与EndTimeMs，时间区间不能大于7天；如果只指定其中一个（例如只指定StartTimeMs，则查询自StartTimeMs后1天内的数据， 反之EndTimeMs也一样）只要指定了其中一个参数，接口则会忽略Query参数中关于时间的描述；（例如Query为"过去三天关于猫咪的视频"， 则会将"过去三天忽略"） */
-  StartTimeMs?: number;
-  /** 结束时间。注：单位为毫秒（ms）如果同时指定了StartTimeMs与EndTimeMs，时间区间不能大于7天；如果只指定其中一个（例如只指定StartTimeMs，则查询自StartTimeMs后1天内的数据， 反之EndTimeMs也一样）只要指定了其中一个参数，接口则会忽略Query参数中关于时间的描述；（例如Query为"过去三天关于猫咪的视频"， 则会将"过去三天忽略"） */
-  EndTimeMs?: number;
-  /** 时区。默认值：Asia/Shanghai注：符合iana标准 https://www.iana.org/time-zones，例如Asia/Shanghai、Asia/Bangkok */
-  TimeZone?: string;
-  /** 取值为1表示高级搜索，取值为2表示简单搜索，默认为1 */
+  /** 搜索结果总结的语言类型枚举值：zh-CN： 简体中文en-US： 英语id-ID： 印度尼西亚语th-TH： 泰语 */
+  SummaryLang?: string;
+  /** 搜索模式枚举值：1： 高级搜索（默认）2： 快速搜索（响应速度更快，但精度低于高级搜索）默认值：1 */
   SearchMode?: number;
-  /** 最终输出的条数；仅当SearchMode为2时支持自定义设置，默认为50 */
-  Limit?: number;
-  /** 向量搜索的相似度搜索半径，取值范围[-1, 1]；仅当SearchMode为2时支持自定义设置，默认为0.5 */
-  VectorSearchRadius?: number;
-  /** 指定向量搜索最相似的 Top K；仅当SearchMode为2时支持自定义设置，默认为100 */
-  VectorSearchTopK?: number;
-  /** 搜索结果的排序方式，可选值：CORRELATION：按相关性（默认）TIME_ASC：按时间升序TIME_DESC：按时间降序 */
+  /** 时区参数格式：填写符合 IANA 标准的时区，例如：Asia/Shanghai、Asia/Bangkok默认值：Asia/Shanghai */
+  TimeZone?: string;
+  /** 搜索范围的开始时间 UNIX 时间戳单位：毫秒 */
+  StartTimeMs?: number;
+  /** 搜索范围的结束时间 UNIX 时间戳单位：毫秒 */
+  EndTimeMs?: number;
+  /** 搜索结果的排序方式枚举值：CORRELATION： 按相关性（默认）TIME_ASC： 按时间升序TIME_DESC： 按时间降序默认值：CORRELATION */
   Order?: string;
+  /** 最终输出的结果条数非语义类型的检索意图（例如仅时间条件的 Query “昨天的视频”），最多返回 1000 条；语义类型的检索意图，最多返回 100 条。设置 Limit 不影响搜索结果总结中体现的实际检索到的结果数。 */
+  Limit?: number;
   /** 是否输出原始任务信息 */
   WithTaskInfo?: boolean;
+  /** 通道ID */
+  ChannelId?: number;
+  /** 向量搜索的相似度搜索半径此参数已废弃 */
+  VectorSearchRadius?: number;
+  /** 指定向量搜索最相似的 Top K此参数已废弃 */
+  VectorSearchTopK?: number;
 }
 
 declare interface InvokeAISearchServiceResponse {

@@ -456,6 +456,84 @@ declare interface CommonTagInfo {
   Deleted?: boolean;
 }
 
+/** 计算资源接入方式信息 */
+declare interface ComputeAccessInfo {
+  /** 接入连接详情 */
+  AccessConnectionDetail?: string;
+  /** 接入方式类型。枚举值：0（未指定）、1（引擎 JDBC 连接）、2（引擎 ODBC 连接） */
+  AccessType?: number;
+}
+
+/** 计算资源基本信息 */
+declare interface ComputeBasicInfo {
+  /** 集群类型（引擎内核类型）。枚举值：SPARK（Spark 集群）、RAY（Ray 集群）、Flink（实时集群）、DORIS（TCHouse-D 集群） */
+  ClusterType?: string;
+  /** 引擎 ID */
+  EngineId?: string;
+  /** 根据计算资源状态映射的执行可用状态。枚举值：0 不可用、1 可用 */
+  ExecAvailableStatus?: number;
+  /** [已废弃，请使用 ComputeResourceId]（原描述：资源 ID） */
+  ResourceId?: string;
+  /** 资源名称 */
+  ResourceName?: string;
+  /** 资源状态。枚举值：1 待创建、2 创建中、3 运行中、4 已停止、5 停止中、6 启动中、7 更新中、8 删除中、9 已删除、10 隔离中、11 已隔离、13 失败、14 续费中、15 待支付（12 未使用） */
+  ResourceStatus?: number;
+  /** 资源类型。枚举值：1（平台集群，仅 CPU，用于数据接入，不支持集群类型）、2（作业集群，批量作业运行）、3（交互式集群，即席分析，支持 Spark/Doris 等引擎内核，内核由 Config.ClusterType 指定）、4（实时集群，Flink 实时任务） */
+  ResourceType?: number;
+  /** Flink SQL 任务开关状态（仅实时集群 ClusterType=Flink 有意义；值域与 Oceanus ClusterSession.Status 对齐）。0-未指定；1-未开启；2-开启中；3-已开启（可承接 Flink SQL 查询）；4-开启失败；5-关闭中。上游筛选口径：ResourceType=4 且 ClusterType=Flink 且 FlinkSQLStatus=3 */
+  FlinkSQLStatus?: number;
+  /** 计算资源 ID（规范命名，替代已废弃的 ResourceId）；与 ResourceId 双写同值 */
+  ComputeResourceId?: string;
+  /** 计费模式。枚举值：postpaid（按量计费）、prepaid（包年包月） */
+  BillType?: string;
+}
+
+/** 计算资源配置信息 */
+declare interface ComputeConfig {
+  /** 是否开启自动启停（默认 true） */
+  AutoStartStop?: boolean;
+  /** 自动停止时间（秒），开启 AutoStartStop 后生效，集群空闲超过该时长自动挂起，传引擎时按分钟换算 */
+  AutoStopSeconds?: number;
+  /** 集群类型（引擎内核类型），仅 ResourceType=3（交互式集群）等支持集群类型的场景生效。枚举值：SPARK（Spark 集群，默认）、RAY（Ray 集群，DLC Serverless Ray）、Flink（Flink 实时集群）、DORIS（Doris 集群，TCHouse-D）。不传默认 SPARK；平台集群（ResourceType=1）不支持此参数，列表集群类型显示为空 */
+  ClusterType?: string;
+  /** 计算类型：枚举值 1-CPU（默认）、2-GPU；取值 2 时需同时传 InstanceType 和 InstanceCount */
+  ComputeType?: number;
+  /** 扩展信息（JSON 字符串） */
+  Ext?: string;
+  /** GPU 机器数量，范围 [1, 50] */
+  InstanceCount?: number;
+  /** GPU 机器规格，如 GN10X.2XLARGE40 */
+  InstanceType?: string;
+  /** 是否支持机器学习：true-支持，false-不支持（默认 false） */
+  MLEnabled?: boolean;
+  /** 最大 CU 数（仅数据接入/数据计算型可选，最小 1，最大 256，步长 1，且 max_cu >= min_cu） */
+  MaxCU?: number;
+  /** 数据分析型：单实例最大并发数（可选，最小 1，最大 512，步长 1，默认 32） */
+  MaxConcurrency?: number;
+  /** 数据分析型: 实例个数，可选，最小 1，最大 200，步长 1 */
+  MaxInstances?: number;
+  /** 最小 CU 数（仅数据接入/数据计算型可选，最小 1，最大 256，步长 1） */
+  MinCU?: number;
+  /** 交互式集群：最小实例数 */
+  MinInstances?: number;
+  /** 数据分析型：单实例配额（CU，可选，最小 1，最大 256，步长 1） */
+  SingleInstanceQuota?: number;
+  /** 规格标识 */
+  Spec?: string;
+  /** 规格快照（JSON 字符串） */
+  SpecSnapshot?: string;
+  /** 子网 ID */
+  SubnetId?: string;
+  /** VPC ID */
+  VpcId?: string;
+  /** 计算资源id */
+  BoundResourceId?: string;
+  /** 已绑定的计算资源 ID（规范命名，替代已废弃的 BoundResourceId）；空表示未绑定；与 BoundResourceId 双写同值 */
+  BoundComputeResourceId?: string;
+  /** 可用区 */
+  Zone?: string;
+}
+
 /** 控制台用户组信息（对外标准版，与内部 UserGroupRoleInfo 解耦） */
 declare interface ConsoleGroupInfo {
   /** 用户组 ID */
@@ -548,6 +626,14 @@ declare interface CreateCatalogRsp {
   CatalogId?: string | null;
   /** 采集任务是否正常配置：仅确认任务已持久化时为 true；未开启、创建失败或无法确认时为 false。不包含首次执行结果，目录创建结果不受该字段影响。 */
   MetaCollectTaskConfigured?: boolean;
+}
+
+/** 创建计算资源返回结果 */
+declare interface CreateComputeRsp {
+  /** [已废弃，请使用 ComputeResourceId] 创建成功返回的计算资源 ID；与 ComputeResourceId 双写同值 */
+  ResourceId?: string;
+  /** 创建成功返回的计算资源 ID（规范命名，替代已废弃的 ResourceId）；与 ResourceId 双写同值 */
+  ComputeResourceId?: string;
 }
 
 /** 创建控制台用户组响应 */
@@ -1372,6 +1458,36 @@ declare interface GetAssetTagsRsp {
 declare interface GetCatalogRsp {
   /** catalog详情 */
   Catalog?: Catalog | null;
+}
+
+/** 查询计算资源详情返回结果 */
+declare interface GetComputeRsp {
+  /** 接入信息列表 */
+  AccessInfos?: ComputeAccessInfo[];
+  /** 基本信息 */
+  BasicInfo?: ComputeBasicInfo | null;
+  /** 计费模式。枚举值：postpaid（按量计费）、prepaid（包年包月） */
+  BillType?: string;
+  /** 资源能力列表：当前调用者对该计算资源拥有的操作能力，由平台 ACL 权限按最高档位收敛后返回。取值：read（查看资源）、read1（备用查看标识，历史兼容字段，始终与 read 成对返回、语义相同且无独立业务含义，调用方按 read 判断即可）、edit（编辑资源配置）、delete（删除资源）、manage（管理资源，含授权、变配与绑定）、run（启动资源）、stop（停止资源）、use（使用资源提交任务）。返回规则：MANAGE 档返回 read/read1/delete/edit/manage/run/stop/use 共 8 项；EDIT 档返回 read/read1/edit/run/stop/use；USE 档返回 read/read1/use；VIEW 档返回 read/read1；无查看权限时 GetCompute 直接返回权限错误，不返回空列表 */
+  Capabilities?: string[];
+  /** 创建时间，Unix 时间戳（毫秒） */
+  CreateTime?: string;
+  /** 创建者 */
+  Creator?: string;
+  /** 描述信息 */
+  Description?: string;
+  /** 引擎 ID */
+  EngineId?: string;
+  /** 引擎地域 */
+  EngineRegion?: string;
+  /** 到期时间，Unix 时间戳（毫秒） */
+  ExpirationTime?: string;
+  /** 付费信息 */
+  PayInfo?: PayInfoOpenAPI | null;
+  /** 资源配置信息 */
+  ResourceConfig?: ComputeConfig | null;
+  /** 更新时间，Unix 时间戳（毫秒） */
+  UpdateTime?: string;
 }
 
 /** 获取文件内容响应 */
@@ -2424,6 +2540,8 @@ declare interface NameIdentifier {
   ConnectionId?: string | null;
   /** 数据源连接名称（仅CatalogSource=CONNECTION） */
   ConnectionName?: string | null;
+  /** 数据源类型（仅 CONNECTION 来源时返回） */
+  ConnectionType?: string;
 }
 
 /** 节点数据 */
@@ -2548,6 +2666,16 @@ declare interface Partitioning {
   BucketPartitioning?: BucketPartitioning;
   /** 截断分区策略 */
   TruncatePartitioning?: TruncatePartitioning;
+}
+
+/** 付费信息（OpenAPI） */
+declare interface PayInfoOpenAPI {
+  /** 自动续费。枚举值：0-手动续费（默认）、1-自动续费、2-明确不续费；后付费无需续费，固定 0 */
+  AutoRenew?: number;
+  /** 购买/续费时长，包年包月必填，最少 1，最长 120 */
+  TimeSpan?: number;
+  /** 时长单位。枚举值：m（月，默认）、y（年）；实时集群包年包月仅接受 m 或 y */
+  TimeUnit?: string;
 }
 
 /** 实体权限信息，用于在get/list接口中返回当前用户对实体的权限列表 */
@@ -3624,6 +3752,12 @@ declare interface UpdateCatalogRsp {
   Result?: boolean;
 }
 
+/** 更新计算资源返回结果 */
+declare interface UpdateComputeRsp {
+  /** 操作是否成功 */
+  Status?: boolean;
+}
+
 /** 修改控制台用户组响应 */
 declare interface UpdateConsoleGroupRsp {
   /** 操作是否成功 */
@@ -4526,6 +4660,36 @@ declare interface CreateCatalogResponse {
   RequestId?: string;
 }
 
+declare interface CreateComputeRequest {
+  /** 工作空间 ID */
+  WorkspaceId: string;
+  /** 计算资源名称，字母、数字、下划线，最大 128 字符 */
+  ResourceName: string;
+  /** 计算资源类型，必填，无默认值，需显式指定下列取值之一。枚举值：1（平台集群，仅 CPU，用于数据接入，不支持集群类型）、2（作业集群，批量作业运行）、3（交互式集群，即席分析，支持 Spark/Doris 等引擎内核，内核由 Config.ClusterType 指定）、4（实时集群，Flink 实时任务）。需创建带引擎内核的集群（如 Spark）请传 3，并配合 Config.ClusterType 字段 */
+  ResourceType: number;
+  /** 计费模式。枚举值：postpaid（按量计费，默认值）、prepaid（包年包月）。规则：取值 prepaid 时必须同时传 PayInfo（TimeSpan 取 1~120）；取值 postpaid 时不应传 PayInfo；不传默认 postpaid */
+  BillType?: string;
+  /** 资源配置信息 */
+  Config?: ComputeConfig;
+  /** 资源创建方式，可选，不传默认为 0。枚举值：0（未指定）、1（仅创建，集群创建后不自动启动）、2（创建并启动，集群创建后自动拉起）。0 与 1 行为一致，均为仅创建；ResourceType=2（作业集群）时后端强制按 2 处理，此参数不生效 */
+  CreateType?: number;
+  /** 描述信息，最大 300 字符，可选 */
+  Description?: string;
+  /** 引擎 ID，仅包年包月（BillType=prepaid）场景需要传入：Ray 集群传在 DLC 购买页预创建的引擎 ID，TCHouse-D（ClusterType=DORIS）集群传在 TCHouse-D 购买页预生成的集群 ID；按量计费（postpaid）场景无需传入，由平台自动创建引擎 */
+  EngineId?: string;
+  /** 引擎镜像版本，可选。对应引擎镜像 ID，如 "Standard-S 1.1"、"Ai-Universal"。不传默认使用最新版本；传入时需在配置的镜像列表中存在，否则报错 */
+  EngineVersion?: string;
+  /** 付费信息，仅 BillType=prepaid（包年包月）时必填，postpaid 时不应传。TimeSpan：购买时长，必填，1~120；TimeUnit：时长单位，m-月（默认）、y-年；AutoRenew：续费方式，0-手动续费（默认）、1-自动续费、2-明确不续费 */
+  PayInfo?: PayInfoOpenAPI;
+}
+
+declare interface CreateComputeResponse {
+  /** 创建计算资源返回结果 */
+  Data?: CreateComputeRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateConsoleGroupRequest {
   /** 用户组名称 */
   GroupName: string;
@@ -5262,6 +5426,20 @@ declare interface GetCatalogRequest {
 declare interface GetCatalogResponse {
   /** catalog详情 */
   Data?: GetCatalogRsp | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface GetComputeRequest {
+  /** 工作空间 ID */
+  WorkspaceId: string;
+  /** 计算资源 ID，可通过 ListComputes 接口获取（返回字段 Items[].BasicInfo.ResourceId）。替代已废弃的 ResourceId；过渡期 ComputeResourceId 与 ResourceId 至少传一个，同时传时必须一致 */
+  ComputeResourceId?: string;
+}
+
+declare interface GetComputeResponse {
+  /** 查询计算资源详情返回结果 */
+  Data?: GetComputeRsp;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6752,6 +6930,28 @@ declare interface UpdateCatalogResponse {
   RequestId?: string;
 }
 
+declare interface UpdateComputeRequest {
+  /** 工作空间 ID */
+  WorkspaceId: string;
+  /** 计算资源 ID，可通过 ListComputes 接口获取（返回字段 Items[].BasicInfo.ResourceId）。替代已废弃的 ResourceId；过渡期 ComputeResourceId 与 ResourceId 至少传一个，同时传时必须一致 */
+  ComputeResourceId?: string;
+  /** 资源配置信息 */
+  Config?: ComputeConfig;
+  /** 描述信息 */
+  Description?: string;
+  /** 计算资源名称 */
+  ResourceName?: string;
+  /** 更新字段掩码，空列表表示全量更新，包含 "Config" 触发引擎变配 */
+  UpdateFields?: string[];
+}
+
+declare interface UpdateComputeResponse {
+  /** 更新计算资源返回结果 */
+  Data?: UpdateComputeRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface UpdateConsoleGroupRequest {
   /** 用户组 ID，可通过 ListConsoleGroups 接口获取 */
   GroupId: string;
@@ -7233,6 +7433,8 @@ declare interface Databuddy {
   CreateAnalysisSpace(data: CreateAnalysisSpaceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAnalysisSpaceResponse>;
   /** 创建数据目录 {@link CreateCatalogRequest} {@link CreateCatalogResponse} */
   CreateCatalog(data: CreateCatalogRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCatalogResponse>;
+  /** 创建计算资源 {@link CreateComputeRequest} {@link CreateComputeResponse} */
+  CreateCompute(data: CreateComputeRequest, config?: AxiosRequestConfig): AxiosPromise<CreateComputeResponse>;
   /** 创建控制台用户组 {@link CreateConsoleGroupRequest} {@link CreateConsoleGroupResponse} */
   CreateConsoleGroup(data: CreateConsoleGroupRequest, config?: AxiosRequestConfig): AxiosPromise<CreateConsoleGroupResponse>;
   /** 创建实验 {@link CreateExperimentRequest} {@link CreateExperimentResponse} */
@@ -7313,6 +7515,8 @@ declare interface Databuddy {
   GetAssetTags(data: GetAssetTagsRequest, config?: AxiosRequestConfig): AxiosPromise<GetAssetTagsResponse>;
   /** 查询catalog详情 {@link GetCatalogRequest} {@link GetCatalogResponse} */
   GetCatalog(data: GetCatalogRequest, config?: AxiosRequestConfig): AxiosPromise<GetCatalogResponse>;
+  /** 查询计算资源详情 {@link GetComputeRequest} {@link GetComputeResponse} */
+  GetCompute(data: GetComputeRequest, config?: AxiosRequestConfig): AxiosPromise<GetComputeResponse>;
   /** 获取代码文件详情 {@link GetFileRequest} {@link GetFileResponse} */
   GetFile(data: GetFileRequest, config?: AxiosRequestConfig): AxiosPromise<GetFileResponse>;
   /** 获取文件内容 {@link GetFileContentRequest} {@link GetFileContentResponse} */
@@ -7457,6 +7661,8 @@ declare interface Databuddy {
   UpdateAnalysisSpace(data: UpdateAnalysisSpaceRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateAnalysisSpaceResponse>;
   /** 修改数据目录信息 {@link UpdateCatalogRequest} {@link UpdateCatalogResponse} */
   UpdateCatalog(data: UpdateCatalogRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateCatalogResponse>;
+  /** 更新计算资源 {@link UpdateComputeRequest} {@link UpdateComputeResponse} */
+  UpdateCompute(data: UpdateComputeRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateComputeResponse>;
   /** 修改控制台用户组 {@link UpdateConsoleGroupRequest} {@link UpdateConsoleGroupResponse} */
   UpdateConsoleGroup(data: UpdateConsoleGroupRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateConsoleGroupResponse>;
   /** 修改控制台用户角色 {@link UpdateConsoleUsersRequest} {@link UpdateConsoleUsersResponse} */

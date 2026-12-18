@@ -514,6 +514,152 @@ declare interface AIGWLLMIPRestrictionResult {
   AddressList?: string[];
 }
 
+/** 已启用且当前网关版本支持的多模态模型计费目录。 */
+declare interface AIGWLLMModelBillingCatalog {
+  /** 目录稳定ID，新ID为32位无连字符UUID，客户端使用返回值。 */
+  CatalogId?: string;
+  /** 目录版本，保存单价时原样提交。 */
+  CatalogVersion?: number;
+  /** 供应商type标识。 */
+  Provider?: string;
+  /** 模型ID。 */
+  ModelName?: string;
+  /** 目录模型展示名。 */
+  DisplayName?: string;
+  /** 非Chat场景：Embedding / Rerank / Video / ASR / TTS / Image。 */
+  SceneType?: string;
+  /** 可选计价单位数组，非空且不重复，仅包含同量纲已适配单位；创建单价选择一个PriceUnit提交。 */
+  PriceUnits?: string[];
+  /** 操作展示信息，不参与计费选择。 */
+  SupportedOperations?: string[];
+  /** 固定计费项定义，不返回Unit、Metric或Conditions。 */
+  PriceItemDefinitions?: AIGWLLMModelBillingItemDefinition[];
+  /** 最低网关版本，本期多模态计价至少为3.9.9。 */
+  MinGatewayVersion?: string;
+  /** 目录是否可用，当前只返回可用项。 */
+  Available?: boolean;
+  /** 不可用原因；当前会过滤不可用目录，此字段通常省略。 */
+  UnavailableReason?: string;
+}
+
+/** 多模态模型计费目录查询结果。 */
+declare interface AIGWLLMModelBillingCatalogsResult {
+  /** 分页后的可用目录列表。 */
+  Items?: AIGWLLMModelBillingCatalog[];
+  /** 分页前目录总数。 */
+  TotalCount?: number;
+}
+
+/** 模型支持的固定计费项定义。 */
+declare interface AIGWLLMModelBillingItemDefinition {
+  /** 固定计费项编码。 */
+  ItemCode?: string;
+  /** 计费项或固定档位的展示说明。 */
+  DisplayName?: string;
+}
+
+/** AI网关模型单价 */
+declare interface AIGWLLMModelPrice {
+  /** 模型单价UUID */
+  ModelPriceId?: string;
+  /** 模型供应商名称 */
+  ProviderName?: string;
+  /** 自定义模型供应商名称 */
+  CustomProviderName?: string;
+  /** 绑定的自定义供应商 ID。未绑定时不返回。 */
+  CustomProviderId?: string;
+  /** 模型名称 */
+  ModelName?: string;
+  /** 模型单价货币单位枚举值：CNY： 人民币当前仅支持CNY */
+  Currency?: string;
+  /** 模型输入单价 */
+  InputPrice?: string;
+  /** 模型输出单价 */
+  OutputPrice?: string;
+  /** 计价单位支持 Per1KTokens、Per1MTokens、PerSecond、PerMinute、Per1KCharacters、Per10KCharacters、PerImage、PerRequest、PerCredit（按积分），新格式的所有计费项共用目录 PriceUnits 中的一个单位。 */
+  PriceUnit?: string;
+  /** 单价类型支持 Fixed、Tiered、TimeBased，多模态计价为 Fixed。 */
+  PriceType?: string;
+  /** 模型命中缓存输入单价 */
+  CachedInputPrice?: string;
+  /** 模型单价配置创建时间 */
+  CreateTime?: string;
+  /** 模型单价配置更新时间 */
+  UpdateTime?: string;
+  /** 模型阶梯价配置 */
+  Tiers?: AIGWLLMModelPriceTier[];
+  /** 官方当前价格状态 */
+  OfficialPriceStatus?: AIGWOfficialModelPriceItem;
+  /** 额外参数 */
+  ExtParams?: KeyValue[];
+  /** 模型供应商 */
+  Provider?: string;
+  /** 分时段计费单价配置 */
+  TimePeriods?: AIGWModelPriceTimePeriodItem[];
+  /** 分时段计价未命中任何时段时使用的默认价格 */
+  DefaultPrice?: AIGWModelPriceDefaultPrice;
+  /** 模型计价场景为 Chat、Embedding、Rerank、Video、ASR、TTS 或 Image。 */
+  SceneType?: string;
+  /** 模型单价绑定的计费目录 ID。 */
+  CatalogId?: string;
+  /** 模型单价绑定的计费目录版本。 */
+  CatalogVersion?: number;
+  /** 已配置的计费项及单价，所有计费项共用 PriceUnit。 */
+  PriceItems?: AIGWLLMModelPriceBillingItem[];
+  /** 供应商 ID，优先返回绑定的自定义供应商 ID，否则返回目录 ID（查不到时省略）。 */
+  ProviderId?: string;
+}
+
+/** 模型单价固定计费项，共用顶层PriceUnit。 */
+declare interface AIGWLLMModelPriceBillingItem {
+  /** 目录返回的固定计费项编码，不支持自定义条件表达式。 */
+  ItemCode: string;
+  /** 非负十进制人民币单价字符串，最多8位整数和8位小数，允许零价，不支持科学计数法。 */
+  Price: string;
+}
+
+/** AI网关创建模型服务单价响应结果 */
+declare interface AIGWLLMModelPriceCreationResult {
+  /** 创建模型单价配置是否成功枚举值：true： 创建成功false： 创建失败 */
+  Success?: boolean;
+  /** 模型单价Id */
+  ModelPriceId?: string;
+}
+
+/** AI网关查询模型单价列表响应结果 */
+declare interface AIGWLLMModelPriceListResult {
+  /** 模型单价配置列表 */
+  DataList?: AIGWLLMModelPrice[];
+  /** 当前筛选条件下分页前的供应商列表，按供应商类型升序。 */
+  ProviderList?: AIGWLLMModelPriceProvider[];
+  /** 记录总数 */
+  TotalCount?: number;
+}
+
+/** 模型单价供应商出参 */
+declare interface AIGWLLMModelPriceProvider {
+  /** 供应商类型标识，如 openai。 */
+  Provider?: string;
+  /** 供应商名称 */
+  ProviderName?: string;
+}
+
+/** AI网关模型阶梯价 */
+declare interface AIGWLLMModelPriceTier {
+  /** 阶梯价阶梯索引取值范围：[1, 5] */
+  TierIndex: number;
+  /** 最小输入Token数 */
+  MinPromptTokens: number;
+  /** 模型输入单价 */
+  InputPrice: string;
+  /** 模型输出单价 */
+  OutputPrice: string;
+  /** 最大输入Token数 */
+  MaxPromptTokens?: number;
+  /** 缓存命中模型输入单价 */
+  CachedInputPrice?: string;
+}
+
 /** 模型服务二级路由配置 */
 declare interface AIGWLLMModelServiceSubRoute {
   /** 生效的路由算法类型：权重路由，模型名称路由、参数路由等Weighted/ModelName/Query (预留多个，暂时只能填写一个) */
@@ -676,6 +822,44 @@ declare interface AIGWLogDesensitizeConfig {
   CustomRules?: AIGWCustomDesensitizeRule[];
   /** 脱敏方向：Request、Response；为空时默认两者 */
   Scope?: string[];
+}
+
+/** 模型访问组详情 */
+declare interface AIGWMAGDetail {
+  /** MAG 基础信息 */
+  MagInfo?: AIGWMAGInfo;
+  /** 引用该 MAG 的消费者组 ID 列表 */
+  ReferencedByConsumerGroups?: string[];
+}
+
+/** 模型访问组信息 */
+declare interface AIGWMAGInfo {
+  /** MAG ID */
+  MagId?: string;
+  /** MAG名字 */
+  Name?: string;
+  /** MAG描述 */
+  Description?: string;
+  /** 模型列表 */
+  ModelNames?: string[];
+  /** 包含的模型数量 */
+  ModelCount?: number;
+  /** 被引用的授权记录数 */
+  ReferencedByCount?: number;
+  /** 创建时间 */
+  CreatedAt?: string;
+  /** 修改时间 */
+  UpdatedAt?: string;
+  /** 模型 + 供应商明细 */
+  AllowedModels?: AIGWAllowedModel[];
+}
+
+/** 模型访问组列表 */
+declare interface AIGWMAGList {
+  /** 总数 */
+  TotalCount?: number;
+  /** MAG列表 */
+  MagList?: AIGWMAGInfo[];
 }
 
 /** MCP路由对象 */
@@ -980,6 +1164,36 @@ declare interface AIGWModelNameRoute {
   ModelNames?: string[];
 }
 
+/** 分时段计价未命中任何时段时使用的默认价格。 */
+declare interface AIGWModelPriceDefaultPrice {
+  /** 模型输入单价 */
+  InputPrice?: string;
+  /** 模型缓存命中输入单价 */
+  CachedInputPrice?: string;
+  /** 模型输出单价 */
+  OutputPrice?: string;
+}
+
+/** AI 网关模型分时计价时段 */
+declare interface AIGWModelPriceTimePeriodItem {
+  /** 时段序号，取值范围 1～10；在同一 TimePeriods 数组内必须从 1 连续编号。取值范围：[1, 10] */
+  PeriodIndex: number;
+  /** 计费时段展示名称，允许不同时段使用相同名称。 */
+  PeriodName: string;
+  /** 适用日：Everyday（每天）、Weekday（周一至周五）或 Weekend（周六、周日）。按请求时间戳和实例时区判定。枚举值：Everyday： 每天Weekday： 工作日Weekend： 周末 */
+  ApplicableDay: string;
+  /** 网关实例所在时区的开始时间，严格使用 HH:MM 格式，取值范围 00:00～23:59，包含该边界。参数格式：HH:MM */
+  StartTime: string;
+  /** 网关实例所在时区的结束时间，严格使用 HH:MM 格式，取值范围 00:00～23:59，不包含该边界；00:00～00:00 表示全天，其他相同起止时间非法，早于开始时间表示跨零点。参数格式：HH:MM */
+  EndTime: string;
+  /** 模型输入单价 */
+  InputPrice: string;
+  /** 模型输出单价 */
+  OutputPrice: string;
+  /** 缓存命中模型输入单价 */
+  CachedInputPrice?: string;
+}
+
 /** 模型名字重写规则 */
 declare interface AIGWModelRewriteRule {
   /** 原始模型 */
@@ -1090,6 +1304,28 @@ declare interface AIGWOIDCCredentialConfig {
   IssuerURL: string;
   /** IdP 中该用户的 claim 值 */
   ConsumerClaimValue?: string;
+}
+
+/** AI网关模型官方价格结构 */
+declare interface AIGWOfficialModelPriceItem {
+  /** 单价类型枚举值：Fixed： 固定价Tiered： 阶梯价 */
+  PriceType?: string;
+  /** 单价计量单位枚举值：Per1KTokens： 每1千TokensPer1MTokens： 每1百万Tokens */
+  PriceUnit?: string;
+  /** 货币单位枚举值：CNY： 人民币元当前仅支持CNY */
+  Currency?: string;
+  /** 模型输入单价 */
+  InputPrice?: string;
+  /** 缓存命中模型输入单价 */
+  CachedInputPrice?: string;
+  /** 模型输出单价 */
+  OutputPrice?: string;
+  /** 阶梯价配置 */
+  Tiers?: AIGWLLMModelPriceTier[];
+  /** 分时段计费单价配置 */
+  TimePeriods?: AIGWModelPriceTimePeriodItem[];
+  /** 分时段计价未命中任何时段时使用的默认价格 */
+  DefaultPrice?: AIGWModelPriceDefaultPrice;
 }
 
 /** 模型API请求优先级调度 */
@@ -3200,6 +3436,26 @@ declare interface CreateAIGWCustomGuardrailPolicyResponse {
   RequestId?: string;
 }
 
+declare interface CreateAIGWMAGRequest {
+  /** 网关实例id */
+  GatewayId: string;
+  /** MAG 名称 */
+  Name: string;
+  /** 模型名称列表 */
+  ModelNames: string[];
+  /** 描述 */
+  Description?: string;
+  /** 模型和供应商明细 */
+  AllowedModels?: AIGWAllowedModel[];
+}
+
+declare interface CreateAIGWMAGResponse {
+  /** 创建结果。包含成功标识与新建资源 ID。 */
+  Result?: CNAPIGwCreateCommonResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateCloudNativeAPIGatewayAIQuotaRequest {
   /** 网关实例 id */
   GatewayId: string;
@@ -3362,6 +3618,54 @@ declare interface CreateCloudNativeAPIGatewayLLMModelAPIResponse {
   Result?: boolean;
   /** 模型 API ID，全局唯一标识。 */
   ModelAPIId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateCloudNativeAPIGatewayLLMModelPriceRequest {
+  /** 网关实例Id */
+  GatewayId: string;
+  /** 模型提供商的Type类型 */
+  Provider: string;
+  /** 模型名称 */
+  ModelName: string;
+  /** 单价类型支持 Fixed、Tiered、TimeBased，多模态计价仅支持 Fixed。 */
+  PriceType: string;
+  /** 计价单位支持 Per1KTokens、Per1MTokens、PerSecond、PerMinute、Per1KCharacters、Per10KCharacters、PerImage、PerRequest、PerCredit（按积分），新格式的所有计费项共用目录 PriceUnits 中的一个单位。 */
+  PriceUnit: string;
+  /** 模型单价货币类型枚举值：CNY： 人民币当前仅支持CNY */
+  Currency: string;
+  /** 自定义供应商名称 */
+  CustomProviderName?: string;
+  /** 自定义供应商 ID。只有 provider- 前缀才绑定；不传或空串表示不绑定。其他取值忽略，不落库、不下发。 */
+  CustomProviderId?: string;
+  /** 模型输入单价 */
+  InputPrice?: string;
+  /** 模型输出单价 */
+  OutputPrice?: string;
+  /** 缓存命中模型输入单价 */
+  CachedInputPrice?: string;
+  /** 模型阶梯价 */
+  Tiers?: AIGWLLMModelPriceTier[];
+  /** 分时段计价配置 */
+  TimePeriods?: AIGWModelPriceTimePeriodItem[];
+  /** 分时段计价未命中任意时间段时的默认单价 */
+  DefaultPrice?: AIGWModelPriceDefaultPrice;
+  /** 额外参数 */
+  ExtParams?: KeyValue[];
+  /** 模型场景支持 Chat、Embedding、Rerank、Video、ASR、TTS、Image，多模态创建时使用目录返回的场景。 */
+  SceneType?: string;
+  /** 目录接口返回的稳定ID；新ID为32位无连字符UUID，兼容历史ID，上限64字符。多模态创建必填。 */
+  CatalogId?: string;
+  /** 启用中的目录版本，多模态创建时必填。 */
+  CatalogVersion?: number;
+  /** 多模态创建时填写 1 至 256 个目录计费项及单价，序列化后最多 65535 字节。 */
+  PriceItems?: AIGWLLMModelPriceBillingItem[];
+}
+
+declare interface CreateCloudNativeAPIGatewayLLMModelPriceResponse {
+  /** 创建模型单价配置结果 */
+  Result?: AIGWLLMModelPriceCreationResult;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3638,6 +3942,18 @@ declare interface DeleteAIGWCustomGuardrailPolicyResponse {
   RequestId?: string;
 }
 
+declare interface DeleteAIGWMAGRequest {
+  /** 网关实例id */
+  GatewayId: string;
+  /** MAG ID */
+  MagId: string;
+}
+
+declare interface DeleteAIGWMAGResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteCloudNativeAPIGatewayAIQuotaRequest {
   /** 网关实例Id */
   GatewayId: string;
@@ -3730,6 +4046,20 @@ declare interface DeleteCloudNativeAPIGatewayLLMModelAPIRequest {
 declare interface DeleteCloudNativeAPIGatewayLLMModelAPIResponse {
   /** 是否成功。 */
   Result?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteCloudNativeAPIGatewayLLMModelPriceRequest {
+  /** 网关实例ID */
+  GatewayId: string;
+  /** 模型价格ID */
+  Id?: number;
+  /** 模型单价配置UUID */
+  ModelPriceId?: string;
+}
+
+declare interface DeleteCloudNativeAPIGatewayLLMModelPriceResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3966,6 +4296,62 @@ declare interface DescribeAIGWLLMModelAPIIPRestrictionResponse {
   RequestId?: string;
 }
 
+declare interface DescribeAIGWLLMModelBillingCatalogsRequest {
+  /** 网关实例ID。 */
+  GatewayId: string;
+  /** 供应商type，最多64字符。 */
+  Provider?: string;
+  /** 最多6项：Embedding / Rerank / Video / ASR / TTS / Image。 */
+  SceneTypes?: string[];
+  /** 按目录ID精确筛选，上限64字符，新ID为32位无连字符UUID。 */
+  CatalogId?: string;
+  /** 匹配模型ID及目录模型展示名，最多128字符。 */
+  Keyword?: string;
+  /** 每页条数，默认20，最大200。 */
+  Limit?: number;
+  /** 分页偏移量，默认0。 */
+  Offset?: number;
+}
+
+declare interface DescribeAIGWLLMModelBillingCatalogsResponse {
+  /** 模型计费目录查询结果。 */
+  Result?: AIGWLLMModelBillingCatalogsResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAIGWMAGListRequest {
+  /** 网关实例id */
+  GatewayId: string;
+  /** 每页条数 */
+  Limit: number;
+  /** 起始位置 */
+  Offset: number;
+  /** 过滤条件：支持 Name（MAG 名称）/ ModelName（模型名称，如 gpt-4o）/ Provider（供应商） */
+  Filters?: Filter[];
+}
+
+declare interface DescribeAIGWMAGListResponse {
+  /** 分组列表 */
+  Result?: AIGWMAGList;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAIGWMAGRequest {
+  /** 网关实例id */
+  GatewayId: string;
+  /** MAG ID */
+  MagId: string;
+}
+
+declare interface DescribeAIGWMAGResponse {
+  /** MAG详情 */
+  Result?: AIGWMAGDetail;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeCNGWServicesWithRoutesRequest {
   /** 网关ID */
   GatewayId: string;
@@ -4166,6 +4552,28 @@ declare interface DescribeCloudNativeAPIGatewayLLMModelAPIsRequest {
 declare interface DescribeCloudNativeAPIGatewayLLMModelAPIsResponse {
   /** 模型 API 列表。 */
   Result?: ListCloudNativeAPIGatewayLLMModelAPI;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayLLMModelPriceListRequest {
+  /** 网关实例Id */
+  GatewayId: string;
+  /** 过滤条件，Name支持Provider、PriceType、PriceUnit、CustomProviderName、CustomProviderId、SceneType；SceneType仅作分类，不改变价格唯一身份。 */
+  Filters?: Filter[];
+  /** 模型服务/模型供应商 关键字模糊查询 */
+  Keyword?: string;
+  /** 分页查询限制 */
+  Limit?: number;
+  /** 分页查询偏移量 */
+  Offset?: number;
+  /** 是否仅返回可应用官方价的单价。可选且不设置默认值；显式传入优先于旧拼写OnlyAppliableOfficialPrice，包括false。 */
+  OnlyApplicableOfficialPrice?: boolean;
+}
+
+declare interface DescribeCloudNativeAPIGatewayLLMModelPriceListResponse {
+  /** 模型单价配置列表查询结果 */
+  Result?: AIGWLLMModelPriceListResult;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4586,6 +4994,26 @@ declare interface ModifyAIGWLLMModelAPIIPRestrictionResponse {
   RequestId?: string;
 }
 
+declare interface ModifyAIGWMAGRequest {
+  /** 网关实例id */
+  GatewayId: string;
+  /** MAG ID */
+  MagId: string;
+  /** MAG名称 */
+  Name: string;
+  /** 模型名称列表 */
+  ModelNames: string[];
+  /** MAG描述 */
+  Description?: string;
+  /** 模型和供应商明细 */
+  AllowedModels?: AIGWAllowedModel[];
+}
+
+declare interface ModifyAIGWMAGResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyCloudNativeAPIGatewayAIQuotaRequest {
   /** 网关实例Id */
   GatewayId: string;
@@ -4724,6 +5152,56 @@ declare interface ModifyCloudNativeAPIGatewayLLMModelAPIRequest {
 declare interface ModifyCloudNativeAPIGatewayLLMModelAPIResponse {
   /** 是否成功。 */
   Result?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyCloudNativeAPIGatewayLLMModelPriceRequest {
+  /** 网关实例Id */
+  GatewayId: string;
+  /** 模型单价配置Id */
+  Id?: number;
+  /** 模型单价配置UUID */
+  ModelPriceId?: string;
+  /** 模型输入单价 */
+  InputPrice?: string;
+  /** 模型输出单价 */
+  OutputPrice?: string;
+  /** 单价类型支持 Fixed、Tiered、TimeBased，多模态计价仅支持 Fixed。 */
+  PriceType?: string;
+  /** 计价单位支持 Per1KTokens、Per1MTokens、PerSecond、PerMinute、Per1KCharacters、Per10KCharacters、PerImage、PerRequest、PerCredit（按积分），新格式的所有计费项共用目录 PriceUnits 中的一个单位。 */
+  PriceUnit?: string;
+  /** 货币单位，当前只支持CNY枚举值：CNY： 人民币 */
+  Currency?: string;
+  /** 模型命中缓存输入单价 */
+  CachedInputPrice?: string;
+  /** 模型阶梯价配置 */
+  Tiers?: AIGWLLMModelPriceTier[];
+  /** 模型供应商type */
+  Provider?: string;
+  /** 模型名称 */
+  ModelName?: string;
+  /** 自定义模型供应商名称 */
+  CustomProviderName?: string;
+  /** 自定义供应商 ID。只有 provider- 前缀才绑定；不传或空串表示不绑定。其他取值忽略，不落库、不下发。 */
+  CustomProviderId?: string;
+  /** 额外信息列表 */
+  ExtParams?: KeyValue[];
+  /** 分时段计费单价配置 */
+  TimePeriods?: AIGWModelPriceTimePeriodItem[];
+  /** 分时段计费为命中任一时段时的默认单价 */
+  DefaultPrice?: AIGWModelPriceDefaultPrice;
+  /** 已有多模态单价的模型场景，传入时须与原值一致。 */
+  SceneType?: string;
+  /** 已有多模态单价绑定的目录 ID，传入时须与原值一致。 */
+  CatalogId?: string;
+  /** 已有多模态单价绑定的目录版本，传入时须与原值一致。 */
+  CatalogVersion?: number;
+  /** 传入时用 1 至 256 个目录计费项完整替换原列表，序列化后最多 65535 字节。 */
+  PriceItems?: AIGWLLMModelPriceBillingItem[];
+}
+
+declare interface ModifyCloudNativeAPIGatewayLLMModelPriceResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5127,6 +5605,8 @@ declare interface Cngw {
   CompareCloudNativeAPIGatewayMCPToolVersion(data: CompareCloudNativeAPIGatewayMCPToolVersionRequest, config?: AxiosRequestConfig): AxiosPromise<CompareCloudNativeAPIGatewayMCPToolVersionResponse>;
   /** 创建自定义安全护栏策略 {@link CreateAIGWCustomGuardrailPolicyRequest} {@link CreateAIGWCustomGuardrailPolicyResponse} */
   CreateAIGWCustomGuardrailPolicy(data: CreateAIGWCustomGuardrailPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAIGWCustomGuardrailPolicyResponse>;
+  /** 创建AI网关模型访问组 {@link CreateAIGWMAGRequest} {@link CreateAIGWMAGResponse} */
+  CreateAIGWMAG(data: CreateAIGWMAGRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAIGWMAGResponse>;
   /** 创建AI网关配额配置 {@link CreateCloudNativeAPIGatewayAIQuotaRequest} {@link CreateCloudNativeAPIGatewayAIQuotaResponse} */
   CreateCloudNativeAPIGatewayAIQuota(data: CreateCloudNativeAPIGatewayAIQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayAIQuotaResponse>;
   /** 云原生网关新建AI服务来源 {@link CreateCloudNativeAPIGatewayAIServiceSourceRequest} {@link CreateCloudNativeAPIGatewayAIServiceSourceResponse} */
@@ -5137,6 +5617,8 @@ declare interface Cngw {
   CreateCloudNativeAPIGatewayConsumerGroup(data: CreateCloudNativeAPIGatewayConsumerGroupRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayConsumerGroupResponse>;
   /** 创建 AI 网关模型 API {@link CreateCloudNativeAPIGatewayLLMModelAPIRequest} {@link CreateCloudNativeAPIGatewayLLMModelAPIResponse} */
   CreateCloudNativeAPIGatewayLLMModelAPI(data: CreateCloudNativeAPIGatewayLLMModelAPIRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayLLMModelAPIResponse>;
+  /** AI网关新建模型单价配置 {@link CreateCloudNativeAPIGatewayLLMModelPriceRequest} {@link CreateCloudNativeAPIGatewayLLMModelPriceResponse} */
+  CreateCloudNativeAPIGatewayLLMModelPrice(data: CreateCloudNativeAPIGatewayLLMModelPriceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayLLMModelPriceResponse>;
   /** 创建 LLM 模型服务 {@link CreateCloudNativeAPIGatewayLLMModelServiceRequest} {@link CreateCloudNativeAPIGatewayLLMModelServiceResponse} */
   CreateCloudNativeAPIGatewayLLMModelService(data: CreateCloudNativeAPIGatewayLLMModelServiceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayLLMModelServiceResponse>;
   /** 新建mcp路由 {@link CreateCloudNativeAPIGatewayMCPRouteRequest} {@link CreateCloudNativeAPIGatewayMCPRouteResponse} */
@@ -5151,6 +5633,8 @@ declare interface Cngw {
   CreateOrModifyCloudNativeAPIGatewayIPRestriction(data: CreateOrModifyCloudNativeAPIGatewayIPRestrictionRequest, config?: AxiosRequestConfig): AxiosPromise<CreateOrModifyCloudNativeAPIGatewayIPRestrictionResponse>;
   /** 删除自定义安全护栏策略 {@link DeleteAIGWCustomGuardrailPolicyRequest} {@link DeleteAIGWCustomGuardrailPolicyResponse} */
   DeleteAIGWCustomGuardrailPolicy(data: DeleteAIGWCustomGuardrailPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAIGWCustomGuardrailPolicyResponse>;
+  /** 删除AI网关模型访问组 {@link DeleteAIGWMAGRequest} {@link DeleteAIGWMAGResponse} */
+  DeleteAIGWMAG(data: DeleteAIGWMAGRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAIGWMAGResponse>;
   /** 删除AI网关配额配置 {@link DeleteCloudNativeAPIGatewayAIQuotaRequest} {@link DeleteCloudNativeAPIGatewayAIQuotaResponse} */
   DeleteCloudNativeAPIGatewayAIQuota(data: DeleteCloudNativeAPIGatewayAIQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayAIQuotaResponse>;
   /** 删除云原生网关AI服务来源 {@link DeleteCloudNativeAPIGatewayAIServiceSourceRequest} {@link DeleteCloudNativeAPIGatewayAIServiceSourceResponse} */
@@ -5165,6 +5649,8 @@ declare interface Cngw {
   DeleteCloudNativeAPIGatewayLLMCache(data: DeleteCloudNativeAPIGatewayLLMCacheRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayLLMCacheResponse>;
   /** 删除 LLM 模型 API {@link DeleteCloudNativeAPIGatewayLLMModelAPIRequest} {@link DeleteCloudNativeAPIGatewayLLMModelAPIResponse} */
   DeleteCloudNativeAPIGatewayLLMModelAPI(data: DeleteCloudNativeAPIGatewayLLMModelAPIRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayLLMModelAPIResponse>;
+  /** AI网关删除LLM模型单价配置 {@link DeleteCloudNativeAPIGatewayLLMModelPriceRequest} {@link DeleteCloudNativeAPIGatewayLLMModelPriceResponse} */
+  DeleteCloudNativeAPIGatewayLLMModelPrice(data: DeleteCloudNativeAPIGatewayLLMModelPriceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayLLMModelPriceResponse>;
   /** 删除 LLM 模型服务 {@link DeleteCloudNativeAPIGatewayLLMModelServiceRequest} {@link DeleteCloudNativeAPIGatewayLLMModelServiceResponse} */
   DeleteCloudNativeAPIGatewayLLMModelService(data: DeleteCloudNativeAPIGatewayLLMModelServiceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayLLMModelServiceResponse>;
   /** 删除mcp路由 {@link DeleteCloudNativeAPIGatewayMCPRouteRequest} {@link DeleteCloudNativeAPIGatewayMCPRouteResponse} */
@@ -5193,6 +5679,12 @@ declare interface Cngw {
   DescribeAIGWCustomGuardrailPolicyList(data: DescribeAIGWCustomGuardrailPolicyListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGWCustomGuardrailPolicyListResponse>;
   /** 查询模型 API 的 IP 黑白名单 {@link DescribeAIGWLLMModelAPIIPRestrictionRequest} {@link DescribeAIGWLLMModelAPIIPRestrictionResponse} */
   DescribeAIGWLLMModelAPIIPRestriction(data: DescribeAIGWLLMModelAPIIPRestrictionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGWLLMModelAPIIPRestrictionResponse>;
+  /** 查询AI网关多模态模型计费目录 {@link DescribeAIGWLLMModelBillingCatalogsRequest} {@link DescribeAIGWLLMModelBillingCatalogsResponse} */
+  DescribeAIGWLLMModelBillingCatalogs(data: DescribeAIGWLLMModelBillingCatalogsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGWLLMModelBillingCatalogsResponse>;
+  /** 查询AI网关模型访问组详情 {@link DescribeAIGWMAGRequest} {@link DescribeAIGWMAGResponse} */
+  DescribeAIGWMAG(data: DescribeAIGWMAGRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGWMAGResponse>;
+  /** 查询AI网关模型访问组列表 {@link DescribeAIGWMAGListRequest} {@link DescribeAIGWMAGListResponse} */
+  DescribeAIGWMAGList(data: DescribeAIGWMAGListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGWMAGListResponse>;
   /** 查询云原生网关服务和路由列表 {@link DescribeCNGWServicesWithRoutesRequest} {@link DescribeCNGWServicesWithRoutesResponse} */
   DescribeCNGWServicesWithRoutes(data: DescribeCNGWServicesWithRoutesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCNGWServicesWithRoutesResponse>;
   /** 查询AI配额配置详情 {@link DescribeCloudNativeAPIGatewayAIQuotaRequest} {@link DescribeCloudNativeAPIGatewayAIQuotaResponse} */
@@ -5217,6 +5709,8 @@ declare interface Cngw {
   DescribeCloudNativeAPIGatewayLLMModelAPI(data: DescribeCloudNativeAPIGatewayLLMModelAPIRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayLLMModelAPIResponse>;
   /** 查询 LLM 模型 API 列表 {@link DescribeCloudNativeAPIGatewayLLMModelAPIsRequest} {@link DescribeCloudNativeAPIGatewayLLMModelAPIsResponse} */
   DescribeCloudNativeAPIGatewayLLMModelAPIs(data: DescribeCloudNativeAPIGatewayLLMModelAPIsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayLLMModelAPIsResponse>;
+  /** 查询AI网关LLM模型单价列表 {@link DescribeCloudNativeAPIGatewayLLMModelPriceListRequest} {@link DescribeCloudNativeAPIGatewayLLMModelPriceListResponse} */
+  DescribeCloudNativeAPIGatewayLLMModelPriceList(data: DescribeCloudNativeAPIGatewayLLMModelPriceListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayLLMModelPriceListResponse>;
   /** 查询单个 LLM 模型服务列表 {@link DescribeCloudNativeAPIGatewayLLMModelServiceRequest} {@link DescribeCloudNativeAPIGatewayLLMModelServiceResponse} */
   DescribeCloudNativeAPIGatewayLLMModelService(data: DescribeCloudNativeAPIGatewayLLMModelServiceRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayLLMModelServiceResponse>;
   /** 查询 LLM 模型服务列表 {@link DescribeCloudNativeAPIGatewayLLMModelServicesRequest} {@link DescribeCloudNativeAPIGatewayLLMModelServicesResponse} */
@@ -5261,6 +5755,8 @@ declare interface Cngw {
   ModifyAIGWCustomGuardrailPolicy(data: ModifyAIGWCustomGuardrailPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAIGWCustomGuardrailPolicyResponse>;
   /** 配置（创建或修改）模型 API 的 IP 黑白名单 {@link ModifyAIGWLLMModelAPIIPRestrictionRequest} {@link ModifyAIGWLLMModelAPIIPRestrictionResponse} */
   ModifyAIGWLLMModelAPIIPRestriction(data: ModifyAIGWLLMModelAPIIPRestrictionRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAIGWLLMModelAPIIPRestrictionResponse>;
+  /** 修改AI网关模型访问组 {@link ModifyAIGWMAGRequest} {@link ModifyAIGWMAGResponse} */
+  ModifyAIGWMAG(data: ModifyAIGWMAGRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAIGWMAGResponse>;
   /** 修改AI配额配置 {@link ModifyCloudNativeAPIGatewayAIQuotaRequest} {@link ModifyCloudNativeAPIGatewayAIQuotaResponse} */
   ModifyCloudNativeAPIGatewayAIQuota(data: ModifyCloudNativeAPIGatewayAIQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayAIQuotaResponse>;
   /** 云原生网关修改AI服务来源 {@link ModifyCloudNativeAPIGatewayAIServiceSourceRequest} {@link ModifyCloudNativeAPIGatewayAIServiceSourceResponse} */
@@ -5271,6 +5767,8 @@ declare interface Cngw {
   ModifyCloudNativeAPIGatewayConsumerGroup(data: ModifyCloudNativeAPIGatewayConsumerGroupRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayConsumerGroupResponse>;
   /** 修改 LLM 模型 API {@link ModifyCloudNativeAPIGatewayLLMModelAPIRequest} {@link ModifyCloudNativeAPIGatewayLLMModelAPIResponse} */
   ModifyCloudNativeAPIGatewayLLMModelAPI(data: ModifyCloudNativeAPIGatewayLLMModelAPIRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayLLMModelAPIResponse>;
+  /** 修改 LLM 模型单价配置 {@link ModifyCloudNativeAPIGatewayLLMModelPriceRequest} {@link ModifyCloudNativeAPIGatewayLLMModelPriceResponse} */
+  ModifyCloudNativeAPIGatewayLLMModelPrice(data: ModifyCloudNativeAPIGatewayLLMModelPriceRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayLLMModelPriceResponse>;
   /** 修改 LLM 模型服务 {@link ModifyCloudNativeAPIGatewayLLMModelServiceRequest} {@link ModifyCloudNativeAPIGatewayLLMModelServiceResponse} */
   ModifyCloudNativeAPIGatewayLLMModelService(data: ModifyCloudNativeAPIGatewayLLMModelServiceRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayLLMModelServiceResponse>;
   /** 修改mcp路由 {@link ModifyCloudNativeAPIGatewayMCPRouteRequest} {@link ModifyCloudNativeAPIGatewayMCPRouteResponse} */

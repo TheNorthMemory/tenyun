@@ -2567,7 +2567,7 @@ declare interface ChannelDescribeBillUsageDetailRequest {
   EndTime: string;
   /** 查询的套餐类型 （选填 ）不传则查询所有套餐；目前支持:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**CloudProve**: 签署报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignPassword**: 签署意愿（密码）**SignSMS**: 签署意愿（短信）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**FlowNotify**: 短信通知**AuthService**: 企业工商信息查询 */
   QuotaType?: string;
-  /** 指定分页返回第几页的数据，如果不传默认返回第一页，页码从 0 开始，即首页为 0 */
+  /** OFFSET 用于指定查询结果的偏移量，如果不传默认偏移为0。分页参数, 需要limit, offset 配合使用例如:您希望得到第三页的数据, 且每页限制最多10条你可以使用 LIMIT 10 OFFSET 20 */
   Offset?: number;
   /** 指定分页每页返回的数据条数，如果不传默认为 100，单页最大支持 100。 */
   Limit?: number;

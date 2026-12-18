@@ -67,8 +67,24 @@ declare interface CreateAcceleratorAreasInfo {
 }
 
 /** 终端节点配置 */
+declare interface EndpointConfigurationInfo {
+  /** 终端节点服务类型。枚举值：CustomDomain： 自定义域名。CustomPublicIp： 自定义公网IP。VpcPrivateIp： 自定义私网IP。CVM： 云服务器。ENI： 弹性网卡。CLB： 负载均衡。COS： 对象存储。 */
+  EndpointType: string;
+  /** 域名。 */
+  EndpointService: string;
+  /** 权重。 */
+  Weight: number;
+  /** 内网IP地址/域名 */
+  EndpointPrivateAddress?: string;
+  /** VPC实例ID */
+  VpcId?: string;
+  /** VPC子网ID */
+  SubnetId?: string;
+}
+
+/** 终端节点配置 */
 declare interface EndpointConfigurations {
-  /** 域名类型。可选值'Domain', 'PublicIp'。 */
+  /** 终端节点服务类型枚举值：CustomDomain： 自定义域名CustomPublicIp： 自定义公网IPVpcPrivateIp： 自定义私网IPCVM： CVM实例。ENI： 弹性网卡CLB： 负载均衡COS： 对象存储 */
   EndpointType: string;
   /** 域名。 */
   EndpointService: string;
@@ -85,7 +101,7 @@ declare interface EndpointGroupConfiguration {
   /** 终端节点组所在地域。 */
   EndpointGroupRegion: string;
   /** 终端节点配置。 */
-  EndpointConfigurations: EndpointConfigurations[];
+  EndpointConfigurations: EndpointConfigurationInfo[];
   /** 检查协议。支持配置'TCP', 'HTTP', 'PING', 'CUSTOM'。枚举值：TCP： 当终端节点组所在监听器协议是TCP时，可以选择检查协议为TCP。HTTP： 当终端节点组所在监听器协议是HTTP或HTTPS时，可以选择检查协议为HTTP。PING： 当终端节点组所在监听器协议是UDP时，可以选择检查协议为PING。CUSTOM： 当终端节点组所在监听器协议是UDP或TCP时，可以选择检查协议为CUSTOM。HTTPS： 当终端节点组所在监听器协议是HTTPS时，可以选择检查协议为HTTPS。当开启健康检查时此字段必传。 */
   CheckType?: string;
   /** 描述信息。默认值：默认值为空，代表不配置描述信息。最大长度不能超过100个字节。 */
@@ -226,7 +242,7 @@ declare interface ForwardingRuleSet {
   EnableOriginSni?: boolean;
   /** 回源Sni。 */
   OriginSni?: string;
-  /** 回源Herder信息。 */
+  /** 回源Header信息。 */
   OriginHeaders?: OriginHeader[];
   /** 回源Host。 */
   OriginHost?: string;
@@ -238,9 +254,9 @@ declare interface ForwardingRuleSet {
   ForwardingPolicyId?: string;
   /** 七层转发规则ID。 */
   ForwardingRuleId?: string;
-  /** 源站响应头 */
-  HideResponseHeaders?: HideResponseHeaders[];
   /** 删除源站响应头 */
+  HideResponseHeaders?: HideResponseHeaders[];
+  /** 源站响应头 */
   ResponseHeaders?: ResponseHeaders[];
 }
 
@@ -324,6 +340,8 @@ declare interface GlobalAcceleratorSet {
   CrossBorderType?: string | null;
   /** 标签信息。 */
   TagSet?: Tag[];
+  /** WAF防护地域类型枚举值：0： 未关联1： 中国大陆2： 海外 */
+  WafProtectRegionType?: number[];
 }
 
 /** 隐藏Header */
@@ -445,9 +463,11 @@ declare interface RuleAction {
 /** 七层转发规则条件信息 */
 declare interface RuleCondition {
   /** 七层转发规则条件类型枚举值：Path： Path */
-  RuleConditionType: string | null;
-  /** 七层转发规则条件值参数格式：格式必须满足正则表达：^[a-zA-Z0-9_.-/]{1,80}$数组长度不能超过1。 */
-  RuleConditionValue: string[] | null;
+  RuleConditionType: string;
+  /** 七层转发规则条件值参数格式：当 PathMatchType 为 LEGACY 时，只允许大小写字母、数字及 $ - _ . + / &amp; ~ @ : 单引号；当 PathMatchType 为 REGEX 或 REGEX_IGNORE_CASE 时，为 PCRE 兼容的正则表达式（不带 ~ 前缀），只允许大小写字母、数字及 . - _ / = ? ~ ^ * $ : ( ) [ ] + | ! &amp; 单引号 @ 反斜杠；入参限制：数组长度不能超过1 */
+  RuleConditionValue: string[];
+  /** 七层转发规则路径匹配类型枚举值：LEGACY： 精确匹配REGEX： 正则匹配（区分大小写）REGEX_IGNORE_CASE： 正则匹配（不区分大小写）默认值：LEGACY */
+  PathMatchType?: string;
 }
 
 /** 标签键值对 */
@@ -497,7 +517,7 @@ declare interface CreateForwardingPolicyRequest {
   GlobalAcceleratorId: string;
   /** 监听器ID。 */
   ListenerId: string;
-  /** 域名。参数格式：格式，必须满足正则表达式：^(a-z0-9?.)+[a-z]{2,}$入参限制：长度范围是1-80。 */
+  /** 域名。参数格式：必须满足正则表达式：^(?:*.)?(a-zA-Z0-9?.)+[a-zA-Z]{2,}$入参限制：长度范围是1-128 */
   Host: string;
 }
 
@@ -523,9 +543,9 @@ declare interface CreateForwardingRuleRequest {
   RuleActions: RuleAction[];
   /** 回源Header信息。数组长度最大不能超过5。当RuleActions.RuleActionType是ForwardGroup时，此字段必传。 */
   OriginHeaders?: OriginHeader[];
-  /** 是否开启回源sni。默认值：False当RuleActions.RuleActionType是ForwardGroup时，此字段必传。 */
+  /** 是否开启回源sni。默认值：True */
   EnableOriginSni?: boolean;
-  /** 回源sni。入参限制：长度不能超过80。当EnableOriginSni为True时，此字段必传。当RuleActions.RuleActionType是ForwardGroup时，此字段必传。 */
+  /** 回源sni。长度不能超过80。默认值：$host */
   OriginSni?: string;
   /** 回源host。入参限制：长度不超过80。当RuleActions.RuleActionType是ForwardGroup时，此字段必传。 */
   OriginHost?: string;
@@ -607,7 +627,7 @@ declare interface CreateGlobalAcceleratorAclRuleResponse {
 declare interface CreateGlobalAcceleratorRequest {
   /** 名称。参数格式：以字母或中文开头，长度 2–128 个字符，支持字母、数字、中文、. - _ */
   Name: string;
-  /** 计费模式，PREPAID：表示预付费，即包年包月，POSTPAID：表示后付费，即按量计费。默认：POSTPAID。当前仅支持后付费。 */
+  /** 计费模式。枚举值：POSTPAID： 按量计费。默认值：POSTPAID */
   InstanceChargeType?: string;
   /** 描述信息。参数格式：最大长度不超过100 个字符。 */
   Description?: string;
@@ -653,15 +673,15 @@ declare interface CreateListenerRequest {
   PortRanges: PortRanges;
   /** 描述信息，最大长度不能超过100个字符。 */
   Description?: string;
-  /** 监听类型，默认为智能路由。枚举值：Standard： 智能路由。 */
+  /** 监听类型，默认为智能路由。枚举值：Standard： 智能路由。默认值：Standard */
   ListenerType?: string;
-  /** 协议，默认为TCP。支持配置'TCP', 'UDP', 'HTTP', 'HTTPS'。 */
+  /** 协议。枚举值：TCP： TCPUDP： UDPHTTP： HTTPHTTPS： HTTPS默认值：TCP */
   Protocol?: string;
   /** 连接空闲等待时间。1、HTTP/HTTPS监听器，默认值为15，支持范围为1-60；2、TCP监听器，默认值为900，支持范围为10-900；3、UDP监听器，默认值为20，支持范围为10-20； */
   IdleTimeout?: number;
   /** 四层获取源IP方式。枚举值：TOA： TOAProxyProtocol： ProxyProtocolProxyProtocolV2： ProxyProtocolV2需要开启四层获取源IP方式，才填写此参数。 */
   GetRealIpType?: string;
-  /** 是否开启会话保持。支持配置'Open', 'Close'。枚举值：Open： 开启。Close： 关闭。仅支持4层监听器 ，7层不支持修改 */
+  /** 是否开启会话保持。枚举值：Open： 开启。Close： 关闭。默认值：Close */
   ClientAffinity?: string;
   /** 请求超时时间。取值范围：[1, 180]默认值：60当HTTPS监听器时才可配置此参数。 */
   RequestTimeout?: number;
@@ -901,9 +921,9 @@ declare interface DescribeCrossBorderSettlementResponse {
 declare interface DescribeEndpointGroupsRequest {
   /** 全球加速实例ID。 */
   GlobalAcceleratorId: string;
-  /** 偏移量，默认为0。 */
+  /** 偏移量默认值：0 */
   Offset?: number;
-  /** 返回数量，默认为10，最大值为10。 */
+  /** 返回数量取值范围：[1, 10]默认值：10 */
   Limit?: number;
   /** 过滤条件。 endpoint-group-id- String -（过滤条件）终端节点组实例ID。endpoint-group-type- String -（过滤条件）终端节点组实例类型。listener-id- String -（过滤条件）监听器实例ID。endpoint-group-name- String -（过滤条件）终端节点组名称。 */
   Filters?: Filter[];
@@ -923,9 +943,9 @@ declare interface DescribeForwardingPolicyRequest {
   GlobalAcceleratorId: string;
   /** 监听器ID。 */
   ListenerId: string;
-  /** 偏移量，默认为0。 */
+  /** 偏移量默认值：0 */
   Offset?: number;
-  /** 返回数量，默认为20，最大值为200。 */
+  /** 返回数量取值范围：[0, 200]默认值：20 */
   Limit?: number;
   /** 过滤条件。forwarding-policy-id - String -（过滤条件）策略ID。 */
   Filters?: Filter[];
@@ -947,9 +967,9 @@ declare interface DescribeForwardingRuleRequest {
   ListenerId: string;
   /** 七层转发规则ID。 */
   ForwardingPolicyId: string;
-  /** 偏移量，默认为0。 */
+  /** 偏移量默认值：0 */
   Offset?: number;
-  /** 返回数量，默认为20，最大值为200。 */
+  /** 返回数量取值范围：[0, 200]默认值：20 */
   Limit?: number;
   /** 过滤条件。forwarding-rule-id - String -（过滤条件）规则ID。 */
   Filters?: Filter[];
@@ -987,9 +1007,9 @@ declare interface DescribeGlobalAcceleratorAccessLogResponse {
 declare interface DescribeGlobalAcceleratorAclPoliciesRequest {
   /** 全球加速实例ID。 */
   GlobalAcceleratorId: string;
-  /** 偏移量。默认值为0。 */
+  /** 偏移量默认值：0 */
   Offset?: number;
-  /** 返回数量，默认值为20，最大值为200。 */
+  /** 返回数量入参限制：取值范围：[1, 200]默认值：20 */
   Limit?: string;
 }
 
@@ -1005,9 +1025,9 @@ declare interface DescribeGlobalAcceleratorAclPoliciesResponse {
 declare interface DescribeGlobalAcceleratorAclRulesRequest {
   /** 访问控制策略ID。 */
   GlobalAcceleratorAclPolicyId: string;
-  /** 偏移量，默认为0。 */
+  /** 偏移量默认值：0 */
   Offset?: number;
-  /** 返回数量。取值范围：[1, 200]默认值：20 */
+  /** 返回数量取值范围：[1, 200]默认值：20 */
   Limit?: number;
   /** 过滤条件。global-accelerator-acl-rule-id - String -（过滤条件）ACL规则ID。 */
   Filters?: Filter[];
@@ -1023,7 +1043,7 @@ declare interface DescribeGlobalAcceleratorAclRulesResponse {
 }
 
 declare interface DescribeGlobalAcceleratorsRequest {
-  /** 偏移量，默认为0。 */
+  /** 偏移量。默认值：0 */
   Offset?: number;
   /** 返回数量。取值范围：[1, 200]默认值：20 */
   Limit?: number;
@@ -1043,7 +1063,7 @@ declare interface DescribeGlobalAcceleratorsResponse {
 declare interface DescribeListenersRequest {
   /** 全球加速实例ID。 */
   GlobalAcceleratorId: string;
-  /** 偏移量，默认为0。 */
+  /** 偏移量默认值：0 */
   Offset?: number;
   /** 返回数量。取值范围：[1, 200]默认值：20 */
   Limit?: number;
@@ -1165,7 +1185,7 @@ declare interface ModifyForwardingPolicyRequest {
   ListenerId: string;
   /** 策略ID。 */
   ForwardingPolicyId: string;
-  /** 域名。入参限制：长度范围在1-80。格式必须满足正则表达式：^(a-z0-9?.)+[a-z]{2,}$ */
+  /** 域名。参数格式：必须满足正则表达式：^(?:*.)?(a-zA-Z0-9?.)+[a-zA-Z]{2,}$入参限制：长度范围在1-128 */
   Host: string;
 }
 
@@ -1303,7 +1323,7 @@ declare interface ModifyListenerRequest {
   Description?: string;
   /** 连接空闲等待时间。1、HTTP/HTTPS监听器，支持范围为1-60；2、TCP监听器，支持范围为10-900；3、UDP监听器，支持范围为10-20； */
   IdleTimeout?: number;
-  /** 是否开启会话保持。枚举值：Open： 打开。Close： 关闭。TCP/UDP监听器支持修改此参数。 */
+  /** 是否开启会话保持。枚举值：Open： 打开。Close： 关闭。 */
   ClientAffinity?: string;
   /** 会话保持时间。取值范围：[60, 3600] */
   ClientAffinityTime?: number;

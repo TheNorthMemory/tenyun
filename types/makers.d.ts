@@ -502,6 +502,24 @@ declare interface HstsConfig {
   Preload?: string | null;
 }
 
+/** KV 命名空间与项目的绑定关系 */
+declare interface KVBindingItem {
+  /** 命名空间 ID */
+  NamespaceId?: string | null;
+  /** 项目 ID */
+  ProjectId?: string | null;
+  /** 项目中绑定此命名空间的变量名 */
+  VarName?: string | null;
+}
+
+/** KV 命名空间元数据 */
+declare interface KVNamespaceItem {
+  /** 命名空间 ID */
+  NamespaceId?: string | null;
+  /** 命名空间名称 */
+  Name?: string | null;
+}
+
 /** L7 或边缘函数时序数据块 */
 declare interface L7AnalysisDataItem {
   /** 各指标时序数据列表 */
@@ -768,6 +786,22 @@ declare interface BindDatabaseResponse {
   RequestId?: string;
 }
 
+declare interface BindKVNamespaceToProjectRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符 */
+  ZoneId: string;
+  /** 该站点下的 KV 命名空间 ID，至少包含一个非空白字符 */
+  NamespaceId: string;
+  /** 同一站点下的项目 ID，至少包含一个非空白字符 */
+  ProjectId: string;
+  /** 绑定变量名，1–63 位字母、数字或下划线，不能以数字开头；精确名称 MAKERS_KV_CACHE 为缓存保留名（区分大小写） */
+  VarName: string;
+}
+
+declare interface BindKVNamespaceToProjectResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface BlockProjectRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -932,6 +966,20 @@ declare interface CreateEventSubscriptionsResponse {
   RequestId?: string;
 }
 
+declare interface CreateKVNamespaceRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符 */
+  ZoneId: string;
+  /** 命名空间名称，1–50 位 ASCII 字母、数字、下划线或短横线；短横线不能位于首尾，也不能连续 */
+  Name: string;
+}
+
+declare interface CreateKVNamespaceResponse {
+  /** 新创建命名空间的 ID */
+  NamespaceId?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateProjectRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -1066,6 +1114,32 @@ declare interface DeleteEventSubscriptionsRequest {
 }
 
 declare interface DeleteEventSubscriptionsResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteKVNamespaceRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符 */
+  ZoneId: string;
+  /** 该站点下的 KV 命名空间 ID，至少包含一个非空白字符 */
+  NamespaceId: string;
+}
+
+declare interface DeleteKVNamespaceResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteKVRecordRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符 */
+  ZoneId: string;
+  /** 该站点下的 KV 命名空间 ID，至少包含一个非空白字符 */
+  NamespaceId: string;
+  /** UTF-8 文本，1–512 字节；保留空格，不允许 C0/C1 控制字符（含 DEL）或未配对的 UTF-16 代理项 */
+  Key: string;
+}
+
+declare interface DeleteKVRecordResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1454,6 +1528,90 @@ declare interface DescribeEventSubscriptionsResponse {
   RequestId?: string;
 }
 
+declare interface DescribeKVBindingsRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符 */
+  ZoneId: string;
+  /** 精确筛选命名空间 ID，至少包含一个非空白字符 */
+  NamespaceId?: string;
+  /** 精确筛选本站项目 ID，至少包含一个非空白字符 */
+  ProjectId?: string;
+  /** 从第几行开始返回（从 0 计，不是页码）。仅接受非负安全整数，默认 0 */
+  Offset?: number;
+  /** 每页最多返回的行数，取值为 1–100 的整数，默认 20 */
+  Limit?: number;
+}
+
+declare interface DescribeKVBindingsResponse {
+  /** 同时满足所有过滤条件的总行数，不受 Offset 和 Limit 影响 */
+  TotalCount?: number | null;
+  /** 本页的绑定列表；本页无结果时为空数组 */
+  Bindings?: KVBindingItem[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeKVKeysRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符 */
+  ZoneId: string;
+  /** 该站点下的 KV 命名空间 ID，至少包含一个非空白字符 */
+  NamespaceId: string;
+  /** 按键前缀过滤，不过滤时省略。提供时为 1–512 字节 UTF-8 文本，保留空格，不允许 C0/C1 控制字符（含 DEL）或未配对的 UTF-16 代理项 */
+  Prefix?: string;
+  /** 不透明分页游标，1–4096 字节 UTF-8 文本，不允许未配对的 UTF-16 代理项。首页省略；后续页原样传入上页非空的 NextCursor，不要传空字符串 */
+  Cursor?: string;
+  /** 每页最多返回的键数；省略时为 20；范围 1–1000 */
+  Limit?: number;
+}
+
+declare interface DescribeKVKeysResponse {
+  /** 匹配的键名列表，不含值；没有匹配项时为空数组 */
+  Keys?: string[] | null;
+  /** 还有下一页时，作为下次请求的 Cursor 原样传入；末页为空字符串 */
+  NextCursor?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeKVNamespacesRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符 */
+  ZoneId: string;
+  /** 精确筛选命名空间 ID，至少包含一个非空白字符 */
+  NamespaceId?: string;
+  /** 按名称精确相等过滤，不支持 LIKE 模糊匹配。限 1–63 个 ASCII 字母、数字、下划线或短横线 */
+  Name?: string;
+  /** 从第几行开始返回（从 0 计，不是页码）。仅接受非负安全整数，默认 0 */
+  Offset?: number;
+  /** 每页最多返回的行数，取值为 1–100 的整数，默认 20 */
+  Limit?: number;
+}
+
+declare interface DescribeKVNamespacesResponse {
+  /** 同时满足所有过滤条件的总行数，不受 Offset 和 Limit 影响 */
+  TotalCount?: number | null;
+  /** 本页的命名空间列表；本页无结果时为空数组 */
+  Namespaces?: KVNamespaceItem[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeKVRecordRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符 */
+  ZoneId: string;
+  /** 该站点下的 KV 命名空间 ID，至少包含一个非空白字符 */
+  NamespaceId: string;
+  /** UTF-8 文本，1–512 字节；保留空格，不允许 C0/C1 控制字符（含 DEL）或未配对的 UTF-16 代理项 */
+  Key: string;
+}
+
+declare interface DescribeKVRecordResponse {
+  /** 键存在时为 true；仅在已确认该键不存在时为 false */
+  Found?: boolean | null;
+  /** 键存在时为文本，空文本也算命中；仅在已确认缺键时为 null */
+  Value?: string | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeProjectDatabasesRequest {
   /** 工作空间 ID，必须属于当前账号。Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
   ZoneId: string;
@@ -1804,6 +1962,22 @@ declare interface ModifyZoneCustomDomainEnvResponse {
   RequestId?: string;
 }
 
+declare interface PutKVRecordRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符 */
+  ZoneId: string;
+  /** 该站点下的 KV 命名空间 ID，至少包含一个非空白字符 */
+  NamespaceId: string;
+  /** UTF-8 文本，1–512 字节；保留空格，不允许 C0/C1 控制字符（含 DEL）或未配对的 UTF-16 代理项 */
+  Key: string;
+  /** 非空 UTF-8 文本，1–1048576 字节（1 MiB）；不允许未配对的 UTF-16 代理项。直接提交文本，不做 Base64 编码 */
+  Value: string;
+}
+
+declare interface PutKVRecordResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface RevealDatabaseCredentialRequest {
   /** 工作空间 ID，必须属于当前账号。Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
   ZoneId: string;
@@ -1884,11 +2058,27 @@ declare interface UnbindDatabaseResponse {
   RequestId?: string;
 }
 
+declare interface UnbindKVNamespaceFromProjectRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符 */
+  ZoneId: string;
+  /** 该站点下的 KV 命名空间 ID，至少包含一个非空白字符 */
+  NamespaceId: string;
+  /** 同一站点下的项目 ID，至少包含一个非空白字符 */
+  ProjectId: string;
+}
+
+declare interface UnbindKVNamespaceFromProjectResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 /** {@link Makers Web 与 Agent 开发部署平台 Makers} */
 declare interface Makers {
   (): Versions;
   /** 绑定数据库到项目 {@link BindDatabaseRequest} {@link BindDatabaseResponse} */
   BindDatabase(data: BindDatabaseRequest, config?: AxiosRequestConfig): AxiosPromise<BindDatabaseResponse>;
+  /** 将 KV 命名空间绑定到项目 {@link BindKVNamespaceToProjectRequest} {@link BindKVNamespaceToProjectResponse} */
+  BindKVNamespaceToProject(data: BindKVNamespaceToProjectRequest, config?: AxiosRequestConfig): AxiosPromise<BindKVNamespaceToProjectResponse>;
   /** 封禁或解封项目 {@link BlockProjectRequest} {@link BlockProjectResponse} */
   BlockProject(data: BlockProjectRequest, config?: AxiosRequestConfig): AxiosPromise<BlockProjectResponse>;
   /** 取消部署 {@link CancelDeploymentRequest} {@link CancelDeploymentResponse} */
@@ -1901,6 +2091,8 @@ declare interface Makers {
   CreateEnvironment(data: CreateEnvironmentRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEnvironmentResponse>;
   /** 创建事件订阅 {@link CreateEventSubscriptionsRequest} {@link CreateEventSubscriptionsResponse} */
   CreateEventSubscriptions(data: CreateEventSubscriptionsRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEventSubscriptionsResponse>;
+  /** 创建 KV 命名空间 {@link CreateKVNamespaceRequest} {@link CreateKVNamespaceResponse} */
+  CreateKVNamespace(data: CreateKVNamespaceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateKVNamespaceResponse>;
   /** 创建项目 {@link CreateProjectRequest} {@link CreateProjectResponse} */
   CreateProject(data: CreateProjectRequest, config?: AxiosRequestConfig): AxiosPromise<CreateProjectResponse>;
   /** 签发子 API Token {@link CreateTenantTokenRequest} {@link CreateTenantTokenResponse} */
@@ -1913,6 +2105,10 @@ declare interface Makers {
   DeleteEnvironment(data: DeleteEnvironmentRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEnvironmentResponse>;
   /** 删除事件订阅 {@link DeleteEventSubscriptionsRequest} {@link DeleteEventSubscriptionsResponse} */
   DeleteEventSubscriptions(data: DeleteEventSubscriptionsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEventSubscriptionsResponse>;
+  /** 删除 KV 命名空间 {@link DeleteKVNamespaceRequest} {@link DeleteKVNamespaceResponse} */
+  DeleteKVNamespace(data: DeleteKVNamespaceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteKVNamespaceResponse>;
+  /** 删除 KV 记录 {@link DeleteKVRecordRequest} {@link DeleteKVRecordResponse} */
+  DeleteKVRecord(data: DeleteKVRecordRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteKVRecordResponse>;
   /** 删除项目 {@link DeleteProjectRequest} {@link DeleteProjectResponse} */
   DeleteProject(data: DeleteProjectRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteProjectResponse>;
   /** 删除项目自定义域名 {@link DeleteProjectCustomDomainsRequest} {@link DeleteProjectCustomDomainsResponse} */
@@ -1949,6 +2145,14 @@ declare interface Makers {
   DescribeEnvironments(data: DescribeEnvironmentsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEnvironmentsResponse>;
   /** 查询事件订阅列表 {@link DescribeEventSubscriptionsRequest} {@link DescribeEventSubscriptionsResponse} */
   DescribeEventSubscriptions(data: DescribeEventSubscriptionsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEventSubscriptionsResponse>;
+  /** 查询 KV 绑定列表 {@link DescribeKVBindingsRequest} {@link DescribeKVBindingsResponse} */
+  DescribeKVBindings(data: DescribeKVBindingsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeKVBindingsResponse>;
+  /** 分页查询 KV 键名 {@link DescribeKVKeysRequest} {@link DescribeKVKeysResponse} */
+  DescribeKVKeys(data: DescribeKVKeysRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeKVKeysResponse>;
+  /** 查询 KV 命名空间列表 {@link DescribeKVNamespacesRequest} {@link DescribeKVNamespacesResponse} */
+  DescribeKVNamespaces(data: DescribeKVNamespacesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeKVNamespacesResponse>;
+  /** 查询 KV 记录 {@link DescribeKVRecordRequest} {@link DescribeKVRecordResponse} */
+  DescribeKVRecord(data: DescribeKVRecordRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeKVRecordResponse>;
   /** 查询项目绑定的数据库 {@link DescribeProjectDatabasesRequest} {@link DescribeProjectDatabasesResponse} */
   DescribeProjectDatabases(data: DescribeProjectDatabasesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeProjectDatabasesResponse>;
   /** 获取项目环境变量 {@link DescribeProjectEnvsRequest} {@link DescribeProjectEnvsResponse} */
@@ -1979,6 +2183,8 @@ declare interface Makers {
   ModifyProjectEnvs(data: ModifyProjectEnvsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyProjectEnvsResponse>;
   /** 修改自定义域名环境 {@link ModifyZoneCustomDomainEnvRequest} {@link ModifyZoneCustomDomainEnvResponse} */
   ModifyZoneCustomDomainEnv(data: ModifyZoneCustomDomainEnvRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyZoneCustomDomainEnvResponse>;
+  /** 写入 KV 记录 {@link PutKVRecordRequest} {@link PutKVRecordResponse} */
+  PutKVRecord(data: PutKVRecordRequest, config?: AxiosRequestConfig): AxiosPromise<PutKVRecordResponse>;
   /** 获取 Data API 密钥 {@link RevealDatabaseCredentialRequest} {@link RevealDatabaseCredentialResponse} */
   RevealDatabaseCredential(data: RevealDatabaseCredentialRequest, config?: AxiosRequestConfig): AxiosPromise<RevealDatabaseCredentialResponse>;
   /** 回滚生产部署 {@link RevertDeploymentRequest} {@link RevertDeploymentResponse} */
@@ -1987,6 +2193,8 @@ declare interface Makers {
   RotateDatabaseCredential(data: RotateDatabaseCredentialRequest, config?: AxiosRequestConfig): AxiosPromise<RotateDatabaseCredentialResponse>;
   /** 解除数据库绑定 {@link UnbindDatabaseRequest} {@link UnbindDatabaseResponse} */
   UnbindDatabase(data: UnbindDatabaseRequest, config?: AxiosRequestConfig): AxiosPromise<UnbindDatabaseResponse>;
+  /** 解除 KV 命名空间与项目的绑定 {@link UnbindKVNamespaceFromProjectRequest} {@link UnbindKVNamespaceFromProjectResponse} */
+  UnbindKVNamespaceFromProject(data: UnbindKVNamespaceFromProjectRequest, config?: AxiosRequestConfig): AxiosPromise<UnbindKVNamespaceFromProjectResponse>;
 }
 
 export declare type Versions = ["2026-11-13"];

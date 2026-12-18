@@ -1063,6 +1063,8 @@ declare interface AddOrganizationMemberEmailRequest {
   CountryCode: string;
   /** 手机号。 */
   Phone: string;
+  /** 是否同步联系手机枚举值：true： 同步false： 不同步 */
+  IsSyncReceiver?: boolean;
 }
 
 declare interface AddOrganizationMemberEmailResponse {
@@ -3317,7 +3319,7 @@ declare interface UpdateOrganizationIdentityResponse {
 declare interface UpdateOrganizationMemberEmailBindRequest {
   /** 成员Uin。 */
   MemberUin: number;
-  /** 绑定ID。可以通过[DescribeOrganizationMemberEmailBind](https://cloud.tencent.com/document/product/850/93332)获取 */
+  /** 绑定ID。可以通过DescribeOrganizationMemberEmailBind获取 */
   BindId: number;
   /** 邮箱地址。 */
   Email: string;
@@ -3325,6 +3327,8 @@ declare interface UpdateOrganizationMemberEmailBindRequest {
   CountryCode: string;
   /** 手机号。 */
   Phone: string;
+  /** 是否同步联系手机枚举值：true： 同步false： 不同步 */
+  IsSyncReceiver?: boolean;
 }
 
 declare interface UpdateOrganizationMemberEmailBindResponse {

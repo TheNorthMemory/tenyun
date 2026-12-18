@@ -5593,6 +5593,8 @@ declare interface SubmitMultimodalDocParseJobRequest {
   TaskType?: number;
   /** 是否输出单元格坐标。开启后，耗时会稍有增加。默认值：false */
   EnableTableCellCoord?: boolean;
+  /** Markdown文件中图片返回的形式。仅当ResultType=2或9时生效。0:markdown中图片以链接+文本内容返回。1:markdown中图片以链接形式返回。2:markdown中图片以图片中提取的文本内容返回。默认值：0 */
+  MarkdownImageResponseType?: number;
 }
 
 declare interface SubmitMultimodalDocParseJobResponse {

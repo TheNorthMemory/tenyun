@@ -508,6 +508,18 @@ declare interface TokenPlanApiKeyListItem {
   OverageEnabled?: boolean;
 }
 
+/** Token Plan企业版降配预检信息 */
+declare interface TokenPlanDowngradeSpec {
+  /** 是否可降配 */
+  Enabled?: boolean;
+  /** 最低可降配（步长归整后）的套餐规格，不可降配时为 0。套餐类型为专业套餐（enterprise），单位取值为积分；轻享套餐（enterprise-auto），单位取值为 tokens。 */
+  MinDowngradeSpec?: number;
+  /** 降配预检结果原因说明 */
+  Message?: string;
+  /** 不可降配原因码列表 */
+  ReasonCodes?: number[];
+}
+
 /** Token Plan 套餐列表项 */
 declare interface TokenPlanListItem {
   /** 套餐 ID。 */
@@ -1290,12 +1302,20 @@ declare interface DescribeTokenPlanResponse {
   PackageInfo?: TokenPlanPackageInfo;
   /** 自动续费标识。取值：0（手动续费）、1（自动续费）、2（明确不自动续费）。未绑定预付费资源时不返回。 */
   AutoRenewFlag?: number;
+  /** 降配预检信息 */
+  DowngradeSpec?: TokenPlanDowngradeSpec;
   /** 当前已创建的 API Key 数量 */
   ApiKeyCount?: number;
   /** 当前周期 Token 用量明细 */
   TokenSummary?: TokenSummary;
   /** 套餐类型。取值：enterprise（企业版专业套餐）、enterprise-auto（企业版轻享套餐） */
   ProductType?: string;
+  /** 套餐规格规则状态。取值：locked（已锁定，用 SpecChargeMin／SpecChargeStep 选档）、legacy（未记录规则，沿用账号配置）、error（读取失败，不得回退账号配置）。枚举值：locked： 已锁定，用 SpecChargeMin／SpecChargeStep 选档legacy： 未记录规则，沿用账号配置error： 读取失败，不得回退账号配置 */
+  SpecRuleStatus?: string;
+  /** 套餐购买时可锁定的最低规格，即该套餐可购买的最低积分额度。后续运营调整客户配置不影响本套餐。仅当 SpecRuleStatus 为 locked 时返回。单位：积分 */
+  SpecChargeMin?: number;
+  /** 套餐购买时刻锁定的递增步长，即相邻两个合法档位之间的积分差值。后续运营调整客户配置不影响本套餐。仅当 SpecRuleStatus 为 locked 时返回。单位：积分 */
+  SpecChargeStep?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

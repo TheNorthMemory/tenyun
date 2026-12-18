@@ -390,6 +390,8 @@ declare interface InputPermissionGroupRules {
   UserPermission: string;
   /** 规则优先级，1-100。 其中 1 为最高，100为最低 */
   Priority: number;
+  /** 权限组规则备注入参限制：1-255个字符 */
+  RuleDescription?: string;
 }
 
 /** 生命周期任务 */
@@ -604,6 +606,8 @@ declare interface PGroupRuleInfo {
   UserPermission?: string;
   /** 规则优先级，1-100。 其中 1 为最高，100为最低 */
   Priority?: number;
+  /** 权限组规则备注描述参数格式：1-255个字符 */
+  RuleDescription?: string;
 }
 
 /** 生命周期管理策略关联目录的绝对路径 */
@@ -899,7 +903,7 @@ declare interface CreateCfsPGroupResponse {
 }
 
 declare interface CreateCfsRuleRequest {
-  /** 权限组 ID，可通过[DescribeCfsPGroups接口](https://cloud.tencent.com/document/api/582/38157)获取 */
+  /** 权限组 ID，可通过DescribeCfsPGroups接口获取 */
   PGroupId: string;
   /** 可以填写单个 IP 或者单个网段，例如 10.1.10.11 或者 10.10.1.0/24。默认来访地址为*表示允许所有。同时需要注意，此处需填写 CVM 的内网 IP。 */
   AuthClientIp: string;
@@ -909,6 +913,8 @@ declare interface CreateCfsRuleRequest {
   RWPermission?: string;
   /** 用户权限，值为 all_squash、no_all_squash、root_squash、no_root_squash。默认值为root_squashall_squash：所有访问用户（含 root 用户）都会被映射为匿名用户或用户组。no_all_squash：所有访问用户（含 root 用户）均保持原有的 UID/GID 信息。root_squash：将来访的 root 用户映射为匿名用户或用户组，非 root 用户保持原有的 UID/GID 信息。no_root_squash：与 no_all_squash 效果一致，所有访问用户（含 root 用户）均保持原有的 UID/GID 信息 */
   UserPermission?: string;
+  /** 权限组规则备注说明。入参限制：1-255个字符 */
+  RuleDescription?: string;
 }
 
 declare interface CreateCfsRuleResponse {
@@ -924,6 +930,8 @@ declare interface CreateCfsRuleResponse {
   UserPermission?: string;
   /** 优先级 */
   Priority?: number;
+  /** 权限组规则备注描述 */
+  RuleDescription?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1793,7 +1801,7 @@ declare interface OverrideCfsRulesRequest {
 
 declare interface OverrideCfsRulesResponse {
   /** 权限组规则列表 */
-  RuleList: PGroupRuleInfo[];
+  RuleList?: PGroupRuleInfo[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2013,9 +2021,9 @@ declare interface UpdateCfsPGroupResponse {
 }
 
 declare interface UpdateCfsRuleRequest {
-  /** 权限组 ID，可通过[DescribeCfsPGroups接口](https://cloud.tencent.com/document/api/582/38157)获取 */
+  /** 权限组 ID，可通过DescribeCfsPGroups接口获取 */
   PGroupId: string;
-  /** 规则 ID，可通过[DescribeCfsRules](https://cloud.tencent.com/document/api/582/38156)接口获取 */
+  /** 规则 ID，可通过DescribeCfsRules接口获取 */
   RuleId: string;
   /** 可以填写单个 IP 或者单个网段，例如 10.1.10.11 或者 10.10.1.0/24。默认来访地址为*表示允许所有。同时需要注意，此处需填写 CVM 的内网 IP。 */
   AuthClientIp?: string;
@@ -2025,6 +2033,8 @@ declare interface UpdateCfsRuleRequest {
   UserPermission?: string;
   /** 规则优先级，参数范围1-100。 其中 1 为最高，100为最低，默认值为100 */
   Priority?: number;
+  /** 权限组规则备注说明入参限制：1-255个字符 */
+  RuleDescription?: string;
 }
 
 declare interface UpdateCfsRuleResponse {
@@ -2040,6 +2050,8 @@ declare interface UpdateCfsRuleResponse {
   UserPermission?: string;
   /** 优先级 */
   Priority?: number;
+  /** 权限组规则备注描述 */
+  RuleDescription?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

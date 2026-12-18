@@ -120,8 +120,18 @@ declare interface AuthConfig {
   ExternalEmailEnabled?: boolean;
   /** 启用邮箱MagicLink */
   ExternalEmailMagicLinkEnabled?: boolean;
+  /** github OAuth client id */
+  ExternalGithubClientId?: string;
+  /** github 启用开关 */
+  ExternalGithubEnabled?: boolean;
+  /** github OAuth client secret(敏感) */
+  ExternalGithubSecret?: string;
   /** 启用手机号登录 */
   ExternalPhoneEnabled?: boolean;
+  /** OAuth默认回调URL */
+  ExternalRedirectUrl?: string;
+  /** JWT过期时间(秒) */
+  JwtExp?: number;
   /** 允许未验证邮箱登录 */
   MailerAllowUnverifiedEmailSignIns?: boolean;
   /** 免邮箱验证 */
@@ -132,6 +142,84 @@ declare interface AuthConfig {
   MailerOtpLength?: number;
   /** 安全邮箱变更 */
   MailerSecureEmailChangeEnabled?: boolean;
+  /** 确认邮件主题 */
+  MailerSubjectsConfirmation?: string;
+  /** 邮箱变更邮件主题 */
+  MailerSubjectsEmailChange?: string;
+  /** 邀请邮件主题 */
+  MailerSubjectsInvite?: string;
+  /** 魔法链接邮件主题 */
+  MailerSubjectsMagicLink?: string;
+  /** 重认证邮件主题 */
+  MailerSubjectsREAUTHENTICATION?: string;
+  /** 密码恢复邮件主题 */
+  MailerSubjectsRecovery?: string;
+  /** 密码已变更通知邮件主题 */
+  MailerSubjectsPasswordChangedNotification?: string;
+  /** 邮箱已变更通知邮件主题 */
+  MailerSubjectsEmailChangedNotification?: string;
+  /** 手机号已变更通知邮件主题 */
+  MailerSubjectsPhoneChangedNotification?: string;
+  /** 身份已绑定通知邮件主题 */
+  MailerSubjectsIdentityLinkedNotification?: string;
+  /** 身份已解绑通知邮件主题 */
+  MailerSubjectsIdentityUnLinkedNotification?: string;
+  /** MFA因子已绑定通知邮件主题 */
+  MailerSubjectsMfaFactorEnrolledNotification?: string;
+  /** MFA因子已解绑通知邮件主题 */
+  MailerSubjectsMfaFactorUnEnrolledNotification?: string;
+  /** 确认邮件模板正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_CONFIRMATION_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesConfirmationContent?: string;
+  /** 邮箱变更邮件模板正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_EMAIL_CHANGE_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesEmailChangeContent?: string;
+  /** 邀请邮件模板正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_INVITE_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesInviteContent?: string;
+  /** 魔法链接邮件模板正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_MAGIC_LINK_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesMagicLinkContent?: string;
+  /** 重认证邮件模板正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_REAUTHENTICATION_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesREAUTHENTICATIONContent?: string;
+  /** 密码恢复邮件模板正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_RECOVERY_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesRecoveryContent?: string;
+  /** 密码已变更通知邮件正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_PASSWORD_CHANGED_NOTIFICATION_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesPasswordChangedNotificationContent?: string;
+  /** 邮箱已变更通知邮件正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_EMAIL_CHANGED_NOTIFICATION_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesEmailChangedNotificationContent?: string;
+  /** 手机号已变更通知邮件正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_PHONE_CHANGED_NOTIFICATION_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesPhoneChangedNotificationContent?: string;
+  /** 身份已绑定通知邮件正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_IDENTITY_LINKED_NOTIFICATION_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesIdentityLinkedNotificationContent?: string;
+  /** 身份已解绑通知邮件正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_IDENTITY_UNLINKED_NOTIFICATION_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesIdentityUnLinkedNotificationContent?: string;
+  /** MFA因子已绑定通知邮件正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_MFA_FACTOR_ENROLLED_NOTIFICATION_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesMfaFactorEnrolledNotificationContent?: string;
+  /** MFA因子已解绑通知邮件正文(内联HTML,对齐Supabase Management API的MAILER_TEMPLATES_MFA_FACTOR_UNENROLLED_NOTIFICATION_CONTENT;非空时直接作邮件正文) */
+  MailerTemplatesMfaFactorUnEnrolledNotificationContent?: string;
+  /** 启用密码已变更通知邮件(对齐Supabase MAILER_NOTIFICATIONS_PASSWORD_CHANGED_ENABLED) */
+  MailerNotificationsPasswordChangedEnabled?: boolean;
+  /** 启用邮箱已变更通知邮件(对齐Supabase MAILER_NOTIFICATIONS_EMAIL_CHANGED_ENABLED) */
+  MailerNotificationsEmailChangedEnabled?: boolean;
+  /** 启用手机号已变更通知邮件(对齐Supabase MAILER_NOTIFICATIONS_PHONE_CHANGED_ENABLED) */
+  MailerNotificationsPhoneChangedEnabled?: boolean;
+  /** 启用身份已绑定通知邮件(对齐Supabase MAILER_NOTIFICATIONS_IDENTITY_LINKED_ENABLED) */
+  MailerNotificationsIdentityLinkedEnabled?: boolean;
+  /** 启用身份已解绑通知邮件(对齐Supabase MAILER_NOTIFICATIONS_IDENTITY_UNLINKED_ENABLED) */
+  MailerNotificationsIdentityUnLinkedEnabled?: boolean;
+  /** 启用MFA因子已绑定通知邮件(对齐Supabase MAILER_NOTIFICATIONS_MFA_FACTOR_ENROLLED_ENABLED) */
+  MailerNotificationsMfaFactorEnrolledEnabled?: boolean;
+  /** 启用MFA因子已解绑通知邮件(对齐Supabase MAILER_NOTIFICATIONS_MFA_FACTOR_UNENROLLED_ENABLED) */
+  MailerNotificationsMfaFactorUnEnrolledEnabled?: boolean;
+  /** 确认邮件回跳URL相对路径 */
+  MailerUrlPathsConfirmation?: string;
+  /** 邮箱变更邮件回跳URL相对路径 */
+  MailerUrlPathsEmailChange?: string;
+  /** 邀请邮件回跳URL相对路径 */
+  MailerUrlPathsInvite?: string;
+  /** 密码恢复邮件回跳URL相对路径 */
+  MailerUrlPathsRecovery?: string;
+  /** 密码最短长度 */
+  PasswordMinLength?: number;
+  /** 密码必需字符类别 */
+  PasswordRequiredCharacters?: string;
   /** 匿名用户请求上限 */
   RateLimitAnonymousUsers?: number;
   /** 每小时发信上限 */
@@ -144,8 +232,30 @@ declare interface AuthConfig {
   RateLimitTokenRefresh?: number;
   /** 5分钟verify上限 */
   RateLimitVerify?: number;
+  /** 允许加密断言 */
+  SamlAllowEncryptedAssertions?: boolean;
+  /** 启用SAML */
+  SamlEnabled?: boolean;
+  /** SAML对外URL */
+  SamlExternalUrl?: string;
+  /** 启用CAPTCHA */
+  SecurityCaptchaEnabled?: boolean;
+  /** CAPTCHA提供商(hcaptcha/turnstile) */
+  SecurityCaptchaProvider?: string;
+  /** CAPTCHA密钥(敏感) */
+  SecurityCaptchaSecret?: string;
+  /** 允许手动绑定identity */
+  SecurityManualLinkingEnabled?: boolean;
+  /** refresh token复用窗口(秒) */
+  SecurityRefreshTokenReuseInterval?: number;
+  /** SecurityUpdatePwdReAuth */
+  SecurityUpdatePwdReAuth?: boolean;
+  /** 主站URL */
+  SiteUrl?: string;
   /** 是否免短信验证直接确认手机号 */
   SmsAUTOCONFIRM?: boolean;
+  /** 同一手机号最短发信间隔(秒) */
+  SmsMaxFrequency?: number;
   /** 短信OTP过期时间(秒) */
   SmsOtpExp?: number;
   /** 短信OTP长度 */
@@ -270,14 +380,30 @@ declare interface AuthUser {
   PhoneConfirmedAt?: string;
   /** 用户首次确认时间 */
   ConfirmedAt?: string;
+  /** 上次确认邮件发送时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  ConfirmationSentAt?: string;
+  /** 上次恢复邮件发送时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  RecoverySentAt?: string;
+  /** 上次邮箱变更邮件发送时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  EmailChangeSentAt?: string;
   /** 管理员维度metadata(用户不可改)。因云API不支持对象类型，此处传 JSON 字符串，如 {"role":"admin"} */
   AppMetadata?: string;
   /** 用户自定义资料。因云API不支持对象类型，此处传 JSON 字符串，如 {"username":"alice"} */
   UserMetadata?: string;
+  /** 封禁截止时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  BannedUntil?: string;
+  /** 是否匿名用户 */
+  IsAnonymous?: boolean;
+  /** 是否SSO用户 */
+  IsSsoUser?: boolean;
   /** 创建时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
   CreatedAt?: string;
   /** 更新时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
   UpdatedAt?: string;
+  /** 最近登录时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  LastSignInAt?: string;
+  /** 软删除时间(RFC3339, UTC+0, 格式 YYYY-MM-DDTHH:mm:ssZ) */
+  DeletedAt?: string;
   /** 用户的身份（登录方式）列表，一个用户可绑定多个 identity。 */
   Identities?: AuthIdentity[];
 }

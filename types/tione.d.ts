@@ -3728,6 +3728,8 @@ declare interface SSHConfig {
   IsAddressChanged?: boolean | null;
   /** POD访问信息 */
   PodSSHInfo?: PodSSHInfo | null;
+  /** 是否关闭 SSH 共享公网访问。仅在 SSHConfig.Enable=true 时生效。false 或未传表示使用共享公网入口；true 表示只开启任务 SSH，不申请共享公网入口。默认值：false */
+  DisableSharedPublicAccess?: boolean;
 }
 
 /** 任务调度策略 */

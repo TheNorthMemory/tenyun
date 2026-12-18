@@ -734,9 +734,9 @@ declare interface CreateVpnConnRoute {
 
 /** 合规化审批单 */
 declare interface CrossBorderCompliance {
-  /** 服务商，可选值：`UNICOM`。 */
+  /** 服务商，可选值：UNICOM。 */
   ServiceProvider?: string;
-  /** 合规化审批单`ID`。 */
+  /** 合规化审批单ID。 */
   ComplianceId?: number;
   /** 公司全称。 */
   Company?: string;
@@ -774,7 +774,7 @@ declare interface CrossBorderCompliance {
   ServiceStartDate?: string;
   /** 服务截止时间。 */
   ServiceEndDate?: string;
-  /** 状态。待审批：`PENDING`，已通过：`APPROVED`，已拒绝：`DENY`。 */
+  /** 状态。待审批：PENDING，已通过：APPROVED，已拒绝：DENY。 */
   State?: string;
   /** 审批单创建时间。 */
   CreatedTime?: string;
@@ -784,6 +784,8 @@ declare interface CrossBorderCompliance {
   LegalPersonIdCard?: string;
   /** 白名单开关是否开启 */
   WhiteListFlag?: boolean;
+  /** 账户类型枚举值：DOMESTIC： 国内站INTERNATIONAL： 国际站 */
+  AccountType?: string;
 }
 
 /** 跨境带宽监控数据 */
@@ -6229,6 +6231,8 @@ declare interface DescribeCcnPolicyBasedRoutingNextHopResponse {
 declare interface DescribeCcnPolicyBasedRoutingRuleRequest {
   /** 云联网 ID */
   CcnId: string;
+  /** 过滤条件 */
+  Filters?: Filter[];
   /** 偏移量 */
   Offset?: number;
   /** 返回数量 */
