@@ -222,15 +222,15 @@ declare interface ChannelBillUsageDetail {
   FlowName?: string;
   /** 合同流程当前的签署状态, 会存在下列的状态值**INIT**: 合同创建**PART**: 合同签署中(至少有一个签署方已经签署)**REJECT**: 合同拒签**ALL**: 合同签署完成**DEADLINE**: 合同流签(合同过期)**CANCEL**: 合同撤回**RELIEVED**: 解除协议（已解除）**WILLEXPIRE**: 合同即将过期**EXCEPTION**: 合同异常 */
   FlowStatus?: string;
-  /** 查询的套餐类型对应关系如下:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**CloudProve**: 签署报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignPassword**: 签署意愿（密码）**SignSMS**: 签署意愿（短信）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**FlowNotify**: 短信通知**AuthService**: 企业工商信息查询 */
+  /** 查询的套餐类型对应关系如下:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**NoAuthSign**: 形式签**AutoSign**: 单据处方自动签**CloudProve**: 签署报告**VerificationReport**: 公证处核验报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**ZhiXinChain**: 区块链存证服务**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignSMS**: 签署意愿（短信）**FlowNotify**: 短信通知**VideoSign**: 视频签署**AuthShuangLu**: 人脸视频双录**AuthShuangLuHyV1**: 视频双录V1**AuthShuangLuHyV2**: 视频双录V2**SignPassword**: 签署意愿（密码）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalEssAuthFace**: 个人认证（人脸识别）**PersonalEssAuthFaceHyV1**: 人脸核验V1**PersonalEssAuthFaceHyV2**: 人脸核验V2**PersonalEssAuthOperator**: 个人认证（运营商三要素）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**AuthService**: 企业工商信息查询**AIComparison**: 智能合同对比**AIExtraction**: 智能合同提取**AIReview**: 智能风险审查**FlowPreview**: 合同预览**FlowCancel**: 合同撤销**ChannelAccount**: 子客企业账号 */
   QuotaType?: string;
-  /** 合同使用量注: `如果消耗类型是撤销返还，此值为负值代表返还的合同数量` */
+  /** 合同使用量注: 如果消耗类型是撤销返还，此值为负值代表返还的合同数量 */
   UseCount?: number;
   /** 消耗的时间戳，格式为Unix标准时间戳（秒）。 */
   CostTime?: number;
   /** 消耗的套餐名称 */
   QuotaName?: string;
-  /** 消耗类型**1**.扣费 **2**.撤销返还 */
+  /** 消耗类型1.扣费2.撤销返还 */
   CostType?: number;
   /** 备注 */
   Remark?: string;
@@ -1920,7 +1920,7 @@ declare interface ChannelCreateEmbedWebUrlRequest {
 }
 
 declare interface ChannelCreateEmbedWebUrlResponse {
-  /** 嵌入的web链接，5分钟有效 */
+  /** 嵌入的web链接，24小时有效 */
   WebUrl?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -2565,7 +2565,7 @@ declare interface ChannelDescribeBillUsageDetailRequest {
   StartTime: string;
   /** 查询结束时间字符串，格式为yyyyMMdd，时间跨度不能大于31天。注意：从 2026年10月10日起，开始日期和结束日期必须在同一个自然月内，不支持跨月查询。正确示例：StartTime=20260901，EndTime=20260930。开始和结束日期都在 2026年9月，可以查询。错误示例：StartTime=20260815，EndTime=20260915。开始日期在8月，结束日期在9月，属于跨月查询，不支持。注意：数据存在延迟，最晚只能查询到截止到昨天的数据！参数格式：yyyyMMdd */
   EndTime: string;
-  /** 查询的套餐类型 （选填 ）不传则查询所有套餐；目前支持:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**CloudProve**: 签署报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignPassword**: 签署意愿（密码）**SignSMS**: 签署意愿（短信）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**FlowNotify**: 短信通知**AuthService**: 企业工商信息查询 */
+  /** 查询的套餐类型 （选填 ）不传则查询所有套餐；目前支持:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**NoAuthSign**: 形式签**AutoSign**: 单据处方自动签**CloudProve**: 签署报告**VerificationReport**: 公证处核验报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**ZhiXinChain**: 区块链存证服务**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignSMS**: 签署意愿（短信）**FlowNotify**: 短信通知**VideoSign**: 视频签署**AuthShuangLu**: 人脸视频双录**AuthShuangLuHyV1**: 视频双录V1**AuthShuangLuHyV2**: 视频双录V2**SignPassword**: 签署意愿（密码）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalEssAuthFace**: 个人认证（人脸识别）**PersonalEssAuthFaceHyV1**: 人脸核验V1**PersonalEssAuthFaceHyV2**: 人脸核验V2**PersonalEssAuthOperator**: 个人认证（运营商三要素）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**AuthService**: 企业工商信息查询**AIComparison**: 智能合同对比**AIExtraction**: 智能合同提取**AIReview**: 智能风险审查**FlowPreview**: 合同预览**FlowCancel**: 合同撤销**ChannelAccount**: 子客企业账号 */
   QuotaType?: string;
   /** OFFSET 用于指定查询结果的偏移量，如果不传默认偏移为0。分页参数, 需要limit, offset 配合使用例如:您希望得到第三页的数据, 且每页限制最多10条你可以使用 LIMIT 10 OFFSET 20 */
   Offset?: number;
@@ -3061,6 +3061,8 @@ declare interface CreateConsoleLoginUrlRequest {
   ProxyOrganizationIdCardType?: string;
   /** 营业执照正面照（支持PNG或JPG格式）的FileId（通过UploadFiles获取），且文件大小不得超过8MB。和BusinessLicense二选一即可 */
   BusinessLicenseId?: string;
+  /** 指定企业认证时超管（经办人）的实名认证方式，支持多选: 注： 数组的第一位表示默认认证方式，如果失败会让用户选择设置的认证方式 枚举值：1： 人脸认证11： 微信授权认证（仅微信小程序端支持）3： 运营商三要素，需到运营商处比对手机号实名信息（名字、手机号、证件号）校验一致才能成功进行实名认证。（如果是港澳台客户，不支持该参数） */
+  AdminVerifyTypes?: number[];
 }
 
 declare interface CreateConsoleLoginUrlResponse {
@@ -3812,7 +3814,7 @@ declare interface ModifyOrganizationBusinessInfoRequest {
   /** 关于渠道应用的相关信息，包括渠道应用标识、第三方平台子客企业标识及第三方平台子客企业中的员工标识等内容此接口下面信息必填。渠道应用标识: Agent.AppId第三方平台子客企业标识: Agent.ProxyOrganizationOpenId第三方平台子客企业中的员工标识: Agent.ProxyOperator.OpenId注:1. 企业激活时， 此时的Agent.ProxyOrganizationOpenId将会是企业激活后企业的唯一标识，建议开发者保存企业ProxyOrganizationOpenId，后续各项接口调用皆需要此参数。2. 员工认证时， 此时的Agent.ProxyOperator.OpenId将会是员工认证加入企业后的唯一标识，建议开发者保存此员工的OpenId，后续各项接口调用皆需要此参数。3. 同渠道应用(Agent.AppId)下，企业唯一标识ProxyOrganizationOpenId需要保持唯一，员工唯一标识OpenId也要保持唯一 (而不是企业下唯一)。 */
   Agent: Agent;
   /** 企业营业执照或相关证照图片的 resourceId，需提前通过上传文件接口获取后传入。注意：电子签不会对上传的营业执照图片做 OCR 识别，该图片仅作为企业信息变更的凭证留存；企业最新的名称、法人、地址等信息仍需通过本接口的其它字段显式传入。 */
-  BizLicenseResourceId: string;
+  BizLicenseResourceId?: string;
   /** 变更后的最新工商登记企业名称。仅当企业名称发生变更时传入，未变更则不传（系统自动沿用电子签侧当前企业名称）。 */
   OrganizationName?: string;
   /** 变更后的企业注册地址。仅当地址发生变更时传入，未变更则不传；传入后系统会自动解析省/市/区。 */

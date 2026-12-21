@@ -13669,6 +13669,28 @@ declare namespace V20210820 {
     Values: SpeedValue[] | null;
   }
 
+  /** 回收站文件通用请求 */
+  interface RecycleFileReq {
+    /** 文件id */
+    ItemId?: string;
+    /** 文件名 */
+    ItemName?: string;
+    /** 文件类型 */
+    ItemType?: string;
+    /** 业务来源类型 */
+    SourceType?: string;
+    /** 工作空间id */
+    CodeStudioWorkspaceId?: string;
+    /** 权限范围 */
+    AccessScope?: string;
+    /** 父目录ID */
+    ParentFolderId?: string;
+    /** 回收站中的路径 */
+    TrashPath?: string;
+    /** 恢复：目标文件夹来源类型 */
+    TargetSourceType?: string;
+  }
+
   /** RegisterDsEventPublisher注册事件发布者参数 */
   interface RegisterDsEventPublisherReq {
     /** 项目id */
@@ -13821,6 +13843,20 @@ declare namespace V20210820 {
     ClusterId?: string;
     /** 存储类型，0 代表HDFS，1 代表OZONE */
     StorageType?: string;
+  }
+
+  /** 恢复文件结果 */
+  interface RestoreFileDto {
+    /** 文件/文件夹ID */
+    ItemId?: string;
+    /** 是否恢复成功 */
+    Success?: boolean;
+    /** 父文件夹是否存在 */
+    ParentExist?: boolean | null;
+    /** 是否有权限修改父目录 */
+    HasPermission?: boolean | null;
+    /** 文件名是否唯一 */
+    NameUnique?: boolean | null;
   }
 
   /** 抢锁状态：是否可以抢锁和当前持锁人 */
@@ -24129,6 +24165,20 @@ declare namespace V20210820 {
     RequestId?: string;
   }
 
+  interface RestoreRecycleBinFilesRequest {
+    /** 项目id */
+    ProjectId?: string;
+    /** 文件列表 */
+    RecycleFiles?: RecycleFileReq[];
+  }
+
+  interface RestoreRecycleBinFilesResponse {
+    /** 恢复状态 */
+    Data?: RestoreFileDto[];
+    /** 唯一请求 ID，每次请求都会返回。 */
+    RequestId?: string;
+  }
+
   interface ResumeIntegrationTaskRequest {
     /** 任务id */
     TaskId: string;
@@ -25843,6 +25893,8 @@ declare interface Wedata {
   ReportTable(data: V20210820.ReportTableRequest, config: AxiosRequestConfig & V20210820.VersionHeader): AxiosPromise<V20210820.ReportTableResponse>;
   /** 任务血缘上报接口 {@link V20210820.ReportTaskLineageRequest} {@link V20210820.ReportTaskLineageResponse} */
   ReportTaskLineage(data: V20210820.ReportTaskLineageRequest, config: AxiosRequestConfig & V20210820.VersionHeader): AxiosPromise<V20210820.ReportTaskLineageResponse>;
+  /** 批量恢复回收站文件 {@link V20210820.RestoreRecycleBinFilesRequest} {@link V20210820.RestoreRecycleBinFilesResponse} */
+  RestoreRecycleBinFiles(data: V20210820.RestoreRecycleBinFilesRequest, config: AxiosRequestConfig & V20210820.VersionHeader): AxiosPromise<V20210820.RestoreRecycleBinFilesResponse>;
   /** 继续实时集成任务 {@link V20210820.ResumeIntegrationTaskRequest} {@link V20210820.ResumeIntegrationTaskResponse} */
   ResumeIntegrationTask(data: V20210820.ResumeIntegrationTaskRequest, config: AxiosRequestConfig & V20210820.VersionHeader): AxiosPromise<V20210820.ResumeIntegrationTaskResponse>;
   /** 抢占锁定集成任务 {@link V20210820.RobAndLockIntegrationTaskRequest} {@link V20210820.RobAndLockIntegrationTaskResponse} */

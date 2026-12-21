@@ -6565,6 +6565,8 @@ declare interface ScaleOutClusterRequest {
   SubnetId?: string;
   /** 扩容指定配置组 */
   ScaleOutServiceConfGroupsInfo?: ScaleOutServiceConfGroupsInfo[];
+  /** 从指定共享资源池扩容 */
+  FromSharedResourceId?: string;
   /** 节点标记信息，当前只提供给tf平台使用 */
   NodeMarks?: NodeMark;
   /** 扩容指定计算组名称 */

@@ -2758,11 +2758,19 @@ declare interface CreateAvatarEditingLiveRequest {
   /** 通道ID，这里是待编辑的直播流的源ID */
   ChannelId: string;
   /** 各种编辑场景的参考图 */
-  ImageUrl: string;
+  ImageUrl?: string;
   /** 支持的编辑类型枚举值：style_transfer： 整体风格迁移virtual_tryon： 虚拟试穿subject_replacement： 主体替换background_replacement： 背景替换默认值：style_transfer */
   EditingType?: string;
   /** 转推给cdn的url地址 */
   PublishCdnUrl?: string;
+  /** 实时编辑模型枚举值：V-avatar-s2： avatar-s2V-avatar-s3： avatar-s3默认值：V-avatar-s2 */
+  Model?: string;
+  /** 编辑所需要的源图片 */
+  ImageUrls?: string[];
+  /** 想编辑的内容提示词 */
+  Prompt?: string;
+  /** 表示开启提示词增强，平台先增强提示词，再开始编辑。枚举值：true： 开启提示词增强false： 关闭提示词增强直接使用传入的 prompt。 省略或 null 时默认为 true； 已使用增强接口返回的 prompt 时，传 false，避免重复增强 */
+  Enhance?: string;
 }
 
 declare interface CreateAvatarEditingLiveResponse {
@@ -2783,16 +2791,20 @@ declare interface CreateAvatarRealtimeSessionRequest {
   ChannelId: string;
   /** 各种编辑场景的参考图 */
   ImageUrl: string;
-  /** 创建的实时会话，是否支持动作设置枚举值：true： 支持false： 不支持默认值：true */
+  /** 实时会话模型枚举值：V-avatar-s2： avatar-s2V-avatar-s3： avatar-s3默认值：V-avatar-s2 */
+  Model?: string;
+  /** 创建的实时会话，是否支持动作设置枚举值：true： 支持false： 不支持默认值：true只V-avatar-s2支持 */
   ActionEnabled?: boolean;
-  /** 动作库ID，其中0个系统自带动作库默认值：0 */
+  /** 动作库ID，其中0个系统自带动作库默认值：0只V-avatar-s2模型支持 */
   ActionLibraryId?: string;
-  /** 内容安全审核枚举值：disabled： 不审核strict： 开启审核默认值：disabled */
+  /** 内容安全审核枚举值：disabled： 不审核strict： 开启审核默认值：disabled只V-avatar-s2模型支持 */
   Moderation?: string;
   /** 待机动作枚举值：true： 开启false： 关闭 */
   IdleMotionEnabled?: string;
   /** 转推目标地址：把数字人画面推到客户自己直播账号的推流地址，只支持 rtmp */
   PublishCdnUrl?: string;
+  /** 实时会话数字人人设只有V-avatar-s3模型支持 */
+  Persona?: string;
 }
 
 declare interface CreateAvatarRealtimeSessionResponse {
@@ -7665,6 +7677,14 @@ declare interface SwitchAvatarEditingSceneRequest {
   EditingType?: string;
   /** 各种编辑场景的参考图 */
   ImageUrl?: string;
+  /** 该接口支持的模型枚举值：V-avatar-s3： avatar-s3V-avatar-s2： avatar-s2默认值：V-avatar-s2 */
+  Model?: string;
+  /** 想编辑的内容提示词 */
+  Prompt?: string;
+  /** 编辑所需要的源图片 */
+  ImageUrls?: string[];
+  /** 表示开启提示词增强，平台先增强提示词，再开始编辑。枚举值：true： 开启提示词增强false： 关闭提示词增强直接使用传入的 prompt。 省略或 null 时默认为 true； 已使用增强接口返回的 prompt 时，传 false，避免重复增强 */
+  Enhance?: string;
 }
 
 declare interface SwitchAvatarEditingSceneResponse {
@@ -7672,6 +7692,10 @@ declare interface SwitchAvatarEditingSceneResponse {
   ChannelId?: string;
   /** 实时编辑会话ID */
   LiveId?: string;
+  /** 本次切换编辑场景的ID用于查询编辑结果 */
+  SwitchId?: string;
+  /** 编辑状态枚举值：pending： 已受理success： 成功failed： 失败timeout： 超时not_found： 无该 SwitchId */
+  Status?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

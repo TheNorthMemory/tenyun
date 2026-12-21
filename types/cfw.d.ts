@@ -56,42 +56,42 @@ declare interface AcListsData {
 
 /** 接入防火墙实例信息 */
 declare interface AccessInstanceInfo {
-  /** 实例ID */
-  InstanceId: string;
-  /** 实例类型VPC or DIRECTCONNECT等类型 */
-  InstanceType: string;
-  /** 实例所在地域 */
-  InstanceRegion: string;
-  /** 接入防火墙的网段模式：0-不接入，1-接入实例关联的所有网段，2-接入用户自定义的网段 */
-  AccessCidrMode: number;
   /** 接入防火墙的网段列表 */
   AccessCidrList: string[];
+  /** 接入防火墙的网段模式：0-不接入，1-接入实例关联的所有网段，2-接入用户自定义的网段 */
+  AccessCidrMode: number;
+  /** 实例ID */
+  InstanceId: string;
+  /** 实例所在地域 */
+  InstanceRegion: string;
+  /** 实例类型VPC or DIRECTCONNECT等类型 */
+  InstanceType: string;
 }
 
 /** ACL 地理位置支持地域数据 */
 declare interface AclRegInfo {
-  /** 地域KEY */
-  RegionCode?: string;
-  /** 地域名称 */
-  RegionName?: string;
-  /** 上级地域信息 */
-  Parent?: string;
-  /** 中文拼音首字母 */
-  ZhKey?: string;
-  /** 英文首字母 */
-  EnKey?: string;
   /** 是否为地区 */
   Area?: number;
+  /** 英文首字母 */
+  EnKey?: string;
+  /** 是否支持旁路 */
+  ForBypass?: number;
+  /** 是否支持NAT */
+  ForNat?: number;
+  /** 是否支持串行 */
+  ForSerial?: number;
   /** 是否为省份、城市 */
   IsCity?: number;
   /** 序号 */
   Num?: number;
-  /** 是否支持旁路 */
-  ForBypass?: number;
-  /** 是否支持串行 */
-  ForSerial?: number;
-  /** 是否支持NAT */
-  ForNat?: number;
+  /** 上级地域信息 */
+  Parent?: string;
+  /** 地域KEY */
+  RegionCode?: string;
+  /** 地域名称 */
+  RegionName?: string;
+  /** 中文拼音首字母 */
+  ZhKey?: string;
 }
 
 /** AssetZone */
@@ -176,106 +176,88 @@ declare interface BetaInfoByACL {
 
 /** 入侵防御放通封禁规则 */
 declare interface BlockIgnoreRule {
-  /** 规则类型，取值：1 封禁，2外部IP，3域名，4情报，5assets，6自定义策略，7入侵防御规则id （2-7属于白名单类型） */
-  RuleType?: number;
-  /** 规则ip或白名单内容 */
-  Ioc?: string;
-  /** 资产实例名称、自定义策略名称等 */
-  IocName?: string;
-  /** 白名单信息 */
-  IocInfo?: string;
-  /** 域名 */
-  Domain?: string;
-  /** IP */
-  IP?: string;
-  /** 危险等级 */
-  Level?: string;
-  /** 来源事件名称 */
-  EventName?: string;
+  /** 规则类型：1封禁，2放通 */
+  Action?: number;
+  /** 地理位置 */
+  Address?: string;
+  /** 备注 */
+  Comment?: string;
+  /** 国家 */
+  Country?: string;
+  /** 自定义规则细节 */
+  CustomRule?: CustomWhiteRule;
   /** 方向：1入站，0出站 */
   Direction?: number;
   /** 所有方向聚合成字符串 */
   DirectionList?: string;
-  /** 协议 */
-  Protocol?: string;
-  /** 地理位置 */
-  Address?: string;
-  /** 规则类型：1封禁，2放通 */
-  Action?: number;
-  /** 规则生效开始时间 */
-  StartTime?: string;
+  /** 域名 */
+  Domain?: string;
   /** 规则生效结束时间 */
   EndTime?: string;
-  /** 忽略原因 */
-  IgnoreReason?: string;
-  /** 安全事件来源 */
-  Source?: string;
-  /** 规则id */
-  UniqueId?: string;
-  /** 规则命中次数 */
-  MatchTimes?: number;
-  /** 国家 */
-  Country?: string;
-  /** 备注 */
-  Comment?: string;
-  /** 上次命中时间 */
-  LastHitTime?: string;
-  /** 自定义规则细节 */
-  CustomRule?: CustomWhiteRule;
+  /** 来源事件名称 */
+  EventName?: string;
   /** 1 border 2 nat 4 vpc 8 border-serial */
   FwType?: number;
+  /** IP */
+  IP?: string;
+  /** 忽略原因 */
+  IgnoreReason?: string;
+  /** 规则ip或白名单内容 */
+  Ioc?: string;
+  /** 白名单信息 */
+  IocInfo?: string;
+  /** 资产实例名称、自定义策略名称等 */
+  IocName?: string;
+  /** 上次命中时间 */
+  LastHitTime?: string;
+  /** 危险等级 */
+  Level?: string;
+  /** 规则命中次数 */
+  MatchTimes?: number;
+  /** 协议 */
+  Protocol?: string;
+  /** 规则类型，取值：1 封禁，2外部IP，3域名，4情报，5assets，6自定义策略，7入侵防御规则id （2-7属于白名单类型） */
+  RuleType?: number;
+  /** 安全事件来源 */
+  Source?: string;
+  /** 规则生效开始时间 */
+  StartTime?: string;
+  /** 规则id */
+  UniqueId?: string;
 }
 
 /** 告警中心-阻断事件结构体 */
 declare interface BlockInfo {
-  /** 源IP */
-  SrcIP?: string;
-  /** 目的ip */
-  DstIP?: string;
-  /** 端口 */
-  DstPort?: string;
   /** appid信息 */
   AppID?: string;
   /** 资产id */
   AssetId?: string;
   /** 资产名称 */
   AssetName?: string;
-  /** 地域 */
-  Zone?: string;
-  /** 最晚时间 */
-  MaxDate?: string;
-  /** 最近时间 */
-  MinDate?: string;
-  /** 方向 1入站 0出战 */
-  Direction?: number;
-  /** 来源 1拦截列表，2虚拟补丁，3威胁情报，4基础防御 */
-  BlockSource?: number;
-  /** 国加 */
-  Country?: string;
-  /** 次数 */
-  Count?: number;
   /** 拦截频率 */
   AvgCount?: number;
-  /** 置顶位 */
-  IsTop?: number;
-  /** 记录唯一标识 */
-  UniqueId?: string;
-  /** 1是 0不是 */
-  ByPass?: number;
   /** 1是 0不是 */
   Block?: number;
+  /** 来源 1拦截列表，2虚拟补丁，3威胁情报，4基础防御 */
+  BlockSource?: number;
   /** 1是 0不是 */
-  Ignore?: number;
-  /** WhiteTag信息 */
-  WhiteTag?: string;
+  ByPass?: number;
+  /** 次数 */
+  Count?: number;
+  /** 国家 */
+  Country?: string;
+  /** 方向 1入站 0出站 */
+  Direction?: number;
+  /** 域名 */
+  Domain?: string | null;
   /** vpc间防火墙日志，目的资产id */
   DstAssetId?: string | null;
   /** vpc间防火墙日志，目的资产名称 */
   DstAssetName?: string | null;
-  /** vpc间防火墙日志，源VPC id */
-  SrcVpc?: string | null;
-  /** vpc间防火墙日志，源VPC名称 */
-  SrcVpcName?: string | null;
+  /** 目的ip */
+  DstIP?: string;
+  /** 端口 */
+  DstPort?: string;
   /** vpc间防火墙日志，目的VPC id */
   DstVpc?: string | null;
   /** vpc间防火墙日志，目的VPC名称 */
@@ -284,14 +266,32 @@ declare interface BlockInfo {
   EdgeId?: string | null;
   /** vpc间防火墙开关边名称 */
   EdgeName?: string | null;
-  /** 日志来源 move：vpc间防火墙 */
-  LogSource?: string | null;
-  /** 是否加入隔离列表，1是 0不是 */
-  Isolate?: number | null;
   /** 是否加入隔离列表，1是 0不是 */
   Hide?: number;
-  /** 域名 */
-  Domain?: string | null;
+  /** 1是 0不是 */
+  Ignore?: number;
+  /** 置顶位 */
+  IsTop?: number;
+  /** 是否加入隔离列表，1是 0不是 */
+  Isolate?: number | null;
+  /** 日志来源 move：vpc间防火墙 */
+  LogSource?: string | null;
+  /** 最晚时间 */
+  MaxDate?: string;
+  /** 最近时间 */
+  MinDate?: string;
+  /** 源IP */
+  SrcIP?: string;
+  /** vpc间防火墙日志，源VPC id */
+  SrcVpc?: string | null;
+  /** vpc间防火墙日志，源VPC名称 */
+  SrcVpcName?: string | null;
+  /** 记录唯一标识 */
+  UniqueId?: string;
+  /** WhiteTag信息 */
+  WhiteTag?: string;
+  /** 地域 */
+  Zone?: string;
 }
 
 /** CCN关联的实例信息 */
@@ -330,18 +330,18 @@ declare interface CcnSwitchInfo {
 declare interface CfwInsStatus {
   /** 防火墙实例id */
   CfwInsId?: string;
+  /** 实例名称 */
+  CfwInsName?: string;
+  /** 事件时间 */
+  EventTime?: string;
   /** 防火墙类型，nat：nat防火墙；ew：vpc间防火墙 */
   FwType?: string;
+  /** 恢复时间 */
+  RecoverTime?: string;
   /** 实例所属地域 */
   Region?: string;
   /** 实例运行状态，Running：正常运行；BypassAutoFix：bypass修复；Updating：升级中；Expand：扩容中；BypassManual：手动触发bypass中；BypassAuto：自动触发bypass中；BypassTcDrop：丢包触发bypass中枚举值：Running： 正常运行BypassAutoFix： 自动bypass已修复Updating： 实例升级中Expand： 实例扩容中BypassManual： 手动触发bypass中BypassAuto： 自动触发bypass中BypassTcDrop： 丢包触发bypass中 */
   Status?: string;
-  /** 事件时间 */
-  EventTime?: string;
-  /** 恢复时间 */
-  RecoverTime?: string;
-  /** 实例名称 */
-  CfwInsName?: string;
   /** Normal: 正常模式OnlyRoute: 透明模式 */
   TrafficMode?: string;
 }
@@ -514,7 +514,7 @@ declare interface CreateNatRuleItem {
   Enable?: string;
   /** 覆盖导入规则标识。仅 From=batch_import_cover 接受正整数值；其它新增方式和修改请求忽略该字段。 */
   InternalUuid?: number;
-  /** 端口协议模板 ID。省略或传空字符串时使用 Protocol 和 Port；非空时必须指向当前账号已有的模板，模板条目须满足协议与目的类型的联动限制。使用模板时，Protocol 仍须有效；Protocol 不是 ICMP 时，Port 也须有效，但二者不要求固定为 ANY 和 -1/-1。 */
+  /** 端口协议模板 ID，可通过 DescribeAddressTemplateList 接口（TemplateType 传 6）查询返回的 Data[].TemplateId 获取，或在云防火墙控制台参数模板页查看。省略或传空字符串时使用 Protocol 和 Port；非空时必须指向当前账号已有的模板，模板条目须满足协议与目的类型的联动限制。使用模板时，Protocol 仍须有效；Protocol 不是 ICMP 时，Port 也须有效，但二者不要求固定为 ANY 和 -1/-1。 */
   ParamTemplateId?: string;
   /** 规则生效范围，值中不能含空白字符。ALL 表示全部 NAT 实例；地域 ID（如 ap-guangzhou）表示地域范围；cfwnat- 或 nat- 开头的实例 ID 表示实例范围。非空值必须是已知地域或当前账号已有的 NAT 实例。省略或传空字符串时，有请求 Region 则使用 Region，否则归一化为 ALL。 */
   Scope?: string;
@@ -626,6 +626,14 @@ declare interface DataLeakOutAlertEvent {
 
 /** 数据库白名单规则数据 */
 declare interface DatabaseWhiteListRuleData {
+  /** 规则描述 */
+  Detail: string;
+  /** 是否启用，0 不启用，1启用 */
+  Enable: number;
+  /** 是否云厂商规则，0不是 1是 */
+  IsCloudRule: number;
+  /** 是否地域规则，0不是 1是 */
+  IsRegionRule: number;
   /** 访问源 */
   SourceIp: string;
   /** 访问源类型，1 ip；6 实例；100 资源分组 */
@@ -634,130 +642,122 @@ declare interface DatabaseWhiteListRuleData {
   TargetIp: string;
   /** 访问目的类型，1 ip；6 实例；100 资源分组 */
   TargetType: number;
-  /** 规则描述 */
-  Detail: string;
-  /** 是否地域规则，0不是 1是 */
-  IsRegionRule: number;
-  /** 是否云厂商规则，0不是 1 时 */
-  IsCloudRule: number;
-  /** 是否启用，0 不启用，1启用 */
-  Enable: number;
-  /** 地域码1 */
-  FirstLevelRegionCode?: number;
-  /** 地域码2 */
-  SecondLevelRegionCode?: number;
-  /** 地域名称1 */
-  FirstLevelRegionName?: string;
-  /** 地域名称2 */
-  SecondLevelRegionName?: string;
   /** 云厂商码 */
   CloudCode?: string;
+  /** 地域码1 */
+  FirstLevelRegionCode?: number;
+  /** 地域名称1 */
+  FirstLevelRegionName?: string;
+  /** 地域码2 */
+  SecondLevelRegionCode?: number;
+  /** 地域名称2 */
+  SecondLevelRegionName?: string;
 }
 
 /** 访问控制列表对象 */
 declare interface DescAcItem {
-  /** 访问源 */
-  SourceContent?: string;
-  /** 访问目的 */
-  TargetContent?: string;
-  /** 协议 */
-  Protocol?: string;
-  /** 端口 */
-  Port?: string;
-  /** 访问控制策略中设置的流量通过云防火墙的方式。取值： accept：放行 drop：拒绝 log：观察 */
-  RuleAction?: string;
-  /** 描述 */
-  Description?: string;
-  /** 命中次数 */
-  Count?: number;
-  /** 执行顺序 */
-  OrderIndex?: number;
-  /** 访问源类型：入向规则时类型可以为 ip,net,template,location；出向规则时可以为 ip,net,template,instance,group,tag */
-  SourceType?: string;
-  /** 访问目的类型：入向规则时类型可以为ip,net,template,instance,group,tag；出向规则时可以为 ip,net,domain,template,location,dnsparse */
-  TargetType?: string;
-  /** 规则对应的唯一id */
-  Uuid?: number;
-  /** 规则有效性 */
-  Invalid?: number;
-  /** 0为正常规则,1为地域规则 */
-  IsRegion?: number;
-  /** 国家id */
-  CountryCode?: number;
+  /** 关联任务详情 */
+  BetaList?: BetaInfoByACL[];
   /** 城市id */
   CityCode?: number;
-  /** 国家名称 */
-  CountryName?: string;
+  /** 省份、城市简称 */
+  CityKey?: string;
   /** 省名称 */
   CityName?: string;
   /** 云厂商code */
   CloudCode?: string;
-  /** 0为正常规则,1为云厂商规则 */
-  IsCloud?: number;
-  /** 规则状态，true表示启用，false表示禁用 */
-  Enable?: string;
+  /** 命中次数 */
+  Count?: number;
+  /** 国家id */
+  CountryCode?: number;
+  /** 地区简称 */
+  CountryKey?: string;
+  /** 国家名称 */
+  CountryName?: string;
+  /** 规则创建时间 */
+  CreateTime?: string;
+  /** 描述 */
+  Description?: string;
+  /** 目的值的类型，与TargetType或DestType所代表的目的类型含义有所不同，如目的类型是template,但template分ip模板和域名模板，故需通过DestValueType进一步区分 */
+  DestValueType?: string;
   /** 规则方向：1，入向；0，出向 */
   Direction?: number;
+  /** 规则状态，true表示启用，false表示禁用 */
+  Enable?: string;
   /** 实例名称 */
   InstanceName?: string;
   /** 内部使用的uuid，一般情况下不会使用到该字段 */
   InternalUuid?: number;
-  /** 规则状态，查询规则命中详情时该字段有效，0：新增，1: 已删除, 2: 编辑删除 */
-  Status?: number;
-  /** 关联任务详情 */
-  BetaList?: BetaInfoByACL[];
+  /** 互联网边界防火墙使用的内部规则id */
+  InternetBorderUuid?: string;
+  /** 规则有效性 */
+  Invalid?: number;
+  /** 0为正常规则,1为云厂商规则 */
+  IsCloud?: number;
+  /** 0为正常规则,1为地域规则 */
+  IsRegion?: number;
+  /** 规则最近命中时间 */
+  LastHitTime?: string;
+  /** 执行顺序 */
+  OrderIndex?: number;
+  /** 协议端口组ID */
+  ParamTemplateId?: string;
+  /** 协议端口组名称 */
+  ParamTemplateName?: string;
+  /** 端口 */
+  Port?: string;
+  /** 协议 */
+  Protocol?: string;
+  /** 访问控制策略中设置的流量通过云防火墙的方式。取值： accept：放行 drop：拒绝 log：观察 */
+  RuleAction?: string;
+  /** 规则分区，1最前分区，2中间分区，3最后分区 */
+  RulePartition?: number;
   /** （1）互联网边界防火墙，生效范围：serial，串行；side，旁路；all，全局；（2）NAT边界防火墙：ALL，全局生效；ap-guangzhou，生效的地域；cfwnat-xxx，生效基于实例维度 */
   Scope?: string;
   /** 生效范围描述 */
   ScopeDesc?: string;
-  /** 互联网边界防火墙使用的内部规则id */
-  InternetBorderUuid?: string;
-  /** 协议端口组名称 */
-  ParamTemplateName?: string;
-  /** 协议端口组ID */
-  ParamTemplateId?: string;
+  /** 访问源 */
+  SourceContent?: string;
   /** 访问源名称 */
   SourceName?: string;
+  /** 访问源类型：入向规则时类型可以为 ip,net,template,location；出向规则时可以为 ip,net,template,instance,group,tag */
+  SourceType?: string;
+  /** 规则状态，查询规则命中详情时该字段有效，0：新增，1: 已删除, 2: 编辑删除 */
+  Status?: number;
+  /** 访问目的 */
+  TargetContent?: string;
   /** 访问目的名称 */
   TargetName?: string;
-  /** 规则最近命中时间 */
-  LastHitTime?: string;
-  /** 地区简称 */
-  CountryKey?: string;
-  /** 省份、城市简称 */
-  CityKey?: string;
-  /** 规则创建时间 */
-  CreateTime?: string;
+  /** 访问目的类型：入向规则时类型可以为ip,net,template,instance,group,tag；出向规则时可以为 ip,net,domain,template,location,dnsparse */
+  TargetType?: string;
   /** 规则最近更新时间 */
   UpdateTime?: string;
-  /** 目的值的类型，与TargetType或DestType所代表的目的类型含义有所不同，如目的类型是template,但template分ip模板和域名模板，故需通过DestValueType进一步区分 */
-  DestValueType?: string;
-  /** 规则分区，1最前分区，2中间分区，3最后分区 */
-  RulePartition?: number;
+  /** 规则对应的唯一id */
+  Uuid?: number;
 }
 
 /** NAT防火墙Dnat规则列表 */
 declare interface DescNatDnatRule {
-  /** id */
+  /** NAT防火墙转发规则描述。 */
+  Description?: string;
+  /** 所属防火墙实例id */
+  FwInsId?: string;
+  /** DNAT 规则 ID */
   Id?: number;
   /** 网络协议，可选值：TCP、UDP。 */
   IpProtocol?: string;
-  /** 弹性IP。 */
-  PublicIpAddress?: string;
-  /** 公网端口。 */
-  PublicPort?: number;
+  /** 是否被关联引用，如被远程运维使用 */
+  IsReferenced?: number;
+  /** 关联的nat网关Id */
+  NatGwId?: string;
   /** 内网地址。 */
   PrivateIpAddress?: string;
   /** 内网端口。 */
   PrivatePort?: number;
-  /** NAT防火墙转发规则描述。 */
-  Description?: string;
-  /** 是否被关联引用，如被远程运维使用 */
-  IsReferenced?: number;
-  /** 所属防火墙实例id */
-  FwInsId?: string;
-  /** 关联的nat网关Id */
-  NatGwId?: string;
+  /** 弹性IP。 */
+  PublicIpAddress?: string;
+  /** 公网端口。 */
+  PublicPort?: number;
 }
 
 /** 处置建议-条目 */
@@ -782,56 +782,56 @@ declare interface DnsVpcSwitch {
 
 /** 边界防火墙公网IP开关列表 */
 declare interface EdgeIpInfo {
-  /** 公网IP */
-  PublicIp?: string;
-  /** 公网 IP 类型 1 公网,2 弹性,3 弹性ipv6,4 anycastIP, 6 HighQualityEIP */
-  PublicIpType?: number;
+  /** 资产类型 */
+  AssetType?: string;
+  /** 域名化CLB的域名 */
+  Domain?: string;
+  /** 资产状态展示枚举值：0： 资产状态未同步1： 资产状态已同步 */
+  EipChecked?: number;
+  /** 0: 开启开关时提示要创建私有连接。1: 关闭该开关时提示删除私有连接。如果大于 1: 关闭开关 、开启开关不需提示创建删除私有连接。 */
+  EndpointBindEipNum?: number;
+  /** 私有连接ID */
+  EndpointId?: string;
+  /** 私有连接IP */
+  EndpointIp?: string;
   /** 实例ID */
   InstanceId?: string;
   /** 实例名 */
   InstanceName?: string;
   /** 内网IP */
   IntranetIp?: string;
-  /** 资产类型 */
-  AssetType?: string;
-  /** 地域 */
-  Region?: string;
-  /** 风险端口数 */
-  PortRiskCount?: number;
-  /** 最近扫描时间 */
-  LastScanTime?: string;
-  /** 是否为region eip0 不为region eip，不能选择串行1 为region eip 可以选择串行 */
-  IsRegionEip?: number;
-  /** EIP 所关联的VPC */
-  VpcId?: string;
-  /** 0: 该地域暂未支持串行1: 该用户未在该地域配置串行带宽2: 该用户已在该地域配置串行带宽，可以开启串行开关该地域可以支持串行，但是未部署公共集群 */
-  IsSerialRegion?: number;
   /** 0: 不是公网CLB 可以开启串行开关1: 是公网CLB 不可以开启串行开关 */
   IsPublicClb?: number;
-  /** 0: 开启开关时提示要创建私有连接。1: 关闭该开关时提示删除私有连接。如果大于 1: 关闭开关 、开启开关不需提示创建删除私有连接。 */
-  EndpointBindEipNum?: number;
+  /** 是否为region eip0 不为region eip，不能选择串行1 为region eip 可以选择串行 */
+  IsRegionEip?: number;
+  /** 0: 该地域暂未支持串行1: 该用户未在该地域配置串行带宽2: 该用户已在该地域配置串行带宽，可以开启串行开关该地域可以支持串行，但是未部署公共集群 */
+  IsSerialRegion?: number;
+  /** 最近扫描时间 */
+  LastScanTime?: string;
+  /** IP超量状态 */
+  OverUsedStatus?: number;
+  /** 风险端口数 */
+  PortRiskCount?: number;
+  /** 公网IP */
+  PublicIp?: string;
+  /** 公网 IP 类型 1 公网,2 弹性,3 弹性ipv6,4 anycastIP, 6 HighQualityEIP */
+  PublicIpType?: number;
+  /** 地域 */
+  Region?: string;
   /** 扫描深度 */
   ScanMode?: string;
   /** 扫描状态 */
   ScanStatus?: number;
   /** 开关状态0 : 关闭1 : 开启2 : 开启中3 : 关闭中4 : 异常 */
   Status?: number;
-  /** 私有连接ID */
-  EndpointId?: string;
-  /** 私有连接IP */
-  EndpointIp?: string;
   /** 0 : 旁路1 : 串行2 : 正在模式切换 */
   SwitchMode?: number;
-  /** 开关权重 */
-  SwitchWeight?: number;
-  /** 域名化CLB的域名 */
-  Domain?: string;
-  /** IP超量状态 */
-  OverUsedStatus?: number;
   /** 0 都不支持1 支持旁路2 支持串行3 旁路串行都支持 */
   SwitchSupportType?: number;
-  /** 资产状态展示枚举值：0： 资产状态未同步1： 资产状态已同步 */
-  EipChecked?: number;
+  /** 开关权重 */
+  SwitchWeight?: number;
+  /** EIP 所关联的VPC */
+  VpcId?: string;
 }
 
 /** 边界防火墙公网IP开关列表 */
@@ -1006,10 +1006,10 @@ declare interface FilterDataObject {
 declare interface FwCidrInfo {
   /** 防火墙使用的网段类型，值VpcSelf/Assis/Custom分别代表自有网段优先/扩展网段优先/自定义 */
   FwCidrType: string;
-  /** 为每个vpc指定防火墙的网段 */
-  FwCidrLst?: FwVpcCidr[];
   /** 其他防火墙占用网段，一般是防火墙需要独占vpc时指定的网段 */
   ComFwCidr?: string;
+  /** 为每个vpc指定防火墙的网段 */
+  FwCidrLst?: FwVpcCidr[];
 }
 
 /** 防火墙部署输入参数列表 */
@@ -1018,24 +1018,24 @@ declare interface FwDeploy {
   DeployRegion: string;
   /** 带宽，单位：Mbps */
   Width: number;
+  /** 若为cdc防火墙时填充该id */
+  CdcId?: string;
   /** 异地灾备 1：使用异地灾备；0：不使用异地灾备；为空则默认不使用异地灾备 */
   CrossAZone?: number;
   /** 主可用区，为空则选择默认可用区 */
   Zone?: string;
   /** 备可用区，为空则选择默认可用区 */
   ZoneBak?: string;
-  /** 若为cdc防火墙时填充该id */
-  CdcId?: string;
 }
 
 /** 防火墙引流网关信息 */
 declare interface FwGateway {
   /** 防火墙网关id */
   GatewayId: string;
-  /** 网关所属vpc id */
-  VpcId: string;
   /** 网关ip地址 */
   IpAddress: string;
+  /** 网关所属vpc id */
+  VpcId: string;
 }
 
 /** 防火墙(组)ID 和 名称 */
@@ -1048,26 +1048,26 @@ declare interface FwGroupIdName {
 
 /** VPC防火墙状态监控图 */
 declare interface FwGroupIpFlowStat {
-  /** IP */
-  Ip?: string | null;
+  /** 均值带宽，单位：bps */
+  FlowAvg?: number | null;
+  /** 峰值流量，单位：bps */
+  FlowMax?: number | null;
+  /** 防火墙ID */
+  FwInsId?: string | null;
   /** 实例ID */
   InstanceId?: string | null;
   /** 实例名称 */
   InstanceName?: string | null;
+  /** IP */
+  Ip?: string | null;
+  /** 0 IPV4 , 1 IPV6 */
+  IpVersion?: number | null;
+  /** 限速状态 */
+  TcRuleStatus?: number | null;
   /** VPCID */
   VpcId?: string | null;
   /** VPC 名称 */
   VpcName?: string | null;
-  /** 峰值流量 */
-  FlowMax?: number | null;
-  /** 均值带宽 */
-  FlowAvg?: number | null;
-  /** 限速状态 */
-  TcRuleStatus?: number | null;
-  /** 防火墙ID */
-  FwInsId?: string | null;
-  /** 0 IPV4 , 1 IPV6 */
-  IpVersion?: number | null;
 }
 
 /** 多种VPC墙模式开关结构 */
@@ -1080,60 +1080,60 @@ declare interface FwGroupSwitch {
 
 /** VPC防火墙(组)四种开关展示 */
 declare interface FwGroupSwitchShow {
-  /** 防火墙开关ID */
-  SwitchId?: string;
-  /** 防火墙开关NAME */
-  SwitchName?: string;
-  /** 互通模式 */
-  SwitchMode?: number;
-  /** 开关边连接类型 0：对等连接， 1：云连网 */
-  ConnectType?: number;
+  /** 0-非sase实例，忽略，1-未绑定状态，2-已绑定 */
+  AttachWithEdge?: number;
+  /** 开关是否处于bypass状态0：正常状态1：bypass状态 */
+  BypassStatus?: number;
   /** 连接ID */
   ConnectId?: string;
   /** 连接名称 */
   ConnectName?: string;
-  /** 源实例信息 */
-  SrcInstancesInfo?: NetInstancesInfo[];
+  /** 开关边连接类型 0：对等连接， 1：云连网 */
+  ConnectType?: number;
+  /** 对等防火墙和开关状态 0：正常， 1：对等未创建防火墙，2：对等已创建防火墙，未打开开关 */
+  CrossEdgeStatus?: number;
   /** 目的实例信息 */
   DstInstancesInfo?: NetInstancesInfo[];
+  /** 开关状态 0：关 ， 1：开 */
+  Enable?: number;
   /** 防火墙(组)数据 */
   FwGroupId?: string;
   /** 防火墙(组)名称 */
   FwGroupName?: string;
-  /** 开关状态 0：关 ， 1：开 */
-  Enable?: number;
-  /** 开关的状态 0：正常， 1：转换中 */
-  Status?: number;
-  /** 0-非sase实例，忽略，1-未绑定状态，2-已绑定 */
-  AttachWithEdge?: number;
-  /** 对等防火墙和开关状态 0：正常， 1：对等未创建防火墙，2：对等已创建防火墙，未打开开关 */
-  CrossEdgeStatus?: number;
-  /** 网络经过VPC防火墙CVM所在地域 */
-  FwInsRegion?: string[];
-  /** 0 观察 1 拦截 2 严格 3 关闭 4 不支持ips 前端展示tag */
-  IpsAction?: number;
   /** 开关关联的防火墙实例列表 */
   FwInsLst?: VpcFwInstanceShow[];
-  /** 开关是否处于bypass状态0：正常状态1：bypass状态 */
-  BypassStatus?: number;
+  /** 网络经过VPC防火墙CVM所在地域 */
+  FwInsRegion?: string[];
   /** 0: ipv4 , 1:ipv6 */
   IpVersion?: number;
+  /** 0 观察 1 拦截 2 严格 3 关闭 4 不支持ips 前端展示tag */
+  IpsAction?: number;
+  /** 源实例信息 */
+  SrcInstancesInfo?: NetInstancesInfo[];
+  /** 开关的状态 0：正常， 1：转换中 */
+  Status?: number;
+  /** 防火墙开关ID */
+  SwitchId?: string;
+  /** 互通模式 */
+  SwitchMode?: number;
+  /** 防火墙开关NAME */
+  SwitchName?: string;
 }
 
 /** vpc的防火墙网段 */
 declare interface FwVpcCidr {
-  /** vpc的id */
-  VpcId: string;
   /** 防火墙网段，最少/24的网段 */
   FwCidr: string;
+  /** vpc的id */
+  VpcId: string;
 }
 
 /** ip防护状态 */
 declare interface IPDefendStatus {
   /** ip地址 */
-  IP: string;
+  IP?: string;
   /** 防护状态 1:防护打开; -1:地址错误; 其他:未防护 */
-  Status: number;
+  Status?: number;
 }
 
 /** 入侵防御白名单策略。必填字段：RuleName、FwType、EndTime、Info；Comment 选填 */
@@ -1208,22 +1208,22 @@ declare interface IntrusionDefenseRule {
   Direction: number;
   /** 规则结束时间，格式：2006-01-02 15:04:05，必须大于当前时间 */
   EndTime: string;
-  /** 规则IP地址，IP与Domain必填其中之一 */
-  IP?: string;
-  /** 规则域名，IP与Domain必填其中之一 */
-  Domain?: string;
-  /** 规则开始时间 */
-  StartTime?: string;
   /** 备注信息，长度不能超过50 */
   Comment?: string;
+  /** 规则域名，IP与Domain必填其中之一 */
+  Domain?: string;
+  /** 规则IP地址，IP与Domain必填其中之一 */
+  IP?: string;
+  /** 规则开始时间 */
+  StartTime?: string;
 }
 
 /** 封禁放通IOC列表 */
 declare interface IocListData {
-  /** 待处置IP地址，IP/Domain字段二选一 */
-  IP: string;
   /** 只能为0或者1 0代表出站 1代表入站 */
   Direction: number;
+  /** 待处置IP地址，IP/Domain字段二选一 */
+  IP: string;
   /** 待处置域名，IP/Domain字段二选一 */
   Domain?: string;
 }
@@ -1382,14 +1382,14 @@ declare interface NDRAssetServiceStats {
 
 /** NAT CCN防火墙开关配置 */
 declare interface NatCcnSwitchConfig {
+  /** 云联网实例ID，可通过云联网 DescribeCcns 接口查询获取，或在云联网控制台查看 */
+  CcnId: string;
   /** NAT防火墙实例ID */
   NatInsId: string;
-  /** 云联网实例ID */
-  CcnId: string;
-  /** 开关接入模式，1:自动接入，2:手动接入 */
-  SwitchMode: number;
   /** 引流路由方法，0:多路由表，1:策略路由。自动接入模式仅支持策略路由(1)；手动接入模式支持多路由表(0)和策略路由(1) */
   RoutingMode: number;
+  /** 开关接入模式，1:自动接入，2:手动接入 */
+  SwitchMode: number;
   /** 接入的实例列表 */
   AccessInstanceList?: AccessInstanceInfo[];
   /** 引流VPC的CIDR网段 */
@@ -1518,66 +1518,66 @@ declare interface NatFwSwitchDetailS {
 
 /** Nat实例卡片详细信息 */
 declare interface NatInstanceInfo {
+  /** 实例带宽大小 Mbps */
+  BandWidth?: number;
+  /** 公网ip数组 */
+  EipAddress?: string[];
+  /** 弹性带宽，单位Mbps */
+  ElasticBandwidth?: number;
+  /** 弹性开关1 打开0 关闭 */
+  ElasticSwitch?: number;
+  /** 按流量弹性开关默认值：0 */
+  ElasticTrafficSwitch?: number;
+  /** 实例引擎版本 */
+  EngineVersion?: string;
+  /** 0: 新增模式，1:接入模式 */
+  FwMode?: number;
+  /** 入向带宽峰值 bps */
+  InFlowMax?: number;
+  /** 是否首次开通按量付费1 是0 不是 */
+  IsFirstAfterPay?: number;
   /** nat实例id */
   NatinsId?: string;
   /** nat实例名称 */
   NatinsName?: string;
-  /** 实例所在地域 */
-  Region?: string;
-  /** 0: 新增模式，1:接入模式 */
-  FwMode?: number;
-  /** 实例带宽大小 Mbps */
-  BandWidth?: number;
-  /** 入向带宽峰值 bps */
-  InFlowMax?: number;
+  /** 是否需要升级引擎 支持 nat拨测 1需要 0不需要 */
+  NeedProbeEngineUpdate?: number;
   /** 出向带宽峰值 bps */
   OutFlowMax?: number;
-  /** 地域中文信息 */
-  RegionZh?: string;
-  /** 公网ip数组 */
-  EipAddress?: string[];
-  /** 内外使用ip数组 */
-  VpcIp?: string[];
-  /** 实例关联子网数组 */
-  Subnets?: string[];
-  /** 0 :正常 1：正在初始化 */
-  Status?: number;
+  /** 实例所在地域 */
+  Region?: string;
   /** 地域区域信息 */
   RegionDetail?: string;
-  /** 实例所在可用区 */
-  ZoneZh?: string;
-  /** 实例所在可用区 */
-  ZoneZhBak?: string;
-  /** 已使用规则数 */
-  RuleUsed?: number;
-  /** 实例的规则限制最大规格数 */
-  RuleMax?: number;
-  /** 实例引擎版本 */
-  EngineVersion?: string;
-  /** 引擎是否可升级：0，不可升级；1，可升级 */
-  UpdateEnable?: number;
-  /** 是的需要升级引擎 支持 nat拨测 1需要 0不需要 */
-  NeedProbeEngineUpdate?: number;
-  /** 引擎运行模式，Normal:正常, OnlyRoute:透明模式 */
-  TrafficMode?: string;
-  /** 实例主所在可用区 */
-  Zone?: string;
-  /** 实例备所在可用区 */
-  ZoneBak?: string;
+  /** 地域中文信息 */
+  RegionZh?: string;
   /** 引擎预约升级时间 */
   ReserveTime?: string;
   /** 引擎预约升级版本 */
   ReserveVersion?: string;
   /** 引擎预约升级版本状态 stable:稳定版；previewed:预览版 */
   ReserveVersionState?: string;
-  /** 弹性开关1 打开0 关闭 */
-  ElasticSwitch?: number;
-  /** 弹性带宽，单位Mbps */
-  ElasticBandwidth?: number;
-  /** 是否首次开通按量付费1 是0 不是 */
-  IsFirstAfterPay?: number;
-  /** 按流量弹性开关默认值：0 */
-  ElasticTrafficSwitch?: number;
+  /** 实例的规则限制最大规格数 */
+  RuleMax?: number;
+  /** 已使用规则数 */
+  RuleUsed?: number;
+  /** 0 :正常 1：正在初始化 */
+  Status?: number;
+  /** 实例关联子网数组 */
+  Subnets?: string[];
+  /** 引擎运行模式，Normal:正常, OnlyRoute:透明模式 */
+  TrafficMode?: string;
+  /** 引擎是否可升级：0，不可升级；1，可升级 */
+  UpdateEnable?: number;
+  /** 内外使用ip数组 */
+  VpcIp?: string[];
+  /** 实例主所在可用区 */
+  Zone?: string;
+  /** 实例备所在可用区 */
+  ZoneBak?: string;
+  /** 实例所在可用区 */
+  ZoneZh?: string;
+  /** 实例所在可用区 */
+  ZoneZhBak?: string;
 }
 
 /** NAT防火墙开关列表数据 */
@@ -1626,12 +1626,12 @@ declare interface NatSwitchListData {
 
 /** 网络实例信息 */
 declare interface NetInstancesInfo {
+  /** 网络cidr (多段以逗号分隔) */
+  InstanceCidr?: string;
   /** 网络实例ID */
   InstanceId?: string;
   /** 网络实例名称 */
   InstanceName?: string;
-  /** 网络cidr (多段以逗号分隔) */
-  InstanceCidr?: string;
   /** 网络实例所在地域 */
   Region?: string;
 }
@@ -1640,30 +1640,30 @@ declare interface NetInstancesInfo {
 declare interface NewModeItems {
   /** 新增模式下接入的vpc列表 */
   VpcList: string[];
-  /** 新增模式下绑定的出口弹性公网ip列表，其中Eips和AddCount至少传递一个。 */
-  Eips?: string[];
   /** 新增模式下新增绑定的出口弹性公网ip个数，其中Eips和AddCount至少传递一个。 */
   AddCount?: number;
+  /** 新增模式下绑定的出口弹性公网ip列表，其中Eips和AddCount至少传递一个。 */
+  Eips?: string[];
 }
 
 /** 离线导出任务 */
 declare interface OfflineExportTask {
-  /** 任务ID */
-  TaskId?: string;
-  /** 任务名称 */
-  TaskName?: string;
   /** 创建时间 */
   CreateTime?: string;
   /** 日志总数 */
   DataLength?: number;
-  /** 任务状态，0等待下载，1下载中，2下载完成，3下载失败，4文件过期 */
-  Status?: number;
+  /** 导出失败信息 */
+  ErrorInfo?: string | null;
   /** 文件过期时间 */
   ExpireTime?: string;
   /** 下载进度 */
   Progress?: number;
-  /** 导出失败信息 */
-  ErrorInfo?: string | null;
+  /** 任务状态，0等待下载，1下载中，2下载完成，3下载失败，4文件过期 */
+  Status?: number;
+  /** 任务ID */
+  TaskId?: string;
+  /** 任务名称 */
+  TaskName?: string;
   /** 是否使用Cos */
   UseUserCos?: number | null;
 }
@@ -2004,42 +2004,42 @@ declare interface RuleChangeItem {
 
 /** 规则输入对象 */
 declare interface RuleInfoData {
-  /** 执行顺序 */
-  OrderIndex: number;
-  /** 访问源 */
-  SourceIp: string;
-  /** 访问目的 */
-  TargetIp: string;
-  /** 协议 */
-  Protocol: string;
-  /** 策略, 0：观察，1：阻断，2：放行 */
-  Strategy: string;
-  /** 访问源类型，1是IP，3是域名，4是IP地址模板，5是域名地址模板 */
-  SourceType: number;
-  /** 方向，0：出站，1：入站 */
-  Direction: number;
   /** 描述 */
   Detail: string;
+  /** 方向，0：出站，1：入站 */
+  Direction: number;
+  /** 执行顺序 */
+  OrderIndex: number;
+  /** 协议 */
+  Protocol: string;
+  /** 访问源 */
+  SourceIp: string;
+  /** 访问源类型，1是IP，3是域名，4是IP地址模板，5是域名地址模板 */
+  SourceType: number;
+  /** 策略, 0：观察，1：阻断，2：放行 */
+  Strategy: string;
+  /** 访问目的 */
+  TargetIp: string;
   /** 访问目的类型，1是IP，3是域名，4是IP地址模板，5是域名地址模板 */
   TargetType: number;
-  /** 端口 */
-  Port?: string;
-  /** id值 */
-  Id?: number;
-  /** 日志id，从告警处创建必传，其它为空 */
-  LogId?: string;
   /** 城市Code */
   City?: number;
-  /** 国家Code */
-  Country?: number;
-  /** 云厂商，支持多个，以逗号分隔， 1:腾讯云（仅中国香港及海外）,2:阿里云,3:亚马逊云,4:华为云,5:微软云 */
-  CloudCode?: string;
-  /** 是否为地域 */
-  IsRegion?: number;
   /** 城市名 */
   CityName?: string;
+  /** 云厂商，支持多个，以逗号分隔， 1:腾讯云（仅中国香港及海外）,2:阿里云,3:亚马逊云,4:华为云,5:微软云 */
+  CloudCode?: string;
+  /** 国家Code */
+  Country?: number;
   /** 国家名 */
   CountryName?: string;
+  /** id值 */
+  Id?: number;
+  /** 是否为地域 */
+  IsRegion?: number;
+  /** 日志id，从告警处创建必传，其它为空 */
+  LogId?: string;
+  /** 端口 */
+  Port?: string;
   /** 国家二位iso代码或者省份缩写代码 */
   RegionIso?: string;
 }
@@ -2092,12 +2092,12 @@ declare interface SearchLogErrors {
 
 /** 多日志主题检索topic信息 */
 declare interface SearchLogInfos {
-  /** 日志主题ID */
-  TopicId?: string;
-  /** 日志存储生命周期 */
-  Period?: number;
   /** 透传本次接口返回的Context值，可获取后续更多日志，过期时间1小时 */
   Context?: string | null;
+  /** 日志存储生命周期，单位：天 */
+  Period?: number;
+  /** 日志主题ID */
+  TopicId?: string;
 }
 
 /** 多主题检索返回信息 */
@@ -2110,112 +2110,112 @@ declare interface SearchLogTopics {
 
 /** 双向下发的企业安全组规则 */
 declare interface SecurityGroupBothWayInfo {
+  /** 方向，0：出站，1：入站，默认1 */
+  Direction: number;
   /** 执行顺序 */
   OrderIndex: number;
+  /** 目的端口 */
+  Port: string;
+  /** 协议 */
+  Protocol: string;
+  /** 地域 */
+  Region: string;
   /** 访问源 */
   SourceId: string;
   /** 访问源类型，默认为0，0: IP, 1: VPC, 2: SUBNET, 3: CVM, 4: CLB, 5: ENI, 6: CDB, 7: 参数模板, 100: 资产分组 */
   SourceType: number;
+  /** 策略, 1：阻断，2：放行 */
+  Strategy: number;
   /** 访问目的 */
   TargetId: string;
   /** 访问目的类型，默认为0，0: IP, 1: VPC, 2: SUBNET, 3: CVM, 4: CLB, 5: ENI, 6: CDB, 7: 参数模板, 100: 资产分组 */
   TargetType: number;
-  /** 协议 */
-  Protocol: string;
-  /** 目的端口 */
-  Port: string;
-  /** 策略, 1：阻断，2：放行 */
-  Strategy: number;
-  /** 方向，0：出站，1：入站，默认1 */
-  Direction: number;
-  /** 地域 */
-  Region: string;
-  /** 描述 */
-  Detail?: string;
-  /** 是否开关开启，0：未开启，1：开启 */
-  Status?: number;
-  /** 是否是正常规则，0：正常，1：异常 */
-  IsNew?: number;
   /** 单/双向下发，0:单向下发，1：双向下发 */
   BothWay?: number;
-  /** 私有网络ID */
-  VpcId?: string;
-  /** 子网ID */
-  SubnetId?: string;
-  /** 实例名称 */
-  InstanceName?: string;
-  /** 公网IP，多个以英文逗号分隔 */
-  PublicIp?: string;
-  /** 内网IP，多个以英文逗号分隔 */
-  PrivateIp?: string;
   /** 掩码地址，多个以英文逗号分隔 */
   Cidr?: string;
-  /** 端口协议类型参数模板id */
-  ServiceTemplateId?: string;
+  /** 描述 */
+  Detail?: string;
+  /** 实例名称 */
+  InstanceName?: string;
+  /** 是否是正常规则，0：正常，1：异常 */
+  IsNew?: number;
+  /** 内网IP，多个以英文逗号分隔 */
+  PrivateIp?: string;
   /** 是否使用端口协议模板，0：否，1：是 */
   ProtocolPortType?: number;
+  /** 公网IP，多个以英文逗号分隔 */
+  PublicIp?: string;
+  /** 端口协议类型参数模板id */
+  ServiceTemplateId?: string;
+  /** 是否开关开启，0：未开启，1：开启 */
+  Status?: number;
+  /** 子网ID */
+  SubnetId?: string;
+  /** 私有网络ID */
+  VpcId?: string;
 }
 
 /** 安全组列表数据 */
 declare interface SecurityGroupListData {
+  /** 单/双向下发，0:单向下发，1：双向下发 */
+  BothWay: number;
+  /** 描述 */
+  Detail: string;
   /** 执行顺序 */
   OrderIndex: number;
+  /** 目的端口 */
+  Port: string;
+  /** 协议 */
+  Protocol: string;
   /** 访问源 */
   SourceId: string;
   /** 访问源类型，默认为0，1: VPC, 2: SUBNET, 3: CVM, 4: CLB, 5: ENI, 6: CDB, 7: 参数模板, 100: 资源组 */
   SourceType: number;
+  /** 策略, 1：阻断，2：放行 */
+  Strategy: number;
   /** 访问目的 */
   TargetId: string;
   /** 访问目的类型，默认为0，1: VPC, 2: SUBNET, 3: CVM, 4: CLB, 5: ENI, 6: CDB, 7: 参数模板, 100:资源组 */
   TargetType: number;
-  /** 协议 */
-  Protocol: string;
-  /** 目的端口 */
-  Port: string;
-  /** 策略, 1：阻断，2：放行 */
-  Strategy: number;
-  /** 描述 */
-  Detail: string;
-  /** 单/双向下发，0:单向下发，1：双向下发 */
-  BothWay: number;
-  /** 规则ID */
-  Id?: number;
-  /** 是否开关开启，0：未开启，1：开启 */
-  Status?: number;
-  /** 是否是正常规则，0：正常，1：异常 */
-  IsNew?: number;
-  /** 私有网络ID */
-  VpcId?: string;
-  /** 子网ID */
-  SubnetId?: string;
-  /** 实例名称 */
-  InstanceName?: string;
-  /** 公网IP，多个以英文逗号分隔 */
-  PublicIp?: string;
-  /** 内网IP，多个以英文逗号分隔 */
-  PrivateIp?: string;
-  /** 掩码地址，多个以英文逗号分隔 */
-  Cidr?: string;
-  /** 端口协议类型参数模板id */
-  ServiceTemplateId?: string;
-  /** 生成双向下发规则 */
-  BothWayInfo?: SecurityGroupBothWayInfo[];
-  /** 方向，0：出站，1：入站，默认1 */
-  Direction?: number;
-  /** 是否使用端口协议模板，0：否，1：是 */
-  ProtocolPortType?: number;
-  /** Uuid */
-  Uuid?: string;
-  /** 地域 */
-  Region?: string;
   /** 资产分组名称 */
   AssetGroupNameIn?: string;
   /** 资产分组名称 */
   AssetGroupNameOut?: string;
+  /** 生成双向下发规则 */
+  BothWayInfo?: SecurityGroupBothWayInfo[];
+  /** 掩码地址，多个以英文逗号分隔 */
+  Cidr?: string;
+  /** 方向，0：出站，1：入站，默认1 */
+  Direction?: number;
+  /** 规则ID */
+  Id?: number;
+  /** 实例名称 */
+  InstanceName?: string;
+  /** 是否是正常规则，0：正常，1：异常 */
+  IsNew?: number;
   /** 模板名称 */
   ParameterName?: string;
+  /** 内网IP，多个以英文逗号分隔 */
+  PrivateIp?: string;
   /** 端口协议类型参数模板名称 */
   ProtocolPortName?: string;
+  /** 是否使用端口协议模板，0：否，1：是 */
+  ProtocolPortType?: number;
+  /** 公网IP，多个以英文逗号分隔 */
+  PublicIp?: string;
+  /** 地域 */
+  Region?: string;
+  /** 端口协议类型参数模板id */
+  ServiceTemplateId?: string;
+  /** 是否开关开启，0：未开启，1：开启 */
+  Status?: number;
+  /** 子网ID */
+  SubnetId?: string;
+  /** 安全组规则唯一标识 ID */
+  Uuid?: string;
+  /** 私有网络ID */
+  VpcId?: string;
 }
 
 /** 企业安全组规则执行顺序修改对象 */
@@ -2272,7 +2272,7 @@ declare interface SecurityGroupRule {
 declare interface SecurityGroupSimplifyRule {
   /** 规则描述。 */
   Description?: string;
-  /** 访问目的示例：net：IP/CIDR(192.168.0.2)template：参数模板(ipm-dyodhpby)instance：资产实例(ins-123456)resourcegroup：资产分组(/全部分组/分组1/子分组1)tag：资源标签({"Key":"标签key值","Value":"标签Value值"})region：地域(ap-gaungzhou) */
+  /** 访问目的示例：net：IP/CIDR(192.168.0.2)template：参数模板(ipm-dyodhpby)instance：资产实例(ins-123456)resourcegroup：资产分组(/全部分组/分组1/子分组1)tag：资源标签({"Key":"标签key值","Value":"标签Value值"})region：地域(ap-guangzhou) */
   DestContent?: string;
   /** 写入规则的协议。普通 IPv4 规则返回 ANY、TCP、UDP 或 ICMP；使用服务模板时，Protocol 可省略或留空，此时返回空字符串；若仍显式填写 Protocol，则只接受 ANY 并返回 ANY。 */
   Protocol?: string;
@@ -2282,7 +2282,7 @@ declare interface SecurityGroupSimplifyRule {
   Scope?: string;
   /** 写入后的实际规则顺序。 */
   Sequence?: number;
-  /** 访问源示例：net：IP/CIDR(192.168.0.2)template：参数模板(ipm-dyodhpby)instance：资产实例(ins-123456)resourcegroup：资产分组(/全部分组/分组1/子分组1)tag：资源标签({"Key":"标签key值","Value":"标签Value值"})region：地域(ap-gaungzhou) */
+  /** 访问源示例：net：IP/CIDR(192.168.0.2)template：参数模板(ipm-dyodhpby)instance：资产实例(ins-123456)resourcegroup：资产分组(/全部分组/分组1/子分组1)tag：资源标签({"Key":"标签key值","Value":"标签Value值"})region：地域(ap-guangzhou) */
   SourceContent?: string;
 }
 
@@ -2300,18 +2300,18 @@ declare interface SequenceData {
 declare interface SerialRegionInfo {
   /** 地域 */
   Region: string | null;
-  /** 分配带宽值 单位Mbps */
-  Width?: number | null;
-  /** 弹性开关 */
-  ElasticSwitch?: number | null;
   /** 弹性带宽上限，单位Mbps */
   ElasticBandwidth?: number | null;
+  /** 弹性开关 */
+  ElasticSwitch?: number | null;
+  /** 边界按流量弹性开关取值范围：[0, 1]默认值：0 */
+  ElasticTrafficSwitch?: number;
   /** 七天入向峰值带宽，单位bps */
   InFlowMax?: number;
   /** 七天出向峰值带宽，单位bps */
   OutFlowMax?: number;
-  /** 边界按流量弹性开关取值范围：[0, 1]默认值：0 */
-  ElasticTrafficSwitch?: number;
+  /** 分配带宽值 单位Mbps */
+  Width?: number | null;
 }
 
 /** 企业安全组域名解析的IP统计 */
@@ -2390,32 +2390,32 @@ declare interface SwitchFailInfo {
 
 /** 防火墙开关列表对象 */
 declare interface SwitchListsData {
-  /** 公网IP */
-  PublicIp?: string;
-  /** 内网IP */
-  IntranetIp?: string;
-  /** 实例名 */
-  InstanceName?: string;
-  /** 实例ID */
-  InstanceId?: string;
-  /** 资产类型 */
-  AssetType?: string;
   /** 地域 */
   Area?: string;
-  /** 防火墙开关 */
-  Switch?: number;
+  /** 资产类型 */
+  AssetType?: string;
   /** id值 */
   Id?: number;
-  /** 公网 IP 类型 */
-  PublicIpType?: number;
-  /** 风险端口数 */
-  PortTimes?: number;
+  /** 实例ID */
+  InstanceId?: string;
+  /** 实例名 */
+  InstanceName?: string;
+  /** 内网IP */
+  IntranetIp?: string;
   /** 最近扫描时间 */
   LastTime?: string;
+  /** 风险端口数 */
+  PortTimes?: number;
+  /** 公网IP */
+  PublicIp?: string;
+  /** 公网 IP 类型 */
+  PublicIpType?: number;
   /** 扫描深度 */
   ScanMode?: string;
   /** 扫描状态 */
   ScanStatus?: number;
+  /** 防火墙开关 */
+  Switch?: number;
 }
 
 /** 告警中心概览数据 */
@@ -2472,14 +2472,14 @@ declare interface TemplateListInfo {
 
 /** 未处置事件详情 */
 declare interface UnHandleEvent {
-  /** 伪攻击链类型 */
-  EventTableListStruct?: UnHandleEventDetail[];
-  /** 1 是 0否 */
-  BaseLineUser?: number;
   /** 1 打开 0 关闭 */
   BaseLineInSwitch?: number;
   /** 1 打开 0 关闭 */
   BaseLineOutSwitch?: number;
+  /** 1 是 0否 */
+  BaseLineUser?: number;
+  /** 伪攻击链类型 */
+  EventTableListStruct?: UnHandleEventDetail[];
   /** vpc间防火墙实例数量 */
   VpcFwCount?: number;
 }
@@ -2487,9 +2487,9 @@ declare interface UnHandleEvent {
 /** 未处置事件信息汇总 */
 declare interface UnHandleEventDetail {
   /** 安全事件名称 */
-  EventName: string;
+  EventName?: string;
   /** 未处置事件数量 */
-  Total: number;
+  Total?: number;
 }
 
 /** 纯按量计费版本使用详情 */
@@ -2534,132 +2534,132 @@ declare interface VpcDnsInfo {
 declare interface VpcFwCvmInsInfo {
   /** VPC防火墙实例ID */
   FwInsId: string;
+  /** 防火墙CVM带宽值，单位：Mbps */
+  BandWidth?: number;
   /** CVM所在地域 */
   Region?: string;
-  /** CVM所在地域中文 */
-  RegionZh?: string;
   /** CVM所在地域详情 */
   RegionDetail?: string;
-  /** 主机所在可用区 */
-  ZoneZh?: string;
-  /** 备机所在可用区 */
-  ZoneZhBack?: string;
-  /** 防火墙CVM带宽值 */
-  BandWidth?: number;
+  /** CVM所在地域中文 */
+  RegionZh?: string;
   /** 实例主机所在可用区 */
   Zone?: string;
   /** 实例备机所在可用区 */
   ZoneBak?: string;
+  /** 主机所在可用区 */
+  ZoneZh?: string;
+  /** 备机所在可用区 */
+  ZoneZhBack?: string;
 }
 
 /** VPC防火墙(组)及防火墙实例详情信息 */
 declare interface VpcFwGroupInfo {
-  /** 防火墙(组)ID */
-  FwGroupId?: string;
-  /** 防火墙(组)名称 */
-  FwGroupName?: string;
-  /** 防火墙组涉及到的开关个数 */
-  FwSwitchNum?: number;
-  /** 防火墙(组)部署的地域 */
-  RegionLst?: string[];
-  /** 模式 1：CCN云联网模式；0：私有网络模式 2: sase 模式 3：ccn 高级模式 4: 私有网络(跨租户单边模式) */
-  Mode?: number;
-  /** 防火墙实例的开关模式 1: 单点互通 2: 多点互通 3: 全互通 4: 自定义路由 */
-  SwitchMode?: number;
-  /** VPC防火墙实例卡片信息数组 */
-  FwInstanceLst?: VpcFwInstanceInfo[];
-  /** 防火墙(状态) 0：正常 1: 初始化或操作中 */
-  Status?: number;
-  /** auto :自动选择如果为网段，则为用户自定义 192.168.0.0/20 */
-  FwVpcCidr?: string;
+  /** 云联网模式下，实例关联的云联网id */
+  CcnId?: string;
   /** cdc专用集群场景时表示部署所属的cdc */
   CdcId?: string;
   /** cdc专用集群场景时表示cdc名称 */
   CdcName?: string;
   /** 跨租户模式 1管理员 2单边 0 非跨租户 */
   CrossUserMode?: string;
+  /** 防火墙(组)ID */
+  FwGroupId?: string;
+  /** 防火墙(组)名称 */
+  FwGroupName?: string;
+  /** VPC防火墙实例卡片信息数组 */
+  FwInstanceLst?: VpcFwInstanceInfo[];
+  /** 防火墙组涉及到的开关个数 */
+  FwSwitchNum?: number;
+  /** auto :自动选择如果为网段，则为用户自定义 192.168.0.0/20 */
+  FwVpcCidr?: string;
+  /** 模式 1：CCN云联网模式；0：私有网络模式 2: sase 模式 3：ccn 高级模式 4: 私有网络(跨租户单边模式) */
+  Mode?: number;
   /** 云联网模式下，当前实例是否需要开启重叠路由开关，1：需要开启，0：不需要开启 */
   NeedSwitchCcnOverlap?: number;
-  /** 云联网模式下，实例关联的云联网id */
-  CcnId?: string;
+  /** 防火墙(组)部署的地域 */
+  RegionLst?: string[];
+  /** 防火墙(状态) 0：正常 1: 初始化或操作中 */
+  Status?: number;
+  /** 防火墙实例的开关模式 1: 单点互通 2: 多点互通 3: 全互通 4: 自定义路由 */
+  SwitchMode?: number;
 }
 
 /** vpc 防火墙下单防火墙实例结构体 */
 declare interface VpcFwInstance {
-  /** 防火墙实例名称 */
-  Name: string;
-  /** 私有网络模式下接入的VpcId列表；仅私有网络模式使用 */
-  VpcIds: string[];
   /** 部署地域信息 */
   FwDeploy: FwDeploy;
+  /** 防火墙实例名称 */
+  Name: string;
+  /** 私有网络模式下接入的VpcId列表（仅私有网络模式使用），可通过私有网络 DescribeVpcs 接口查询获取，或在私有网络控制台查看 */
+  VpcIds: string[];
   /** 防火墙实例ID (编辑场景传) */
   FwInsId?: string;
 }
 
 /** VPC防火墙实例卡片信息 */
 declare interface VpcFwInstanceInfo {
-  /** VPC防火墙实例名称 */
-  FwInsName: string;
   /** VPC防火墙实例ID */
   FwInsId: string;
+  /** VPC防火墙实例名称 */
+  FwInsName: string;
   /** VPC防火墙实例模式 0: 旧VPC模式防火墙 1: CCN模式防火墙 */
   FwMode: number;
-  /** VPC防火墙接入网络实例个数 */
-  JoinInsNum: number;
   /** VPC防火墙开关个数 */
   FwSwitchNum: number;
+  /** VPC防火墙接入网络实例个数 */
+  JoinInsNum: number;
   /** VPC防火墙状态 0:正常 ， 1：创建中 2: 变更中 */
   Status: number;
   /** VPC防火墙创建时间 */
   Time: string;
-  /** VPC 相关云联网ID列表 */
+  /** VPC 相关云联网ID列表，可通过云联网 DescribeCcns 接口查询获取，或在云联网控制台查看 */
   CcnId?: string[];
   /** VPC 相关云联网名称列表 */
   CcnName?: string[];
-  /** VPC 相关对等连接ID列表 */
-  PeerConnectionId?: string[];
-  /** VPC 相关对等连接名称列表 */
-  PeerConnectionName?: string[];
+  /** 弹性带宽，单位Mbps */
+  ElasticBandwidth?: number;
+  /** 弹性开关 1打开 0关闭 */
+  ElasticSwitch?: number;
+  /** 按流量弹性开关取值范围：[0, 1]默认值：0 */
+  ElasticTrafficSwitch?: number;
+  /** 实例引擎版本 */
+  EngineVersion?: string;
+  /** 内网间峰值带宽 (单位 bps ) */
+  FlowMax?: number;
   /** VPC防火墙CVM的列表 */
   FwCvmLst?: VpcFwCvmInsInfo[];
-  /** VPC防火墙接入网络实例类型列表 */
-  JoinInsLst?: VpcFwJoinInstanceType[];
   /** 防火墙网关信息 */
   FwGateway?: FwGateway[];
   /** 防火墙(组)ID */
   FwGroupId?: string;
-  /** 已使用规则数 */
-  RuleUsed?: number;
-  /** 最大规则数 */
-  RuleMax?: number;
-  /** 防火墙实例带宽 */
-  Width?: number;
-  /** 用户VPC墙总带宽 */
-  UserVpcWidth?: number;
+  /** 是否首次开通按量付费1 是0 不是 */
+  IsFirstAfterPay?: number;
   /** 接入的vpc列表 */
   JoinInsIdLst?: string[];
-  /** 内网间峰值带宽 (单位 bps ) */
-  FlowMax?: number;
-  /** 实例引擎版本 */
-  EngineVersion?: string;
-  /** 引擎是否可升级：0，不可升级；1，可升级 */
-  UpdateEnable?: number;
-  /** 引擎运行模式，Normal:正常, OnlyRoute:透明模式 */
-  TrafficMode?: string;
+  /** VPC防火墙接入网络实例类型列表 */
+  JoinInsLst?: VpcFwJoinInstanceType[];
+  /** VPC 相关对等连接ID列表，可通过私有网络 DescribeVpcPeeringConnections 接口查询获取，或在私有网络控制台对等连接页查看 */
+  PeerConnectionId?: string[];
+  /** VPC 相关对等连接名称列表 */
+  PeerConnectionName?: string[];
   /** 引擎预约升级时间 */
   ReserveTime?: string;
   /** 预约引擎升级版本 */
   ReserveVersion?: string;
   /** 引擎预约升级版本状态 */
   ReserveVersionState?: string;
-  /** 弹性开关 1打开 0关闭 */
-  ElasticSwitch?: number;
-  /** 弹性带宽，单位Mbps */
-  ElasticBandwidth?: number;
-  /** 是否首次开通按量付费1 是0 不是 */
-  IsFirstAfterPay?: number;
-  /** 按流量弹性开关取值范围：[0, 1]默认值：0 */
-  ElasticTrafficSwitch?: number;
+  /** 最大规则数 */
+  RuleMax?: number;
+  /** 已使用规则数 */
+  RuleUsed?: number;
+  /** 引擎运行模式，Normal:正常, OnlyRoute:透明模式 */
+  TrafficMode?: string;
+  /** 引擎是否可升级：0，不可升级；1，可升级 */
+  UpdateEnable?: number;
+  /** 用户VPC墙总带宽，单位：Mbps */
+  UserVpcWidth?: number;
+  /** 防火墙实例带宽，单位：Mbps */
+  Width?: number;
 }
 
 /** VPC防火墙实例信息 */
@@ -2885,10 +2885,10 @@ declare interface CheckClusterVpcFwPreAccessResponse {
 }
 
 declare interface CloseClusterNatFwSwitchRequest {
+  /** 云联网实例ID，可通过云联网 DescribeCcns 接口查询获取，或在云联网控制台查看 */
+  CcnId: string;
   /** NAT防火墙实例ID */
   NatInsId: string;
-  /** 云联网实例ID */
-  CcnId: string;
 }
 
 declare interface CloseClusterNatFwSwitchResponse {
@@ -3143,24 +3143,24 @@ declare interface CreateNatFwDnatRuleResponse {
 }
 
 declare interface CreateNatFwInstanceRequest {
-  /** 防火墙实例名称 */
-  Name: string;
-  /** 带宽 */
-  Width: number;
   /** 模式 1：接入模式；0：新增模式 */
   Mode: number;
-  /** 新增模式传递参数，其中NewModeItems和NatgwList至少传递一种。 */
-  NewModeItems?: NewModeItems;
-  /** 接入模式接入的nat网关列表，其中NewModeItems和NatgwList至少传递一种。 */
-  NatGwList?: string[];
-  /** 主可用区，为空则选择默认可用区 */
-  Zone?: string;
-  /** 备可用区，为空则选择默认可用区 */
-  ZoneBak?: string;
+  /** 防火墙实例名称 */
+  Name: string;
+  /** 带宽，单位：Mbps */
+  Width: number;
   /** 异地灾备 1：使用异地灾备；0：不使用异地灾备；为空则默认不使用异地灾备 */
   CrossAZone?: number;
   /** 指定防火墙使用网段信息 */
   FwCidrInfo?: FwCidrInfo;
+  /** 接入模式接入的nat网关列表，其中NewModeItems和NatgwList至少传递一种。 */
+  NatGwList?: string[];
+  /** 新增模式传递参数，其中NewModeItems和NatgwList至少传递一种。 */
+  NewModeItems?: NewModeItems;
+  /** 主可用区，为空则选择默认可用区 */
+  Zone?: string;
+  /** 备可用区，为空则选择默认可用区 */
+  ZoneBak?: string;
 }
 
 declare interface CreateNatFwInstanceResponse {
@@ -3171,28 +3171,28 @@ declare interface CreateNatFwInstanceResponse {
 }
 
 declare interface CreateNatFwInstanceWithDomainRequest {
-  /** 防火墙实例名称 */
-  Name: string;
-  /** 带宽 */
-  Width: number;
   /** 模式 1：接入模式；0：新增模式 */
   Mode: number;
-  /** 新增模式传递参数，其中NewModeItems和NatgwList至少传递一种。 */
-  NewModeItems?: NewModeItems;
-  /** 接入模式接入的nat网关列表，其中NewModeItems和NatgwList至少传递一种。 */
-  NatGwList?: string[];
-  /** 主可用区，为空则选择默认可用区 */
-  Zone?: string;
-  /** 备可用区，为空则选择默认可用区 */
-  ZoneBak?: string;
+  /** 防火墙实例名称 */
+  Name: string;
+  /** 带宽，单位：Mbps */
+  Width: number;
   /** 异地灾备 1：使用异地灾备；0：不使用异地灾备；为空则默认不使用异地灾备 */
   CrossAZone?: number;
-  /** 0不创建域名,1创建域名 */
-  IsCreateDomain?: number;
   /** 如果要创建域名则必填 */
   Domain?: string;
   /** 指定防火墙使用网段信息 */
   FwCidrInfo?: FwCidrInfo;
+  /** 0不创建域名,1创建域名 */
+  IsCreateDomain?: number;
+  /** 接入模式接入的nat网关列表，其中NewModeItems和NatgwList至少传递一种。 */
+  NatGwList?: string[];
+  /** 新增模式传递参数，其中NewModeItems和NatgwList至少传递一种。 */
+  NewModeItems?: NewModeItems;
+  /** 主可用区，为空则选择默认可用区 */
+  Zone?: string;
+  /** 备可用区，为空则选择默认可用区 */
+  ZoneBak?: string;
 }
 
 declare interface CreateNatFwInstanceWithDomainResponse {
@@ -3293,10 +3293,10 @@ declare interface DeleteAddressTemplateResponse {
 }
 
 declare interface DeleteBlockIgnoreRuleListRequest {
-  /** 规则列表 */
-  Rules: IocListData[];
   /** 规则类型，1封禁，2放通，不支持域名封禁 */
   RuleType: number;
+  /** 规则列表 */
+  Rules: IocListData[];
 }
 
 declare interface DeleteBlockIgnoreRuleListResponse {
@@ -3389,10 +3389,10 @@ declare interface DeleteSecurityGroupRuleResponse {
 }
 
 declare interface DeleteVpcFwGroupRequest {
-  /** 防火墙(组)Id */
-  FwGroupId?: string;
   /** 是否删除整个防火墙(组)0：不删除防火墙(组)，只删除单独实例1：删除整个防火墙(组) */
   DeleteFwGroup?: number;
+  /** 防火墙(组)Id */
+  FwGroupId?: string;
   /** 待删除的防火墙实例数组 */
   VpcFwInsList?: string[];
 }
@@ -3609,37 +3609,37 @@ declare interface DescribeBlockByIpTimesListResponse {
 }
 
 declare interface DescribeBlockIgnoreListRequest {
+  /** 排序列：EndTime结束时间，StartTime开始时间，MatchTimes命中次数 */
+  By: string;
+  /** 方向：1互联网入站，0互联网出站，3内网，空 全部方向 */
+  Direction: string;
   /** 单页数量 */
   Limit: number;
   /** 页偏移量 */
   Offset: number;
-  /** 方向：1互联网入站，0互联网出站，3内网，空 全部方向 */
-  Direction: string;
   /** 排序类型：desc降序，asc正序 */
   Order: string;
-  /** 排序列：EndTime结束时间，StartTime开始时间，MatchTimes命中次数 */
-  By: string;
-  /** blocklist 封禁列表whitelist 白名单列表 */
-  ShowType: string;
-  /** 搜索参数，json格式字符串，空则传"{}"，域名：domain，危险等级：level，放通原因：ignore_reason，安全事件来源：rule_source，地理位置：address，模糊搜索：common */
-  SearchValue?: string;
   /** 规则类型：1封禁，2放通 */
   RuleType?: number;
+  /** 搜索参数，json格式字符串，空则传"{}"，域名：domain，危险等级：level，放通原因：ignore_reason，安全事件来源：rule_source，地理位置：address，模糊搜索：common */
+  SearchValue?: string;
+  /** blocklist 封禁列表whitelist 白名单列表 */
+  ShowType?: string;
 }
 
 declare interface DescribeBlockIgnoreListResponse {
   /** 列表数据 */
   Data?: BlockIgnoreRule[];
-  /** 查询结果总数，用于分页 */
-  Total?: number;
   /** 状态值，0：查询成功，非0：查询失败 */
   ReturnCode?: number;
   /** 状态信息，success：查询成功，fail：查询失败 */
   ReturnMsg?: string;
-  /** 安全事件来源下拉框 */
-  SourceList?: string[];
   /** 对应规则类型的数量，示例：[0,122,30,55,12,232,0]，封禁0个，IP地址122个，域名30个，威胁情报55个，资产实例12个，自定义策略232个，入侵防御规则0个 */
   RuleTypeDataList?: number[];
+  /** 安全事件来源下拉框 */
+  SourceList?: string[];
+  /** 查询结果总数，用于分页 */
+  Total?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3839,20 +3839,20 @@ declare interface DescribeCfwAnalysisDataResponse {
 declare interface DescribeCfwAssetsRequest {
   /** 资产类型。可选，默认 host；枚举 host 主机资产、vpc VPC 网络、subnet 子网。 */
   AssetType?: string;
-  /** IP 地址过滤。可选，支持部分匹配；适用于 host。 */
-  Ip?: string;
-  /** 实例 ID 过滤。可选，适用于 host。 */
+  /** 实例 ID 过滤。可选，适用于 host；可通过不传此过滤条件调用本接口 DescribeCfwAssets 查询纳管资产列表获取，或通过对应云产品列表接口（如 CVM 的 DescribeInstances）及控制台查看。 */
   InstanceId?: string;
-  /** VPC ID 过滤。可选，适用于 host、vpc、subnet。 */
-  VpcId?: string;
-  /** 子网 ID 过滤。可选，适用于 host、subnet。 */
-  SubnetId?: string;
   /** 实例类型过滤。可选，适用于 host；常见值包括 CVM、CLB、ENI、POD、MYSQL、REDIS、MARIADB、NAT、VPN、HAVIP、NATFW、GAAP、DC。 */
   InstanceType?: string;
+  /** IP 地址过滤。可选，支持部分匹配；适用于 host。 */
+  Ip?: string;
   /** 最大返回资产数。可选，默认 100，最大 1000。 */
   Limit?: number;
   /** 上一页 Response.Data 返回的不透明资产或指纹续查 token。首次查询不传；续查时只传 NextToken，不能同时传 AssetType、过滤条件或 Limit。调用方无需区分 token 类型；无效、篡改或租户不匹配会被拒绝。 */
   NextToken?: string;
+  /** 子网 ID 过滤。可选，适用于 host、subnet；可通过私有网络 DescribeSubnets 接口查询获取，或在私有网络控制台子网页查看。 */
+  SubnetId?: string;
+  /** VPC ID 过滤。可选，适用于 host、vpc、subnet；可通过私有网络 DescribeVpcs 接口查询获取，或在私有网络控制台查看。 */
+  VpcId?: string;
 }
 
 declare interface DescribeCfwAssetsResponse {
@@ -3865,7 +3865,7 @@ declare interface DescribeCfwAssetsResponse {
 declare interface DescribeCfwEipsRequest {
   /** 1：cfw接入模式，目前仅支持接入模式实例 */
   Mode: number;
-  /** ALL：查询所有弹性公网ip; nat-xxxxx：接入模式场景指定网关的弹性公网ip */
+  /** ALL：查询所有弹性公网ip；nat-xxxxx：接入模式场景指定 NAT 网关的弹性公网ip，NAT 网关 ID 可通过私有网络 DescribeNatGateways 接口查询获取，或在私有网络控制台 NAT 网关页查看 */
   NatGatewayId: string;
   /** 防火墙实例id，当前仅支持接入模式的实例，该字段必填 */
   CfwInstance?: string;
@@ -3884,7 +3884,7 @@ declare interface DescribeCfwInsStatusRequest {
 declare interface DescribeCfwInsStatusResponse {
   /** 防火墙实例运行状态 */
   CfwInsStatus?: CfwInsStatus[] | null;
-  /** 0 */
+  /** 符合条件的防火墙实例运行状态总条数 */
   TotalCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -4189,24 +4189,24 @@ declare interface DescribeEnterpriseSecurityGroupRuleRequest {
   PageNo: string;
   /** 分页查询时，显示的每页数据的最大条数。可设置值最大为50。 */
   PageSize: string;
-  /** 访问源示例：net：IP/CIDR(192.168.0.2)template：参数模板(ipm-dyodhpby)instance：资产实例(ins-123456)resourcegroup：资产分组(/全部分组/分组1/子分组1)tag：资源标签({"Key":"标签key值","Value":"标签Value值"})region：地域(ap-gaungzhou)支持通配 */
-  SourceContent?: string;
-  /** 访问目的示例：net：IP/CIDR(192.168.0.2)template：参数模板(ipm-dyodhpby)instance：资产实例(ins-123456)resourcegroup：资产分组(/全部分组/分组1/子分组1)tag：资源标签({"Key":"标签key值","Value":"标签Value值"})region：地域(ap-gaungzhou)支持通配 */
-  DestContent?: string;
   /** 规则描述，支持通配 */
   Description?: string;
-  /** 访问控制策略中设置的流量通过云防火墙的方式。取值：accept：放行drop：拒绝 */
-  RuleAction?: string;
+  /** 访问目的示例：net：IP/CIDR(192.168.0.2)template：参数模板(ipm-dyodhpby)instance：资产实例(ins-123456)resourcegroup：资产分组(/全部分组/分组1/子分组1)tag：资源标签({"Key":"标签key值","Value":"标签Value值"})region：地域(ap-gaungzhou)支持通配 */
+  DestContent?: string;
   /** 是否启用规则，默认为启用，取值：true为启用，false为不启用 */
   Enable?: string;
   /** 访问控制策略的端口。取值：-1/-1：全部端口80：80端口 */
   Port?: string;
   /** 协议；TCP/UDP/ICMP/ANY */
   Protocol?: string;
-  /** 端口协议类型参数模板id；协议端口模板id */
-  ServiceTemplateId?: string;
+  /** 访问控制策略中设置的流量通过云防火墙的方式。取值：accept：放行drop：拒绝 */
+  RuleAction?: string;
   /** 规则的uuid */
   RuleUuid?: number;
+  /** 端口协议类型参数模板id；协议端口模板id */
+  ServiceTemplateId?: string;
+  /** 访问源示例：net：IP/CIDR(192.168.0.2)template：参数模板(ipm-dyodhpby)instance：资产实例(ins-123456)resourcegroup：资产分组(/全部分组/分组1/子分组1)tag：资源标签({"Key":"标签key值","Value":"标签Value值"})region：地域(ap-guangzhou)支持通配 */
+  SourceContent?: string;
 }
 
 declare interface DescribeEnterpriseSecurityGroupRuleResponse {
@@ -4223,33 +4223,33 @@ declare interface DescribeEnterpriseSecurityGroupRuleResponse {
 }
 
 declare interface DescribeFwEdgeIpsRequest {
+  /** 排序所用到的字段 */
+  By?: string;
+  /** 检索的截止时间，可不传 */
+  EndTime?: string;
   /** 过滤条件组合 */
   Filters?: CommonFilter[];
   /** 每页条数 */
   Limit?: number;
   /** 偏移值 */
   Offset?: number;
-  /** 检索的起始时间，可不传 */
-  StartTime?: string;
-  /** 检索的截止时间，可不传 */
-  EndTime?: string;
   /** desc：降序；asc：升序。根据By字段的值进行排序，这里传参的话则By也必须有值 */
   Order?: string;
-  /** 排序所用到的字段 */
-  By?: string;
+  /** 检索的起始时间，可不传 */
+  StartTime?: string;
 }
 
 declare interface DescribeFwEdgeIpsResponse {
   /** ip 开关列表 */
   Data?: EdgeIpInfo[];
-  /** ip 开关列表个数 */
-  Total?: number;
-  /** 地域列表 */
-  RegionLst?: string[];
   /** 实例类型列表 */
   InstanceTypeLst?: string[];
+  /** 地域列表 */
+  RegionLst?: string[];
   /** 串行模式开关个数 */
   SerilCount?: number;
+  /** ip 开关列表个数 */
+  Total?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4315,17 +4315,17 @@ declare interface DescribeGuideScanInfoResponse {
 }
 
 declare interface DescribeIPStatusListRequest {
-  /** 资产Id */
+  /** 待查询防护状态的公网 IP 地址列表 */
   IPList: string[];
 }
 
 declare interface DescribeIPStatusListResponse {
-  /** IP状态信息 */
-  StatusList?: IPDefendStatus[];
   /** 状态码 */
   ReturnCode?: number;
   /** 状态信息 */
   ReturnMsg?: string;
+  /** IP状态信息 */
+  StatusList?: IPDefendStatus[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4334,7 +4334,7 @@ declare interface DescribeIpsModeSwitchRequest {
 }
 
 declare interface DescribeIpsModeSwitchResponse {
-  /** // Mode 取值校验：0-观察模式, 1-拦截模式, 2-严格模式 */
+  /** 入侵防御防护模式信息 */
   Data?: ModeInfo;
   /** 0 成功 非0失败 */
   ReturnCode?: number;
@@ -4421,6 +4421,8 @@ declare interface DescribeLogStorageStatisticResponse {
 }
 
 declare interface DescribeLogsRequest {
+  /** 筛选结束时间 */
+  EndTime: string;
   /** 日志类型标识流量日志：互联网边界防火墙netflow_border，NAT边界防火墙netflow_nat，VPC间防火墙vpcnetflow，内网流量日志netflow_fl，流量分析日志netflow_nta入侵防御日志rule_threatinfo访问控制日志：互联网边界规则rule_acl，NAT边界规则rule_acl，内网间规则rule_vpcacl，企业安全组rule_sg操作日志：防火墙开关-开关操作operate_switch，防火墙开关-实例配置operate_instance，资产中心操作operate_assetgroup，访问控制操作operate_acl，零信任防护操作operate_identity，入侵防御操作-入侵防御operate_ids，入侵防御操作-安全基线operate_baseline，常用工具操作operate_tool，网络蜜罐操作operate_honeypot，日志投递操作operate_logdelivery，通用设置操作operate_logstorage，登录日志operate_login */
   Index: string;
   /** 每页条数，最大支持1000 */
@@ -4429,23 +4431,21 @@ declare interface DescribeLogsRequest {
   Offset: number;
   /** 筛选开始时间 */
   StartTime: string;
-  /** 筛选结束时间 */
-  EndTime: string;
   /** 过滤条件组合，各数组元素间为AND关系，查询字段名Name参考文档https://cloud.tencent.com/document/product/1132/87894，数值类型字段不支持模糊匹配 */
   Filters?: CommonFilter[];
 }
 
 declare interface DescribeLogsResponse {
+  /** 七层协议，NTA日志有效 */
+  AppProtocolList?: string[];
   /** 日志列表 */
   Data?: string;
-  /** 总条数 */
-  Total?: number;
   /** 返回状态码 0 成功 非0不成功 */
   ReturnCode?: number;
   /** 返回信息 success 成功 其他 不成功 */
   ReturnMsg?: string;
-  /** 七层协议，NTA日志有效 */
-  AppProtocolList?: string[];
+  /** 总条数 */
+  Total?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4635,49 +4635,49 @@ declare interface DescribeNatAcRuleRequest {
   Limit: number;
   /** 偏移值 */
   Offset: number;
-  /** 需要查询的索引，特定场景使用，可不填 */
-  Index?: string;
-  /** 过滤条件组合，Direction 为0时表述查询出向规则，为1时表示查询入向规则 */
-  Filters?: CommonFilter[];
-  /** 检索的起始时间，规则创建时间，可不传参数格式：2022-07-27 16:00:00 */
-  StartTime?: string;
-  /** 检索的截止时间，规则创建时间，可不传参数格式：2022-07-27 16:00:00 */
-  EndTime?: string;
-  /** desc：降序；asc：升序。根据By字段的值进行排序，这里传参的话则By也必须有值，默认为asc */
-  Order?: string;
   /** 排序所用到的字段，默认为sequence */
   By?: string;
+  /** 检索的截止时间，规则创建时间，可不传参数格式：2022-07-27 16:00:00 */
+  EndTime?: string;
+  /** 过滤条件组合，Direction 为0时表示查询出向规则，为1时表示查询入向规则 */
+  Filters?: CommonFilter[];
+  /** 需要查询的索引，特定场景使用，可不填 */
+  Index?: string;
+  /** desc：降序；asc：升序。根据By字段的值进行排序，这里传参的话则By也必须有值，默认为asc */
+  Order?: string;
+  /** 检索的起始时间，规则创建时间，可不传参数格式：2022-07-27 16:00:00 */
+  StartTime?: string;
 }
 
 declare interface DescribeNatAcRuleResponse {
-  /** 总条数 */
-  Total?: number;
-  /** nat访问控制列表数据 */
-  Data?: DescAcItem[];
   /** 未过滤的总条数 */
   AllTotal?: number;
+  /** nat访问控制列表数据 */
+  Data?: DescAcItem[];
+  /** 总条数 */
+  Total?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
 
 declare interface DescribeNatCcnFwSwitchRequest {
+  /** 云联网实例ID，可通过云联网 DescribeCcns 接口查询获取，或在云联网控制台查看 */
+  CcnId: string;
   /** NAT防火墙实例ID */
   NatInsId: string;
-  /** 云联网实例ID */
-  CcnId: string;
 }
 
 declare interface DescribeNatCcnFwSwitchResponse {
-  /** 开关接入模式，1-自动接入，2-手动接入枚举值：1： 自动接入2： 手动接入 */
-  SwitchMode?: number;
-  /** 引流路由方法，0-多路由表，1-策略路由枚举值：0： 多路由表1： 策略路由 */
-  RoutingMode?: number;
+  /** 接入的实例列表 */
+  AccessInstanceList?: AccessInstanceInfo[];
   /** Bypass状态，0-关闭，1-开启枚举值：0： 关闭1： 开启 */
   Bypass?: number;
   /** 云联网实例ID */
   CcnId?: string;
-  /** 接入的实例列表 */
-  AccessInstanceList?: AccessInstanceInfo[];
+  /** 引流路由方法，0-多路由表，1-策略路由枚举值：0： 多路由表1： 策略路由 */
+  RoutingMode?: number;
+  /** 开关接入模式，1-自动接入，2-手动接入枚举值：1： 自动接入2： 手动接入 */
+  SwitchMode?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4858,20 +4858,20 @@ declare interface DescribeOfflineExportTaskRequest {
 }
 
 declare interface DescribeOfflineExportTaskResponse {
+  /** 离线导出任务列表 */
+  Data?: OfflineExportTask[];
+  /** 单次离线导出日志条数上限，单位：条（-1 表示不限制） */
+  ExportLimit?: number;
+  /** 导出文件配额，单位B */
+  ExportQuota?: number;
+  /** 剩余导出文件配额，单位B */
+  ExportRemainQuota?: number;
   /** 返回状态码 0 成功 非0不成功 */
   ReturnCode?: number;
   /** 返回信息 success 成功 其他 不成功 */
   ReturnMsg?: string;
-  /** 离线导出任务列表 */
-  Data?: OfflineExportTask[];
   /** 任务数量 */
   Total?: number;
-  /** 剩余导出文件配额，单位B */
-  ExportRemainQuota?: number;
-  /** 导出文件配额，单位B */
-  ExportQuota?: number;
-  /** 导出数据限制 */
-  ExportLimit?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5012,26 +5012,26 @@ declare interface DescribeSerialRegionRequest {
 }
 
 declare interface DescribeSerialRegionResponse {
-  /** 串行地域带宽分配 */
-  SerialRegionLst?: SerialRegionInfo[] | null;
-  /** 剩余可分配通用带宽 单位M */
-  UnUsedWidth?: number | null;
-  /** 可配置实例个数 */
-  UnUsedQuota?: number | null;
-  /** 旁路带宽数据 */
+  /** 旁路带宽数据，单位：Mbps */
   BypassWidth?: number | null;
-  /** 赠送的旁路带宽数据 */
-  SendBypassWidth?: number | null;
-  /** 互联网边界防火墙总带宽 */
-  EdgeWidth?: number;
+  /** 互联网边界弹性带宽值，单位：Mbps */
+  EdgeElasticBandwidth?: number;
+  /** 互联网边界弹性带宽上限，单位：Mbps */
+  EdgeElasticBandwidthLimit?: number;
   /** 互联网边界弹性开关 */
   EdgeElasticSwitch?: number;
-  /** 互联网边界弹性带宽值 */
-  EdgeElasticBandwidth?: number;
-  /** 互联网边界弹性带宽上限 */
-  EdgeElasticBandwidthLimit?: number;
   /** 互联网边界防火墙计量开关枚举值：0： 关闭1： 打开 */
   EdgeElasticTrafficSwitch?: number;
+  /** 互联网边界防火墙总带宽，单位：Mbps */
+  EdgeWidth?: number;
+  /** 赠送的旁路带宽数据，单位：Mbps */
+  SendBypassWidth?: number | null;
+  /** 串行地域带宽分配 */
+  SerialRegionLst?: SerialRegionInfo[] | null;
+  /** 可配置实例个数 */
+  UnUsedQuota?: number | null;
+  /** 剩余可分配通用带宽 单位M */
+  UnUsedWidth?: number | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5075,35 +5075,35 @@ declare interface DescribeSwitchErrorResponse {
 }
 
 declare interface DescribeSwitchListsRequest {
-  /** 防火墙状态 0: 关闭，1：开启 */
-  Status?: number;
-  /** 资产类型 CVM/NAT/VPN/CLB/其它 */
-  Type?: string;
   /** 地域 上海/重庆/广州，等等 */
   Area?: string;
-  /** 搜索值 例子："{"common":"106.54.189.45"}" */
-  SearchValue?: string;
+  /** 排序字段 PortTimes(风险端口数) */
+  By?: string;
   /** 条数 默认值:10 */
   Limit?: number;
   /** 偏移值 默认值: 0 */
   Offset?: number;
   /** 排序，desc：降序，asc：升序 */
   Order?: string;
-  /** 排序字段 PortTimes(风险端口数) */
-  By?: string;
+  /** 搜索值 例子："{"common":"106.54.189.45"}" */
+  SearchValue?: string;
+  /** 防火墙状态，-1：全部，0：关闭，1：开启 */
+  Status?: number;
+  /** 资产类型 CVM/NAT/VPN/CLB/其它 */
+  Type?: string;
 }
 
 declare interface DescribeSwitchListsResponse {
-  /** 总条数 */
-  Total?: number;
-  /** 列表数据 */
-  Data?: SwitchListsData[];
   /** 区域列表 */
   AreaLists?: string[];
-  /** 打开个数 */
-  OnNum?: number;
+  /** 列表数据 */
+  Data?: SwitchListsData[];
   /** 关闭个数 */
   OffNum?: number;
+  /** 打开个数 */
+  OnNum?: number;
+  /** 总条数 */
+  Total?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5165,10 +5165,10 @@ declare interface DescribeTableStatusResponse {
 }
 
 declare interface DescribeUnHandleEventTabListRequest {
-  /** 开始时间 */
-  StartTime: string;
   /** 结束时间 */
   EndTime: string;
+  /** 开始时间 */
+  StartTime: string;
   /** 查询示例ID */
   AssetID?: string;
 }
@@ -5317,18 +5317,18 @@ declare interface DescribeVpcFwIpStatResponse {
 declare interface ExpandCfwVerticalRequest {
   /** nat：nat防火墙，ew：东西向防火墙 */
   FwType: string;
-  /** 带宽值 */
+  /** 带宽值，单位：Mbps */
   Width: number;
   /** 防火墙实例id */
   CfwInstance?: string;
-  /** 弹性开关 1打开 0 关闭 */
-  ElasticSwitch?: number;
   /** 弹性带宽上限，单位Mbps */
   ElasticBandwidth?: number;
-  /** 按量计费标签 */
-  Tags?: TagInfo[];
+  /** 弹性开关 1打开 0 关闭 */
+  ElasticSwitch?: number;
   /** 按流量弹性开关取值范围：[0, 1]默认值：0 */
   ElasticTrafficSwitch?: number;
+  /** 按量计费标签 */
+  Tags?: TagInfo[];
 }
 
 declare interface ExpandCfwVerticalResponse {
@@ -5379,19 +5379,19 @@ declare interface ExportLogsOfflineResponse {
 declare interface ModifyAcRuleRequest {
   /** 规则数组 */
   Data: RuleInfoData[];
-  /** EdgeId值 */
+  /** NAT地域 */
+  Area?: string;
+  /** VPC 间防火墙两个 VPC 之间的边 ID，可通过 DescribeVpcFwGroupSwitch 或 DescribeVpcAclEdgeRange 接口获取 */
   EdgeId?: string;
   /** 访问规则状态 */
   Enable?: number;
-  /** NAT地域 */
-  Area?: string;
 }
 
 declare interface ModifyAcRuleResponse {
-  /** 状态值，0:操作成功，非0：操作失败 */
-  Status?: number;
   /** 返回多余的信息 */
   Info?: string;
+  /** 状态值，0:操作成功，非0：操作失败 */
+  Status?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5411,27 +5411,27 @@ declare interface ModifyAclRuleResponse {
 }
 
 declare interface ModifyAddressTemplateRequest {
-  /** 地址模板唯一Id */
-  Uuid: string;
-  /** 模板名称 */
-  Name: string;
   /** 模板描述 */
   Detail: string;
   /** Type为1，ip模板eg：1.1.1.1,2.2.2.2；Type为5，域名模板eg：www.qq.com,www.tencent.com */
   IpString: string;
+  /** 模板名称 */
+  Name: string;
   /** 1 ip模板 5 域名模板 */
   Type: number;
+  /** 地址模板唯一Id */
+  Uuid: string;
   /** 协议端口模板，协议类型，4:4层协议，7:7层协议。Type=6时必填。 */
   ProtocolType?: string;
 }
 
 declare interface ModifyAddressTemplateResponse {
-  /** 创建结果,0成功 */
+  /** 规则数上限配置 */
+  RuleLimitNum?: number;
+  /** 修改结果，0成功 */
   Status?: number;
   /** 唯一Id */
   Uuid?: string;
-  /** 规则数上限配置 */
-  RuleLimitNum?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5439,15 +5439,15 @@ declare interface ModifyAddressTemplateResponse {
 declare interface ModifyAllPublicIPSwitchStatusRequest {
   /** 状态，0：关闭，1：开启 */
   Status: number;
-  /** 选中的防火墙开关Id */
+  /** 选中的防火墙公网 IP 列表 */
   FireWallPublicIPs?: string[];
 }
 
 declare interface ModifyAllPublicIPSwitchStatusResponse {
-  /** 接口返回信息 */
-  ReturnMsg?: string;
   /** 接口返回错误码，0请求成功 非0失败 */
   ReturnCode?: number;
+  /** 接口返回信息 */
+  ReturnMsg?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5473,25 +5473,25 @@ declare interface ModifyAllRuleStatusResponse {
 }
 
 declare interface ModifyAssetScanRequest {
-  /** 扫描范围：1端口, 2端口+漏扫 */
-  ScanRange: number;
-  /** 扫描深度：'heavy', 'medium', 'light' */
-  ScanDeep: string;
   /** 扫描类型：1立即扫描 2 周期任务 */
   RangeType: number;
-  /** RangeType为2 是必须添加，定时任务时间 */
-  ScanPeriod?: string;
+  /** 扫描深度：'heavy', 'medium', 'light' */
+  ScanDeep: string;
+  /** 扫描范围：1端口, 2端口+漏扫 */
+  ScanRange: number;
   /** 立即扫描这个字段传过滤的扫描集合 */
   ScanFilterIp?: string[];
+  /** RangeType为2 时必须添加，定时任务时间 */
+  ScanPeriod?: string;
   /** 1全量2单个 */
   ScanType?: number;
 }
 
 declare interface ModifyAssetScanResponse {
-  /** 接口返回信息 */
-  ReturnMsg?: string;
   /** 接口返回错误码，0请求成功 非0失败 */
   ReturnCode?: number;
+  /** 接口返回信息 */
+  ReturnMsg?: string;
   /** 状态值 0：成功，1 执行扫描中,其他：失败 */
   Status?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
@@ -5513,25 +5513,25 @@ declare interface ModifyAssetSyncResponse {
 }
 
 declare interface ModifyBlockIgnoreListRequest {
-  /** 1封禁列表 2 放通列表 */
-  RuleType: number;
   /** IP、Domain二选一（注：封禁列表，只能填写IP），不能同时为空 */
   IOC: IocListData[];
   /** 可选值：delete（删除）、edit（编辑）、add（添加） 其他值无效 */
   IocAction: string;
-  /** 时间格式：yyyy-MM-dd HH:mm:ss，IocAction 为edit或add时必填 */
-  StartTime?: string;
+  /** 1封禁列表 2 放通列表 */
+  RuleType: number;
   /** 时间格式：yyyy-MM-dd HH:mm:ss，IocAction 为edit或add时必填，必须大于当前时间且大于StartTime */
   EndTime?: string;
   /** 是否来自微信取值范围：[0, 1] */
   IsFromWeChat?: number;
+  /** 时间格式：yyyy-MM-dd HH:mm:ss，IocAction 为edit或add时必填 */
+  StartTime?: string;
 }
 
 declare interface ModifyBlockIgnoreListResponse {
-  /** 接口返回信息 */
-  ReturnMsg?: string;
   /** 接口返回错误码，0请求成功 非0失败 */
   ReturnCode?: number;
+  /** 接口返回信息 */
+  ReturnMsg?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5575,12 +5575,12 @@ declare interface ModifyBlockTopResponse {
 }
 
 declare interface ModifyClusterFwBypassRequest {
-  /** 防火墙类型，"VPC_FW"-VPC防火墙，"NAT_FW"-NAT防火墙 */
-  FwType: string;
-  /** 云联网实例ID */
+  /** 云联网实例ID，可通过云联网 DescribeCcns 接口查询获取，或在云联网控制台查看 */
   CcnId: string;
   /** Bypass开关，true-开启Bypass（禁用正常下一跳，流量绕过防火墙），false-关闭Bypass（启用正常下一跳，流量经过防火墙） */
   Enable: boolean;
+  /** 防火墙类型，"VPC_FW"-VPC防火墙，"NAT_FW"-NAT防火墙 */
+  FwType: string;
   /** NAT防火墙实例ID，FwType为nat时必填 */
   NatInsId?: string;
 }
@@ -5747,16 +5747,16 @@ declare interface ModifyNatAcRuleResponse {
 }
 
 declare interface ModifyNatFwReSelectRequest {
-  /** 模式 1：接入模式；0：新增模式 */
-  Mode: number;
   /** 防火墙实例id */
   CfwInstance: string;
-  /** 接入模式重新接入的nat网关列表，其中NatGwList和VpcList只能传递一个。 */
-  NatGwList?: string[];
-  /** 新增模式重新接入的vpc列表，其中NatGwList和NatgwList只能传递一个。 */
-  VpcList?: string[];
+  /** 模式 1：接入模式；0：新增模式 */
+  Mode: number;
   /** 指定防火墙使用网段信息 */
   FwCidrInfo?: FwCidrInfo;
+  /** 接入模式重新接入的nat网关列表，其中NatGwList和VpcList只能传递一个。 */
+  NatGwList?: string[];
+  /** 新增模式重新接入的vpc列表，其中NatGwList和VpcList只能传递一个。 */
+  VpcList?: string[];
 }
 
 declare interface ModifyNatFwReSelectResponse {
@@ -6229,7 +6229,7 @@ declare interface SyncFwOperateResponse {
 }
 
 declare interface UpdateCheckCcnNonDirectFlagRequest {
-  /** 云联网ID */
+  /** 云联网实例ID，可通过云联网 DescribeCcns 接口查询获取，或在云联网控制台查看 */
   CcnId: string;
 }
 

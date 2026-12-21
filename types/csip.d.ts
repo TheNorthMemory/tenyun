@@ -7442,7 +7442,7 @@ declare interface ImageAssociatedAssetCount {
   SuperNodeHostCount?: number;
 }
 
-/** 镜像关联主机资产 */
+/** 镜像关联容器资产 */
 declare interface ImageAssociatedContainer {
   /** 容器id */
   ContainerId?: string;
@@ -7470,6 +7470,8 @@ declare interface ImageAssociatedContainer {
   PodId?: string;
   /** 集群唯一Id */
   ClusterCaMd5?: string;
+  /** 容器资产状态枚举值：Running： 运行中Unknown： 未知 */
+  ContainerStatus?: string;
 }
 
 /** 镜像关联主机资产 */

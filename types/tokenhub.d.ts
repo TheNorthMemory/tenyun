@@ -794,6 +794,50 @@ declare interface CreateGlossaryResponse {
   RequestId?: string;
 }
 
+declare interface CreateLogUsageDetailExportRequest {
+  /** 起始时间，RFC3339 格式（例如：2026-10-01T00:00:00+08:00）。最大 32 字符。必填。 */
+  From: string;
+  /** 结束时间，RFC3339 格式（例如：2026-10-02T00:00:00+08:00）。最大 32 字符。必填，且必须晚于 From。 */
+  To: string;
+  /** 服务类型。必填。取值：tokenhub：TokenHub 按量付费token_plan_personal_common：TokenPlan 个人版token_plan_personal_hy：TokenPlan 个人版（混元）token_plan_enterprise：TokenPlan 企业版 */
+  ServiceType: string;
+  /** 排序方向。取值：asc：按时间升序desc：按时间降序（默认） */
+  Sort?: string;
+  /** 在线推理服务 ID（endpoint id）。选填，仅 tokenhub 场景生效。可通过 DescribeEndpointList 接口获取。 */
+  ServiceId?: string;
+  /** 套餐 ID。选填，仅 token_plan_enterprise 场景生效。可通过 DescribeTokenPlanList 接口获取。 */
+  TeamId?: string;
+  /** APIKey ID 精确过滤。选填。可通过 DescribeApiKeyList 或 DescribeTokenPlanApiKeyList 接口获取。 */
+  ApiKeyId?: string;
+  /** HTTP 状态码过滤（如 200、429）。选填，仅 tokenhub 场景生效。取值为三位数字字符串。 */
+  Status?: string;
+  /** 模糊搜索关键字（匹配 request_id / api_key_id 等）。选填。支持字母、数字、点、下划线和中划线，最大 128 字符。 */
+  Keyword?: string;
+  /** 模型分类过滤。选填。取值：llm / embedding / multimodal / vision / speech。 */
+  ModelType?: string;
+  /** 模型 ID 精确过滤（如 glm-4.5-turbo）。选填。可通过 DescribeModelList 接口获取。 */
+  ModelId?: string;
+}
+
+declare interface CreateLogUsageDetailExportResponse {
+  /** 导出任务 ID。 */
+  ExportId?: string;
+  /** 任务状态。取值：pending：排队中，等待后台推进exporting：CLS 导出中merging：CLS 已完成，正在回填结算状态并生成文件completed：已完成，DownloadUrl 可用failed：失败expired：已过期 */
+  Status?: string;
+  /** 实际生效的起始时间，RFC3339 格式。若请求的 From 早于日志保留期，会被裁剪到此值，此时 Truncated 为 true。 */
+  EffectiveFrom?: string;
+  /** 日志主题当前保留天数。由 CLS 主题配置动态读取，非固定值。 */
+  RetentionDays?: number;
+  /** 是否因超出日志保留期被裁剪。为 true 表示请求的起始时间早于保留期，仅导出了保留期内的数据。 */
+  Truncated?: boolean;
+  /** 预估导出条数。预检为强制步骤，创建前必定执行；本字段为预检得到的精确行数。 */
+  EstimatedRows?: number;
+  /** 实际创建的分片数。CLS 单任务有 5000 万条上限，数据量较大时会自动分片。 */
+  ShardCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateTokenPlanApiKeysRequest {
   /** 套餐 ID。可通过DescribeTokenPlanList接口获取。 */
   TeamId: string;
@@ -1527,6 +1571,8 @@ declare interface Tokenhub {
   CreateGlossary(data: CreateGlossaryRequest, config?: AxiosRequestConfig): AxiosPromise<CreateGlossaryResponse>;
   /** 批量创建术语条目 {@link CreateGlossaryEntriesRequest} {@link CreateGlossaryEntriesResponse} */
   CreateGlossaryEntries(data: CreateGlossaryEntriesRequest, config?: AxiosRequestConfig): AxiosPromise<CreateGlossaryEntriesResponse>;
+  /** 创建调用明细异步导出任务 {@link CreateLogUsageDetailExportRequest} {@link CreateLogUsageDetailExportResponse} */
+  CreateLogUsageDetailExport(data: CreateLogUsageDetailExportRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLogUsageDetailExportResponse>;
   /** 批量创建 Token Plan 套餐的 API Key {@link CreateTokenPlanApiKeysRequest} {@link CreateTokenPlanApiKeysResponse} */
   CreateTokenPlanApiKeys(data: CreateTokenPlanApiKeysRequest, config?: AxiosRequestConfig): AxiosPromise<CreateTokenPlanApiKeysResponse>;
   /** 创建或重新开通 Token Plan 套餐 {@link CreateTokenPlanTeamOrderAndBuyRequest} {@link CreateTokenPlanTeamOrderAndBuyResponse} */

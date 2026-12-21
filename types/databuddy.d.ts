@@ -4914,6 +4914,22 @@ declare interface CreateSchemaResponse {
   RequestId?: string;
 }
 
+declare interface CreateSemanticModelRequest {
+  /** YAML */
+  YamlContent: string;
+  /** 工作空间ID */
+  WorkspaceId: string;
+  /** 异步开关,缺省false保持同步;true时始终返回TaskId+TaskStatus=RUNNING */
+  Async?: boolean;
+}
+
+declare interface CreateSemanticModelResponse {
+  /** 返回结果 */
+  Data?: YamlOpRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateTagsRequest {
   /** 工作空间ID（必填） */
   WorkspaceId: string;
@@ -7196,6 +7212,24 @@ declare interface UpdateSchemaResponse {
   RequestId?: string;
 }
 
+declare interface UpdateSemanticModelRequest {
+  /** YAML */
+  YamlContent: string;
+  /** 工作空间ID */
+  WorkspaceId: string;
+  /** 异步开关,缺省false保持同步 */
+  Async?: boolean;
+  /** 强制下线开关,缺省false保持存量校验;Async+Force可组合 */
+  Force?: boolean;
+}
+
+declare interface UpdateSemanticModelResponse {
+  /** 返回结果 */
+  Data?: YamlOpRsp;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface UpdateTableColumnRequest {
   /** 数据目录名称，必填 */
   CatalogName: string;
@@ -7455,6 +7489,8 @@ declare interface Databuddy {
   CreateScheduledTask(data: CreateScheduledTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateScheduledTaskResponse>;
   /** 创建Schema {@link CreateSchemaRequest} {@link CreateSchemaResponse} */
   CreateSchema(data: CreateSchemaRequest, config?: AxiosRequestConfig): AxiosPromise<CreateSchemaResponse>;
+  /** 创建语义模型 {@link CreateSemanticModelRequest} {@link CreateSemanticModelResponse} */
+  CreateSemanticModel(data: CreateSemanticModelRequest, config?: AxiosRequestConfig): AxiosPromise<CreateSemanticModelResponse>;
   /** 创建标签 {@link CreateTagsRequest} {@link CreateTagsResponse} */
   CreateTags(data: CreateTagsRequest, config?: AxiosRequestConfig): AxiosPromise<CreateTagsResponse>;
   /** 创建数据卷 {@link CreateVolumeRequest} {@link CreateVolumeResponse} */
@@ -7687,6 +7723,8 @@ declare interface Databuddy {
   UpdateScheduledTask(data: UpdateScheduledTaskRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateScheduledTaskResponse>;
   /** 修改schema信息 {@link UpdateSchemaRequest} {@link UpdateSchemaResponse} */
   UpdateSchema(data: UpdateSchemaRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateSchemaResponse>;
+  /** 更新语义模型 {@link UpdateSemanticModelRequest} {@link UpdateSemanticModelResponse} */
+  UpdateSemanticModel(data: UpdateSemanticModelRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateSemanticModelResponse>;
   /** 修改表信息 {@link UpdateTableRequest} {@link UpdateTableResponse} */
   UpdateTable(data: UpdateTableRequest, config?: AxiosRequestConfig): AxiosPromise<UpdateTableResponse>;
   /** 修改表字段描述 {@link UpdateTableColumnRequest} {@link UpdateTableColumnResponse} */

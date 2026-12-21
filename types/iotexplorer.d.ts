@@ -2985,6 +2985,8 @@ declare interface CreatePrivateCARequest {
   CertText: string;
   /** 验证证书内容，PEM 格式文本。须由所上传的 CA 签发，且 CN 为 sha256("iothub_主账号Uin") 的小写十六进制值，用于验证您持有 CA 私钥。 */
   VerifyCertText: string;
+  /** 实例 ID，选填。长度不超过 64 个字符。 */
+  InstanceId?: string;
 }
 
 declare interface CreatePrivateCAResponse {
@@ -3499,6 +3501,8 @@ declare interface DeletePositionSpaceResponse {
 declare interface DeletePrivateCARequest {
   /** 证书名称。 */
   CertName: string;
+  /** 实例 ID，选填。长度不超过 64 个字符。 */
+  InstanceId?: string;
 }
 
 declare interface DeletePrivateCAResponse {
@@ -3509,6 +3513,8 @@ declare interface DeletePrivateCAResponse {
 declare interface DeleteProductPrivateCARequest {
   /** 产品ID */
   ProductId: string;
+  /** 实例 ID，选填。长度不超过 64 个字符。 */
+  InstanceId?: string;
 }
 
 declare interface DeleteProductPrivateCAResponse {
@@ -4723,6 +4729,8 @@ declare interface DescribePrivateCABindedProductsRequest {
   Offset: number;
   /** 单次返回的数量。取值范围：[1, 200] */
   Limit: number;
+  /** 实例 ID，选填。长度不超过 64 个字符。 */
+  InstanceId?: string;
 }
 
 declare interface DescribePrivateCABindedProductsResponse {
@@ -4735,6 +4743,8 @@ declare interface DescribePrivateCABindedProductsResponse {
 declare interface DescribePrivateCARequest {
   /** 证书名称。 */
   CertName: string;
+  /** 实例 ID，选填。长度不超过 64 个字符。 */
+  InstanceId?: string;
 }
 
 declare interface DescribePrivateCAResponse {
@@ -4745,6 +4755,8 @@ declare interface DescribePrivateCAResponse {
 }
 
 declare interface DescribePrivateCAsRequest {
+  /** 实例 ID，选填。长度不超过 64 个字符。 */
+  InstanceId?: string;
 }
 
 declare interface DescribePrivateCAsResponse {
@@ -4757,6 +4769,8 @@ declare interface DescribePrivateCAsResponse {
 declare interface DescribeProductCARequest {
   /** 产品ID。 */
   ProductId: string;
+  /** 实例 ID，选填。长度不超过 64 个字符。 */
+  InstanceId?: string;
 }
 
 declare interface DescribeProductCAResponse {
@@ -7353,6 +7367,8 @@ declare interface UpdatePrivateCARequest {
   CertText: string;
   /** 验证证书内容，PEM 格式文本。须由所上传的 CA 签发，且 CN 为 sha256("iothub_主账号Uin") 的小写十六进制值，用于验证您持有 CA 私钥。 */
   VerifyCertText: string;
+  /** 实例 ID，选填。长度不超过 64 个字符。 */
+  InstanceId?: string;
 }
 
 declare interface UpdatePrivateCAResponse {
@@ -7365,6 +7381,8 @@ declare interface UpdateProductPrivateCARequest {
   ProductId: string;
   /** 证书名称，长度 1~32 个字符。 */
   CertName: string;
+  /** 实例 ID，选填。长度不超过 64 个字符。 */
+  InstanceId?: string;
 }
 
 declare interface UpdateProductPrivateCAResponse {
