@@ -8,6 +8,36 @@ declare interface AccountSecurityEvent {
   Cust?: Cust[];
 }
 
+/** 激活事件 */
+declare interface Activate {
+  /** 广告激活类型。示例：first_install（首次安装）、reinstall（重复安装）、upgrade（升级） */
+  ActivationType?: string;
+  /** 广告主标识 */
+  AdvertiserId?: string;
+  /** 广告标识符，如 OAID、IDFA、CAID 的值 */
+  AdvertisingId?: string;
+  /** 广告标识符类型。示例：OAID、IDFA、CAID */
+  AdvertisingType?: string;
+  /** 广告结算方式。示例：CPA、CPC、CPI、CPS、oCPX */
+  BillingType?: string;
+  /** 广告系列ID */
+  CampaignId?: string;
+  /** 广告渠道标识（媒体/联盟/应用市场） */
+  ChannelId?: string;
+  /** 广告渠道类型。示例：feed、app_store、alliance、agency、own */
+  ChannelType?: string;
+  /** 媒体点击标识 */
+  ClickId?: string;
+  /** 广告点击时间，毫秒级时间戳 */
+  ClickTimestamp?: number;
+  /** 与RCE-PRO约定的定制化信息。为K:V格式的对象数组 */
+  Cust?: Cust[];
+  /** 应用启动时间，毫秒级时间戳 */
+  InstallTimestamp?: number;
+  /** 广告子渠道标识（子渠道/渠道包） */
+  SubChannelId?: string;
+}
+
 /** 添加好友事件详情 */
 declare interface AddFriendEvent {
   /** 所属服务器ID，允许空串 */
@@ -496,6 +526,8 @@ declare interface EventDetail {
   Booking?: BookingEvent;
   /** 账号安全 */
   AccountSecurity?: AccountSecurityEvent;
+  /** 激活 */
+  Activate?: Activate;
 }
 
 /** 公会信息 */
@@ -1137,9 +1169,9 @@ declare interface AssessEnvironmentRiskResponse {
 }
 
 declare interface AssessRiskRequest {
-  /** 事件码。用于指定业务接入的场景节点。 账号保护产品下的标准事件包含： login： 登录 register： 注册 sms： 短信 logout： 登出 modify_account： 修改账号 account_security： 账号安全 modify_password： 修改密码 security_verification： 安全验证交易保护产品下的标准事件包含：create_order： 创建订单 transaction： 交易支付 charge_back： 拒付营销保护产品下的标准事件包含：add_promotion： 参加营销活动 redeem： 兑奖 withdraw： 提现 cust_event： 自定义事件，cust_xxx scan_code： 扫码 lucky_draw： 抽奖 task： 做任务 invitation： 邀请 claim_red_packet： 领红包 browse： 浏览自定义事件可与RCE约定后进行风险评估 */
+  /** 事件码。用于指定业务接入的场景节点。账号保护产品下的标准事件包含：login：登录register：注册sms：短信logout：登出modify_account：修改账号account_security：账号安全modify_password：修改密码security_verification：安全验证交易保护产品下的标准事件包含：create_order：创建订单transaction：交易支付charge_back：拒付营销保护产品下的标准事件包含：add_promotion：参加营销活动redeem：兑奖withdraw：提现cust_event：自定义事件，cust_xxxscan_code：扫码lucky_draw：抽奖task：做任务invitation：邀请claim_red_packet：领红包browse：浏览广告保护产品下的标准事件包含：activate：激活自定义事件可与RCE约定后进行风险评估 */
   EventCode: string;
-  /** 事件的发生时间参数格式：符合ISO 8601标准的带UTC时区的毫秒级时间 */
+  /** 事件的发生时间参数格式：符合ISO 8601标准的带相对UTC时区偏移的毫秒级时间 */
   EventTime: string;
   /** 用户当前会话 ID， 用于关联用户登录前后的动作，如果没有传UserId，则SessionId必传，如缺失则可填充空字符串 */
   SessionId: string;
@@ -1147,7 +1179,7 @@ declare interface AssessRiskRequest {
   DeviceToken: string;
   /** 客户端 IP 地址（IPv4或IPv6） */
   UserIp: string;
-  /** 事件详情，根据您输入的事件码传入对应的事件信息。 注意：除"account_security"事件外，其他事件中该字段必填。 */
+  /** 事件详情，根据您输入的事件码传入对应的事件信息。注意：除 account_security 事件外，其他事件中该字段必填。 */
   EventDetail?: EventDetail;
   /** 用户在您系统中的唯一ID */
   UserId?: string;
@@ -1183,7 +1215,7 @@ declare interface AssessRiskResponse {
 declare interface ReportEventRequest {
   /** 事件码。用于指定业务接入的场景节点。 账号保护产品下的标准事件包含： login： 登录 register： 注册 sms： 短信 logout： 登出 modify_account： 修改账号 account_security： 账号安全 modify_password： 修改密码 security_verification： 安全验证交易保护产品下的标准事件包含：create_order： 创建订单 transaction： 交易支付 charge_back： 拒付营销保护产品下的标准事件包含：add_promotion： 参加营销活动 redeem： 兑奖 withdraw： 提现 cust_event： 自定义事件，cust_xxx scan_code： 扫码 lucky_draw： 抽奖 task： 做任务 invitation： 邀请 claim_red_packet： 领红包 browse： 浏览自定义事件可与RCE约定后进行风险评估 */
   EventCode: string;
-  /** 事件的发生时间参数格式：符合ISO 8601标准的带UTC时区的毫秒级时间 */
+  /** 事件的发生时间参数格式：符合ISO 8601标准的带相对UTC时区偏移的毫秒级时间 */
   EventTime: string;
   /** 用户当前会话 ID， 用于关联用户登录前后的动作，如果没有传UserId，则SessionId必传，如缺失则可填充空字符串 */
   SessionId: string;

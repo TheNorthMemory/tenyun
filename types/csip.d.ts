@@ -536,6 +536,10 @@ declare interface AiScheduleInfo {
   UpdateTime?: number;
   /** 身份信息 */
   Identity?: AIScheduleUserIdentity;
+  /** 定时任务类型：HUNT=狩猎分析定时任务；普通任务不返回该字段（缺省按普通任务处理）枚举值：HUNT： 狩猎分析定时任务默认值：GENERAL */
+  ScheduleType?: string;
+  /** 狩猎分析定时任务的配置主键，仅 ScheduleType=HUNT 时返回；供编辑态回显与修改任务定位配置记录 */
+  ConfigId?: string;
 }
 
 /** 未来触发计划条目 */
@@ -576,6 +580,8 @@ declare interface AiScheduleTaskInfo {
   TaskName?: string;
   /** 定时任务提示词 */
   Prompts?: string;
+  /** 任务类型枚举值：HUNT： 狩猎分析定时任务SELFDEF： 自定义定时任务 */
+  ScheduleType?: string;
 }
 
 /** 触发器配置 */
@@ -2350,6 +2356,22 @@ declare interface BehaviorSummary {
   AbnormalCount?: number | null;
   /** 是否接入 */
   IsAccess?: boolean | null;
+}
+
+/** 密码破解判定规则（出参） */
+declare interface BruteAttackConfigRuleEDR {
+  /** 判定时长，单位分钟 */
+  TimeRange?: number;
+  /** 判定阈值，登录失败（爆破）次数，大于0 */
+  LoginFailTimes?: number;
+}
+
+/** 密码破解判定规则（入参） */
+declare interface BruteAttackConfigRuleEDRInput {
+  /** 判定时长，单位分钟，取值1、5、10、15、20、30、60，各档不允许重复 */
+  TimeRange: number;
+  /** 判定阈值，登录失败（爆破）次数，大于0 */
+  LoginFailTimes: number;
 }
 
 /** 标准阻断模式规则 */
@@ -12716,13 +12738,13 @@ declare interface VulDetailInfo {
   AffectAsset?: number;
 }
 
-/** 漏洞修复项，指定一个漏洞/KB补丁及其需要修复的目标主机 */
+/** 漏洞修复项，指定一个漏洞或KB补丁及其目标主机 */
 declare interface VulFixItem {
-  /** 需要修复的主机实例ID列表入参限制：单项最多1000个实例ID */
+  /** 需要修复的主机实例ID列表入参限制：单项最多3000个实例ID */
   InstanceIds: string[];
-  /** 漏洞ID，VulId和KBId二选一 */
+  /** 漏洞ID，与KBId二选一 */
   VulId?: number;
-  /** KB补丁ID，VulId和KBId二选一 */
+  /** KB补丁ID，与VulId二选一 */
   KBId?: number;
 }
 
@@ -15628,6 +15650,8 @@ declare interface CreateVulFixRetryTaskResponse {
 declare interface CreateVulFixTaskRequest {
   /** 修复项列表，每项指定一个漏洞/KB补丁及其需要修复的主机入参限制：最多100项，总实例数不超过5000 */
   FixItems: VulFixItem[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
   /** 最大修复时间单位：秒默认值：3600 */
   Timeout?: number;
   /** 是否在修复前创建磁盘快照默认值：false */
@@ -15636,8 +15660,8 @@ declare interface CreateVulFixTaskRequest {
   SnapshotName?: string;
   /** 快照保存天数，CreateSnapshot为true时有效 */
   SaveDays?: number;
-  /** 集团账号的成员id */
-  MemberId?: string[];
+  /** 不打快照的实例ID */
+  SkipSnapshotInstanceIds?: string[];
 }
 
 declare interface CreateVulFixTaskResponse {
@@ -17793,6 +17817,48 @@ declare interface DescribeBaselineUserWeakPasswordConfRequest {
 declare interface DescribeBaselineUserWeakPasswordConfResponse {
   /** 当前账号配置的弱口令字典明文。 */
   UserConf?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeBruteAttackConfigEDRRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeBruteAttackConfigEDRResponse {
+  /** 自定义规则（判定规则）当前生效档位，1-5条；IsDefault=true时为默认规则集的展示子集（默认3条） */
+  Rules?: BruteAttackConfigRuleEDR[];
+  /** 自定义规则阻断开关：0-关 1-开 */
+  BanByRule?: number;
+  /** 内置黑IP阻断开关：0-关 1-开 */
+  BanBlackIp?: number;
+  /** 内置漏洞IP阻断开关：0-关 1-开 */
+  BanVulIp?: number;
+  /** 阻断时长，单位秒；IsDefault=true时为默认值3600 */
+  BanTtl?: number;
+  /** 自定义规则生效资产范围：0-指定主机（CustomQuuids或CustomTagIds命中） 1-全部主机 */
+  CustomScope?: number;
+  /** 自定义规则-自选主机QUUID列表（CustomScope=0时有效） */
+  CustomQuuids?: string[];
+  /** 自定义规则-剔除主机QUUID列表，优先级最高，对所有CustomScope生效 */
+  CustomExcludeQuuids?: string[];
+  /** 自定义规则-安全中心标签ID列表（CustomScope=0时与CustomQuuids为或关系） */
+  CustomTagIds?: string[];
+  /** 内置规则生效资产范围：0-指定主机（SystemQuuids或SystemTagIds命中） 1-全部主机 */
+  SystemScope?: number;
+  /** 内置规则-自选主机QUUID列表（SystemScope=0时有效） */
+  SystemQuuids?: string[];
+  /** 内置规则-剔除主机QUUID列表，优先级最高，对所有SystemScope生效 */
+  SystemExcludeQuuids?: string[];
+  /** 内置规则-安全中心标签ID列表（SystemScope=0时与SystemQuuids为或关系） */
+  SystemTagIds?: string[];
+  /** true表示该租户从未保存过判定规则，Rules与BanTtl为默认值（未落库）；false表示库中已保存的配置 */
+  IsDefault?: boolean;
+  /** 最近修改时间（YYYY-MM-DD HH:MM:SS），IsDefault=true时为空串 */
+  ModifyTime?: string;
+  /** 是否开启智能过白枚举值：0： 关闭1： 开启 */
+  OpenSmartMode?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -24219,6 +24285,48 @@ declare interface DescribeRiskItemListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeRiskLoginDetectConfigEDRRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeRiskLoginDetectConfigEDRResponse {
+  /** 海外IP登录开关：0-关 1-开 */
+  OverseasIPEnable?: number;
+  /** 海外IP登录告警等级：0高危，1提示，2中危，3低危枚举值：0： 高危1： 提示2： 中危3： 低危 */
+  OverseasIPLevel?: number;
+  /** IP非常用登录地开关：0-关 1-开 */
+  UnusualAreaEnable?: number;
+  /** IP非常用登录地告警等级：0高危，1提示，2中危，3低危枚举值：0： 高危1： 提示2： 中危3： 低危 */
+  UnusualAreaLevel?: number;
+  /** 非工作时间登录开关：0-关 1-开 */
+  OffWorkTimeEnable?: number;
+  /** 非工作时间登录告警等级：0高危，1提示，2中危，3低危枚举值：0： 高危1： 提示2： 中危3： 低危 */
+  OffWorkTimeLevel?: number;
+  /** 合法工作时段起，HH:MM（00:00-23:59） */
+  WorkTimeStart?: string;
+  /** 合法工作时段止，HH:MM（00:00-23:59） */
+  WorkTimeEnd?: string;
+  /** 生效星期，逗号分隔1-7（1=周一），空串表示全部 */
+  WorkDays?: string;
+  /** 登录基线自动学习开关：0-关 1-开 */
+  AutoLearnEnable?: number;
+  /** 生效资产范围：0-指定主机（Quuids或TagIds命中） 1-全部主机 */
+  Scope?: number;
+  /** 自选主机QUUID列表（Scope=0时有效） */
+  Quuids?: string[];
+  /** 剔除主机QUUID列表，优先级最高，对所有Scope生效 */
+  ExcludeQuuids?: string[];
+  /** 安全中心标签ID列表（Scope=0时与Quuids为或关系） */
+  TagIds?: string[];
+  /** true表示该租户无配置记录，本响应为按付费等级构造的默认配置（未落库）；false表示库中已保存的配置 */
+  IsDefault?: boolean;
+  /** 最近修改时间（YYYY-MM-DD HH:MM:SS），IsDefault=true时为空串 */
+  ModifyTime?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeRiskRuleDetailRequest {
   /** 风险规则ID */
   RiskRuleId: string;
@@ -26405,6 +26513,44 @@ declare interface ModifyBruteAttackBanStatusResponse {
   RequestId?: string;
 }
 
+declare interface ModifyBruteAttackConfigEDRRequest {
+  /** 自定义规则（判定规则）档位，1-5条；每条TimeRange取值1、5、10、15、20、30、60且不允许重复，LoginFailTimes大于0；按5档全量覆盖，未使用档位置0 */
+  Rules: BruteAttackConfigRuleEDRInput[];
+  /** 自定义规则阻断开关：0-关 1-开 */
+  BanByRule: number;
+  /** 内置黑IP阻断开关：0-关 1-开 */
+  BanBlackIp: number;
+  /** 内置漏洞IP阻断开关：0-关 1-开 */
+  BanVulIp: number;
+  /** 阻断时长，单位秒，最小300 */
+  BanTtl: number;
+  /** 自定义规则生效资产范围：0-指定主机 1-全部主机；为0时CustomQuuids与CustomTagIds不可同时为空 */
+  CustomScope: number;
+  /** 内置规则生效资产范围：0-指定主机 1-全部主机；为0时SystemQuuids与SystemTagIds不可同时为空 */
+  SystemScope: number;
+  /** 是否打开智能过白枚举值：0： 关闭1： 开启 */
+  OpenSmartMode: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 自定义规则-自选主机QUUID列表（CustomScope=0时有效） */
+  CustomQuuids?: string[];
+  /** 自定义规则-剔除主机QUUID列表，优先级最高，对所有CustomScope生效 */
+  CustomExcludeQuuids?: string[];
+  /** 自定义规则-安全中心标签ID列表（CustomScope=0时与CustomQuuids为或关系） */
+  CustomTagIds?: string[];
+  /** 内置规则-自选主机QUUID列表（SystemScope=0时有效） */
+  SystemQuuids?: string[];
+  /** 内置规则-剔除主机QUUID列表，优先级最高，对所有SystemScope生效 */
+  SystemExcludeQuuids?: string[];
+  /** 内置规则-安全中心标签ID列表（SystemScope=0时与SystemQuuids为或关系） */
+  SystemTagIds?: string[];
+}
+
+declare interface ModifyBruteAttackConfigEDRResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyBruteAttackRulesRequest {
   /** 暴力破解判断规则 */
   Rules: BruteAttackRule[];
@@ -28099,6 +28245,44 @@ declare interface ModifyRiskCenterScanTaskResponse {
   RequestId?: string;
 }
 
+declare interface ModifyRiskLoginDetectConfigEDRRequest {
+  /** 海外IP登录开关：0-关 1-开 */
+  OverseasIPEnable: number;
+  /** 海外IP登录告警等级：0高危，1提示，2中危，3低危 枚举值：0： 高危1： 提示2： 中危3： 低危 */
+  OverseasIPLevel: number;
+  /** IP非常用登录地开关：0-关 1-开 */
+  UnusualAreaEnable: number;
+  /** IP非常用登录地告警等级：0高危，1提示，2中危，3低危 枚举值：0： 高危1： 提示2： 中危3： 低危 */
+  UnusualAreaLevel: number;
+  /** 非工作时间登录开关：0-关 1-开 */
+  OffWorkTimeEnable: number;
+  /** 非工作时间登录告警等级：0高危，1提示，2中危，3低危 枚举值：0： 高危1： 提示2： 中危3： 低危 */
+  OffWorkTimeLevel: number;
+  /** 合法工作时段起，格式HH:MM，如08:00 */
+  WorkTimeStart: string;
+  /** 合法工作时段止，格式HH:MM，如18:00 */
+  WorkTimeEnd: string;
+  /** 登录基线自动学习开关：0-关 1-开 */
+  AutoLearnEnable: number;
+  /** 生效资产范围：0-指定主机（Quuids或TagIds命中） 1-全部主机；Scope=0时Quuids与TagIds不可同时为空 */
+  Scope: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 生效星期，逗号分隔1-7（1=周一），不允许重复或空白项；留空表示全部 */
+  WorkDays?: string;
+  /** 自选主机QUUID列表（Scope=0时有效） */
+  Quuids?: string[];
+  /** 剔除主机QUUID列表，优先级最高，对所有Scope生效 */
+  ExcludeQuuids?: string[];
+  /** 安全中心标签ID列表（Scope=0时与Quuids为或关系） */
+  TagIds?: string[];
+}
+
+declare interface ModifyRiskLoginDetectConfigEDRResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyRiskScanCronConfigRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -29568,6 +29752,8 @@ declare interface Csip {
   DescribeBaselineUserOtherConf(data?: DescribeBaselineUserOtherConfRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBaselineUserOtherConfResponse>;
   /** 获取基线用户弱口令配置 {@link DescribeBaselineUserWeakPasswordConfRequest} {@link DescribeBaselineUserWeakPasswordConfResponse} */
   DescribeBaselineUserWeakPasswordConf(data?: DescribeBaselineUserWeakPasswordConfRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBaselineUserWeakPasswordConfResponse>;
+  /** 查询密码破解配置 {@link DescribeBruteAttackConfigEDRRequest} {@link DescribeBruteAttackConfigEDRResponse} */
+  DescribeBruteAttackConfigEDR(data?: DescribeBruteAttackConfigEDRRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBruteAttackConfigEDRResponse>;
   /** 获取爆破破解规则 {@link DescribeBruteAttackRulesRequest} {@link DescribeBruteAttackRulesResponse} */
   DescribeBruteAttackRules(data?: DescribeBruteAttackRulesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBruteAttackRulesResponse>;
   /** 查看存储桶调用源ip列表 {@link DescribeBucketInvokeIpListRequest} {@link DescribeBucketInvokeIpListResponse} */
@@ -30178,6 +30364,8 @@ declare interface Csip {
   DescribeRiskDetailList(data: DescribeRiskDetailListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskDetailListResponse>;
   /** 查看风险项视角列表 {@link DescribeRiskItemListRequest} {@link DescribeRiskItemListResponse} */
   DescribeRiskItemList(data?: DescribeRiskItemListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskItemListResponse>;
+  /** EDR查询异常登录检测设置 {@link DescribeRiskLoginDetectConfigEDRRequest} {@link DescribeRiskLoginDetectConfigEDRResponse} */
+  DescribeRiskLoginDetectConfigEDR(data?: DescribeRiskLoginDetectConfigEDRRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskLoginDetectConfigEDRResponse>;
   /** 云配置风险规则详情 {@link DescribeRiskRuleDetailRequest} {@link DescribeRiskRuleDetailResponse} */
   DescribeRiskRuleDetail(data: DescribeRiskRuleDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskRuleDetailResponse>;
   /** 高级配置风险规则列表 {@link DescribeRiskRulesRequest} {@link DescribeRiskRulesResponse} */
@@ -30390,6 +30578,8 @@ declare interface Csip {
   ModifyBaselineUserWeakPasswordConf(data: ModifyBaselineUserWeakPasswordConfRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyBaselineUserWeakPasswordConfResponse>;
   /** 设置暴力破解阻断开关状态 {@link ModifyBruteAttackBanStatusRequest} {@link ModifyBruteAttackBanStatusResponse} */
   ModifyBruteAttackBanStatus(data?: ModifyBruteAttackBanStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyBruteAttackBanStatusResponse>;
+  /** 修改密码破解配置 {@link ModifyBruteAttackConfigEDRRequest} {@link ModifyBruteAttackConfigEDRResponse} */
+  ModifyBruteAttackConfigEDR(data: ModifyBruteAttackConfigEDRRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyBruteAttackConfigEDRResponse>;
   /** 修改暴力破解规则 {@link ModifyBruteAttackRulesRequest} {@link ModifyBruteAttackRulesResponse} */
   ModifyBruteAttackRules(data: ModifyBruteAttackRulesRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyBruteAttackRulesResponse>;
   /** 绑定授权 {@link ModifyCSIPLicenseBindsRequest} {@link ModifyCSIPLicenseBindsResponse} */
@@ -30564,6 +30754,8 @@ declare interface Csip {
   ModifyRiskCenterRiskStatus(data: ModifyRiskCenterRiskStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRiskCenterRiskStatusResponse>;
   /** 修改风险中心扫描任务 {@link ModifyRiskCenterScanTaskRequest} {@link ModifyRiskCenterScanTaskResponse} */
   ModifyRiskCenterScanTask(data: ModifyRiskCenterScanTaskRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRiskCenterScanTaskResponse>;
+  /** EDR修改异常登录检测设置 {@link ModifyRiskLoginDetectConfigEDRRequest} {@link ModifyRiskLoginDetectConfigEDRResponse} */
+  ModifyRiskLoginDetectConfigEDR(data: ModifyRiskLoginDetectConfigEDRRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRiskLoginDetectConfigEDRResponse>;
   /** 更新用户周期检测计划 {@link ModifyRiskScanCronConfigRequest} {@link ModifyRiskScanCronConfigResponse} */
   ModifyRiskScanCronConfig(data?: ModifyRiskScanCronConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRiskScanCronConfigResponse>;
   /** 修改 ACL 规则 {@link ModifySandboxACLRuleRequest} {@link ModifySandboxACLRuleResponse} */

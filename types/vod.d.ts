@@ -9811,6 +9811,40 @@ declare namespace V20180717 {
     RequestId?: string;
   }
 
+  interface CloneViralRequest {
+    /** 点播应用 ID。从2023年12月25日起开通点播的客户，如访问点播应用中的资源（无论是默认应用还是新创建的应用），必须将该字段填写为应用 ID。 */
+    SubAppId?: number;
+    /** 参考视频，有且只能有一个。 */
+    FileInfos?: CloneViralInputFileInfo[];
+    /** 生成模式。枚举值：script： 脚本级爆款复刻。motion： 动作级爆款复刻。默认值：script */
+    Mode?: string;
+    /** 产品信息。当生成模式 为 script 和 motion 时必填。 */
+    Product?: CloneViralProduct;
+    /** 内容/风格相关参数。 */
+    Content?: CloneViralContent;
+    /** 模特形象相关参数。 */
+    Persona?: CloneViralPersona;
+    /** 其他参考素材（如背景、服装）。 */
+    Reference?: CloneViralReference;
+    /** 输出配置信息。 */
+    OutputConfig?: CloneViralOutputConfig;
+    /** 用于去重的识别码，如果三天内曾有过相同的识别码的请求，则本次的请求会返回错误。最长 50 个字符，不带或者带空字符串表示不做去重。 */
+    SessionId?: string;
+    /** 来源上下文，用于透传用户请求信息，音画质重生完成回调将返回该字段值，最长 1000 个字符。 */
+    SessionContext?: string;
+    /** 任务的优先级，数值越大优先级越高，取值范围是 -10 到 10，不填代表 0。 */
+    TasksPriority?: number;
+    /** 保留字段，特殊用途时使用。 */
+    ExtInfo?: string;
+  }
+
+  interface CloneViralResponse {
+    /** 任务 ID。 */
+    TaskId?: string;
+    /** 唯一请求 ID，每次请求都会返回。 */
+    RequestId?: string;
+  }
+
   interface CloneVoiceAsyncRequest {
     /** 点播应用 ID。从2023年12月25日起开通点播的客户，如访问点播应用中的资源（无论是默认应用还是新创建的应用），必须将该字段填写为应用 ID。 */
     SubAppId?: string;
@@ -15281,6 +15315,8 @@ declare interface Vod {
   ApplyUpload(data: V20180717.ApplyUploadRequest, config: AxiosRequestConfig & V20180717.VersionHeader): AxiosPromise<V20180717.ApplyUploadResponse>;
   /** 关联媒体字幕 {@link V20180717.AttachMediaSubtitlesRequest} {@link V20180717.AttachMediaSubtitlesResponse} */
   AttachMediaSubtitles(data: V20180717.AttachMediaSubtitlesRequest, config: AxiosRequestConfig & V20180717.VersionHeader): AxiosPromise<V20180717.AttachMediaSubtitlesResponse>;
+  /** 创建爆款复刻任务 {@link V20180717.CloneViralRequest} {@link V20180717.CloneViralResponse} */
+  CloneViral(data: V20180717.CloneViralRequest, config: AxiosRequestConfig & V20180717.VersionHeader): AxiosPromise<V20180717.CloneViralResponse>;
   /** 异步语音克隆 {@link V20180717.CloneVoiceAsyncRequest} {@link V20180717.CloneVoiceAsyncResponse} */
   CloneVoiceAsync(data: V20180717.CloneVoiceAsyncRequest, config: AxiosRequestConfig & V20180717.VersionHeader): AxiosPromise<V20180717.CloneVoiceAsyncResponse>;
   /** 同步语音克隆 {@link V20180717.CloneVoiceSyncRequest} {@link V20180717.CloneVoiceSyncResponse} */

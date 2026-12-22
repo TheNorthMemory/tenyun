@@ -7241,6 +7241,8 @@ declare interface CreateVulFixRequest {
   SaveDays: number;
   /** 快照名称 */
   SnapshotName?: string;
+  /** 主机跳过快照并直接修复 */
+  SnapshotExceptionQuuids?: string[];
 }
 
 declare interface CreateVulFixResponse {

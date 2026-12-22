@@ -630,6 +630,8 @@ declare interface ScheduledTaskLogSummary {
   SessionName?: string | null;
   /** 执行结果预览（前 50 字符），仅用于列表页展示；完整结果请调用 DescribeScheduledTaskLog */
   Result?: string | null;
+  /** 日志所属任务的创建者（内部用户 UUID，与过滤条件 UserId 同源） */
+  Creator?: string | null;
 }
 
 /** 定时任务列表项 */
@@ -654,6 +656,14 @@ declare interface ScheduledTaskSummary {
   CreatedTime?: string | null;
   /** 任务 Agent 配置（Prompt/Model/AgentId） */
   AgentConfig?: AgentConfig | null;
+  /** 任务描述，与 DescribeScheduledTask 详情同源；有描述返回原文，无描述返回空字符串并保留该键，最长 2000 字符 */
+  Description?: string | null;
+  /** 调度类型：CRON（周期）/ ONCE（单次） */
+  FrequencyType?: string | null;
+  /** 人类可读的调度描述，按请求语言本地化（如 每天 09:00 / Daily at 09:00） */
+  ScheduleDesc?: string | null;
+  /** 任务创建者（内部用户 UUID，与过滤条件 UserId 同源） */
+  Creator?: string | null;
 }
 
 /** 会话物料结构 */
@@ -1752,6 +1762,10 @@ declare interface DescribeScheduledTaskResponse {
   EffectiveEnd?: string;
   /** 投递目标集合（BOT_CHANNEL / WEBHOOK 可并存） */
   DeliveryTargetSet?: DeliveryTarget[];
+  /** 调度类型：CRON（周期）/ ONCE（单次） */
+  FrequencyType?: string | null;
+  /** 人类可读的调度描述，按请求语言本地化（如 每天 09:00 / Daily at 09:00） */
+  ScheduleDesc?: string | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1992,6 +2006,28 @@ declare interface ModifyAgentRoutingResponse {
   RequestId?: string;
 }
 
+declare interface ModifyAgentSessionRequest {
+  /** 会话 ID（必填） */
+  SessionId: string;
+  /** Agent 业务 ID（必填），用于归属校验，必须与会话原绑定的 Agent 一致 */
+  AgentId: string;
+  /** 新的会话名称（可选）。去除首尾空白后需同时满足不超过 60 个字符且不超过 128 字节（约 42 个汉字），不允许纯空白；只在 SessionConfig 不传时必填 */
+  SessionName?: string;
+  /** 会话级临时配置（可选），六类：Skills / Experts / Mcp / SystemPrompt / Model / Envs。 */
+  SessionConfig?: SessionConfig;
+}
+
+declare interface ModifyAgentSessionResponse {
+  /** 会话 ID */
+  SessionId?: string;
+  /** 修改后的会话名称（已去除首尾空白）；只改配置时回显会话当前名称 */
+  SessionName?: string;
+  /** 本次请求的 SessionConfig 是否已被服务端处理；请求带了配置且处理成功时为 true，未携带配置时缺省 */
+  SessionConfigProcessed?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyAgentVersionRequest {
   /** Agent 业务 ID */
   AgentId: string;
@@ -2207,6 +2243,8 @@ declare interface Workbuddyenterprise {
   ModifyAgentMemoryEvolutionChange(data: ModifyAgentMemoryEvolutionChangeRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentMemoryEvolutionChangeResponse>;
   /** 修改 Agent 路由 {@link ModifyAgentRoutingRequest} {@link ModifyAgentRoutingResponse} */
   ModifyAgentRouting(data: ModifyAgentRoutingRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentRoutingResponse>;
+  /** 修改 Agent 会话 {@link ModifyAgentSessionRequest} {@link ModifyAgentSessionResponse} */
+  ModifyAgentSession(data: ModifyAgentSessionRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentSessionResponse>;
   /** 修改 Agent 版本 {@link ModifyAgentVersionRequest} {@link ModifyAgentVersionResponse} */
   ModifyAgentVersion(data: ModifyAgentVersionRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentVersionResponse>;
   /** 修改自动化任务 {@link ModifyScheduledTaskRequest} {@link ModifyScheduledTaskResponse} */

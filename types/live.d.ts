@@ -7392,6 +7392,34 @@ declare interface ResumeLiveStreamResponse {
   RequestId?: string;
 }
 
+declare interface SendAvatarRealtimeCommandRequest {
+  /** 通道ID，通常是实时会话直播流ID */
+  ChannelId: string;
+  /** 切换形象时的形象图 */
+  ImageUrl: string;
+  /** 实时会话切换形象命令枚举值：switch_avatar： 切换形象baseline_reset： 复位 */
+  Command?: string;
+  /** 是否形象准备好就切枚举值：false： 转场视频播完再切true： 形象准备就绪就切默认值：false */
+  SwitchOnReady?: string;
+  /** 转场视频最大支持十个转场视频 */
+  SwitchVideos?: string[];
+}
+
+declare interface SendAvatarRealtimeCommandResponse {
+  /** 通道ID，通常是待编辑的直播流的源ID */
+  ChannelId?: string;
+  /** 实时编辑会话ID */
+  LiveId?: string;
+  /** 操作ID */
+  OperationId?: string;
+  /** 命令类型 */
+  Command?: string;
+  /** 切换状态枚举值：pending： 已受理preparing： 准备中running： 运行中success： 成功failed： 失败timeout： 超时not_found： 没找到频道 */
+  Status?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface SendAvatarRealtimeTextRequest {
   /** 通道ID，通常是实时会话直播流ID */
   ChannelId: string;
@@ -8313,6 +8341,8 @@ declare interface Live {
   ResumeDelayLiveStream(data: ResumeDelayLiveStreamRequest, config?: AxiosRequestConfig): AxiosPromise<ResumeDelayLiveStreamResponse>;
   /** 恢复直播推流 {@link ResumeLiveStreamRequest} {@link ResumeLiveStreamResponse} */
   ResumeLiveStream(data: ResumeLiveStreamRequest, config?: AxiosRequestConfig): AxiosPromise<ResumeLiveStreamResponse>;
+  /** 发送实时会话时操作命令 {@link SendAvatarRealtimeCommandRequest} {@link SendAvatarRealtimeCommandResponse} */
+  SendAvatarRealtimeCommand(data: SendAvatarRealtimeCommandRequest, config?: AxiosRequestConfig): AxiosPromise<SendAvatarRealtimeCommandResponse>;
   /** 发送实时数字人驱动文本 {@link SendAvatarRealtimeTextRequest} {@link SendAvatarRealtimeTextResponse} */
   SendAvatarRealtimeText(data: SendAvatarRealtimeTextRequest, config?: AxiosRequestConfig): AxiosPromise<SendAvatarRealtimeTextResponse>;
   /** 发送直播云端特效 {@link SendLiveCloudEffectRequest} {@link SendLiveCloudEffectResponse} */

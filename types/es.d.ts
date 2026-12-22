@@ -2991,6 +2991,24 @@ declare namespace V20180416 {
     RequestId?: string;
   }
 
+  interface CreateServerlessSpaceUserRequest {
+    /** 空间的ID */
+    SpaceId: string;
+    /** 创建索引的用户名 */
+    Username: string;
+    /** 创建索引的密码 */
+    Password: string;
+    /** 索引权限 */
+    PrivilegeType: number;
+    /** 索引名称数组 */
+    IndicesScope?: string[];
+  }
+
+  interface CreateServerlessSpaceUserResponse {
+    /** 唯一请求 ID，每次请求都会返回。 */
+    RequestId?: string;
+  }
+
   interface CreateServerlessSpaceV2Request {
     /** vpc信息 */
     VpcInfo: VpcInfo[];
@@ -4783,6 +4801,8 @@ declare interface Es {
   CreateLogstashInstance(data: V20180416.CreateLogstashInstanceRequest, config: AxiosRequestConfig & V20180416.VersionHeader): AxiosPromise<V20180416.CreateLogstashInstanceResponse>;
   /** 创建Serverless索引 {@link V20180416.CreateServerlessInstanceRequest} {@link V20180416.CreateServerlessInstanceResponse} */
   CreateServerlessInstance(data: V20180416.CreateServerlessInstanceRequest, config: AxiosRequestConfig & V20180416.VersionHeader): AxiosPromise<V20180416.CreateServerlessInstanceResponse>;
+  /** 创建Serverless空间子用户 {@link V20180416.CreateServerlessSpaceUserRequest} {@link V20180416.CreateServerlessSpaceUserResponse} */
+  CreateServerlessSpaceUser(data: V20180416.CreateServerlessSpaceUserRequest, config: AxiosRequestConfig & V20180416.VersionHeader): AxiosPromise<V20180416.CreateServerlessSpaceUserResponse>;
   /** 创建Serverless索引项目空间(new) {@link V20180416.CreateServerlessSpaceV2Request} {@link V20180416.CreateServerlessSpaceV2Response} */
   CreateServerlessSpaceV2(data: V20180416.CreateServerlessSpaceV2Request, config: AxiosRequestConfig & V20180416.VersionHeader): AxiosPromise<V20180416.CreateServerlessSpaceV2Response>;
   /** 删除自动备份快照策略 {@link V20180416.DeleteAutoBackUpStrategyRequest} {@link V20180416.DeleteAutoBackUpStrategyResponse} */

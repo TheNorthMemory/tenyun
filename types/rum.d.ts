@@ -6083,6 +6083,8 @@ declare interface DescribeUserJourneySanKeyRequest {
   EndPage?: string;
   /** 是否有挣扎事件 */
   HasStruggle?: boolean;
+  /** 是否仅返回全局统计数据枚举值：true： 不返回节点、连线及步骤明细false： 返回全量数据默认值：false */
+  StatsOnly?: boolean;
 }
 
 declare interface DescribeUserJourneySanKeyResponse {

@@ -3094,6 +3094,8 @@ declare interface CreateOutputInfo {
   PidSelector?: PidSelector;
   /** 对于含有多个音/视频轨的流，可以指定需要使用的轨道。PidSelector 与 TrackSelector 只能存在一个 */
   StreamSelector?: StreamSelector;
+  /** 描述当前输出是禁用状态还是启用状态枚举值：ENABLED： 启用DISABLED： 禁用默认值：ENABLED */
+  State?: string;
 }
 
 /** 创建媒体传输流的输出的RTP配置。 */
@@ -5940,6 +5942,8 @@ declare interface ModifyOutputInfo {
   PidSelector?: PidSelector;
   /** 对于含有多个音/视频轨的流，可以指定需要使用的轨道 */
   StreamSelector?: StreamSelector;
+  /** 描述当前输出是禁用状态还是启用状态枚举值：ENABLED： 启用DISABLED： 禁用默认值：ENABLED */
+  State?: string;
 }
 
 /** 媒体处理任务中的马赛克参数类型 */

@@ -4174,6 +4174,8 @@ declare interface SmartRouterComponent {
   BusinessStatus?: string;
   /** 费用信息（组件级计费明细 JSON 字符串，格式与 Service.BillingInfo 一致，前端可复用同一渲染逻辑） */
   BillingInfo?: string;
+  /** 组件 Pod 列表。Gateway、Scheduler 各自返回未驱逐的实例，结构与 ServiceInfo.PodInfos 相同。IP 取 Pod 状态里的 PodIP，未调度时为空。只在查询响应里返回，创建和修改不读取本字段。 */
+  PodInfos?: Pod[] | null;
 }
 
 /** Gateway（Envoy）与 Scheduler（EPP）资源配置（字段完全一致，合并为统一类型） */

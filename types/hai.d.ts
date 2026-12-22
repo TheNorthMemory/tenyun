@@ -995,6 +995,8 @@ declare interface UpdateServiceConfigsRequest {
   TargetReplicas?: number;
   /** 启动参数、环境变量等参数 */
   DeploymentConfigs?: DeploymentConfig[];
+  /** 服务名称 */
+  ServiceName?: string;
 }
 
 declare interface UpdateServiceConfigsResponse {

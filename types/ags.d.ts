@@ -1383,7 +1383,7 @@ declare interface CreatePreCacheImageTaskRequest {
   ImageRegistryType: string;
   /** 镜像预热类型枚举值：image： 镜像预热image_volume： 镜像卷预热默认值：image */
   PreCacheType?: string;
-  /** 闲置清理时间枚举值：inherit： 继承账号配置的自动清理策略0： 永不自动清理正整数加 m/h/d： 空闲相应时间后自动清理默认值：inherit */
+  /** 镜像或镜像卷的闲置清理设置。枚举值：inherit： 继承账号配置的自动清理策略0： 永不自动清理正整数加 m/h/d： 空闲相应时间后自动清理默认值：inherit新建资源时，未传此参数则继承账号策略。重复预热并复用已有资源时，未传此参数则保留原设置。 */
   IdleTTL?: string;
 }
 
@@ -1394,7 +1394,7 @@ declare interface CreatePreCacheImageTaskResponse {
   ImageDigest?: string;
   /** 镜像仓库类型：enterprise、personal。 */
   ImageRegistryType?: string;
-  /** 镜像预热ID */
+  /** 预热资源 ID。普通镜像以 pcimg- 开头，镜像卷以 pcvol- 开头。使用此 ID 调用 DescribePreCacheImageTask 查询进度。查询镜像卷时，同时指定 PreCacheType 为 image_volume。 */
   PreCacheImageId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -1653,12 +1653,14 @@ declare interface DeletePreCacheImageCleanupPolicyResponse {
 declare interface DeletePreCacheImageRequest {
   /** 镜像地址 */
   Image?: string;
-  /** 镜像仓库配置 */
+  /** 镜像摘要。按镜像参数定位时，请使用创建预热任务返回的 ImageDigest。 */
   ImageDigest?: string;
   /** 镜像仓库类型：enterprise、personal、custom 。枚举值：enterprise： tcr 企业容器镜像服务personal： ccr 个人容器镜像服务 */
   ImageRegistryType?: string;
-  /** 镜像预热ID */
+  /** 预热资源 ID。普通镜像以 pcimg- 开头，镜像卷以 pcvol- 开头。按 ID 卸载镜像卷须同时指定 PreCacheType 为 image_volume。也可改用 Image、ImageDigest 和 ImageRegistryType 三个参数定位，两种方式互斥。 */
   PreCacheImageId?: string;
+  /** 预热资源类型枚举值：image： 普通镜像image_volume： 镜像卷默认值：image卸载镜像卷时请指定 image_volume。仅卸载当前账号的预热记录，保留底层镜像卷，资源被引用时不能卸载。 */
+  PreCacheType?: string;
 }
 
 declare interface DeletePreCacheImageResponse {
@@ -1951,7 +1953,7 @@ declare interface DescribePreCacheImageCleanupPolicyListResponse {
 }
 
 declare interface DescribePreCacheImageListRequest {
-  /** 查询过滤条件。支持 Image, ImageDigest, ImageRegistryType, Status, SourceType；不同 Filter 之间为 AND，同一 Filter 的 Values 之间为 OR。 */
+  /** 查询过滤条件。支持 pre-cache-image-id、image、image-digest、image-registry-type、status 和 source-type。入参限制：最多传入 10 项。仅普通镜像支持 pre-cache-image-repository-id，镜像卷不支持该条件。不同条件之间为“且”，同一条件的多个取值之间为“或”。image 按前缀匹配，不传 status 时返回所有状态。 */
   Filters?: Filter[];
   /** 返回数据列数取值范围：[1, 100]默认值：20 */
   MaxResults?: number;
@@ -1961,8 +1963,10 @@ declare interface DescribePreCacheImageListRequest {
   NeedTotalCount?: boolean;
   /** 返回数量取值范围：[1, 100]默认值：20 */
   Limit?: number;
-  /** 偏移量默认值：0 */
+  /** 普通分页的起始偏移量默认值：0取值为非负整数，查询镜像卷时最大为 20000。与 Limit 配合使用，不能与 MaxResults 或 NextToken 同时使用。 */
   Offset?: number;
+  /** 预热资源类型枚举值：image： 普通镜像image_volume： 镜像卷默认值：image查询镜像卷时请指定 image_volume。一次仅查询一种资源。 */
+  PreCacheType?: string;
 }
 
 declare interface DescribePreCacheImageListResponse {
@@ -1983,7 +1987,7 @@ declare interface DescribePreCacheImageTaskRequest {
   ImageRegistryType?: string;
   /** 镜像 Digest */
   ImageDigest?: string;
-  /** 镜像预热ID，只能ID或三元组（Image、ImageDigest、ImageRegistrytype）二选一查询 */
+  /** 预热资源 ID。普通镜像以 pcimg- 开头，镜像卷以 pcvol- 开头。查询镜像卷时须指定 PreCacheType 为 image_volume。按 ID 查询时不可同时传入 Image、ImageDigest、ImageRegistryType、Scopes 或 ImageRegistryConfig。 */
   PreCacheImageId?: string;
   /** 镜像预热类型枚举值：image： 镜像预热image_volume： 镜像卷预热默认值：image */
   PreCacheType?: string;
@@ -1996,13 +2000,13 @@ declare interface DescribePreCacheImageTaskResponse {
   ImageDigest?: string;
   /** 镜像仓库类型：enterprise、personal。 */
   ImageRegistryType?: string;
-  /** 镜像预热状态 */
+  /** 普通镜像或镜像卷的预热状态。枚举值：Pending： 等待预热Processing： 预热中Success： 预热成功Failed： 预热失败Cancelled： 已取消Deleted： 已删除或已卸载Isolated： 已隔离，仅适用于普通镜像 */
   Status?: string;
   /** 镜像预热状态描述 */
   Message?: string;
   /** 镜像预热创建时间 */
   CreateTime?: string;
-  /** 镜像预热ID */
+  /** 预热资源 ID。普通镜像以 pcimg- 开头，镜像卷以 pcvol- 开头。命中已登记的预热资源时返回。仅按镜像参数查到尚未登记的结果时，不返回此字段。 */
   PreCacheImageId?: string;
   /** 镜像预热资源的来源类型，取值为 EXPLICIT、AUTO枚举值：EXPLICIT： 手动创建AUTO： 自动创建TCR_AUTO： TCR自动预热 */
   SourceType?: string;
