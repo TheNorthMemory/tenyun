@@ -50,7 +50,7 @@ declare interface AssetsInfo {
   GroupId: string;
   /** PROXY_OFF: 未开启Casb代理;PROXY_ERROR:Casb代理接口返回异常;PROXY_BOUND:已绑定;PROXY_UNBOUND:未绑定;UNPAID:未购买;UNSUPPORTED:类型不支持;METADATA_NOT_FOUND:元数据不存在;QUOTA_EXCEEDED:Casb额度不足 */
   Available: string;
-  /** cdbOn */
+  /** 是否开启 CDB 资产接入，1-开启，0-关闭 */
   CdbOn: number;
   /** 平台位数 32位 64位 */
   DbPlatform: string;
@@ -76,6 +76,8 @@ declare interface AssetsInfo {
   CdbErrorMsg: string;
   /** 资产 DSGC 绑定信息 */
   DsgcBindingInfo: DsgcBindingInfo;
+  /** 云原生审计开通失败/超时原因（cdb_on=0 且本字段非空表示上次开通失败/超时） */
+  CdbOnMsg?: string;
   /** 绑定的规则Ids */
   BindingRules?: IdWithName[];
   /** 绑定的模型Ids */

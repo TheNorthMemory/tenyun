@@ -1415,6 +1415,10 @@ declare namespace V20180525 {
     ClusterCategory?: string | null;
     /** 开启后会下发Gatekeeper和网络策略 */
     SecurityModeConfig?: SecurityModeConfig;
+    /** 集群核心安全组 */
+    MasterUSG?: string;
+    /** 负载均衡Id */
+    ClbId?: string;
   }
 
   /** 集群高级配置 */

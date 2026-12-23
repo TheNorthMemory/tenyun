@@ -3436,6 +3436,20 @@ declare interface CreateAIGWCustomGuardrailPolicyResponse {
   RequestId?: string;
 }
 
+declare interface CreateAIGWLLMAutoRouteRecommendationRequest {
+  /** 网关 id。 */
+  GatewayId: string;
+  /** 候选模型服务 ID 列表，2 到 200 项，不能重复。每个服务属于本实例，指定模型，且至少有一个能力特性 */
+  ModelServiceIds: string[];
+}
+
+declare interface CreateAIGWLLMAutoRouteRecommendationResponse {
+  /** 创建结果。ID 为推荐任务 ID */
+  Result?: CNAPIGwCreateCommonResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateAIGWMAGRequest {
   /** 网关实例id */
   GatewayId: string;
@@ -3938,6 +3952,18 @@ declare interface DeleteAIGWCustomGuardrailPolicyRequest {
 declare interface DeleteAIGWCustomGuardrailPolicyResponse {
   /** 接口业务结果，位于完整云 API 响应 Response.Result。存在 Success 时仍须单独判断；Response.RequestId 是本次云 API 请求标识。 */
   Result?: DeleteAIGWCustomGuardrailPolicyResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteAIGWLLMCustomModelRequest {
+  /** 网关实例 ID */
+  GatewayId: string;
+  /** 自定义模型 ID。以 cm- 开头，其余仅允许字母、数字、-、_、.，且属于本实例。创建接口返回的 ID 为 cm- 加 8 位十六进制。 */
+  CustomModelId: string;
+}
+
+declare interface DeleteAIGWLLMCustomModelResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5605,6 +5631,8 @@ declare interface Cngw {
   CompareCloudNativeAPIGatewayMCPToolVersion(data: CompareCloudNativeAPIGatewayMCPToolVersionRequest, config?: AxiosRequestConfig): AxiosPromise<CompareCloudNativeAPIGatewayMCPToolVersionResponse>;
   /** 创建自定义安全护栏策略 {@link CreateAIGWCustomGuardrailPolicyRequest} {@link CreateAIGWCustomGuardrailPolicyResponse} */
   CreateAIGWCustomGuardrailPolicy(data: CreateAIGWCustomGuardrailPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAIGWCustomGuardrailPolicyResponse>;
+  /** 创建AI网关AUTO路由推荐 {@link CreateAIGWLLMAutoRouteRecommendationRequest} {@link CreateAIGWLLMAutoRouteRecommendationResponse} */
+  CreateAIGWLLMAutoRouteRecommendation(data: CreateAIGWLLMAutoRouteRecommendationRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAIGWLLMAutoRouteRecommendationResponse>;
   /** 创建AI网关模型访问组 {@link CreateAIGWMAGRequest} {@link CreateAIGWMAGResponse} */
   CreateAIGWMAG(data: CreateAIGWMAGRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAIGWMAGResponse>;
   /** 创建AI网关配额配置 {@link CreateCloudNativeAPIGatewayAIQuotaRequest} {@link CreateCloudNativeAPIGatewayAIQuotaResponse} */
@@ -5633,6 +5661,8 @@ declare interface Cngw {
   CreateOrModifyCloudNativeAPIGatewayIPRestriction(data: CreateOrModifyCloudNativeAPIGatewayIPRestrictionRequest, config?: AxiosRequestConfig): AxiosPromise<CreateOrModifyCloudNativeAPIGatewayIPRestrictionResponse>;
   /** 删除自定义安全护栏策略 {@link DeleteAIGWCustomGuardrailPolicyRequest} {@link DeleteAIGWCustomGuardrailPolicyResponse} */
   DeleteAIGWCustomGuardrailPolicy(data: DeleteAIGWCustomGuardrailPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAIGWCustomGuardrailPolicyResponse>;
+  /** 删除 AI 网关自定义模型 {@link DeleteAIGWLLMCustomModelRequest} {@link DeleteAIGWLLMCustomModelResponse} */
+  DeleteAIGWLLMCustomModel(data: DeleteAIGWLLMCustomModelRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAIGWLLMCustomModelResponse>;
   /** 删除AI网关模型访问组 {@link DeleteAIGWMAGRequest} {@link DeleteAIGWMAGResponse} */
   DeleteAIGWMAG(data: DeleteAIGWMAGRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAIGWMAGResponse>;
   /** 删除AI网关配额配置 {@link DeleteCloudNativeAPIGatewayAIQuotaRequest} {@link DeleteCloudNativeAPIGatewayAIQuotaResponse} */

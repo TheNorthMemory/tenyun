@@ -3331,6 +3331,24 @@ declare interface CreateRouteResponse {
   RequestId?: string;
 }
 
+declare interface CreateSystemMaintenanceTimeRequest {
+  /** ckafka集群实例Id */
+  InstanceId: string;
+  /** 持续维护时长，1-24小时 */
+  Duration: number;
+  /** 维护时长，第一位表示周一，0表示不维护，1表示维护 */
+  Week: number[];
+  /** 每天维护窗口打开时间 */
+  StartTime: string;
+}
+
+declare interface CreateSystemMaintenanceTimeResponse {
+  /** 返回结果集 */
+  Result?: JgwOperateResponse;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateThrottleRuleRequest {
   /** 实例Id */
   InstanceId: string;
@@ -5180,6 +5198,8 @@ declare interface Ckafka {
   CreatePrometheus(data: CreatePrometheusRequest, config?: AxiosRequestConfig): AxiosPromise<CreatePrometheusResponse>;
   /** 添加实例路由 {@link CreateRouteRequest} {@link CreateRouteResponse} */
   CreateRoute(data: CreateRouteRequest, config?: AxiosRequestConfig): AxiosPromise<CreateRouteResponse>;
+  /** 创建修改系统维护时间 {@link CreateSystemMaintenanceTimeRequest} {@link CreateSystemMaintenanceTimeResponse} */
+  CreateSystemMaintenanceTime(data: CreateSystemMaintenanceTimeRequest, config?: AxiosRequestConfig): AxiosPromise<CreateSystemMaintenanceTimeResponse>;
   /** 批量创建限流规则 {@link CreateThrottleRuleRequest} {@link CreateThrottleRuleResponse} */
   CreateThrottleRule(data: CreateThrottleRuleRequest, config?: AxiosRequestConfig): AxiosPromise<CreateThrottleRuleResponse>;
   /** 创建token {@link CreateTokenRequest} {@link CreateTokenResponse} */

@@ -298,6 +298,16 @@ declare interface CreateEtcdSnapshotResponse {
   RequestId?: string;
 }
 
+declare interface DeleteEtcdInstanceRequest {
+  /** etcd实例id */
+  InstanceId: string;
+}
+
+declare interface DeleteEtcdInstanceResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeEtcdAvailableVersionsRequest {
 }
 
@@ -537,6 +547,8 @@ declare interface Cetcd {
   CreateEtcdSnapshot(data: CreateEtcdSnapshotRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEtcdSnapshotResponse>;
   /** 创建etcd快照策略 {@link CreateEtcdSnapshotPolicyRequest} {@link CreateEtcdSnapshotPolicyResponse} */
   CreateEtcdSnapshotPolicy(data: CreateEtcdSnapshotPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEtcdSnapshotPolicyResponse>;
+  /** 删除etcd实例 {@link DeleteEtcdInstanceRequest} {@link DeleteEtcdInstanceResponse} */
+  DeleteEtcdInstance(data: DeleteEtcdInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEtcdInstanceResponse>;
   /** 查看etcd可用版本 {@link DescribeEtcdAvailableVersionsRequest} {@link DescribeEtcdAvailableVersionsResponse} */
   DescribeEtcdAvailableVersions(data?: DescribeEtcdAvailableVersionsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEtcdAvailableVersionsResponse>;
   /** 查看etcd集群创建进度 {@link DescribeEtcdCreatingProgressRequest} {@link DescribeEtcdCreatingProgressResponse} */

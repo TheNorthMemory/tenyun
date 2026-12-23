@@ -2,6 +2,14 @@
 
 import { AxiosPromise, AxiosRequestConfig } from "axios";
 
+/** BgpNeighborAddress 是一个固定含 Ipv4/Ipv6 两个字段的对象，表示该实例BGP邻居地址（仅BGP模式有值，否则为null）。 */
+declare interface BgpNeighborAddress {
+  /** 公网IPv4 */
+  Ipv4?: string | null;
+  /** 公网IPv6 */
+  Ipv6?: string | null;
+}
+
 /** 操作失败的实例信息 */
 declare interface FailedInstance {
   /** 实例ID。 */
@@ -158,6 +166,10 @@ declare interface PublicNetworkInstanceInfo {
   Line?: string;
   /** 路由模式，枚举值：STATIC、BGP、OSPF */
   RouteMode?: string;
+  /** BGP AS号 */
+  BgpAsNumber?: number | null;
+  /** BGP密码 */
+  BgpPassword?: string | null;
   /** 关联的物理服务器数量 */
   ServerCount?: number;
   /** 已申请的Ipv4数量 */
@@ -172,6 +184,28 @@ declare interface PublicNetworkInstanceInfo {
   CreatedAt?: string;
   /** 公网实例修改时间 */
   UpdatedAt?: string;
+  /** 公网实例类型枚举值：STANDARD： 标准型公网实例CUSTOM： 自定义型公网实例 */
+  InstanceType?: string;
+  /** 腾讯侧AS号，仅BGP模式有值 */
+  TencentSideAs?: number | null;
+  /** 租户侧AS号 */
+  TenantSideAs?: number | null;
+  /** BGP邻居remote-as，仅BGP模式有值 */
+  NeighborRemoteAs?: number | null;
+  /** BGP模式邻居地址 */
+  BgpNeighborAddress?: BgpNeighborAddress;
+  /** 用户 ID */
+  AppId?: string;
+  /** OSPF Area ID */
+  OspfAreaId?: number | null;
+  /** OSPF hello 间隔（秒）默认值：1 */
+  OspfHelloInterval?: number | null;
+  /** OSPF dead 间隔（秒） */
+  OspfDeadInterval?: number | null;
+  /** OSPF MD5 认证密码，创建时一次确定，不支持修改和删除 */
+  OspfMd5Password?: string | null;
+  /** 腾讯侧 OSPF router-id */
+  OspfRouterId?: string | null;
 }
 
 /** 公网网段信息，包含网段cidr和网关ip */
@@ -180,6 +214,8 @@ declare interface PublicNetworkSegment {
   Cidr?: string;
   /** 网关Ip */
   Gateway?: string;
+  /** VlanId */
+  VlanId?: number | null;
 }
 
 /** 交换机数据 */
@@ -303,6 +339,12 @@ declare interface CreatePublicNetworkInstanceRequest {
   BgpPassword?: string;
   /** 公网实例类型枚举值：standard： 标准型(默认)custom： 自定义型(暂不支持创建) */
   InstanceType?: string;
+  /** OSPF Area ID，十进制整数。下发时转成点分格式（如 100 → 0.0.0.100），用于 OSPFv2/OSPFv3 接口的 area 配置 */
+  OspfAreaId?: number;
+  /** OSPF hello 报文间隔（秒）。dead 间隔不单独入参，由它派生：dead = hello × 10默认值：1 */
+  OspfHelloInterval?: number;
+  /** OSPF 接口 MD5 认证密码入参限制：只能用于 OSPF 模式，可打印非空白 ASCII（码值 33 到 126），不能含空格和 < > &amp; ' " 空字符串在 OSPF 模式内视同未设置 */
+  OspfMd5Password?: string;
 }
 
 declare interface CreatePublicNetworkInstanceResponse {
@@ -437,7 +479,7 @@ declare interface DescribePublicNetworkInstancesRequest {
   NetworkInstanceId?: string;
   /** 公网实例名称 */
   NetworkInstanceName?: string;
-  /** 可用区Id */
+  /** 可用区ID */
   ZoneId?: string;
   /** 分页偏移量，默认 0 */
   Offset?: number;
@@ -516,7 +558,17 @@ declare interface ModifyPublicNetworkInstanceRequest {
   /** 公网实例 ID */
   NetworkInstanceId: string;
   /** 新实例名称 */
-  NetworkInstanceName: string;
+  NetworkInstanceName?: string;
+  /** 新带宽 */
+  Bandwidth?: number;
+  /** BGP AS号，仅BGP模式实例可修改，仅允许无服务器时修改 */
+  BgpAsNumber?: number;
+  /** BGP认证密码，传空字符串表示清除密码，仅BGP模式实例可修改，仅允许无服务器时修改 */
+  BgpPassword?: string;
+  /** OSPF Area ID，十进制整数。下发时转成点分格式（如 100 → 0.0.0.100），用于 OSPFv2/OSPFv3 接口的 area 配置 */
+  OspfAreaId?: number;
+  /** OSPF hello 报文间隔（秒）。dead 间隔不单独入参，由它派生：dead = hello × 10 */
+  OspfHelloInterval?: number;
 }
 
 declare interface ModifyPublicNetworkInstanceResponse {

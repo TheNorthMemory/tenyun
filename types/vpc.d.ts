@@ -5754,6 +5754,16 @@ declare interface DeleteSecurityGroupResponse {
   RequestId?: string;
 }
 
+declare interface DeleteSecurityGroupsRequest {
+  /** 需要删除安全组的列表 */
+  SecurityGroupIds: string[];
+}
+
+declare interface DeleteSecurityGroupsResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteServiceTemplateGroupRequest {
   /** 协议端口模板集合实例ID，例如：ppmg-n17uxvve。 */
   ServiceTemplateGroupId: string;
@@ -10993,6 +11003,8 @@ declare interface Vpc {
   DeleteSecurityGroup(data: DeleteSecurityGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteSecurityGroupResponse>;
   /** 删除安全组规则 {@link DeleteSecurityGroupPoliciesRequest} {@link DeleteSecurityGroupPoliciesResponse} */
   DeleteSecurityGroupPolicies(data: DeleteSecurityGroupPoliciesRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteSecurityGroupPoliciesResponse>;
+  /** 批量删除安全组 {@link DeleteSecurityGroupsRequest} {@link DeleteSecurityGroupsResponse} */
+  DeleteSecurityGroups(data: DeleteSecurityGroupsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteSecurityGroupsResponse>;
   /** 删除协议端口模板 {@link DeleteServiceTemplateRequest} {@link DeleteServiceTemplateResponse} */
   DeleteServiceTemplate(data: DeleteServiceTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteServiceTemplateResponse>;
   /** 删除协议端口模板集合 {@link DeleteServiceTemplateGroupRequest} {@link DeleteServiceTemplateGroupResponse} */

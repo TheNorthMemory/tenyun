@@ -2753,6 +2753,10 @@ declare interface DescribeTasksRequest {
   OrderBy?: string;
   /** 排序方式，包括升序：asc，降序：desc，默认为desc。 */
   OrderByType?: string;
+  /** 按任务类型过滤取值参考：DescribeTasks 返回值 TaskSet */
+  TaskType?: string[];
+  /** 按任务状态过滤取值参考：Initial-初始状态Running-运行中Success-成功WaitSwitch-等待切换Fail-失败 */
+  Status?: string[];
 }
 
 declare interface DescribeTasksResponse {

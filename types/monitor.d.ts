@@ -4235,6 +4235,8 @@ declare namespace V20180724 {
   interface StaffInfo {
     /** 值班人员id组 */
     StaffIDs?: string[] | null;
+    /** 班次持续天数，仅 RotationType 为 custom 时生效，取值 1-365 */
+    ShiftDays?: number | null;
   }
 
   /** 标签 */

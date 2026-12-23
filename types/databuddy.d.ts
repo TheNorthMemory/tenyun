@@ -2078,6 +2078,10 @@ declare interface ListLocationsRsp {
   SnapshotId?: string;
   /** 存储位置 + 订阅平铺列表（与 Locations 同序同长，前端优先使用本字段）；订阅状态判断：FileEventSubscription 非空即已开启 */
   Items?: ListLocationItem[];
+  /** 当前页码，与请求 PageNumber 一致，从1开始；请求未设置时回填默认值1 */
+  PageNumber?: number;
+  /** 当前页大小，与请求 PageSize 一致；请求未设置时回填默认值10 */
+  PageSize?: number;
 }
 
 /** 模型列表返回 */
@@ -2494,11 +2498,11 @@ declare interface ModelVersionInfo {
   Aliases?: string[];
   /** 审计信息 */
   Audit?: Audit;
-  /** Catalog Name */
+  /** 数据目录名 */
   CatalogName?: string;
-  /** Schema Name */
+  /** Schema名 */
   SchemaName?: string;
-  /** Model Name */
+  /** 模型名字 */
   ModelName?: string;
   /** 标签列表 */
   Tags?: AssetTagVote[];
@@ -3066,6 +3070,16 @@ declare interface ScheduledTaskDetail {
   UpdateUserUin?: string;
   /** mcpId列表（逗号分隔） */
   MCPIds?: string;
+  /** 标准时区 */
+  Timezone?: string;
+  /** 失败告警开关 */
+  AlarmEnabled?: boolean;
+  /** 告警渠道参数格式：合法 JSON 数组（元素含 notificationId），≤512 字符 */
+  AlarmChannels?: string;
+  /** 结构化提示词块（块模式返回原始存储态：resource_link/image 块 Uri 为空、展示靠 Name/MimeType/MetaJson；外链块 Uri 为原值；string 模式不返回） */
+  Prompts?: ScheduledTaskPromptBlock[];
+  /** 任务标签，英文逗号分隔；无标签时为空。 */
+  Tags?: string;
 }
 
 /** 定时任务提示词中引用的文件 */
@@ -3076,6 +3090,30 @@ declare interface ScheduledTaskFile {
   Name?: string;
   /** 可下载的 COS 地址（允许携带签名），仅用于一次性写入沙箱 */
   CosUrl?: string;
+}
+
+/** 定时任务结构化提示词块（与 ChatDataClaw prompt[] 对齐）：文件类块的临时签名 URL 不可持久化，后端按 Name 与 Files 匹配存稳定引用、执行时现签 */
+declare interface ScheduledTaskPromptBlock {
+  /** 块类型：text / resource_link / image / resource（与对话 ChatDataClaw 一致；选表/选指标块暂不支持） */
+  Type?: string;
+  /** 文本内容（type=text 时必填非空） */
+  Text?: string;
+  /** 资源 URI（resource_link 块必填；为临时签名 URL，后端按 Name 与 Files 匹配转存稳定引用、执行时现签；纯外链原样存储，失效风险由调用方自担） */
+  Uri?: string;
+  /** 资源名（原始文件名；resource_link/image 块与 Files.Name 匹配的关键键） */
+  Name?: string;
+  /** 展示标题（可空） */
+  Title?: string;
+  /** MIME 类型 */
+  MimeType?: string;
+  /** 前端 _meta 扁平结构的 JSON 字符串透传（含 base64 内嵌图片等；后端不解析、原样存储与回放） */
+  MetaJson?: string;
+  /** 选表块服务端字段：Catalog 来源（仅 uri=databuddy://table/... 有意义；仅供后端绑定分析空间，不透传 ACP） */
+  CatalogSource?: string;
+  /** 选表块服务端字段：直连数据源连接 ID（与 CatalogSource 配套；仅供后端绑定分析空间，不透传 ACP） */
+  ConnectionId?: string;
+  /** 选指标块服务端字段：指标模型 ID（非表 uri 的 resource_link 块；仅供后端写入分析空间，不透传 ACP） */
+  ResourceId?: string;
 }
 
 /** 计划调度时间配置 */
@@ -4861,15 +4899,15 @@ declare interface CreateScheduledTaskRequest {
   WorkspaceId: string;
   /** 任务名称，最大 256 字符 */
   Name: string;
-  /** 任务提示词 */
-  Prompt: string;
   /** 六段 cron 表达式 */
   Schedule: string;
   /** 会话类型：1=数据分析，2=数据工程 */
   SessionType: number;
   /** 调度类型：1=每天，2=间隔，3=单次 */
   ScheduleType: number;
-  /** 数据分析任务关联的分析空间 ID（通过listAnalysisSpaces接口获取） */
+  /** 任务提示词（与 Prompts 二选一——结构化块模式下可不传本字段）任务提示词 */
+  Prompt?: string;
+  /** 分析空间 ID（可选，含数据分析任务；通过 listAnalysisSpaces 接口获取）。不传时，执行前由后端默认创建隐藏智能体；传了则必须是当前工作空间下存在的分析空间 */
   AnalysisSpaceId?: string;
   /** 技能 ID 列表（通过listCustomSkills接口获取） */
   SkillIds?: string;
@@ -4883,6 +4921,16 @@ declare interface CreateScheduledTaskRequest {
   MCPIds?: string;
   /** 本次新上传的文件列表，在 Prompt 中通过占位符 [file:FileId/Name] 引用；创建时一次性写入任务沙箱 /root/uploads/{FileId}/{Name}，不落库。 */
   Files?: ScheduledTaskFile[];
+  /** 标准时区，如 Asia/Shanghai */
+  Timezone?: string;
+  /** 是否开启失败告警 */
+  AlarmEnabled?: boolean;
+  /** 告警渠道参数格式：AlarmEnabled=true 时必填且必须是合法 JSON 数组（元素含 notificationId），≤512 字符 */
+  AlarmChannels?: string;
+  /** 结构化提示词块（与 ChatDataClaw prompt[] 对齐；与 Prompt 互斥，同传报错；文件类块的临时 URL 不可持久化，按 Name 与 Files 匹配转稳定引用） */
+  Prompts?: ScheduledTaskPromptBlock[];
+  /** 模板 Tags，英文逗号分隔，整体最多 256 字符；不传表示无标签。 */
+  Tags?: string;
 }
 
 declare interface CreateScheduledTaskResponse {
@@ -7181,6 +7229,16 @@ declare interface UpdateScheduledTaskRequest {
   ScheduledTaskId: string;
   /** 本次编辑新上传的文件列表，在 Prompt 中通过占位符 [file:FileId/Name] 引用；只需传本次新增的文件，历史文件已在沙箱中无需重传。 */
   Files?: ScheduledTaskFile[];
+  /** 标准时区 */
+  Timezone?: string;
+  /** 失败告警开关 */
+  AlarmEnabled?: boolean;
+  /** 告警渠道 */
+  AlarmChannels?: string;
+  /** 结构化提示词块（PATCH：非空数组=块模式全量替换并按块引用重算附件；空/未传=不更新；与 Prompt 互斥） */
+  Prompts?: ScheduledTaskPromptBlock[];
+  /** 分析空间 ID（不传=保持原值；传空串=解除绑定，数据分析任务解除后执行时默认使用隐藏智能体；非空=改为该分析空间，须为当前工作空间下存在的分析空间） */
+  AnalysisSpaceId?: string;
 }
 
 declare interface UpdateScheduledTaskResponse {

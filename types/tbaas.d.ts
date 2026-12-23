@@ -112,6 +112,30 @@ declare interface TransactionItem {
   TransactionStatus?: string;
 }
 
+declare interface AllocateGrouptoMemberRequest {
+  /** 模块名 */
+  Module: string;
+  /** 操作名 */
+  Operation: string;
+  /** 网络ID */
+  ClusterId: string;
+  /** 当前组织ID */
+  GroupId: number;
+  /** 成员名称 */
+  MemberName: string;
+  /** 成员账号ID */
+  MemberUin: string;
+  /** 成员appid */
+  MemberAppid: string;
+  /** 待分配组织ID */
+  AllocateGroupId: number;
+}
+
+declare interface AllocateGrouptoMemberResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ApplyChainMakerBatchUserCertRequest {
   /** 网络ID，可在区块链网络详情或列表中获取 */
   ClusterId: string;
@@ -238,6 +262,20 @@ declare interface DownloadUserCertResponse {
   CertCtx?: string;
   /** 证书内容 */
   Cert?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ExportCrossRegionLocalConfigFileRequest {
+  /** 用户AppId列表 */
+  AppIdList: string[];
+}
+
+declare interface ExportCrossRegionLocalConfigFileResponse {
+  /** 互联配置文件名称 */
+  CrossRegionConfigFileName?: string;
+  /** 互联配置文件内容 */
+  CrossRegionConfigFile?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -454,6 +492,44 @@ declare interface GetTransactionDetailForUserResponse {
   ContractName?: string;
   /** 背书组织列表 */
   EndorserOrgList?: EndorserGroup[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface InviteConsortiumMemberJoinFabricChannelRequest {
+  /** 网络ID */
+  ClusterId: string;
+  /** 通道ID */
+  ChannelId: number;
+  /** 联盟成员AppId */
+  ConsortiumMemberAppId: string;
+  /** 限制共识节点（Orderer）数量 */
+  LimitOrdererCount: number;
+}
+
+declare interface InviteConsortiumMemberJoinFabricChannelResponse {
+  /** 事件ID */
+  EventId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface InviteExternalMemberJoinFabricChannelRequest {
+  /** 网络ID */
+  ClusterId: string;
+  /** 通道ID */
+  ChannelId: number;
+  /** 外部BaaS Id */
+  ExternalBaaSId: number;
+  /** 外部成员AppId */
+  ExternalMemberAppId: string;
+  /** 限制共识节点（Orderer）数量 */
+  LimitOrdererCount: number;
+}
+
+declare interface InviteExternalMemberJoinFabricChannelResponse {
+  /** 事件ID */
+  EventId?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -753,6 +829,8 @@ declare interface SrvInvokeResponse {
 /** {@link Tbaas 腾讯云区块链服务平台 TBaaS} */
 declare interface Tbaas {
   (): Versions;
+  /** 私有链组织分配 {@link AllocateGrouptoMemberRequest} {@link AllocateGrouptoMemberResponse} */
+  AllocateGrouptoMember(data: AllocateGrouptoMemberRequest, config?: AxiosRequestConfig): AxiosPromise<AllocateGrouptoMemberResponse>;
   /** 批量申请长安链用户签名证书 {@link ApplyChainMakerBatchUserCertRequest} {@link ApplyChainMakerBatchUserCertResponse} */
   ApplyChainMakerBatchUserCert(data: ApplyChainMakerBatchUserCertRequest, config?: AxiosRequestConfig): AxiosPromise<ApplyChainMakerBatchUserCertResponse>;
   /** 申请用户证书 {@link ApplyUserCertRequest} {@link ApplyUserCertResponse} */
@@ -763,6 +841,8 @@ declare interface Tbaas {
   DescribeFabricTransaction(data: DescribeFabricTransactionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeFabricTransactionResponse>;
   /** 下载用户证书 {@link DownloadUserCertRequest} {@link DownloadUserCertResponse} */
   DownloadUserCert(data: DownloadUserCertRequest, config?: AxiosRequestConfig): AxiosPromise<DownloadUserCertResponse>;
+  /** 导出跨域互联本地配置文件 {@link ExportCrossRegionLocalConfigFileRequest} {@link ExportCrossRegionLocalConfigFileResponse} */
+  ExportCrossRegionLocalConfigFile(data: ExportCrossRegionLocalConfigFileRequest, config?: AxiosRequestConfig): AxiosPromise<ExportCrossRegionLocalConfigFileResponse>;
   /** 查询fabric的区块列表 {@link GetBlockListRequest} {@link GetBlockListResponse} */
   GetBlockList(data: GetBlockListRequest, config?: AxiosRequestConfig): AxiosPromise<GetBlockListResponse>;
   /** 获取区块内交易列表 {@link GetBlockTransactionListForUserRequest} {@link GetBlockTransactionListForUserResponse} */
@@ -775,6 +855,10 @@ declare interface Tbaas {
   GetLatestTransactionList(data: GetLatestTransactionListRequest, config?: AxiosRequestConfig): AxiosPromise<GetLatestTransactionListResponse>;
   /** 获取交易的详情 {@link GetTransactionDetailForUserRequest} {@link GetTransactionDetailForUserResponse} */
   GetTransactionDetailForUser(data: GetTransactionDetailForUserRequest, config?: AxiosRequestConfig): AxiosPromise<GetTransactionDetailForUserResponse>;
+  /** 邀请联盟成员加入Fabric通道 {@link InviteConsortiumMemberJoinFabricChannelRequest} {@link InviteConsortiumMemberJoinFabricChannelResponse} */
+  InviteConsortiumMemberJoinFabricChannel(data: InviteConsortiumMemberJoinFabricChannelRequest, config?: AxiosRequestConfig): AxiosPromise<InviteConsortiumMemberJoinFabricChannelResponse>;
+  /** 邀请外部成员加入Fabric通道 {@link InviteExternalMemberJoinFabricChannelRequest} {@link InviteExternalMemberJoinFabricChannelResponse} */
+  InviteExternalMemberJoinFabricChannel(data: InviteExternalMemberJoinFabricChannelRequest, config?: AxiosRequestConfig): AxiosPromise<InviteExternalMemberJoinFabricChannelResponse>;
   /** 新增交易 {@link InvokeRequest} {@link InvokeResponse} */
   Invoke(data: InvokeRequest, config?: AxiosRequestConfig): AxiosPromise<InvokeResponse>;
   /** 调用长安链合约执行交易 {@link InvokeChainMakerContractRequest} {@link InvokeChainMakerContractResponse} */

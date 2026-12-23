@@ -4164,7 +4164,7 @@ declare interface TriggerTaskRunBrief {
   TaskVersionId?: string | null;
   /** 触发类型 */
   TriggerType?: string | null;
-  /** 等待时长，单位秒 */
+  /** 等待时长，单位毫秒 */
   WaitTime?: string | null;
   /** 所属资源组 */
   ResourceGroup?: string | null;
@@ -4264,10 +4264,16 @@ declare interface TriggerTaskRunBrief {
   AssociatedEntityExist?: boolean | null;
   /** 调度执行类型枚举值：0： 正常调度1： 空跑调度2： 用户驱动，手动触发 */
   ScheduleRunType?: string | null;
-  /** 权限枚举值：CAN_MANAGE： 可管理CAN_VIEW： 可见NO_PERMISSION： 无权限 */
+  /** 权限枚举值：CAN_MANAGE： 可管理CAN_VIEW： 可见NO_PERMISSIONS： 无权限 */
   Privilege?: string | null;
   /** 所属工作流运行中本次触发涉及的表 */
   TriggerTableUpdateRecords?: TriggerTableUpdateRecord[] | null;
+  /** Serverless 资源规格（CU） */
+  ServerlessResourceSpec?: string | null;
+  /** Serverless 镜像 ID */
+  ServerlessImageId?: string | null;
+  /** Serverless 镜像名称，按镜像 ID 查询执行平台最新值 */
+  ServerlessImageName?: string | null;
 }
 
 /** 任务调度配置信息 */
@@ -4396,12 +4402,14 @@ declare interface TriggerWorkflowDetail {
   SchedulerStatus?: string | null;
   /** 工作流运行参数配置 */
   TriggerWorkflowRunConfiguration?: WorkflowRunConfig | null;
-  /** 触发方式：定时触发：TIME_TRIGGER 。这里配置之后，内部的触发方式可不填，否则需要保持一致枚举值：TIME_TRIGGER： 定时触发 */
+  /** 触发方式：定时触发：TIME_TRIGGER ，持续运行：CONTINUE_RUN 。这里配置之后，内部的触发方式可不填，否则需要保持一致枚举值：TIME_TRIGGER： 定时触发CONTINUE_RUN： 持续运行 */
   TriggerMode?: string | null;
   /** 运行账号ID */
   ExecuteUserUin?: string | null;
   /** 工作流标签列表 */
   WorkflowLabels?: WorkflowLabel[] | null;
+  /** 工作流级统一重试模式 */
+  RetryConfig?: WorkflowRetryConfig | null;
 }
 
 /** 获取工作流的列表信息item */
@@ -4424,6 +4432,8 @@ declare interface TriggerWorkflowInfo {
   CreateUserUin?: string | null;
   /** 运行账号ID */
   ExecuteUserUin?: string | null;
+  /** 工作流标签列表 */
+  WorkflowLabels?: WorkflowLabel[];
 }
 
 /** 工作流列表查询 */
@@ -4684,12 +4694,14 @@ declare interface UpdateTriggerWorkflowPartially {
   TriggerWorkflowRunConfiguration?: WorkflowRunConfig;
   /** Trigger 状态 启动ACTIVE，暂停PAUSED。配置完之后，内部的Trigger状态可不配置，如果配置，内容会被该值覆盖。枚举值：ACTIVE： 启动PAUSED： 暂停 */
   SchedulerStatus?: string;
-  /** 触发方式：定时触发：TIME_TRIGGER ，文件到达：FILE_ARRIVAL。配置完之后，内部的TriggerMode状态可不配置，如果配置，内容会被该值覆盖。枚举值：TIME_TRIGGER： 定时触发FILE_ARRIVAL： 文件到达 */
+  /** 触发方式：定时触发：TIME_TRIGGER ，文件到达：FILE_ARRIVAL，持续运行：CONTINUE_RUN 。配置完之后，内部的TriggerMode状态可不配置，如果配置，内容会被该值覆盖。枚举值：TIME_TRIGGER： 定时触发FILE_ARRIVAL： 文件到达CONTINUE_RUN： 持续运行 */
   TriggerMode?: string;
   /** 运行账号ID */
   ExecuteUserUin?: string;
   /** 工作流标签列表。不传则不修改；传空数组则清空；传值则整体覆盖。同一标签Key只能选一个Value，标签需在数据资产中已存在 */
   WorkflowLabels?: WorkflowLabel[];
+  /** 工作流级统一重试模式 */
+  RetryConfig?: WorkflowRetryConfig;
 }
 
 /** 更新工作流结果 */
@@ -4842,6 +4854,12 @@ declare interface WorkflowPermissionPage {
   Items?: WorkflowPermission[];
 }
 
+/** 工作流级统一重试模式 */
+declare interface WorkflowRetryConfig {
+  /** 任务重试模式枚举值：FAILURE： 失败自动重试NONE： 从不重试默认值：FAILURE大小写不敏感 */
+  Mode?: string | null;
+}
+
 /** 工作流运行配置 */
 declare interface WorkflowRunConfig {
   /** 工作流运行最大并发数，取值范围：[1, 1000] */
@@ -4918,7 +4936,7 @@ declare interface WorkflowSchedulerConfigurationInfo {
 
 /** 工作流调度配置 */
 declare interface WorkflowTriggerConfig {
-  /** 触发方式，非必填，外部结构的TriggerMode字段优先级比当前字段高定时触发：TIME_TRIGGER文件到达：FILE_ARRIVAL表更新：TABLE_UPDATE持续运行：CONTINUE_RUN（暂不支持）注意：TIME_TRIGGER 和 CONTINUE_RUN 模式下，SchedulerStatus、SchedulerTimeZone、StartTime、EndTime、ConfigMode、CycleType、CrontabExpression 必填；FILE_ARRIVAL 模式下，FileArrivalPath、TriggerMinimumIntervalSecond、TriggerWaitTimeSecond 必填；TABLE_UPDATE 模式下，TriggerMinimumIntervalSecond、TriggerWaitTimeSecond、tableQualifiers、triggerPolicy 必填；枚举值：TIME_TRIGGER： 定时触发FILE_ARRIVAL： 文件到达TABLE_UPDATE： 表更新 */
+  /** 触发方式，非必填，外部结构的TriggerMode字段优先级比当前字段高定时触发：TIME_TRIGGER文件到达：FILE_ARRIVAL 表更新：TABLE_UPDATE持续运行：CONTINUE_RUN 注意：TIME_TRIGGER 和 CONTINUE_RUN 模式下，SchedulerStatus、SchedulerTimeZone、StartTime、EndTime、ConfigMode、CycleType、CrontabExpression 必填；FILE_ARRIVAL 模式下，FileArrivalPath、TriggerMinimumIntervalSecond、TriggerWaitTimeSecond 必填；TABLE_UPDATE 模式下，TriggerMinimumIntervalSecond、TriggerWaitTimeSecond、tableQualifiers、triggerPolicy 必填；枚举值：TIME_TRIGGER： 定时触发FILE_ARRIVAL： 文件到达TABLE_UPDATE： 表更新CONTINUE_RUN： 持续运行 */
   TriggerMode?: string | null;
   /** WorkflowTriggerConfig转换成Json格式，对账使用 */
   ExtraInfo?: string | null;
@@ -5425,12 +5443,14 @@ declare interface CreateTriggerWorkflowRequest {
   TriggerWorkflowRunConfiguration?: WorkflowRunConfig;
   /** Trigger 状态 启动ACTIVE，暂停PAUSED。配置完之后，内部的Trigger状态可不配置，如果配置，内容会被该值覆盖枚举值：ACTIVE： 启动PAUSED： 暂停 */
   SchedulerStatus?: string;
-  /** 触发方式：定时触发：TIME_TRIGGER 、文件到达触发：FILE_ARRIVAL、表更新触发：TABLE_UPDATE。配置完之后，内部的TriggerMode状态可不配置，如果配置，内容会被该值覆盖。枚举值：TIME_TRIGGER： 定时触发FILE_ARRIVAL： 文件触发TABLE_UPDATE： 表更新 */
+  /** 触发方式：定时触发：TIME_TRIGGER 、持续运行：CONTINUE_RUN、 文件到达触发：FILE_ARRIVAL、表更新触发：TABLE_UPDATE。配置完之后，内部的TriggerMode状态可不配置，如果配置，内容会被该值覆盖。枚举值：TIME_TRIGGER： 定时触发FILE_ARRIVAL： 文件触发TABLE_UPDATE： 表更新CONTINUE_RUN： 持续运行 */
   TriggerMode?: string;
   /** 运行账号ID */
   ExecuteUserUin?: string;
   /** 工作流标签列表。可按ID或名称传，标签需在数据资产中已存在；同一标签Key只能选一个Value。标签写入失败时工作流创建会回滚 */
   WorkflowLabels?: WorkflowLabel[];
+  /** 工作流级统一重试模式 */
+  RetryConfig?: WorkflowRetryConfig;
 }
 
 declare interface CreateTriggerWorkflowResponse {
@@ -5453,6 +5473,8 @@ declare interface CreateTriggerWorkflowRunRequest {
   SchedulingResourceGroupId?: string;
   /** 指定的集成资源组id，为空默认原资源组 */
   IntegrationResourceGroupId?: string;
+  /** 运行类型枚举值：1： 普通运行2： 高级运行3： 重新启动持续运行的工作流普通运行和高级运行无需传入，系统根据 AdvancedParams 是否传入自动推断。重新启动(3)必须显式传入 */
+  ExecuteType?: number;
 }
 
 declare interface CreateTriggerWorkflowRunResponse {
@@ -7551,6 +7573,10 @@ declare interface ListTriggerWorkflowsRequest {
   ModifyTime?: string[];
   /** 创建时间区间 yyyy-MM-dd HH:mm:ss，需要在数组填入两个时间 */
   CreateTime?: string[];
+  /** 标签Key ID列表，与LabelValueIds之间、元素之间均为OR，最多20个 */
+  LabelKeyIds?: number[];
+  /** 标签Value ID列表，语义同LabelKeyIds，最多50个 */
+  LabelValueIds?: number[];
 }
 
 declare interface ListTriggerWorkflowsResponse {
@@ -8405,12 +8431,14 @@ declare interface UpdateTriggerWorkflowRequest {
   TriggerWorkflowRunConfiguration?: WorkflowRunConfig;
   /** Trigger 状态 启动ACTIVE，暂停PAUSED。配置完之后，内部的SchedulerStatus可不配置，如果配置，内容会被改值覆盖。枚举值：ACTIVE： 启动PAUSED： 暂停 */
   SchedulerStatus?: string;
-  /** 触发方式：定时触发：TIME_TRIGGER、文件到达触发：FILE_ARRIVAL、表更新触发：TABLE_UPDATE。配置完之后，内部的TriggerMode状态可不配置，如果配置，内容会被该值覆盖。枚举值：TIME_TRIGGER： 定时触发FILE_ARRIVAL： 文件到达TABLE_UPDATE： 表更新 */
+  /** 触发方式：定时触发：TIME_TRIGGER、文件到达触发：FILE_ARRIVAL、表更新触发：TABLE_UPDATE、持续运行：CONTINUE_RUN 。配置完之后，内部的TriggerMode状态可不配置，如果配置，内容会被该值覆盖。枚举值：TIME_TRIGGER： 定时触发FILE_ARRIVAL： 文件到达TABLE_UPDATE： 表更新CONTINUE_RUN： 持续运行 */
   TriggerMode?: string;
   /** 运行账号ID */
   ExecuteUserUin?: string;
   /** 工作流标签列表。不传则不修改；传空数组则清空；传值则整体覆盖。同一标签Key只能选一个Value，标签需在数据资产中已存在 */
   WorkflowLabels?: WorkflowLabel[];
+  /** 工作流级统一重试模式调整重试模式时，统一调度参数TriggerWorkflowSchedulerConfigurations[0]不能为空且TriggerMode应当为CONTINUE_RUN */
+  RetryConfig?: WorkflowRetryConfig;
 }
 
 declare interface UpdateTriggerWorkflowResponse {
@@ -17289,6 +17317,8 @@ declare namespace V20210820 {
     Privilege?: string | null;
     /** 工作流标签列表，仅工作流调度模式返回 */
     WorkflowLabels?: WorkflowLabel[] | null;
+    /** 工作流调度触发方式枚举值：TIME_TRIGGER： 定时触发CONTINUE_RUN： 持续运行 */
+    TriggerMode?: string | null;
   }
 
   /** 工作流 */
@@ -18628,6 +18658,8 @@ declare namespace V20210820 {
     AssignApprovalList?: string[];
     /** MAKEUP:补录缺失的实例;FORCE_SUCCESS:将缺失的实例置成功;SKIP:不处理，忽略缺失的实例 */
     MissingInstanceStrategy?: string;
+    /** foreach 任务本次要提交的子任务ID。不传表示提交全部子任务（与历史行为一致）；空数组表示只提交父任务（start/end 恒定提交） */
+    SelectedSonTaskIds?: string[];
   }
 
   interface CreateTaskVersionDsResponse {

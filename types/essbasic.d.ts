@@ -698,7 +698,7 @@ declare interface FlowApproverInfo {
   OpenId?: string;
   /** 同应用下第三方平台子客企业的唯一标识，定义Agent中的ProxyOrganizationOpenId一样，签署方为非发起方企业场景下必传，最大长度64个字符 */
   OrganizationOpenId?: string;
-  /** 在指定签署方时，可选择企业B端或个人C端等不同的参与者类型，可选类型如下: **PERSON** :个人/自然人 **PERSON_AUTO_SIGN** :个人/自然人“授权签”，适用于个人“授权签”场景 **ORGANIZATION** :企业/企业员工（企业签署方或模板发起时的企业“授权签”） **ENTERPRISESERVER** :企业/企业员工“授权签”（他方企业“授权签”或文件发起时的本方企业“授权签”） **ORGANIZATION_PIN_CODE_SIGN** :本方企业 PIN 码授权，注：使用前需先完成员工PIN码授权 **OTHER_ORGANIZATION_PIN_CODE_SIGN** :他方企业 PIN 码授权，注：使用前需先完成合作方企业PIN码授权 **PERSON_PIN_CODE_SIGN** :个人 PIN 码授权，适用于个人“授权签”场景。注: 个人“授权签”场景为白名单功能，使用前请联系对接的客户经理沟通。注: 1. 个人“授权签”场景(PERSON_AUTO_SIGN)为白名单功能, 使用前请联系对接的客户经理沟通。`2. 若要实现他方企业（同一应用下）“授权签”，需要满足3个条件：` 条件1：ApproverType 设置为ENTERPRISESERVER 条件2：子客之间完成授权 条件3：联系对接的客户经理沟通如何使用 */
+  /** 在指定签署方时，可根据签署主体及签署方式选择对应的参与者类型，支持个人（C 端）和企业（B 端），具体类型如下：PERSON：个人/自然人，由个人手动完成签署。ORGANIZATION：企业/企业员工，适用于本方企业和他方企业的手动签署场景。ORGANIZATION_PIN_CODE_SIGN：本方企业 PIN 码授权签署，使用前需先完成员工 PIN 码授权。OTHER_ORGANIZATION_PIN_CODE_SIGN：他方企业 PIN 码授权签署，使用前需先完成合作方企业 PIN 码授权。PERSON_PIN_CODE_SIGN：个人 PIN 码授权签署，适用于个人「授权签」场景。该功能目前仅对白名单客户开放，使用前请联系对接的客户经理沟通。参考文档：授权签（PIN 码）使用说明 */
   ApproverType?: string;
   /** 签署流程签署人在模板中对应的签署人Id；在非单方签署、以及非B2C签署的场景下必传，用于指定当前签署方在签署流程中的位置； */
   RecipientId?: string;

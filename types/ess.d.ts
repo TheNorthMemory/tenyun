@@ -48,7 +48,7 @@ declare interface ApproverComponentLimitType {
 
 /** 合同参与者信息。 */
 declare interface ApproverInfo {
-  /** 在指定签署方时，可选择企业B端或个人C端等不同的参与者类型，可选类型如下: 0：企业 1：个人 3：企业“授权签”注：类型为3（企业“授权签”）时，此接口会默认完成该签署方的签署。“授权签”仅进行盖章操作，不能“授权签”名。 后续会下掉此种类型，请迁移到8或9 7: 个人“授权签”，适用于个人“授权签”场景。注: 个人“授权签”场景为白名单功能，使用前请联系对接的客户经理沟通。 后续会下掉此种类型，请迁移到108：本方企业 PIN 码授权，注：使用前需先完成员工PIN码授权 9：他方企业 PIN 码授权，注：使用前需先完成合作方企业PIN码授权 10: 个人 PIN 码授权，适用于个人“授权签”场景。注: 个人“授权签”场景为白名单功能，使用前请联系对接的客户经理沟通。 */
+  /** 在指定签署方时，可根据实际签署场景选择对应的参与者类型，包括企业 B 端和个人 C 端，支持以下类型：0：企业手动签署（包括本方企业和他方企业）1：个人手动签署8：本方企业 PIN 码授权签署，使用前需先完成员工 PIN 码授权。9：他方企业 PIN 码授权签署，使用前需先完成合作方企业 PIN 码授权。10：个人 PIN 码授权签署，适用于个人「授权签」场景，该功能目前仅对白名单客户开放，使用前请联系对接的客户经理沟通。PIN 码授权签署可参考：授权签（PIN 码）使用说明 */
   ApproverType: number;
   /** 签署方经办人的姓名。经办人的姓名将用于身份认证和电子签名，请确保填写的姓名为签署方的真实姓名，而非昵称等代名。 */
   ApproverName?: string;
@@ -276,15 +276,15 @@ declare interface BillUsageDetail {
   FlowName?: string;
   /** 当前合同状态,如下是状态码对应的状态。**0**: 还没有发起**1**: 等待签署**2**: 部分签署 **3**: 拒签**4**: 已签署 **5**: 已过期 **6**: 已撤销 **7**: 还没有预发起**8**: 等待填写**9**: 部分填写 **10**: 拒签**11**: 已解除 */
   Status?: number;
-  /** 查询的套餐类型对应关系如下:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**CloudProve**: 签署报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignPassword**: 签署意愿（密码）**SignSMS**: 签署意愿（短信）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**FlowNotify**: 短信通知**AuthService**: 企业工商信息查询 */
+  /** 查询的套餐类型对应关系如下:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**NoAuthSign**: 形式签**AutoSign**: 单据处方自动签**CloudProve**: 签署报告**VerificationReport**: 公证处核验报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**ZhiXinChain**: 区块链存证服务**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignSMS**: 签署意愿（短信）**FlowNotify**: 短信通知**VideoSign**: 视频签署**AuthShuangLu**: 人脸视频双录**AuthShuangLuHyV1**: 视频双录V1**AuthShuangLuHyV2**: 视频双录V2**SignPassword**: 签署意愿（密码）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalEssAuthFace**: 个人认证（人脸识别）**PersonalEssAuthFaceHyV1**: 人脸核验V1**PersonalEssAuthFaceHyV2**: 人脸核验V2**PersonalEssAuthOperator**: 个人认证（运营商三要素）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**AuthService**: 企业工商信息查询**AIComparison**: 智能合同对比**AIExtraction**: 智能合同提取**AIReview**: 智能风险审查**FlowPreview**: 合同预览**FlowCancel**: 合同撤销**ChannelAccount**: 子客企业账号 */
   QuotaType?: string;
-  /** 合同使用量注: `如果消耗类型是撤销返还，此值为负值代表返还的合同数量` */
+  /** 合同使用量注: 如果消耗类型是撤销返还，此值为负值代表返还的合同数量 */
   UseCount?: number;
   /** 消耗的时间戳，格式为Unix标准时间戳（秒）。 */
   CostTime?: number;
   /** 消耗的套餐名称 */
   QuotaName?: string;
-  /** 消耗类型**1**.扣费**2**.撤销返还 */
+  /** 消耗类型1.扣费2.撤销返还 */
   CostType?: number;
   /** 备注 */
   Remark?: string;
@@ -998,7 +998,7 @@ declare interface FlowBrief {
 
 /** 创建流程的签署方信息 */
 declare interface FlowCreateApprover {
-  /** 在指定签署方时，可选择企业B端或个人C端等不同的参与者类型，可选类型如下: 0：企业 1：个人 3：企业“授权签”注：类型为3（企业“授权签”）时，此接口会默认完成该签署方的签署。“授权签”仅进行盖章操作，不能“授权签”名。 7: 个人“授权签”，适用于个人“授权签”场景。注: 个人“授权签”场景为白名单功能，使用前请联系对接的客户经理沟通。 8：本方企业 PIN 码授权，注：使用前需先完成员工PIN码授权 9：他方企业 PIN 码授权，注：使用前需先完成合作方企业PIN码授权 10: 个人 PIN 码授权，适用于个人“授权签”场景。注: 个人“授权签”场景为白名单功能，使用前请联系对接的客户经理沟通。 */
+  /** 在指定签署方时，可根据实际签署场景选择对应的参与者类型，包括企业 B 端和个人 C 端，支持以下类型：0：企业手动签署（包括本方企业和他方企业）1：个人手动签署8：本方企业 PIN 码授权签署，使用前需先完成员工 PIN 码授权。9：他方企业 PIN 码授权签署，使用前需先完成合作方企业 PIN 码授权。10：个人 PIN 码授权签署，适用于个人「授权签」场景，该功能目前仅对白名单客户开放，使用前请联系对接的客户经理沟通。PIN 码授权签署可参考：授权签（PIN 码）使用说明 */
   ApproverType: number;
   /** 组织机构名称。请确认该名称与企业营业执照中注册的名称一致。如果名称中包含英文括号()，请使用中文括号（）代替。注: 当approverType=0(企业签署方) 或 approverType=3(企业“授权签”)时，必须指定 */
   OrganizationName?: string;
@@ -1290,6 +1290,10 @@ declare interface HasAuthOrganization {
   TemplateName?: string;
   /** 授权时间，格式为时间戳，单位s */
   AuthorizeTime?: number;
+  /** 授权印章id（仅当授权方式为印章授权时有值） */
+  SealIds?: string[];
+  /** 授权印章类型（仅当授权方式为印章类型授权时有值） */
+  SealTypes?: string[];
 }
 
 /** 被授权的用户信息 */
@@ -1556,7 +1560,7 @@ declare interface OrgBillSummary {
   Used?: number;
   /** 套餐剩余数 */
   Available?: number;
-  /** 套餐类型对应关系如下:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**CloudProve**: 签署报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignPassword**: 签署意愿（密码）**SignSMS**: 签署意愿（短信）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**FlowNotify**: 短信通知**AuthService**: 企业工商信息查询 */
+  /** 套餐类型对应关系如下:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**NoAuthSign**: 形式签**AutoSign**: 单据处方自动签**CloudProve**: 签署报告**VerificationReport**: 公证处核验报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**ZhiXinChain**: 区块链存证服务**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignSMS**: 签署意愿（短信）**FlowNotify**: 短信通知**VideoSign**: 视频签署**AuthShuangLu**: 人脸视频双录**AuthShuangLuHyV1**: 视频双录V1**AuthShuangLuHyV2**: 视频双录V2**SignPassword**: 签署意愿（密码）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalEssAuthFace**: 个人认证（人脸识别）**PersonalEssAuthFaceHyV1**: 人脸核验V1**PersonalEssAuthFaceHyV2**: 人脸核验V2**PersonalEssAuthOperator**: 个人认证（运营商三要素）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**AuthService**: 企业工商信息查询**AIComparison**: 智能合同对比**AIExtraction**: 智能合同提取**AIReview**: 智能风险审查**FlowPreview**: 合同预览**FlowCancel**: 合同撤销**ChannelAccount**: 子客企业账号 */
   QuotaType?: string;
 }
 
@@ -1866,6 +1870,8 @@ declare interface RegisterInfo {
   OrganizationIdCardType?: string;
   /** 企业创建时候的个性化参数。其中，包括一下内容：LegalNameSame 是否可以编辑法人。UnifiedSocialCreditCodeSame 是否可以编辑证件号码。OrganizationIdCardTypeSame 是否可以更改证照类型。 */
   RegisterInfoOption?: RegisterInfoOption;
+  /** 指定企业认证时超管（经办人）的实名认证方式，支持多选:注： 数组的第一位表示默认认证方式，如果失败会让用户选择设置的认证方式枚举值：1： 人脸认证11： 微信授权认证（仅微信小程序端支持）3： 运营商三要素，需到运营商处比对手机号实名信息（名字、手机号、证件号）校验一致才能成功进行实名认证。（如果是港澳台客户，不支持该参数） */
+  AdminVerifyTypes?: number[];
 }
 
 /** 创建合同，若对方签署人的企业信息还未在腾讯电子签注册。则在进行引导企业注册时控制企业填写信息的个性化参数。具体可查看[视频](https://qian.tencent.com/developers/video/?menu=scene&id=6) */
@@ -2162,7 +2168,7 @@ declare interface SubOrgBillSummary {
 declare interface SubOrgBillUsage {
   /** 套餐使用数 */
   Used?: number;
-  /** 套餐类型对应关系如下:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**CloudProve**: 签署报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignPassword**: 签署意愿（密码）**SignSMS**: 签署意愿（短信）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**FlowNotify**: 短信通知**AuthService**: 企业工商信息查询 */
+  /** 套餐类型对应关系如下:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**NoAuthSign**: 形式签**AutoSign**: 单据处方自动签**CloudProve**: 签署报告**VerificationReport**: 公证处核验报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**ZhiXinChain**: 区块链存证服务**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignSMS**: 签署意愿（短信）**FlowNotify**: 短信通知**VideoSign**: 视频签署**AuthShuangLu**: 人脸视频双录**AuthShuangLuHyV1**: 视频双录V1**AuthShuangLuHyV2**: 视频双录V2**SignPassword**: 签署意愿（密码）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalEssAuthFace**: 个人认证（人脸识别）**PersonalEssAuthFaceHyV1**: 人脸核验V1**PersonalEssAuthFaceHyV2**: 人脸核验V2**PersonalEssAuthOperator**: 个人认证（运营商三要素）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**AuthService**: 企业工商信息查询**AIComparison**: 智能合同对比**AIExtraction**: 智能合同提取**AIReview**: 智能风险审查**FlowPreview**: 合同预览**FlowCancel**: 合同撤销**ChannelAccount**: 子客企业账号 */
   QuotaType?: string;
 }
 
@@ -2711,6 +2717,8 @@ declare interface CreateBatchQuickSignUrlRequest {
   CanSkipReadFlow?: boolean;
   /** 链接的有效时间，单位为秒。取值范围为 30分钟（1800）-90天（7776000）。如果不传，默认有效期为30分钟。 注意： 出于安全性考虑，若有效期大于30分钟，同设备24小时内点击链接查看合同需要进行手机验证码校验。此校验将会扣除短信份额，不建议通过设置此值来缓存签署链接，建议在用户需要签署的时候临时生成链接。动态签署方链接暂不支持修改过期时间。 */
   ExpiredOn?: number;
+  /** 批量签署场景下，是否跳过列表页，直接展示合同详情页。 false：(默认) 展示列表页 true : 跳过列表页。 */
+  JumpToDetail?: boolean;
 }
 
 declare interface CreateBatchQuickSignUrlResponse {
@@ -2973,7 +2981,7 @@ declare interface CreateDynamicFlowApproverResponse {
 declare interface CreateEmbedWebUrlRequest {
   /** 执行本接口操作的员工信息。注: 在调用此接口时，请确保指定的员工已获得所需的接口调用权限，并具备接口传入的相应资源的数据权限。 */
   Operator: UserInfo;
-  /** WEB嵌入资源类型，支持以下类型枚举值：CREATE_SEAL： 生成创建印章的嵌入页面CREATE_TEMPLATE： 生成创建模板的嵌入页面MODIFY_TEMPLATE： 生成编辑模板的嵌入页面CREATE_CONTRACT_DRAFT_COOPEDIT： 生成创建起草合同的嵌入页面PREVIEW_TEMPLATE： 生成预览模板的嵌入页面PREVIEW_SEAL_LIST： 生成预览印章列表的嵌入页面PREVIEW_SEAL_DETAIL： 生成预览印章详情的嵌入页面EXTEND_SERVICE： 生成高级签署能力的嵌入页面PREVIEW_FLOW： 生成预览合同的嵌入页面（支持移动端）PREVIEW_FLOW_DETAIL： 生成查看合同详情的嵌入页面（仅支持PC端）CHANNEL_TEMPLATE： 生成应用模板库管理的嵌入页面（仅支持PC端）CHANNEL_COMPONENT： 生成应用模板控件管理的嵌入页面（仅支持PC端）CHANNEL_TEMPLATE_PUBLISH： 生成应用模板发布/设置的嵌入页面（仅支持PC端）注意： 不同的嵌入类型，操作人需要的权限项不同（权限配置可参考权限配置）。 EmbedType 权限 CREATE_SEAL印章管理-添加印章 CREATE_TEMPLATE模板管理-创建模板 MODIFY_TEMPLATE模板管理-编辑模板 CREATE_CONTRACT_DRAFT_COOPEDIT合同管理-起草合同 PREVIEW_TEMPLATE 拥有下面三种权限的一种就行模板管理-查询模板（本企业全部模板）模板管理-查询模板（本部门全部模板）模板管理-查询模板（本人创建模板） PREVIEW_SEAL_LIST印章管理 PREVIEW_SEAL_DETAIL印章管理 EXTEND_SERVICE无要求 PREVIEW_FLOW是否是当前合同的参与方，或者发起方企业的法人、超管、合同管理员 PREVIEW_FLOW_DETAIL是否是当前合同的参与方，或者发起方企业的法人、超管、合同管理员 CHANNEL_TEMPLATE开发者中心-应用模板库管理 CHANNEL_COMPONENT开发者中心-应用模板控件管理 CHANNEL_TEMPLATE_PUBLISH开发者中心-应用模板控件管理 */
+  /** WEB嵌入资源类型，支持以下类型枚举值：CREATE_SEAL： 生成创建印章的嵌入页面CREATE_TEMPLATE： 生成创建模板的嵌入页面MODIFY_TEMPLATE： 生成编辑模板的嵌入页面CREATE_CONTRACT_DRAFT_COOPEDIT： 生成创建起草合同的嵌入页面PREVIEW_TEMPLATE： 生成预览模板的嵌入页面PREVIEW_SEAL_LIST： 生成预览印章列表的嵌入页面PREVIEW_SEAL_DETAIL： 生成预览印章详情的嵌入页面EXTEND_SERVICE： 生成高级签署能力的嵌入页面PREVIEW_FLOW： 生成预览合同的嵌入页面（支持移动端）PREVIEW_FLOW_DETAIL： 生成查看合同详情的嵌入页面（仅支持PC端）CHANNEL_TEMPLATE： 生成应用模板库管理的嵌入页面（仅支持PC端）CHANNEL_COMPONENT： 生成应用模板控件管理的嵌入页面（仅支持PC端）CHANNEL_TEMPLATE_PUBLISH： 生成应用模板发布/设置的嵌入页面（仅支持PC端）注意： 不同的嵌入类型，操作人需要的权限项不同（权限配置可参考权限配置）。 EmbedType 权限 CREATE_SEAL印章管理-添加印章 CREATE_TEMPLATE模板管理-创建模板 MODIFY_TEMPLATE模板管理-编辑模板 CREATE_CONTRACT_DRAFT_COOPEDIT合同管理-起草合同 PREVIEW_TEMPLATE 拥有下面三种权限的一种就行模板管理-查询模板（本企业全部模板）模板管理-查询模板（本部门全部模板）模板管理-查询模板（本人创建模板） PREVIEW_SEAL_LIST印章管理 PREVIEW_SEAL_DETAIL印章管理 EXTEND_SERVICE无要求 PREVIEW_FLOW是否是当前合同的参与方，或者发起方企业的法人、超管、合同管理员 PREVIEW_FLOW_DETAIL是否是当前合同的参与方，或者发起方企业的法人、超管、合同管理员 CHANNEL_TEMPLATE开发者中心-应用模板库管理 CHANNEL_COMPONENT开发者中心-应用模板控件管理 CHANNEL_TEMPLATE_PUBLISH开发者中心-应用模板库管理 */
   EmbedType: string;
   /** WEB嵌入的业务资源ID当EmbedType取值为PREVIEW_SEAL_DETAIL，必填，取值为印章id。为CREATE_TEMPLATE，非必填，取值为资源id。*资源Id获取可使用接口[上传文件](https://qian.tencent.com/developers/companyApis/templatesAndFiles/UploadFiles)*为MODIFY_TEMPLATE，PREVIEW_TEMPLATE，必填，取值为模板id。为CREATE_CONTRACT_DRAFT_COOPEDIT，非必填，取值为资源 id。*资源Id获取可使用接口[上传文件](https://qian.tencent.com/developers/companyApis/templatesAndFiles/UploadFiles)*为PREVIEW_FLOW，PREVIEW_FLOW_DETAIL，必填，取值为合同id。注意：CREATE_TEMPLATE中的BusinessId仅支持PDF文件类型， 如果您的文件不是PDF， 请使用接口创建文件转换任务 和查询转换任务状态 来进行转换成PDF资源。CREATE_CONTRACT_DRAFT_COOPEDIT中的BusinessId仅支持DOC 和 DOCX 的文件，并且大小不能超过 10M。 */
   BusinessId?: string;
@@ -2990,7 +2998,7 @@ declare interface CreateEmbedWebUrlRequest {
 }
 
 declare interface CreateEmbedWebUrlResponse {
-  /** 嵌入的web链接，有效期：5分钟链接仅能使用一次建议：每次都用接口生成链接，保证链接的有效性EmbedType=PREVIEW_CC_FLOW，该url为h5链接 */
+  /** 嵌入的web链接，有效期：24小时链接仅能使用一次建议：每次都用接口生成链接，保证链接的有效性EmbedType=PREVIEW_CC_FLOW，该url为h5链接EmbedType=CREATE_CONTRACT_DRAFT_COOPEDIT，该url有效期：5分钟 */
   WebUrl?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -3805,6 +3813,8 @@ declare interface CreateOrganizationAuthUrlRequest {
   AddressSame?: boolean;
   /** 对方打开链接认证时，公司营业执照是否要与接口传递上来的保持一致。false（默认值）：关闭状态，实际认证时允许与接口传递的信息存在不一致，用户可以进行修改true：启用状态，实际认证时回填的信息就是用户传递的值，并且不能修改p.s. 仅在公司营业执照（BusinessLicense）不为空时有效如下图 */
   BizLicenseSame?: boolean;
+  /** 指定企业认证时超管（经办人）的实名认证方式，支持多选:注： 数组的第一位表示默认认证方式，如果失败会让用户选择设置的认证方式枚举值：1： 人脸认证11： 微信授权认证（仅微信小程序端支持）3： 运营商三要素，需到运营商处比对手机号实名信息（名字、手机号、证件号）校验一致才能成功进行实名认证。（如果是港澳台客户，不支持该参数） */
+  AdminVerifyTypes?: number[];
 }
 
 declare interface CreateOrganizationAuthUrlResponse {
@@ -4461,6 +4471,8 @@ declare interface CreateUserVerifyUrlRequest {
   AutoJumpBack?: boolean;
   /** 在用户完成实名认证后，其自定义数据将通过企业引导个人实名认证后回调返回，以便用户确认其个人数据信息。请注意，自定义数据的字符长度上限为1000，且必须采用base64编码格式。 */
   UserData?: string;
+  /** 用户的实名认证方式，支持多选。注： 数组的第一位表示默认认证方式，如果失败会让用户选择设置的认证方式枚举值：1： 人脸认证11： 微信授权认证（仅微信小程序端支持）3： 运营商三要素，需到运营商处比对手机号实名信息（名字、手机号、证件号）校验一致才能成功进行实名认证。（如果是港澳台客户，不支持该参数） */
+  UserVerifyTypes?: number[];
 }
 
 declare interface CreateUserVerifyUrlResponse {
@@ -4665,11 +4677,11 @@ declare interface DescribeBillUsageDetailRequest {
   StartTime: string;
   /** 查询结束时间字符串，格式为yyyyMMdd，时间跨度不能大于31天。注意：从 2026年10月10日起，开始日期和结束日期必须在同一个自然月内，不支持跨月查询。正确示例：StartTime=20260901，EndTime=20260930。开始和结束日期都在 2026年9月，可以查询。错误示例：StartTime=20260815，EndTime=20260915。开始日期在8月，结束日期在9月，属于跨月查询，不支持。注意：数据存在延迟，最晚只能查询到截止到昨天的数据！参数格式：yyyyMMdd */
   EndTime: string;
-  /** 指定分页返回第几页的数据，如果不传默认返回第一页，页码从 0 开始，即首页为 0 */
+  /** OFFSET 用于指定查询结果的偏移量，如果不传默认偏移为0。分页参数, 需要limit, offset 配合使用例如:您希望得到第三页的数据, 且每页限制最多10条你可以使用 LIMIT 10 OFFSET 20 */
   Offset?: number;
   /** 指定分页每页返回的数据条数，如果不传默认为 100，单页最大支持 100。 */
   Limit?: number;
-  /** 查询的套餐类型 （选填 ）不传则查询所有套餐；目前支持:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**CloudProve**: 签署报告**VerificationReport**: 公证处核验报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignPassword**: 签署意愿（密码）**SignSMS**: 签署意愿（短信）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalEssAuthOperator**: 签署人实名（运营商三要素）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**FlowNotify**: 短信通知**AuthService**: 企业工商信息查询**NoAuthSign**: 形式签**AutoSign**:单据处方自动签 */
+  /** 查询的套餐类型 （选填 ）不传则查询所有套餐；目前支持:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**NoAuthSign**: 形式签**AutoSign**: 单据处方自动签**CloudProve**: 签署报告**VerificationReport**: 公证处核验报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**ZhiXinChain**: 区块链存证服务**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignSMS**: 签署意愿（短信）**FlowNotify**: 短信通知**VideoSign**: 视频签署**AuthShuangLu**: 人脸视频双录**AuthShuangLuHyV1**: 视频双录V1**AuthShuangLuHyV2**: 视频双录V2**SignPassword**: 签署意愿（密码）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalEssAuthFace**: 个人认证（人脸识别）**PersonalEssAuthFaceHyV1**: 人脸核验V1**PersonalEssAuthFaceHyV2**: 人脸核验V2**PersonalEssAuthOperator**: 个人认证（运营商三要素）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**AuthService**: 企业工商信息查询**AIComparison**: 智能合同对比**AIExtraction**: 智能合同提取**AIReview**: 智能风险审查**FlowPreview**: 合同预览**FlowCancel**: 合同撤销**ChannelAccount**: 子客企业账号 */
   QuotaType?: string;
   /** 代理企业和员工的信息。在集团企业代理子企业操作的场景中，需设置此参数。在此情境下，ProxyOrganizationId（子企业的组织ID）为必填项。 */
   Agent?: Agent;
@@ -4689,7 +4701,7 @@ declare interface DescribeBillUsageRequest {
   StartTime: string;
   /** 查询结束时间字符串，格式为yyyymmdd,时间跨度不能大于90天 */
   EndTime: string;
-  /** 查询的套餐类型 （选填 ）不传则查询所有套餐；目前支持:CloudEnterprise: 企业版合同SingleSignature: 单方签章CloudProve: 签署报告CloudOnlineSign: 腾讯会议在线签约ChannelWeCard: 微工卡SignFlow: 合同套餐SignFace: 签署意愿（人脸识别）SignPassword: 签署意愿（密码）SignSMS: 签署意愿（短信）PersonalEssAuth: 签署人实名（腾讯电子签认证）PersonalThirdAuth: 签署人实名（信任第三方认证）OrgEssAuth: 签署企业实名FlowNotify: 短信通知AuthService: 企业工商信息查询 */
+  /** 查询的套餐类型 （选填 ）不传则查询所有套餐；目前支持:**CloudEnterprise**: 企业版合同**SingleSignature**: 单方签章**NoAuthSign**: 形式签**AutoSign**: 单据处方自动签**CloudProve**: 签署报告**VerificationReport**: 公证处核验报告**CloudOnlineSign**: 腾讯会议在线签约**ChannelWeCard**: 微工卡**ZhiXinChain**: 区块链存证服务**SignFlow**: 合同套餐**SignFace**: 签署意愿（人脸识别）**SignSMS**: 签署意愿（短信）**FlowNotify**: 短信通知**VideoSign**: 视频签署**AuthShuangLu**: 人脸视频双录**AuthShuangLuHyV1**: 视频双录V1**AuthShuangLuHyV2**: 视频双录V2**SignPassword**: 签署意愿（密码）**PersonalEssAuth**: 签署人实名（腾讯电子签认证）**PersonalEssAuthFace**: 个人认证（人脸识别）**PersonalEssAuthFaceHyV1**: 人脸核验V1**PersonalEssAuthFaceHyV2**: 人脸核验V2**PersonalEssAuthOperator**: 个人认证（运营商三要素）**PersonalThirdAuth**: 签署人实名（信任第三方认证）**OrgEssAuth**: 签署企业实名**AuthService**: 企业工商信息查询**AIComparison**: 智能合同对比**AIExtraction**: 智能合同提取**AIReview**: 智能风险审查**FlowPreview**: 合同预览**FlowCancel**: 合同撤销**ChannelAccount**: 子客企业账号 */
   QuotaType?: string;
   /** 是否展示集团子企业的明细，默认否 */
   DisplaySubEnterprise?: boolean;
@@ -5463,7 +5475,7 @@ declare interface DescribeRiskIdentificationTaskFeedbackResponse {
 }
 
 declare interface DescribeSignFaceVideoRequest {
-  /** 执行本接口操作的员工信息。使用此接口时，必须填写userId。注: `在调用此接口时，请确保指定的员工已获得所需的接口调用权限，并具备接口传入的相应资源的数据权限。` */
+  /** 执行本接口操作的员工信息。使用此接口时，必须填写userId。注: 在调用此接口时，请确保指定的员工已获得所需的接口调用权限，并具备接口传入的相应资源的数据权限。 */
   Operator: UserInfo;
   /** 合同流程ID，为32位字符串。 */
   FlowId: string;
@@ -5802,6 +5814,44 @@ declare interface ModifyIntegrationRoleResponse {
   RequestId?: string;
 }
 
+declare interface ModifyOrganizationBusinessInfoRequest {
+  /** 执行本接口操作的员工信息。注: 在调用此接口时，请确保指定的员工已获得所需的接口调用权限，并具备接口传入的相应资源的数据权限。 */
+  Operator: UserInfo;
+  /** 代理相关应用信息，如集团主企业代子企业操作的场景中ProxyOrganizationId必填 */
+  Agent?: Agent;
+  /** 企业营业执照或相关证照图片的 resourceId，需提前通过上传文件接口获取后传入。注意：电子签不会对上传的营业执照图片做 OCR 识别，该图片仅作为企业信息变更的凭证留存；企业最新的名称、法人、地址等信息仍需通过本接口的其它字段显式传入。 */
+  BizLicenseResourceId?: string;
+  /** 变更后的最新工商登记企业名称。仅当企业名称发生变更时传入，未变更则不传（系统自动沿用电子签侧当前企业名称）。 */
+  OrganizationName?: string;
+  /** 变更后的企业注册地址。仅当地址发生变更时传入，未变更则不传；传入后系统会自动解析省/市/区。 */
+  Address?: string;
+  /** 变更后的最新工商登记法人姓名。仅当法人发生变更时传入，未变更则不传（系统自动沿用当前法人姓名）。 */
+  LegalName?: string;
+  /** 新法人的手机号。仅当法人发生变更时传入，用于向新法人发送短信通知。需为合法的手机号或固定电话格式。 */
+  NewLegalMobile?: string;
+  /** 变更后的企业类型。仅当企业类型发生变更时传入，未变更则不传（沿用当前类型）。目前仅支持个体工商户（INDIVIDUALBIZ）变更为企业（ENTERPRISE）。枚举值：INDIVIDUALBIZ： 个体工商户ENTERPRISE： 企业 */
+  OrganizationType?: string;
+  /** 被打标企业（目标企业）organization_id当企业调用创建企业认证链接和创建企业认证链接-单链接生成企业认证链接，用户通过链接认证企业，生成的子企业Id.长度须32 位。可通过回调企业引导企业实名认证后回调或者接口查询待认证企业认证状态注意：传入时须同时传SubAdminUserId；被打标企业（目标企业）的子企业 ID（organization_id）。企业调用企业认证链接和创建企业认证链接-单链接生成认证链接后，用户通过该链接完成企业实名认证，系统会生成对应的子企业 ID。获取方式： ⦁回调：企业引导企业实名认证后回调 ⦁接口：查询待认证企业认证状态长度限制： 32 位注意：传入此参数时，须同时传入 SubAdminUserId。 */
+  SubOrganizationId?: string;
+  /** 被打标企业（目标企业）userId，与 SubOrganizationId 成对传入。企业调用企业认证链接和创建企业认证链接-单链接生成认证链接后，用户通过该链接完成企业实名认证，系统会返回对应的子企业操作人ID，也称超管ID。获取方式： ⦁回调：企业引导企业实名认证后回调 参数为AdminUserId ⦁接口：查询待认证企业认证状态 参数为AuthRecords[].OperatorUserId长度限制： 32 位注意：传入此参数时，须同时传入 SubOrganizationId。 */
+  SubAdminUserId?: string;
+}
+
+declare interface ModifyOrganizationBusinessInfoResponse {
+  /** 业务状态码。0 表示正常（无阻断）；非 0 表示存在阻断，例如企业名称变更且存在未完结合同时返回 1。枚举值：0： 正常（无阻断）1： 存在未完结合同 */
+  ErrorCode?: number;
+  /** 提示文案。例如企业名称变更且存在未完结合同时返回「存在 X 份未完结的合同，请先撤销或者完成合同」。 */
+  ErrorMessage?: string;
+  /** 未完结合同总数。仅当企业名称变更且存在未完结合同时有值。 */
+  UnfinishedCount?: number;
+  /** SaaS 企业下未完结合同的 flowId 列表。 */
+  FlowIds?: string[];
+  /** 渠道子客企业下未完结合同的 flowId 列表。注：企业在其他第三方应用渠道下的合同ID可能无法查询，可通知企业去处理其他渠道下相应的合同 */
+  ChannelFlowIds?: string[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyPartnerAuthorizationRequest {
   /** 执行本接口操作的员工信息。注: `在调用此接口时，请确保指定的员工已获得所需的接口调用权限，并具备接口传入的相应资源的数据权限。` */
   Operator: UserInfo;
@@ -5924,24 +5974,6 @@ declare interface OperateTemplateResponse {
   TemplateId?: string;
   /** 模板名称，模板复制新建时返回 */
   TemplateName?: string;
-  /** 唯一请求 ID，每次请求都会返回。 */
-  RequestId?: string;
-}
-
-declare interface RenewAutoSignLicenseRequest {
-  /** 执行本接口操作的员工信息。注: `在调用此接口时，请确保指定的员工已获得所需的接口调用权限，并具备接口传入的相应资源的数据权限。` */
-  Operator: UserInfo;
-  /** 自动签使用的场景值, 可以选择的场景值如下: **E_PRESCRIPTION_AUTO_SIGN** : 电子处方场景 **OTHER** : 通用场景 */
-  SceneKey: string;
-  /** 需要续期自动签的个人的信息，如姓名，证件信息等。 */
-  UserInfo: UserThreeFactor;
-  /** 代理企业和员工的信息。在集团企业代理子企业操作的场景中，需设置此参数。在此情境下，ProxyOrganizationId（子企业的组织ID）为必填项。 */
-  Agent?: Agent;
-}
-
-declare interface RenewAutoSignLicenseResponse {
-  /** 续期成功后新的自动签许可到期时间。当且仅当已通过许可开通自动签时有值。值为unix时间戳,单位为秒。 */
-  LicenseTo?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6361,7 +6393,7 @@ declare interface Ess {
   DescribePersonCertificate(data: DescribePersonCertificateRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePersonCertificateResponse>;
   /** 查询合同审查任务反馈信息 {@link DescribeRiskIdentificationTaskFeedbackRequest} {@link DescribeRiskIdentificationTaskFeedbackResponse} */
   DescribeRiskIdentificationTaskFeedback(data: DescribeRiskIdentificationTaskFeedbackRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskIdentificationTaskFeedbackResponse>;
-  /** 查询H5签署认证人脸视频 {@link DescribeSignFaceVideoRequest} {@link DescribeSignFaceVideoResponse} */
+  /** 查询签署认证人脸视频 {@link DescribeSignFaceVideoRequest} {@link DescribeSignFaceVideoResponse} */
   DescribeSignFaceVideo(data: DescribeSignFaceVideoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSignFaceVideoResponse>;
   /** 查询单点登录企业员工信息 {@link DescribeSingleSignOnEmployeesRequest} {@link DescribeSingleSignOnEmployeesResponse} */
   DescribeSingleSignOnEmployees(data: DescribeSingleSignOnEmployeesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSingleSignOnEmployeesResponse>;
@@ -6395,6 +6427,8 @@ declare interface Ess {
   ModifyIntegrationDepartment(data: ModifyIntegrationDepartmentRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyIntegrationDepartmentResponse>;
   /** 更新企业角色 {@link ModifyIntegrationRoleRequest} {@link ModifyIntegrationRoleResponse} */
   ModifyIntegrationRole(data: ModifyIntegrationRoleRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyIntegrationRoleResponse>;
+  /** 变更企业工商信息 {@link ModifyOrganizationBusinessInfoRequest} {@link ModifyOrganizationBusinessInfoResponse} */
+  ModifyOrganizationBusinessInfo(data: ModifyOrganizationBusinessInfoRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyOrganizationBusinessInfoResponse>;
   /** 修改他方企业授权的第三方应用配置 {@link ModifyPartnerAuthorizationRequest} {@link ModifyPartnerAuthorizationResponse} */
   ModifyPartnerAuthorization(data: ModifyPartnerAuthorizationRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPartnerAuthorizationResponse>;
   /** 更新他方“授权签”授权链接 {@link ModifyPartnerAutoSignAuthUrlRequest} {@link ModifyPartnerAutoSignAuthUrlResponse} */
@@ -6407,8 +6441,6 @@ declare interface Ess {
   OperateSeals(data?: OperateSealsRequest, config?: AxiosRequestConfig): AxiosPromise<OperateSealsResponse>;
   /** 企业模板管理 {@link OperateTemplateRequest} {@link OperateTemplateResponse} */
   OperateTemplate(data: OperateTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<OperateTemplateResponse>;
-  /** @deprecated 续期医疗自动签许可 {@link RenewAutoSignLicenseRequest} {@link RenewAutoSignLicenseResponse} */
-  RenewAutoSignLicense(data: RenewAutoSignLicenseRequest, config?: AxiosRequestConfig): AxiosPromise<RenewAutoSignLicenseResponse>;
   /** 模板发起合同-发起签署流程 {@link StartFlowRequest} {@link StartFlowResponse} */
   StartFlow(data: StartFlowRequest, config?: AxiosRequestConfig): AxiosPromise<StartFlowResponse>;
   /** 解除员工UserId与客户系统OpenId的绑定 {@link UnbindEmployeeUserIdWithClientOpenIdRequest} {@link UnbindEmployeeUserIdWithClientOpenIdResponse} */

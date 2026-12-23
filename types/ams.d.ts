@@ -501,60 +501,66 @@ declare interface CreateAudioModerationSyncTaskRequest {
   FileFormat: string;
   /** 文件名称，可以由英文字母、数字、下划线、-、@#组成，不超过64个字符 */
   Name?: string;
-  /** 数据Base64编码，短音频同步接口仅传入可音频内容；支持范围：文件大小不能超过5M，时长不可超过60s；支持格式：wav (PCM编码)、mp3、m4a (采样率：16kHz~48kHz，位深：16bit 小端，声道数：单声道/双声道，建议格式：16kHz/16bit/单声道)。 */
+  /** 数据Base64编码，短音频同步接口仅支持传入音频内容；支持范围：文件大小不能超过5M，时长不可超过60s；支持格式：wav (PCM编码)、mp3、m4a (采样率：16kHz~48kHz，位深：16bit 小端，声道数：单声道/双声道，建议格式：16kHz/16bit/单声道)。 */
   FileContent?: string;
   /** 音频资源访问链接，与FileContent参数必须二选一输入；支持范围及格式：同FileContent； */
   FileUrl?: string;
+  /** 业务自定的业务Tag */
+  BizTag?: string;
 }
 
 declare interface CreateAudioModerationSyncTaskResponse {
   /** 请求接口时传入的数据标识 */
   DataId?: string;
   /** 文件名称，可以由英文字母、数字、下划线、-、@#组成，不超过64个字符 */
-  Name?: string | null;
+  Name?: string;
   /** Biztype为策略的具体的编号，用于接口调度，在内容安全控制台中可配置。不同Biztype关联不同的业务场景与识别能力策略，调用前请确认正确的Biztype。Biztype仅为数字、字母与下划线的组合，长度为3-32个字符；调用时不传入Biztype代表采用默认的识别策略。 */
   BizType?: string;
-  /** 智能审核服务对于内容违规类型的等级，可选值：Pass 建议通过；Reveiw 建议复审；Block 建议屏蔽； */
-  Suggestion?: string | null;
+  /** 智能审核服务对于内容违规类型的等级，可选值：Pass 建议通过；Review 建议复审；Block 建议屏蔽； */
+  Suggestion?: string;
   /** 智能审核服务对于内容违规类型的判断，详见返回值列表如：Label：Porn（色情）； */
-  Label?: string | null;
+  Label?: string;
   /** 音频文本，备注：这里的文本最大只返回前1000个字符 */
-  AsrText?: string | null;
+  AsrText?: string;
   /** 音频中对话内容审核结果； */
-  TextResults?: TextResult[] | null;
+  TextResults?: TextResult[];
   /** 音频中低俗内容审核结果； */
-  MoanResults?: MoanResult[] | null;
-  /** 该字段用于返回当前标签（Lable）下的二级标签。注意：此字段可能返回null，表示取不到有效值。 */
-  SubLabel?: string | null;
+  MoanResults?: MoanResult[];
+  /** 该字段用于返回当前标签（Lable）下的二级标签。 */
+  SubLabel?: string;
   /** 该字段用于返回音频小语种检测的详细审核结果。具体结果内容请参见AudioResultDetailLanguageResult数据结构的细节描述。 */
-  LanguageResults?: AudioResultDetailLanguageResult[] | null;
+  LanguageResults?: AudioResultDetailLanguageResult[];
   /** 音频中说话人识别返回结果； */
-  SpeakerResults?: AudioResultDetailSpeakerResult[] | null;
+  SpeakerResults?: AudioResultDetailSpeakerResult[];
   /** 识别类标签结果信息列表 */
-  RecognitionResults?: RecognitionResult[] | null;
+  RecognitionResults?: RecognitionResult[];
   /** 识别音频时长，单位为毫秒； */
-  Duration?: string | null;
+  Duration?: string;
   /** 是否命中(0:否, 1: 是) */
   HitFlag?: number;
   /** 得分 */
   Score?: number;
+  /** 三级标签 */
+  SubTag?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
 
 declare interface CreateAudioModerationTaskRequest {
-  /** 该字段表示输入的音频审核任务信息，具体输入内容请参见TaskInput数据结构的详细描述。 备注：最多同时可创建**10个任务**。 */
+  /** 该字段表示输入的音频审核任务信息，具体输入内容请参见TaskInput数据结构的详细描述。 备注：最多同时可创建10个任务。 */
   Tasks: TaskInput[];
-  /** 该字段表示使用的策略的具体编号，该字段需要先在[内容安全控制台](https://console.cloud.tencent.com/cms/clouds/manage)中配置。备注：不同Biztype关联不同的业务场景与识别能力策略，调用前请确认正确的Biztype。 */
+  /** 该字段表示使用的策略的具体编号，该字段需要先在内容安全控制台中配置。备注：不同Biztype关联不同的业务场景与识别能力策略，调用前请确认正确的Biztype。 */
   BizType?: string;
-  /** 该字段表示输入的音频审核类型，取值含：**AUDIO**（点播音频）、**LIVE_AUDIO**（直播音频）、**AUDIO_AIGC**（AI生成识别）三种，默认值为AUDIO。 */
+  /** 该字段表示输入的音频审核类型，取值含：AUDIO（点播音频）、LIVE_AUDIO（直播音频）、AUDIO_AIGC（AI生成识别）三种，默认值为AUDIO。 */
   Type?: string;
-  /** 可选参数，该字段表示回调签名的key信息，用于保证数据的安全性。 签名方法为在返回的HTTP头部添加 X-Signature 的字段，值为： seed + body 的 SHA256 编码和Hex字符串，在收到回调数据后，可以根据返回的body，用 **sha256(seed + body)**, 计算出 `X-Signature` 进行验证。具体使用实例可参考 [回调签名示例](https://cloud.tencent.com/document/product/1219/104000)。 */
+  /** 可选参数，该字段表示回调签名的key信息，用于保证数据的安全性。 签名方法为在返回的HTTP头部添加 X-Signature 的字段，值为： seed + body 的 SHA256 编码和Hex字符串，在收到回调数据后，可以根据返回的body，用 sha256(seed + body), 计算出 X-Signature 进行验证。具体使用实例可参考 回调签名示例。 */
   Seed?: string;
-  /** 接收审核信息回调地址。如果设置了该字段，在审核过程中发现违规音频片段结果将发送至该接口。更多详情请参阅[回调配置说明](https://cloud.tencent.com/document/product/1219/104000)。 */
+  /** 接收审核信息回调地址。如果设置了该字段，在审核过程中发现违规音频片段结果将发送至该接口。更多详情请参阅回调配置说明。 */
   CallbackUrl?: string;
   /** 该字段表示待检测对象对应的用户相关信息，若填入则可甄别相应违规风险用户 */
   User?: User;
+  /** 业务自定义Tag */
+  BizTag?: string;
 }
 
 declare interface CreateAudioModerationTaskResponse {
@@ -608,6 +614,8 @@ declare interface DescribeTaskDetailResponse {
   MediaInfo?: MediaInfo;
   /** 命中信息 */
   HitSnippetInfos?: HitSnippetInfos[];
+  /** 业务自定义Tag */
+  BizTag?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

@@ -666,6 +666,24 @@ declare interface HttpGetAction {
   Scheme?: string;
 }
 
+/** 镜像仓库配置 */
+declare interface ImageRegistryConfig {
+  /** registry 凭证资源 ID，作为唯一 credential 字段 */
+  CredentialId?: string;
+  /** registry 只能通过用户 VPC 访问时传入 */
+  NetworkConfig?: ImageRegistryNetworkConfig;
+}
+
+/** 镜像仓库网络配置 */
+declare interface ImageRegistryNetworkConfig {
+  /** 镜像仓库所在vpc，ImageRegistryNetworkConfig 非空时必填 */
+  VpcId?: string;
+  /** 镜像仓库所在subnet，ImageRegistryNetworkConfig 非空时必填 */
+  SubnetId?: string;
+  /** 可以访问镜像仓库的安全组，ImageRegistryNetworkConfig 非空时必填 */
+  SecurityGroupId?: string;
+}
+
 /** 镜像卷挂载源配置 */
 declare interface ImageStorageSource {
   /** 镜像地址 */
@@ -1381,6 +1399,8 @@ declare interface CreatePreCacheImageTaskRequest {
   Image: string;
   /** 镜像仓库类型：enterprise、personal、custom枚举值：enterprise： tcr 企业容器镜像服务personal： ccr 个人容器镜像服务 */
   ImageRegistryType: string;
+  /** 镜像仓库配置 */
+  ImageRegistryConfig?: ImageRegistryConfig;
   /** 镜像预热类型枚举值：image： 镜像预热image_volume： 镜像卷预热默认值：image */
   PreCacheType?: string;
   /** 镜像或镜像卷的闲置清理设置。枚举值：inherit： 继承账号配置的自动清理策略0： 永不自动清理正整数加 m/h/d： 空闲相应时间后自动清理默认值：inherit新建资源时，未传此参数则继承账号策略。重复预热并复用已有资源时，未传此参数则保留原设置。 */

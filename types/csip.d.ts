@@ -2440,6 +2440,16 @@ declare interface BugInfoDetail {
   SubCategory?: string;
 }
 
+/** 云资源配置检查单个处置分类趋势 */
+declare interface CFGRiskClassifyTrendItem {
+  /** 处置分类 */
+  Classify?: string;
+  /** 分类名称 */
+  ClassifyName?: string;
+  /** 趋势统计项 */
+  TrendList?: CFGRiskTrendPoint[];
+}
+
 /** 云资源配置风险统计信息 */
 declare interface CFGRiskStatisticsItem {
   /** 风险总数 */
@@ -2460,6 +2470,14 @@ declare interface CFGRiskStatisticsItem {
   AssetViewAddCount?: number;
   /** 资产视角下的展示条数，高优待修复量 */
   HighPriorityAssetViewCount?: number;
+}
+
+/** 云资源配置检查分析趋势统计 */
+declare interface CFGRiskTrendPoint {
+  /** 日期 */
+  Date?: string;
+  /** 风险数量 */
+  RiskCount?: number;
 }
 
 /** 配置视角的配置风险对象 */
@@ -4382,6 +4400,40 @@ declare interface CsipRiskCenterStatistics {
   PodBaseLineRiskTotal?: number;
   /** 容器基线高危风险数量 */
   PodBaseLineRiskHighLevel?: number;
+}
+
+/** 当前生效的客户端自定义运行策略参数 */
+declare interface CsipRunModeCustomPolicyInfo {
+  /** CPU 限制 */
+  Cpu?: number | null;
+  /** 内存限制（MB） */
+  Memory?: number | null;
+  /** 网络包速率限制（pps） */
+  NetworkPps?: number | null;
+}
+
+/** 待更新的客户端自定义运行策略参数 */
+declare interface CsipRunModeCustomPolicyInput {
+  /** CPU 限制，可选 10/20/30/40/50/60 */
+  Cpu?: number;
+  /** 内存限制（MB），可选 0/200/300/500 */
+  Memory?: number;
+  /** 网络包速率限制（pps） */
+  NetworkPps?: number;
+}
+
+/** 已选择运行模式的主机信息 */
+declare interface CsipRunModePolicyMachine {
+  /** 机器 QUUID */
+  Quuid?: string | null;
+  /** 实例 ID */
+  InstanceId?: string | null;
+  /** 实例名称 */
+  InstanceName?: string | null;
+  /** 内网 IP */
+  PrivateIp?: string | null;
+  /** 公网 IP */
+  PublicIp?: string | null;
 }
 
 /** 自定义Agent运行策略 */
@@ -8308,6 +8360,44 @@ declare interface KBUpdateMachineItem {
   PayVersion?: string;
 }
 
+/** 用户kafka配置 */
+declare interface KafkaConfigDetailV2 {
+  /** 实例名称 如 云镜测试环境 */
+  KafkaName?: string;
+  /** 实例ID 如 ckafka-ce80kte5 */
+  KafkaId?: string;
+  /** 接入方式，1公网域名接入，2支撑环境接入，3其他接入, 4 vpc接入 */
+  AccessMethod?: number;
+  /** 接入地址 */
+  KafkaAddr?: string;
+  /** 用户名 */
+  UserName?: string | null;
+  /** 0不用密码，1有密码 */
+  HasPwd?: number;
+  /** 密码 */
+  Password?: string | null;
+  /** 是否启用SSL */
+  EnableSSL?: number | null;
+  /** kafka uin */
+  CkafkaUin?: string | null;
+  /** 地域 */
+  Region?: string | null;
+  /** 峰值带宽 */
+  BandWidth?: number;
+  /** 磁盘容量 */
+  DiskSize?: number;
+  /** kafka版本 */
+  KafkaVersion?: string;
+  /** vpcid */
+  VpcId?: string;
+  /** 子网id */
+  SubnetId?: string;
+  /** 投递状态，1：健康，2：告警，3：异常 */
+  InstanceStatus?: number;
+  /** 密码格式类型：0-密文，1-明文枚举值：0： 密文1： 明文 */
+  PasswordType?: number;
+}
+
 /** 凭证数据结构，用于列表查询和详情查询的响应 */
 declare interface KeySandboxCredential {
   /** 凭证ID */
@@ -8474,6 +8564,44 @@ declare interface LogAnalysisDeliveryCategory {
   RuleGroups?: LogAnalysisDeliveryRuleGroup[];
 }
 
+/** 投递详情 */
+declare interface LogAnalysisDeliveryConfig {
+  /** 产品名 */
+  Product: string;
+  /** 日志分类 */
+  LogCategory: string;
+  /** 投递开关 1:开启 0:关闭 */
+  Switch: number;
+  /** topic名称 */
+  TopicName?: string;
+  /** 实例ID */
+  InstanceId?: string;
+  /** 日志子分类 */
+  LogSubCategory?: string[];
+  /** 是否全部分类 */
+  IsAllSubCategory?: number;
+  /** 日志主题 ID */
+  TopicId?: string;
+  /** 地域 */
+  Region?: string;
+  /** 日志名称 */
+  LogsetName?: string;
+  /** 日志集ID */
+  LogsetId?: string;
+  /** 来源账号 Uin 列表 */
+  Uin?: string[];
+  /** 投递配置对应的memberIDs */
+  MemberId?: string[];
+  /** 投递状态:1:正常 2:存在错误 3:失败 */
+  DeliveryStatus?: number;
+  /** 错误信息 */
+  ErrorInfo?: string;
+  /** 最近更新时间（只读字段） */
+  UpdateTime?: string;
+  /** 来源账号 AppId 列表 */
+  AppId?: string[];
+}
+
 /** 单个投递规则组：一批日志子类型投递到一个目标。规则组没有ID，数组下标即编号 */
 declare interface LogAnalysisDeliveryRuleGroup {
   /** 该组投递的日志子分类 */
@@ -8498,6 +8626,54 @@ declare interface LogAnalysisDeliveryRuleGroup {
   ErrorInfo?: string;
   /** 最近更新时间，只读字段，写入时忽略 */
   UpdateTime?: string;
+}
+
+/** splunk投递目标的配置 */
+declare interface LogAnalysisSplunkConfig {
+  /** 网络类型：1内网，2公网 */
+  NetworkType: number;
+  /** 服务类型：1clb，2cvm，3云联网，4专线网关 */
+  ServiceType: number;
+  /** 目的账号侧HEC的clbVip或外网HEC IP */
+  HECIp: string;
+  /** 目的账号侧HEC端口 */
+  HECPort: number;
+  /** HEC Token */
+  HECToken: string;
+  /** 自定义 URI */
+  CustomUri: string;
+  /** 来源类型 */
+  SourceType: string;
+  /** 索引名称 */
+  IndexName: string;
+  /** 目的账号 UIN */
+  SPLUNKUin: string;
+  /** 地域 */
+  Region?: string;
+  /** 地域 */
+  Zone?: string;
+  /** 可用区 */
+  Az?: string;
+  /** 所属网络 */
+  VpcId?: string;
+  /** 投递状态，1：健康，2：告警，3：异常 */
+  InstanceStatus?: number;
+  /** 认证方式：0空，1ssl */
+  AuthType?: number;
+  /** 是否启用索引器：0/1 */
+  EnableIndexer?: number;
+  /** 数据来源 */
+  Source?: string;
+}
+
+/** 产品日志存储语言配置条目 */
+declare interface LogAnalysisStorageLanguageEntry {
+  /** 产品编码 */
+  Product?: string;
+  /** 日志保存的语言 zh/en */
+  Language?: string;
+  /** 成员AppId */
+  AppId?: number;
 }
 
 /** 应用日志采集路径 */
@@ -9778,6 +9954,48 @@ declare interface NatSnatRuleItem {
   CreatedTime?: string;
 }
 
+/** 漏洞风险信息 */
+declare interface NetScanVulRiskItem {
+  /** 资产类型 */
+  InstanceType?: string;
+  /** 实例ID */
+  InstanceId?: string;
+  /** 实例名称 */
+  InstanceName?: string;
+  /** 首次发现时间 */
+  FirstFindTime?: string;
+  /** 最近发现时间 */
+  LastFindTime?: string;
+  /** 云账号 */
+  Uin?: string;
+  /** appid */
+  Appid?: number;
+  /** 处理状态 */
+  Status?: number;
+  /** 漏洞名称 */
+  VulName?: string;
+  /** 漏洞地址 */
+  VulUrl?: string;
+  /** AI研判 */
+  AIJudge?: string;
+  /** 漏洞详情 */
+  VulDetail?: string;
+  /** 风险等级 */
+  RiskLevel?: string;
+  /** 风险ID */
+  RiskId?: string;
+  /** EM风险ID */
+  EmRiskId?: number;
+  /** 主机信息，IP或域名 */
+  Host?: string;
+  /** 端口 */
+  Port?: number;
+  /** 云厂商 */
+  Provider?: string;
+  /** 资产类型图标 */
+  AssetTypeIconURL?: string;
+}
+
 /** 网卡信息 */
 declare interface NetworkCardInfo {
   /** DNS服务器 */
@@ -10458,6 +10676,36 @@ declare interface RiskCenterOverviewTrendAnalysis {
   PodCFG?: number;
 }
 
+/** 风险中心周期计划 */
+declare interface RiskCenterScanPlanItem {
+  /** 扫描计划ID */
+  ID?: number;
+  /** 计划创建者appid */
+  CreateAppID?: number;
+  /** 扫描计划名称 */
+  ScanPlanName?: string;
+  /** 扫描计划表达式 */
+  ScanPlanContent?: string;
+  /** 扫描模块(1:网络扫描;2:agentless扫描) */
+  ScanModule?: number;
+  /** 扫描项目 */
+  ScanItem?: string;
+  /** 扫描资产类型(0:全部资产;1:剔除资产;2:自选资产;3:核心资产) */
+  ScanAssetType?: number;
+  /** 扫描指定账号数量 */
+  TargetAppIDCount?: number;
+  /** 扫描资产数量 */
+  AssetCount?: number;
+  /** 剔除资产数量 */
+  ExcludeAssetCount?: number;
+  /** 扫描计划开启状态 */
+  ScanPlanStatus?: string;
+  /** 计划已执行任务数量 */
+  TaskCount?: number;
+  /** 时区 */
+  ScanPlanTimezone?: string;
+}
+
 /** 风险中心状态处理Key */
 declare interface RiskCenterStatusKey {
   /** 风险ID */
@@ -10522,6 +10770,20 @@ declare interface RiskDetailItem {
   Reason?: string;
 }
 
+/** 云资源配置检测单个账号参数配置 */
+declare interface RiskRuleAccountParams {
+  /** 用户AppID */
+  AppID?: number;
+  /** 自定义配置参数信息 */
+  Params?: string;
+  /** 是否已配置 */
+  IsCustomized?: boolean;
+  /** 不合法参数key */
+  InvalidKeys?: string[];
+  /** 最近更新时间 */
+  UpdateTime?: string;
+}
+
 /** 风险规则 */
 declare interface RiskRuleInfo {
   /** 风险检查项ID */
@@ -10562,6 +10824,42 @@ declare interface RiskRuleItem {
   Severity?: string;
   /** 风险危害 */
   RiskInfluence?: string;
+}
+
+/** 云资源检测规则阈值表单 */
+declare interface RiskRuleParamField {
+  /** 参数名 */
+  Key?: string;
+  /** 值类型 */
+  Type?: string;
+  /** 控件类型 */
+  InputType?: string;
+  /** 阈值名称 */
+  Label?: string;
+  /** 阈值说明 */
+  Description?: string;
+  /** 默认值 */
+  DefaultValue?: string;
+  /** 可选项 */
+  SelectOption?: RiskRuleParamOption[];
+  /** 格式校验器名 */
+  Rule?: string;
+  /** 最小值 */
+  Min?: number;
+  /** 最大值 */
+  Max?: number;
+  /** 最少元素数 */
+  MinItems?: number;
+  /** 最多元素数 */
+  MaxItems?: number;
+}
+
+/** 云资源配置检测规则参数配置下拉选项 */
+declare interface RiskRuleParamOption {
+  /** 值 */
+  Value?: string;
+  /** 名称 */
+  Label?: string;
 }
 
 /** 最后一天风险摘要项 */
@@ -11548,6 +11846,16 @@ declare interface TaskCenterWeakPwdRiskInputParam {
   CheckItemId: number;
   /** 是否开启，0-不开启，1-开启 */
   Enable: number;
+}
+
+/** 任务扫描失败原因 */
+declare interface TaskFailedReason {
+  /** 用户AppID */
+  AppID?: number;
+  /** 用户昵称 */
+  Nickname?: string;
+  /** 失败原因 */
+  Reason?: string;
 }
 
 /** 任务ID列表Key */
@@ -16983,6 +17291,48 @@ declare interface DescribeAgentConfigSettingResponse {
   RequestId?: string;
 }
 
+declare interface DescribeAgentRunModePolicyRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 安全优先偏移量，默认 0 */
+  AdvanceOffset?: number;
+  /** 安全优先分页大小，默认 20，最大 100 */
+  AdvanceLimit?: number;
+  /** 按安全优先机器的实例 ID、实例名、内网 IP 或公网 IP 模糊搜索 */
+  AdvanceKeyword?: string;
+  /** 自定义偏移量，默认 0 */
+  CustomOffset?: number;
+  /** 自定义分页大小，默认 20，最大 100 */
+  CustomLimit?: number;
+  /** 按自定义机器的实例 ID、实例名、内网 IP 或公网 IP 模糊搜索 */
+  CustomKeyword?: string;
+  /** 业务优先偏移量，默认 0 */
+  BasicOffset?: number;
+  /** 业务优先页大小，默认 20，最大 100 */
+  BasicLimit?: number;
+  /** 过滤条件数组（多个 Filter 间是 AND 关系；同 Filter 多 Values 是 OR 关系） */
+  BasicFilters?: Filters[];
+}
+
+declare interface DescribeAgentRunModePolicyResponse {
+  /** 有效自定义运行参数 */
+  CustomPolicy?: CsipRunModeCustomPolicyInfo;
+  /** 安全优先机器列表 */
+  AdvanceMachines?: CsipRunModePolicyMachine[];
+  /** 搜索后安全优先机器总数 */
+  AdvanceTotalCount?: number;
+  /** 自定义机器列表 */
+  CustomMachines?: CsipRunModePolicyMachine[];
+  /** 搜索后自定义机器总数 */
+  CustomTotalCount?: number;
+  /** 业务优先模式主机，排除启用的安全优先和自定义绑定 */
+  BasicMachines?: CsipRunModePolicyMachine[];
+  /** 过滤后的业务优先主机总数 */
+  BasicTotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeAgentRunModeRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -17027,6 +17377,32 @@ declare interface DescribeAgentRunPolicyResponse {
   CustomModeInstanceIDs?: string[];
   /** 高级模式关联的机器instance_id列表 */
   AdvanceModeInstanceIDs?: string[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAgentSecurityConfigRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeAgentSecurityConfigResponse {
+  /** 增强日志模式：0 关闭，1 开启 */
+  EnhanceLogMode?: number;
+  /** 自适应威胁检测：0 关闭，1 开启 */
+  MalwarePocMode?: number;
+  /** 上报源端口：0 关闭，1 开启 */
+  ReportSourcePort?: number;
+  /** 已开启的日志采集类型 */
+  LogCollectSettings?: string[];
+  /** 资产选择方式：all、tag 或 direct；无配置时为 all */
+  AssetSelectionType?: string;
+  /** 按标签选择时的标签 ID */
+  TagIds?: string[];
+  /** 直选的主机实例 ID */
+  InstanceIDs?: string[];
+  /** 全部资产模式下排除的主机实例 ID */
+  ExcludeInstanceIDs?: string[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -17889,6 +18265,20 @@ declare interface DescribeBucketInvokeIpListResponse {
   Data?: CosSourceIpInfo[];
   /** 总数 */
   Total?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCFGRiskClassifyTrendRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 时间周期 */
+  Period?: number;
+}
+
+declare interface DescribeCFGRiskClassifyTrendResponse {
+  /** 云资源配置检测处置分类趋势 */
+  ClassifyTrendList?: CFGRiskClassifyTrendItem[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -23039,12 +23429,66 @@ declare interface DescribeListenerListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeLogAnalysisAccessAutoSyncConfigRequest {
+}
+
+declare interface DescribeLogAnalysisAccessAutoSyncConfigResponse {
+  /** 自动同步开关。true：开启；false：关闭 */
+  Enabled?: boolean;
+  /** 作为配置模板的源账号 AppId */
+  SourceAppId?: number;
+  /** 自动同步目标账号范围。ALL：全部集团成员账号；SPECIFIED：指定成员 + 新纳管账号自动纳入 */
+  AccountScope?: string;
+  /** 同步模式。1：仅同步未配置的账号；2：全部覆盖 */
+  SyncMode?: number;
+  /** 是否同步存储语言配置 */
+  SyncStorageLanguage?: boolean;
+  /** 显式指定的目标成员 AppId 列表（AccountScope=ALL 时可为空） */
+  TargetAppIds?: number[];
+  /** 策略最近更新时间 */
+  UpdateTime?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeLogAnalysisAccessConfigRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
 }
 
 declare interface DescribeLogAnalysisAccessConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisStorageLanguageRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisStorageLanguageResponse {
+  /** 产品日志存储语言配置列表 */
+  StorageLanguageList?: LogAnalysisStorageLanguageEntry[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisStoreRegionRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisStoreRegionResponse {
+  /** 存储地域 */
+  StoreRegion?: string;
+  /** 是否允许变更 */
+  AllowedChangeRegion?: boolean;
+  /** 是否变更中 */
+  ChangePending?: boolean;
+  /** 下次允许变更时间 */
+  NextChangeTime?: string;
+  /** 备份过期时间 */
+  BackupExpireTime?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -23505,6 +23949,32 @@ declare interface DescribeNetAttackSettingResponse {
   ClusterIDs?: string[];
   /** 排除集群ID列表 */
   ExcludeClusterIDs?: string[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeNetScanQuotaInfoRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeNetScanQuotaInfoResponse {
+  /** 用户配额信息 */
+  UserInfo?: UserItem;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeNetScanVulRiskDetailRequest {
+  /** 风险ID */
+  RiskID: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeNetScanVulRiskDetailResponse {
+  /** 漏洞信息 */
+  VulRisk?: NetScanVulRiskItem;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -24171,6 +24641,30 @@ declare interface DescribeRiskCenterRiskTrendAnalysisResponse {
   RequestId?: string;
 }
 
+declare interface DescribeRiskCenterScanPlansRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 排序类型 */
+  Order?: string;
+  /** 排序字段 */
+  By?: string;
+  /** 过滤内容 */
+  Filters?: Filters[];
+  /** 分页大小 */
+  Limit?: number;
+  /** 偏移量 */
+  Offset?: number;
+}
+
+declare interface DescribeRiskCenterScanPlansResponse {
+  /** 扫描计划 */
+  ScanPlans?: RiskCenterScanPlanItem[];
+  /** 计划数量 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeRiskCenterServerRiskListRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -24345,6 +24839,28 @@ declare interface DescribeRiskRuleDetailResponse {
   RiskFixAdvice?: string;
   /** 资产类型 */
   AssetType?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeRiskRuleParamsRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 规则ID */
+  RuleID?: string;
+  /** 用户AppID */
+  UserAppIDs?: number[];
+}
+
+declare interface DescribeRiskRuleParamsResponse {
+  /** 规则ID */
+  RuleID?: string;
+  /** 规则名称 */
+  RuleName?: string;
+  /** 自定义字段配置 */
+  Fields?: RiskRuleParamField[];
+  /** 当前账号配置信息 */
+  AccountParams?: RiskRuleAccountParams[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -24753,6 +25269,24 @@ declare interface DescribeScanTaskRecordListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeScanTaskStatusRequest {
+  /** 任务ID参数格式：csip-main-task-xxxx */
+  TaskID: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeScanTaskStatusResponse {
+  /** 失败原因 */
+  FailedReasons?: TaskFailedReason[];
+  /** 任务ID */
+  TaskID?: string;
+  /** 任务状态枚举值：completed： 任务完成failed： 任务失败running： 任务进行中 */
+  Status?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeScfCustomDomainEndpointsRequest {
   /** 资产ID */
   AssetID: string;
@@ -24781,6 +25315,22 @@ declare interface DescribeSearchBugInfoResponse {
   ReturnCode?: number;
   /** 状态信息，success：查询成功，fail：查询失败 */
   ReturnMsg?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeSecurityGroupBindCVMsRequest {
+  /** 安全组ID参数格式：形如 sg-xxxxxxxx入参限制：不能为空，且长度不超过64个字符取值参考：通过资产中心的安全组资产列表获取 */
+  SecurityGroupID: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeSecurityGroupBindCVMsResponse {
+  /** 绑定了该安全组的云服务器（CVM）实例ID列表补充说明：单次最多返回2000个实例ID，超出上限的部分不再返回 */
+  InstanceIDs?: string[];
+  /** 返回的实例ID数量，即 InstanceIDs 的元素个数取值范围：[0, 2000] */
+  TotalCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -26239,6 +26789,26 @@ declare interface ModifyAgentConfigSettingResponse {
   RequestId?: string;
 }
 
+declare interface ModifyAgentRunModePolicyRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 自定义运行参数；省略不更新 */
+  CustomPolicy?: CsipRunModeCustomPolicyInput;
+  /** 添加到安全优先的机器 实例 ID */
+  AddAdvanceModeInstanceIDs?: string[];
+  /** 从安全优先移除的机器 实例 ID */
+  DelAdvanceModeInstanceIDs?: string[];
+  /** 添加到自定义的机器 实例 ID */
+  AddCustomModeInstanceIDs?: string[];
+  /** 从自定义移除的机器 实例 ID */
+  DelCustomModeInstanceIDs?: string[];
+}
+
+declare interface ModifyAgentRunModePolicyResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyAgentRunModeRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -26275,6 +26845,30 @@ declare interface ModifyAgentRunPolicyRequest {
 }
 
 declare interface ModifyAgentRunPolicyResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyAgentSecurityConfigRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 增强日志模式：0 关闭，1 开启；省略不修改 */
+  EnhanceLogMode?: number;
+  /** 自适应威胁检测：0 关闭，1 开启；省略不修改 */
+  MalwarePocMode?: number;
+  /** 日志采集类型：tcp_src_port、tcp_ingress、http_egress、http_ingress、app_access。省略不修改；全不选传 ["none"] 或显式空数组；none 不能混传。 */
+  LogCollectSettings?: string[];
+  /** 资产选择方式：all、tag 或 direct；省略不修改范围，更新范围时必传 */
+  AssetSelectionType?: string;
+  /** tag 模式选中的标签 ID */
+  TagIds?: string[];
+  /** direct 模式直选的主机实例 ID */
+  InstanceIDs?: string[];
+  /** all 模式排除的主机实例 ID */
+  ExcludeInstanceIDs?: string[];
+}
+
+declare interface ModifyAgentSecurityConfigResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -27687,6 +28281,30 @@ declare interface ModifyImageVulWhitelistResponse {
   RequestId?: string;
 }
 
+declare interface ModifyLogAnalysisAccessAutoSyncConfigRequest {
+  /** 自动同步开关。true：开启或更新策略；false：关闭自动同步（关闭时仅传 Enabled 即可） */
+  Enabled: boolean;
+  /** 作为配置模板的源账号 AppId（Enabled=true 时必填，与 SourceMemberId 二选一或同时传入） */
+  SourceAppId?: number;
+  /** 自动同步目标账号范围。ALL：集团内全部成员账号（含后续新纳管账号）；SPECIFIED：指定 TargetAppIds + 后续新纳管账号 */
+  AccountScope?: string;
+  /** 同步模式。1：仅同步未配置的账号；2：全部覆盖（默认 2） */
+  SyncMode?: number;
+  /** 是否连带同步存储语言配置，默认 false */
+  SyncStorageLanguage?: boolean;
+  /** 显式指定的存量目标成员 AppId 列表（可选） */
+  TargetAppIds?: number[];
+}
+
+declare interface ModifyLogAnalysisAccessAutoSyncConfigResponse {
+  /** 保存结果。0 表示成功 */
+  Result?: number;
+  /** 结果说明 */
+  Msg?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyLogAnalysisAccessConfigRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -27701,6 +28319,18 @@ declare interface ModifyLogAnalysisAccessConfigResponse {
   RequestId?: string;
 }
 
+declare interface ModifyLogAnalysisCLSDeliveryConfigRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 多账号场景下数据来源成员AppId列表 */
+  SourceAppIds?: number[];
+}
+
+declare interface ModifyLogAnalysisCLSDeliveryConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyLogAnalysisCLSDeliveryDetailRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -27709,6 +28339,64 @@ declare interface ModifyLogAnalysisCLSDeliveryDetailRequest {
 }
 
 declare interface ModifyLogAnalysisCLSDeliveryDetailResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyLogAnalysisKafkaDeliveryConfigRequest {
+  /** kafka接入配置 */
+  KafkaConfig: KafkaConfigDetailV2;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 多账号场景下数据来源成员AppId列表 */
+  SourceAppIds?: number[];
+}
+
+declare interface ModifyLogAnalysisKafkaDeliveryConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyLogAnalysisKafkaDeliveryDetailRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 按日志分类聚合的投递配置 */
+  DeliveryCategories?: LogAnalysisDeliveryCategory[];
+}
+
+declare interface ModifyLogAnalysisKafkaDeliveryDetailResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyLogAnalysisSplunkDeliveryConfigRequest {
+  /** SPLUNK 投递接入配置 */
+  SPLUNKConfig?: LogAnalysisSplunkConfig;
+  /** 投递配置详情 */
+  DeliveryConfigs?: LogAnalysisDeliveryConfig[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 多账号场景下数据来源成员AppId列表 */
+  SourceAppIds?: number[];
+}
+
+declare interface ModifyLogAnalysisSplunkDeliveryConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyLogAnalysisStorageLanguageRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 需要修改的产品日志存储语言配置列表 */
+  StorageLanguageList?: LogAnalysisStorageLanguageEntry[];
+}
+
+declare interface ModifyLogAnalysisStorageLanguageResponse {
+  /** 修改结果码，0表示成功 */
+  ReturnCode?: number;
+  /** 修改结果信息 */
+  ReturnMessage?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -28279,6 +28967,24 @@ declare interface ModifyRiskLoginDetectConfigEDRRequest {
 }
 
 declare interface ModifyRiskLoginDetectConfigEDRResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyRiskRuleParamsRequest {
+  /** 自定义配置内容 */
+  Params: string;
+  /** 规则ID */
+  RuleID: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 用户AppID */
+  UserAppIDs?: number[];
+}
+
+declare interface ModifyRiskRuleParamsResponse {
+  /** 自定义风险规则返回信息 */
+  Message?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -29668,8 +30374,12 @@ declare interface Csip {
   DescribeAgentConfigSetting(data?: DescribeAgentConfigSettingRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentConfigSettingResponse>;
   /** 查询agent运行配置 {@link DescribeAgentRunModeRequest} {@link DescribeAgentRunModeResponse} */
   DescribeAgentRunMode(data?: DescribeAgentRunModeRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentRunModeResponse>;
+  /** 查询客户端运行模式策略 {@link DescribeAgentRunModePolicyRequest} {@link DescribeAgentRunModePolicyResponse} */
+  DescribeAgentRunModePolicy(data?: DescribeAgentRunModePolicyRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentRunModePolicyResponse>;
   /** 查询客户端运行策略 {@link DescribeAgentRunPolicyRequest} {@link DescribeAgentRunPolicyResponse} */
   DescribeAgentRunPolicy(data?: DescribeAgentRunPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentRunPolicyResponse>;
+  /** 查询安全中心独立客户端配置 {@link DescribeAgentSecurityConfigRequest} {@link DescribeAgentSecurityConfigResponse} */
+  DescribeAgentSecurityConfig(data?: DescribeAgentSecurityConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgentSecurityConfigResponse>;
   /** 查询全量告警列表 {@link DescribeAlertListRequest} {@link DescribeAlertListResponse} */
   DescribeAlertList(data: DescribeAlertListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAlertListResponse>;
   /** 获取资产基线风险列表 {@link DescribeAssetBaselineRiskListRequest} {@link DescribeAssetBaselineRiskListResponse} */
@@ -29758,6 +30468,8 @@ declare interface Csip {
   DescribeBruteAttackRules(data?: DescribeBruteAttackRulesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBruteAttackRulesResponse>;
   /** 查看存储桶调用源ip列表 {@link DescribeBucketInvokeIpListRequest} {@link DescribeBucketInvokeIpListResponse} */
   DescribeBucketInvokeIpList(data: DescribeBucketInvokeIpListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBucketInvokeIpListResponse>;
+  /** 云资源配置风险按处置分类统计趋势 {@link DescribeCFGRiskClassifyTrendRequest} {@link DescribeCFGRiskClassifyTrendResponse} */
+  DescribeCFGRiskClassifyTrend(data?: DescribeCFGRiskClassifyTrendRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCFGRiskClassifyTrendResponse>;
   /** 云资源配置检查报告风险统计 {@link DescribeCFGRiskReportStatisticsRequest} {@link DescribeCFGRiskReportStatisticsResponse} */
   DescribeCFGRiskReportStatistics(data?: DescribeCFGRiskReportStatisticsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCFGRiskReportStatisticsResponse>;
   /** 云资源配置风险统计 {@link DescribeCFGRiskStatisticsRequest} {@link DescribeCFGRiskStatisticsResponse} */
@@ -30252,8 +30964,14 @@ declare interface Csip {
   DescribeLighthouseFirewallRules(data: DescribeLighthouseFirewallRulesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLighthouseFirewallRulesResponse>;
   /** 查询clb监听器列表 {@link DescribeListenerListRequest} {@link DescribeListenerListResponse} */
   DescribeListenerList(data?: DescribeListenerListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeListenerListResponse>;
+  /** 查询日志分析存储配置自动同步策略 {@link DescribeLogAnalysisAccessAutoSyncConfigRequest} {@link DescribeLogAnalysisAccessAutoSyncConfigResponse} */
+  DescribeLogAnalysisAccessAutoSyncConfig(data?: DescribeLogAnalysisAccessAutoSyncConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisAccessAutoSyncConfigResponse>;
   /** 查询日志分析接入配置 {@link DescribeLogAnalysisAccessConfigRequest} {@link DescribeLogAnalysisAccessConfigResponse} */
   DescribeLogAnalysisAccessConfig(data?: DescribeLogAnalysisAccessConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisAccessConfigResponse>;
+  /** 查询日志分析存储语言配置 {@link DescribeLogAnalysisStorageLanguageRequest} {@link DescribeLogAnalysisStorageLanguageResponse} */
+  DescribeLogAnalysisStorageLanguage(data?: DescribeLogAnalysisStorageLanguageRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisStorageLanguageResponse>;
+  /** 查询日志分析存储地域配置 {@link DescribeLogAnalysisStoreRegionRequest} {@link DescribeLogAnalysisStoreRegionResponse} */
+  DescribeLogAnalysisStoreRegion(data?: DescribeLogAnalysisStoreRegionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisStoreRegionResponse>;
   /** 获取扫码登录全局配置 {@link DescribeLoginTypeGlobalConfRequest} {@link DescribeLoginTypeGlobalConfResponse} */
   DescribeLoginTypeGlobalConf(data?: DescribeLoginTypeGlobalConfRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLoginTypeGlobalConfResponse>;
   /** 获取扫码登录机器列表 {@link DescribeLoginTypeHostRequest} {@link DescribeLoginTypeHostResponse} */
@@ -30290,6 +31008,10 @@ declare interface Csip {
   DescribeNatRules(data: DescribeNatRulesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeNatRulesResponse>;
   /** 查询网络攻击设置 {@link DescribeNetAttackSettingRequest} {@link DescribeNetAttackSettingResponse} */
   DescribeNetAttackSetting(data?: DescribeNetAttackSettingRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeNetAttackSettingResponse>;
+  /** 获取网络扫描用户配额信息 {@link DescribeNetScanQuotaInfoRequest} {@link DescribeNetScanQuotaInfoResponse} */
+  DescribeNetScanQuotaInfo(data?: DescribeNetScanQuotaInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeNetScanQuotaInfoResponse>;
+  /** 查询指定漏洞风险详情 {@link DescribeNetScanVulRiskDetailRequest} {@link DescribeNetScanVulRiskDetailResponse} */
+  DescribeNetScanVulRiskDetail(data: DescribeNetScanVulRiskDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeNetScanVulRiskDetailResponse>;
   /** 查询客户端离线时长 {@link DescribeNotifyAgentOfflineDurationRequest} {@link DescribeNotifyAgentOfflineDurationResponse} */
   DescribeNotifyAgentOfflineDuration(data?: DescribeNotifyAgentOfflineDurationRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeNotifyAgentOfflineDurationResponse>;
   /** 获取通知资产范围配置 {@link DescribeNotifyAssetConfigRequest} {@link DescribeNotifyAssetConfigResponse} */
@@ -30354,6 +31076,8 @@ declare interface Csip {
   DescribeRiskCenterPortViewPortRiskList(data?: DescribeRiskCenterPortViewPortRiskListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskCenterPortViewPortRiskListResponse>;
   /** 获取风险趋势分析 {@link DescribeRiskCenterRiskTrendAnalysisRequest} {@link DescribeRiskCenterRiskTrendAnalysisResponse} */
   DescribeRiskCenterRiskTrendAnalysis(data?: DescribeRiskCenterRiskTrendAnalysisRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskCenterRiskTrendAnalysisResponse>;
+  /** 风险中心扫描计划 {@link DescribeRiskCenterScanPlansRequest} {@link DescribeRiskCenterScanPlansResponse} */
+  DescribeRiskCenterScanPlans(data?: DescribeRiskCenterScanPlansRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskCenterScanPlansResponse>;
   /** 获取风险服务列表 {@link DescribeRiskCenterServerRiskListRequest} {@link DescribeRiskCenterServerRiskListResponse} */
   DescribeRiskCenterServerRiskList(data?: DescribeRiskCenterServerRiskListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskCenterServerRiskListResponse>;
   /** 获取漏洞视角的漏洞风险列表 {@link DescribeRiskCenterVULViewVULRiskListRequest} {@link DescribeRiskCenterVULViewVULRiskListResponse} */
@@ -30368,6 +31092,8 @@ declare interface Csip {
   DescribeRiskLoginDetectConfigEDR(data?: DescribeRiskLoginDetectConfigEDRRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskLoginDetectConfigEDRResponse>;
   /** 云配置风险规则详情 {@link DescribeRiskRuleDetailRequest} {@link DescribeRiskRuleDetailResponse} */
   DescribeRiskRuleDetail(data: DescribeRiskRuleDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskRuleDetailResponse>;
+  /** 查询风险规则自定义阈值表单及所选账号的当前配置 {@link DescribeRiskRuleParamsRequest} {@link DescribeRiskRuleParamsResponse} */
+  DescribeRiskRuleParams(data?: DescribeRiskRuleParamsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskRuleParamsResponse>;
   /** 高级配置风险规则列表 {@link DescribeRiskRulesRequest} {@link DescribeRiskRulesResponse} */
   DescribeRiskRules(data?: DescribeRiskRulesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRiskRulesResponse>;
   /** 获取风险扫描周期计划配置 {@link DescribeRiskScanCronConfigRequest} {@link DescribeRiskScanCronConfigResponse} */
@@ -30410,10 +31136,14 @@ declare interface Csip {
   DescribeScanTaskList(data?: DescribeScanTaskListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeScanTaskListResponse>;
   /** 扫描任务记录 {@link DescribeScanTaskRecordListRequest} {@link DescribeScanTaskRecordListResponse} */
   DescribeScanTaskRecordList(data?: DescribeScanTaskRecordListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeScanTaskRecordListResponse>;
+  /** 获取指定任务ID的任务状态 {@link DescribeScanTaskStatusRequest} {@link DescribeScanTaskStatusResponse} */
+  DescribeScanTaskStatus(data: DescribeScanTaskStatusRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeScanTaskStatusResponse>;
   /** 查询腾讯云SCF自定义域名端点列表 {@link DescribeScfCustomDomainEndpointsRequest} {@link DescribeScfCustomDomainEndpointsResponse} */
   DescribeScfCustomDomainEndpoints(data: DescribeScfCustomDomainEndpointsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeScfCustomDomainEndpointsResponse>;
   /** 查询漏洞信息 {@link DescribeSearchBugInfoRequest} {@link DescribeSearchBugInfoResponse} */
   DescribeSearchBugInfo(data: DescribeSearchBugInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSearchBugInfoResponse>;
+  /** 查询安全组绑定的云服务器实例ID列表 {@link DescribeSecurityGroupBindCVMsRequest} {@link DescribeSecurityGroupBindCVMsResponse} */
+  DescribeSecurityGroupBindCVMs(data: DescribeSecurityGroupBindCVMsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSecurityGroupBindCVMsResponse>;
   /** 安全组策略 {@link DescribeSecurityGroupPolicyRequest} {@link DescribeSecurityGroupPolicyResponse} */
   DescribeSecurityGroupPolicy(data: DescribeSecurityGroupPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSecurityGroupPolicyResponse>;
   /** 获取安全风险趋势 {@link DescribeSecurityRiskTrendRequest} {@link DescribeSecurityRiskTrendResponse} */
@@ -30548,8 +31278,12 @@ declare interface Csip {
   ModifyAgentConfigSetting(data?: ModifyAgentConfigSettingRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentConfigSettingResponse>;
   /** 修改agent运行模式配置 {@link ModifyAgentRunModeRequest} {@link ModifyAgentRunModeResponse} */
   ModifyAgentRunMode(data?: ModifyAgentRunModeRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentRunModeResponse>;
+  /** 修改客户端运行模式策略 {@link ModifyAgentRunModePolicyRequest} {@link ModifyAgentRunModePolicyResponse} */
+  ModifyAgentRunModePolicy(data?: ModifyAgentRunModePolicyRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentRunModePolicyResponse>;
   /** 修改客户端运行的策略 {@link ModifyAgentRunPolicyRequest} {@link ModifyAgentRunPolicyResponse} */
   ModifyAgentRunPolicy(data?: ModifyAgentRunPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentRunPolicyResponse>;
+  /** 修改安全中心独立客户端配置 {@link ModifyAgentSecurityConfigRequest} {@link ModifyAgentSecurityConfigResponse} */
+  ModifyAgentSecurityConfig(data?: ModifyAgentSecurityConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAgentSecurityConfigResponse>;
   /** 风险或者告警处理 {@link ModifyAlarmRiskStatusRequest} {@link ModifyAlarmRiskStatusResponse} */
   ModifyAlarmRiskStatus(data: ModifyAlarmRiskStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAlarmRiskStatusResponse>;
   /** 标记资产是否核心属性 {@link ModifyAssetCoreAttributeRequest} {@link ModifyAssetCoreAttributeResponse} */
@@ -30700,10 +31434,22 @@ declare interface Csip {
   ModifyImageVirusWhitelist(data: ModifyImageVirusWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageVirusWhitelistResponse>;
   /** 修改容器镜像漏洞白名单 {@link ModifyImageVulWhitelistRequest} {@link ModifyImageVulWhitelistResponse} */
   ModifyImageVulWhitelist(data: ModifyImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageVulWhitelistResponse>;
+  /** 修改日志分析存储配置自动同步策略 {@link ModifyLogAnalysisAccessAutoSyncConfigRequest} {@link ModifyLogAnalysisAccessAutoSyncConfigResponse} */
+  ModifyLogAnalysisAccessAutoSyncConfig(data: ModifyLogAnalysisAccessAutoSyncConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisAccessAutoSyncConfigResponse>;
   /** 修改日志分析接入配置 {@link ModifyLogAnalysisAccessConfigRequest} {@link ModifyLogAnalysisAccessConfigResponse} */
   ModifyLogAnalysisAccessConfig(data?: ModifyLogAnalysisAccessConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisAccessConfigResponse>;
+  /** 保存CLS接入配置及投递规则 {@link ModifyLogAnalysisCLSDeliveryConfigRequest} {@link ModifyLogAnalysisCLSDeliveryConfigResponse} */
+  ModifyLogAnalysisCLSDeliveryConfig(data?: ModifyLogAnalysisCLSDeliveryConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisCLSDeliveryConfigResponse>;
   /** 保存CLS投递规则 {@link ModifyLogAnalysisCLSDeliveryDetailRequest} {@link ModifyLogAnalysisCLSDeliveryDetailResponse} */
   ModifyLogAnalysisCLSDeliveryDetail(data?: ModifyLogAnalysisCLSDeliveryDetailRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisCLSDeliveryDetailResponse>;
+  /** 保存Kafka接入配置及投递规则 {@link ModifyLogAnalysisKafkaDeliveryConfigRequest} {@link ModifyLogAnalysisKafkaDeliveryConfigResponse} */
+  ModifyLogAnalysisKafkaDeliveryConfig(data: ModifyLogAnalysisKafkaDeliveryConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisKafkaDeliveryConfigResponse>;
+  /** 保存Kafka投递规则 {@link ModifyLogAnalysisKafkaDeliveryDetailRequest} {@link ModifyLogAnalysisKafkaDeliveryDetailResponse} */
+  ModifyLogAnalysisKafkaDeliveryDetail(data?: ModifyLogAnalysisKafkaDeliveryDetailRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisKafkaDeliveryDetailResponse>;
+  /** 修改日志分析 Splunk 投递配置 {@link ModifyLogAnalysisSplunkDeliveryConfigRequest} {@link ModifyLogAnalysisSplunkDeliveryConfigResponse} */
+  ModifyLogAnalysisSplunkDeliveryConfig(data?: ModifyLogAnalysisSplunkDeliveryConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisSplunkDeliveryConfigResponse>;
+  /** 修改日志分析存储语言配置 {@link ModifyLogAnalysisStorageLanguageRequest} {@link ModifyLogAnalysisStorageLanguageResponse} */
+  ModifyLogAnalysisStorageLanguage(data?: ModifyLogAnalysisStorageLanguageRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisStorageLanguageResponse>;
   /** 修改日志分析存储地域 {@link ModifyLogAnalysisStoreRegionRequest} {@link ModifyLogAnalysisStoreRegionResponse} */
   ModifyLogAnalysisStoreRegion(data: ModifyLogAnalysisStoreRegionRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisStoreRegionResponse>;
   /** 修改异常登录自定义白名单 {@link ModifyLoginWhiteCustomEDRRequest} {@link ModifyLoginWhiteCustomEDRResponse} */
@@ -30756,6 +31502,8 @@ declare interface Csip {
   ModifyRiskCenterScanTask(data: ModifyRiskCenterScanTaskRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRiskCenterScanTaskResponse>;
   /** EDR修改异常登录检测设置 {@link ModifyRiskLoginDetectConfigEDRRequest} {@link ModifyRiskLoginDetectConfigEDRResponse} */
   ModifyRiskLoginDetectConfigEDR(data: ModifyRiskLoginDetectConfigEDRRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRiskLoginDetectConfigEDRResponse>;
+  /** 修改风险规则自定义阈值 {@link ModifyRiskRuleParamsRequest} {@link ModifyRiskRuleParamsResponse} */
+  ModifyRiskRuleParams(data: ModifyRiskRuleParamsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRiskRuleParamsResponse>;
   /** 更新用户周期检测计划 {@link ModifyRiskScanCronConfigRequest} {@link ModifyRiskScanCronConfigResponse} */
   ModifyRiskScanCronConfig(data?: ModifyRiskScanCronConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRiskScanCronConfigResponse>;
   /** 修改 ACL 规则 {@link ModifySandboxACLRuleRequest} {@link ModifySandboxACLRuleResponse} */
