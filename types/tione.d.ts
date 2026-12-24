@@ -4700,6 +4700,8 @@ declare interface TrainToolConfig {
   HangMonitorNodes?: string[];
   /** Hang 超时时间取值范围：[1, 14400]单位：分 */
   LogHangTimeoutInMinute?: number;
+  /** 是否开启训练诊断默认值：false只能在创建任务时指定，运行中不可修改；任务重启沿用创建时的值。 */
+  EnableProfiling?: boolean;
 }
 
 /** 模型版本列表 */
@@ -4918,6 +4920,8 @@ declare interface TrainingTaskSetItem {
   Envs?: EnvVar[];
   /** 操作者信息 */
   LatestOperatorInfo?: OperatorInfo;
+  /** 训练任务最新实例ID */
+  LatestInstanceId?: string;
 }
 
 /** 大模型生成Token统计 */

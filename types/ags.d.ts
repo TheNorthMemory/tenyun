@@ -2605,6 +2605,8 @@ declare interface StartSandboxInstanceRequest {
   StartMode?: string;
   /** 桌面电脑环境类沙箱配置 */
   ComputerConfiguration?: ComputerConfiguration;
+  /** 指定配额组 */
+  QuotaGroupId?: string;
 }
 
 declare interface StartSandboxInstanceResponse {

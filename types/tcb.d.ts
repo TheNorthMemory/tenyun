@@ -1202,6 +1202,8 @@ declare interface FunctionVpcConfig {
   VpcId?: string;
   /** 子网的 id */
   SubnetId?: string;
+  /** 安全组的 id */
+  SecurityGroupId?: string;
 }
 
 /** 网关版本详情 */
@@ -4200,6 +4202,44 @@ declare interface DescribeMySQLTaskStatusResponse {
   RequestId?: string;
 }
 
+declare interface DescribePGRealtimeSettingsRequest {
+  /** 云开发环境id */
+  EnvId: string;
+}
+
+declare interface DescribePGRealtimeSettingsResponse {
+  /** 是否挂起。全局生效(所有节点):设为 true 时立即断开该全部在线 WebSocket 连接,拒绝新连接(HTTP 403 Realtime was disabled for this tenant),并禁用服务端广播 API。设为 false 恢复。任何 suspend 值的变化都会触发一次断连(客户端需重连)。默认值：false */
+  Suspend?: boolean;
+  /** 仅允许 private 频道。设为 true 后,客户端无法 join 带 public: 前缀的频道(全部走 private: 前缀 + RLS 鉴权)。默认值：false */
+  PrivateOnly?: boolean;
+  /** presence 总开关。设为 false 时客户端对频道的 presence join 请求被拒绝。默认值：false */
+  PresenceEnabled?: boolean;
+  /** 最大并发用户数(按用户统计,同一用户多连接合并计数)。超限时新连接被拒。压测/生产口径可调(如 50000)。默认值：200 */
+  MaxConcurrentUsers?: number;
+  /** 每秒最大事件数(所有客户端 broadcast 事件计数总和)。超限返回 RealtimeSubscribeConflictError / 429 限流。默认值：100 */
+  MaxEventsPerSecond?: number;
+  /** 每秒最大 join 数。超限新 join 被限流。容量口径:按重连风暴规模预留(如 40000 在线 / 30s 重连 ≈ 1300/s,配 3000 = 2 倍余量)。默认值：100 */
+  MaxJoinsPerSecond?: number;
+  /** 每秒最大消息字节数(所有广播负载流量)。超限消息被拒。默认值：100000 */
+  MaxBytesPerSecond?: number;
+  /** 单客户端最大频道数。超限时该客户端无法 join 更多频道。默认值：100 */
+  MaxChannelsPerClient?: number;
+  /** 每秒最大 presence 事件数(所有客户端 track/untrack 计数总和)。超限 presence 变更被拒。默认值：1000 */
+  MaxPresenceEventsPerSecond?: number;
+  /** 单条消息最大负载(KB)。超限消息被拒。默认值：3000 */
+  MaxPayloadSizeInKB?: number;
+  /** 数据库连接池大小(供 RLS 鉴权查询使用)。每个客户端 join 需从池中借用一个连接执行鉴权查询,池满时 join 排队(表现为 join 延迟上升)。默认值：1 */
+  ConnectionPool?: number;
+  /** CDC(postgres_changes)专用数据库连接池大小,与广播/鉴权池隔离。影响 postgres_changes 订阅的读写与轮询吞吐。默认值：1 */
+  PostgresChangesPool?: number;
+  /** 编辑更新时间参数格式：ISO8601 格式，格式 格式 YYYY-MM-DDTHH:mm:ssZ */
+  UpdatedTime?: string;
+  /** 创建时间参数格式：ISO8601 格式，格式 格式 YYYY-MM-DDTHH:mm:ssZ */
+  CreatedTime?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribePGUserMigrationRequest {
   /** 云开发环境ID */
   EnvId: string;
@@ -5128,6 +5168,40 @@ declare interface ModifyPGInstanceSpecResponse {
   RequestId?: string;
 }
 
+declare interface ModifyPGRealtimeSettingsRequest {
+  /** 云开发环境ID */
+  EnvId: string;
+  /** 挂起租户。全局生效(所有节点):设为 true 时立即断开该租户全部在线 WebSocket 连接,拒绝新连接(HTTP 403 Realtime was disabled for this tenant),并禁用服务端广播 API。设为 false 恢复。任何 suspend 值的变化都会触发一次断连(客户端需重连)。 */
+  Suspend?: boolean;
+  /** 仅允许 private 频道。设为 true 后,客户端无法 join 带 public: 前缀的频道(全部走 private: 前缀 + RLS 鉴权)。默认值：false */
+  PrivateOnly?: boolean;
+  /** presence 总开关。设为 false 时客户端对频道的 presence join 请求被拒绝。 */
+  PresenceEnabled?: boolean;
+  /** 租户最大并发用户数(按用户统计,同一用户多连接合并计数)。超限时新连接被拒。 */
+  MaxConcurrentUsers?: number;
+  /** 每秒最大事件数(所有客户端 broadcast 事件计数总和)。超限返回 RealtimeSubscribeConflictError / 429 限流。 */
+  MaxEventsPerSecond?: number;
+  /** 每秒最大 join 数。超限新 join 被限流 */
+  MaxJoinsPerSecond?: number;
+  /** 每秒最大消息字节数(所有广播负载流量)。超限消息被拒。 */
+  MaxBytesPerSecond?: number;
+  /** 单客户端最大频道数。超限时该客户端无法 join 更多频道。 */
+  MaxChannelsPerClient?: number;
+  /** 每秒最大 presence 事件数(所有客户端 track/untrack 计数总和)。超限 presence 变更被拒。 */
+  MaxPresenceEventsPerSecond?: number;
+  /** 单条消息最大负载(KB)。超限消息被拒。 */
+  MaxPayloadSizeInKB?: number;
+  /** 户数据库连接池大小(供 RLS 鉴权查询使用)。每个客户端 join 需从池中借用一个连接执行鉴权查询,池满时 join 排队(表现为 join 延迟上升)。高并发 join(重连风暴)场景为瓶颈点,可按 join 峰值速率与鉴权耗时的乘积估算调大。 */
+  ConnectionPool?: number;
+  /** CDC(postgres_changes)专用数据库连接池大小,与广播/鉴权池隔离。影响 postgres_changes 订阅的读写与轮询吞吐。 */
+  PostgresChangesPool?: number;
+}
+
+declare interface ModifyPGRealtimeSettingsResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyPlatformEnvRequest {
   /** 环境ID */
   EnvId: string;
@@ -5851,6 +5925,8 @@ declare interface Tcb {
   DescribeMySQLClusterDetail(data: DescribeMySQLClusterDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeMySQLClusterDetailResponse>;
   /** 销毁Mysql结果查询 {@link DescribeMySQLTaskStatusRequest} {@link DescribeMySQLTaskStatusResponse} */
   DescribeMySQLTaskStatus(data: DescribeMySQLTaskStatusRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeMySQLTaskStatusResponse>;
+  /** 查询 Realtime 设置信息 {@link DescribePGRealtimeSettingsRequest} {@link DescribePGRealtimeSettingsResponse} */
+  DescribePGRealtimeSettings(data: DescribePGRealtimeSettingsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePGRealtimeSettingsResponse>;
   /** 查看指定环境单条 migration 详情 {@link DescribePGUserMigrationRequest} {@link DescribePGUserMigrationResponse} */
   DescribePGUserMigration(data: DescribePGUserMigrationRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePGUserMigrationResponse>;
   /** 查询平台版资源计费周期 {@link DescribePlatformAccountCircleRequest} {@link DescribePlatformAccountCircleResponse} */
@@ -5937,6 +6013,8 @@ declare interface Tcb {
   ModifyLoginConfig(data: ModifyLoginConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLoginConfigResponse>;
   /** 修改 PG 独享实例规格 {@link ModifyPGInstanceSpecRequest} {@link ModifyPGInstanceSpecResponse} */
   ModifyPGInstanceSpec(data: ModifyPGInstanceSpecRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPGInstanceSpecResponse>;
+  /** 修改Realtime设置 {@link ModifyPGRealtimeSettingsRequest} {@link ModifyPGRealtimeSettingsResponse} */
+  ModifyPGRealtimeSettings(data: ModifyPGRealtimeSettingsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPGRealtimeSettingsResponse>;
   /** 修改平台版环境信息 {@link ModifyPlatformEnvRequest} {@link ModifyPlatformEnvResponse} */
   ModifyPlatformEnv(data: ModifyPlatformEnvRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPlatformEnvResponse>;
   /** 修改平台HTTP访问服务路由 {@link ModifyPlatformHTTPServiceRouteRequest} {@link ModifyPlatformHTTPServiceRouteResponse} */

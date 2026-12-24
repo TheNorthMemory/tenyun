@@ -12,7 +12,7 @@ declare interface AccountUserIdItem {
 
 /** 按版本聚合后的软件列表 */
 declare interface AggrCategorySoftDetailRow {
-  /** ID */
+  /** 软件列表行序号（从 0 开始递增） */
   ID?: number | null;
   /** 软件名称 */
   Name?: string | null;
@@ -36,7 +36,7 @@ declare interface AggrCategorySoftDetailRow {
   GenuineRate?: number | null;
   /** 有新版本可升级的设备数量 */
   UpgradableDeviceNum?: number;
-  /** 有新版本可升级的设备数量 */
+  /** 有新版本可升级的设备数量（下线废弃） */
   UpgradeDeviceNum?: number;
 }
 
@@ -135,7 +135,7 @@ declare interface Condition {
 /** 创建业务资源响应的数据 */
 declare interface CreateBusinessResourceData {
   /** 创建成功的业务资源数据id */
-  ServiceId?: number | null;
+  ServiceId?: number;
 }
 
 /** 文件鉴定任务分页数据 */
@@ -153,6 +153,12 @@ declare interface CreateDLPFileDetectionTaskData {
 /** 响应返回的data */
 declare interface CreateDeviceVirtualGroupRspData {
   /** 返回的自定义分组id */
+  Id?: number;
+}
+
+/** 创建网络设备响应返回数据 */
+declare interface CreateINacNetDevData {
+  /** 新建设备ID */
   Id?: number;
 }
 
@@ -790,6 +796,16 @@ declare interface DescribeDevicesPageRsp {
   Items?: DeviceDetail[];
 }
 
+/** 获取网络设备列表响应返回数据 */
+declare interface DescribeINacNetDeviceListData {
+  /** 总数 */
+  Count?: number;
+  /** 网络设备列表 */
+  NetDeviceList?: NetDeviceDetail[];
+  /** Radius列表 */
+  RadiusList?: NetDevRadiusInfo[];
+}
+
 /** 所属组 */
 declare interface DescribeLocalAccountAccountGroupsData {
   /** 组Id(只支持32位) */
@@ -1078,6 +1094,10 @@ declare interface DeviceDetail {
   AccountName?: string;
   /** 账号组id */
   AccountGroupId?: number;
+  /** 活跃状态 ，1： 活跃、 0： 不活跃 */
+  ActiveStatus?: number;
+  /** 最新登录时间 */
+  LatestLoginTime?: string;
   /** 是否开启录屏权限，仅macOS， 0： 未开启 、1： 开启 */
   ScreenRecordingPermission?: number;
   /** 是否开启磁盘访问权限，仅macOS， 0： 未开启、 1： 开启 */
@@ -1492,6 +1512,54 @@ declare interface ModifyVirtualDeviceGroupsReqItem {
   Operation?: number;
 }
 
+/** Radius列表 */
+declare interface NetDevRadiusInfo {
+  /** 名称 */
+  Name?: string;
+  /** IP地址 */
+  Ip?: string;
+  /** 员工认证端口 */
+  EmployeeAuthPort?: number;
+  /** 员工计费端口 */
+  EmployeeAccountingPort?: number;
+  /** 访客认证端口 */
+  GuestAuthPort?: number;
+  /** 访客计费端口 */
+  GuestAccountingPort?: number;
+  /** 有线计费端口 */
+  WiredAccountingPort?: number;
+  /** 有线认证端口 */
+  WiredAuthPort?: number;
+}
+
+/** 网络设备列表 */
+declare interface NetDeviceDetail {
+  /** 设备ID */
+  Id?: number;
+  /** 设备名称 */
+  Name?: string;
+  /** IP地址 */
+  Ip?: string;
+  /** MAC地址 */
+  Mac?: string;
+  /** CoA端口 */
+  CoAPort?: number;
+  /** 开启能力类型（1:访客wifi, 2:员工wifi, 3:有线） */
+  UseType?: number[];
+  /** 共享密钥 */
+  Secret?: string;
+  /** 认证地址 */
+  AuthAddress?: string;
+  /** 用户名字段 */
+  UsernameField?: string;
+  /** 密码字段 */
+  PasswordField?: string;
+  /** 品牌 */
+  Brand?: string;
+  /** 自定义字段 */
+  CustomField?: string;
+}
+
 /** 多项选择数据 */
 declare interface OptionsItem {
   /** 中文值 */
@@ -1677,7 +1745,7 @@ declare interface BindVirtualAccountsRequest {
   AccountIdList?: number[];
   /** Comment: 要绑定的账户(目录MenuId+登录账号UserId)集合，与AccountIdList二选一或并用，查不到的账号会被跳过;Required:false */
   AccountUserList?: AccountUserIdItem[];
-  /** Comment: 管理域实例ID，用于CAM管理域权限分配。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD，具体CRUD的影响范围限制于相应接口的入参。 */
+  /** 管理域ID，用于表示管理员当前所处的管辖范围。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD。若企业配置了管理域划分，可结合当前管理员有权限管辖的域，传入对应的域 ID，域 ID 对应数值在页面「系统通用设置」-「管理员及权限」-「管理域列表」-“域ID”列 */
   DomainInstanceId?: string;
 }
 
@@ -1691,45 +1759,45 @@ declare interface BindVirtualAccountsResponse {
 declare interface CreateBusinessResourceRequest {
   /** 业务资源所在的模块id，没有资源模块先创建资源模块(只支持32位) */
   AreaId: number;
-  /** 业务资源协议类型, 1:UDP, 2:TCP, 3:所有协议(只支持32位) */
-  Protocol: number;
-  /** 业务资源名称，同一个资源模块下面不可重复 */
-  ServiceName: string;
-  /** 业务资源类型:ip,domain,ip_section，对应ip、域名、ip段 */
-  ServiceType: string;
-  /** 业务资源端口 all,1-65535 */
-  ServicePort: string;
   /** 业务资源优先级 1-65535(只支持32位) */
   Levels: number;
+  /** 业务资源协议类型, 1:UDP, 2:TCP, 3:所有协议(只支持32位) */
+  Protocol: number;
   /** 业务资源地址(ip、域名、ip段) */
   ServiceAddress: string;
-  /** 是否走代理,该参数不传，默认为0, 2：内外网直连，1：内网直连， 0：不启用代理配置(只支持32位) */
-  DirectConn?: number;
-  /** 连通性检查开关，0-关闭 1-开启，默认1(只支持32位) */
-  ConnectivityCheckSwitch?: number;
+  /** 业务资源名称，同一个资源模块下面不可重复 */
+  ServiceName: string;
+  /** 业务资源端口 all,1-65535 */
+  ServicePort: string;
+  /** 业务资源类型:ip,domain,ip_section，对应ip、域名、ip段 */
+  ServiceType: string;
   /** 连通性检查测试间隔数值，最小为1，默认1(只支持32位) */
   ConnectivityCheckInterval?: number;
   /** 连通性检查测试间隔单位 minutes/hours/days，默认hours */
   ConnectivityCheckIntervalUnit?: string;
-  /** 资源网络类型：1-内网资源 2-外网资源，默认1 */
-  ServiceNetwork?: number;
-  /** 是否启用L3网络：1-不启用 2-启用，默认1 */
-  WireGuardTunnel?: number;
+  /** 连通性检查开关，0-关闭 1-开启，默认1(只支持32位) */
+  ConnectivityCheckSwitch?: number;
   /** 资源描述 */
   Description?: string;
-  /** URL审计开关：0-关闭 1-开启，默认0枚举值：0： 关闭1： 开启 */
-  URLAuditState?: number;
-  /** URL审计证书ID列表，多个用分号分隔 */
-  URLAuditId?: string;
-  /** URL审计路径，多个用分号分隔 */
-  URLPath?: string;
+  /** 是否走代理,该参数不传，默认为0, 2：内外网直连，1：内网直连， 0：不启用代理配置(只支持32位) */
+  DirectConn?: number;
   /** 证书Id */
   SSLCertId?: string;
+  /** 资源网络类型：1-内网资源 2-外网资源，默认1 */
+  ServiceNetwork?: number;
+  /** URL审计证书ID列表，多个用分号分隔 */
+  URLAuditId?: string;
+  /** URL审计开关：0-关闭 1-开启，默认0枚举值：0： 关闭1： 开启 */
+  URLAuditState?: number;
+  /** URL审计路径，多个用分号分隔 */
+  URLPath?: string;
+  /** 是否启用L3网络：1-不启用 2-启用，默认1 */
+  WireGuardTunnel?: number;
 }
 
 declare interface CreateBusinessResourceResponse {
   /** 创建业务资源响应的数据 */
-  Data?: CreateBusinessResourceData | null;
+  Data?: CreateBusinessResourceData;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1846,6 +1914,36 @@ declare interface CreateDeviceVirtualGroupResponse {
   RequestId?: string;
 }
 
+declare interface CreateINacNetDevRequest {
+  /** 设备名称 */
+  Name?: string;
+  /** 品牌 */
+  Brand?: string;
+  /** IP地址 */
+  Ip?: string;
+  /** MAC地址 */
+  Mac?: string;
+  /** CoA端口 */
+  CoAPort?: number;
+  /** 开启能力类型（1:访客wifi, 2:员工wifi, 3:有线） */
+  UseType?: number[];
+  /** 认证地址 */
+  AuthAddress?: string;
+  /** 用户名字段 */
+  UsernameField?: string;
+  /** 密码字段 */
+  PasswordField?: string;
+  /** 自定义字段 */
+  CustomField?: string;
+}
+
+declare interface CreateINacNetDevResponse {
+  /** 返回数据 */
+  Data?: CreateINacNetDevData;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreatePrivilegeCodeRequest {
   /** 必填；设备唯一标识符; */
   Mid: string;
@@ -1930,8 +2028,18 @@ declare interface DeleteDeviceVirtualGroupResponse {
   RequestId?: string;
 }
 
+declare interface DeleteINacNetDevRequest {
+  /** 设备ID */
+  Id?: number;
+}
+
+declare interface DeleteINacNetDevResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeAccountGroupsRequest {
-  /** 管理域实例ID，用于CAM管理域权限分配。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD，具体CRUD的影响范围限制于相应接口的入参。 */
+  /** 管理域ID，用于表示管理员当前所处的管辖范围。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD。若企业配置了管理域划分，可结合当前管理员有权限管辖的域，传入对应的域 ID，域 ID 对应数值在页面「系统通用设置」-「管理员及权限」-「管理域列表」-“域ID”列 */
   DomainInstanceId?: string;
   /** （仅SaaS版本适用）搜索范围：0-仅当前分组的直接子组，1-当前分组的所有子组。默认为0。 */
   Deepin?: number;
@@ -1949,9 +2057,9 @@ declare interface DescribeAccountGroupsResponse {
 }
 
 declare interface DescribeAccountVirtualGroupsRequest {
-  /** 管理域实例ID，用于CAM管理域权限分配。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD，具体CRUD的影响范围限制于相应接口的入参。 */
+  /** 管理域ID，用于表示管理员当前所处的管辖范围。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD。若企业配置了管理域划分，可结合当前管理员有权限管辖的域，传入对应的域 ID，域 ID 对应数值在页面「系统通用设置」-「管理员及权限」-「管理域列表」-“域ID”列 */
   DomainInstanceId?: string;
-  /** 滤条件、分页参数Name - String - 是否必填：否 - 操作符: eq,like - 排序支持：否- 按账号虚拟组名称过滤。 */
+  /** 过滤条件、分页参数Name - String - 是否必填：否 - 操作符: eq,like - 排序支持：否- 按账号虚拟组名称过滤。 */
   Condition?: Condition;
   /** 顶层目录分组ID，表示要查询哪个目录下的虚拟组 */
   AccountGroupId?: number;
@@ -2274,6 +2382,18 @@ declare interface DescribeDirectAccountGroupResourcesResponse {
   RequestId?: string;
 }
 
+declare interface DescribeINacNetDeviceListRequest {
+  /** 分页查询条件 */
+  Condition?: Condition;
+}
+
+declare interface DescribeINacNetDeviceListResponse {
+  /** 返回数据 */
+  Data?: DescribeINacNetDeviceListData;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeLocalAccountsRequest {
   /** 管理域实例ID，用于CAM管理域权限分配。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD，具体CRUD的影响范围限制于相应接口的入参。 */
   DomainInstanceId?: string;
@@ -2403,9 +2523,9 @@ declare interface DescribeSoftwareInformationResponse {
 declare interface DescribeVirtualAccountsRequest {
   /** 账户虚拟组Id(只支持32位) */
   VirtualGroupId: number;
-  /** 管理域实例ID，用于CAM管理域权限分配。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD，具体CRUD的影响范围限制于相应接口的入参。 */
+  /** 管理域ID，用于表示管理员当前所处的管辖范围。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD。若企业配置了管理域划分，可结合当前管理员有权限管辖的域，传入对应的域 ID，域 ID 对应数值在页面「系统通用设置」-「管理员及权限」-「管理域列表」-“域ID”列 */
   DomainInstanceId?: string;
-  /** 滤条件、分页参数UserName - String - 是否必填：否 - 操作符: eq,like - 排序支持：否- 按用户名称过滤。UserId - String - 是否必填：否 - 操作符: eq,like - 排序支持：否- 按用户账号过滤。Phone - String - 是否必填：否 - 操作符: eq,like - 排序支持：否- 按电话过滤。 */
+  /** 过滤条件、分页参数UserName - String - 是否必填：否 - 操作符: eq,like - 排序支持：否- 按用户名称过滤。UserId - String - 是否必填：否 - 操作符: eq,like - 排序支持：否- 按用户账号过滤。Phone - String - 是否必填：否 - 操作符: eq,like - 排序支持：否- 按电话过滤。 */
   Condition?: Condition;
 }
 
@@ -2509,40 +2629,40 @@ declare interface GrantResourcesByVirtualGroupsResponse {
 declare interface ModifyBusinessResourceRequest {
   /** 业务资源所在的模块id，没有资源模块先创建资源模块(只支持32位) */
   AreaId: number;
-  /** 业务资源协议类型,3：所有,2：UDP，1：TCP(只支持32位) */
-  Protocol: number;
-  /** 业务资源名称，同一个资源模块下面不可重复 */
-  ServiceName: string;
   /** 业务资源优先级 1-65535(只支持32位) */
   Levels: number;
-  /** 业务资源类型:ip,domain,ip_section，对应ip、域名、ip段 */
-  ServiceType: string;
-  /** 业务资源端口 all,1-65535 */
-  ServicePort: string;
-  /** 修改业务资源的id(只支持32位) */
-  ServiceId: number;
+  /** 业务资源协议类型,3：所有,2：UDP，1：TCP(只支持32位) */
+  Protocol: number;
   /** 业务资源地址(ip、域名、ip段) */
   ServiceAddress: string;
-  /** 是否走代理,该参数不传，默认为0, 2：内外网直连，1：内网直连， 0：不启用代理配置(只支持32位) */
-  DirectConn?: number;
-  /** 连通性检查开关，0-关闭 1-开启，默认1(只支持32位) */
-  ConnectivityCheckSwitch?: number;
+  /** 修改业务资源的id(只支持32位) */
+  ServiceId: number;
+  /** 业务资源名称，同一个资源模块下面不可重复 */
+  ServiceName: string;
+  /** 业务资源端口 all,1-65535 */
+  ServicePort: string;
+  /** 业务资源类型:ip,domain,ip_section，对应ip、域名、ip段 */
+  ServiceType: string;
   /** 连通性检查测试间隔数值，最小为1，默认1(只支持32位) */
   ConnectivityCheckInterval?: number;
   /** 连通性检查测试间隔单位 minutes/hours/days，默认hours */
   ConnectivityCheckIntervalUnit?: string;
-  /** 资源网络类型：1-内网资源 2-外网资源，默认1 */
-  ServiceNetwork?: number;
-  /** 是否启用L3网络：1-不启用 2-启用，默认1 */
-  WireGuardTunnel?: number;
+  /** 连通性检查开关，0-关闭 1-开启，默认1(只支持32位) */
+  ConnectivityCheckSwitch?: number;
   /** 资源描述 */
   Description?: string;
-  /** URL审计开关：0-关闭 1-开启，默认0 */
-  URLAuditState?: number;
+  /** 是否走代理,该参数不传，默认为0, 2：内外网直连，1：内网直连， 0：不启用代理配置(只支持32位) */
+  DirectConn?: number;
+  /** 资源网络类型：1-内网资源 2-外网资源，默认1 */
+  ServiceNetwork?: number;
   /** URL审计证书ID列表，多个用分号分隔 */
   URLAuditId?: string;
+  /** URL审计开关：0-关闭 1-开启，默认0 */
+  URLAuditState?: number;
   /** URL审计路径，多个用分号分隔 */
   URLPath?: string;
+  /** 是否启用L3网络：1-不启用 2-启用，默认1 */
+  WireGuardTunnel?: number;
 }
 
 declare interface ModifyBusinessResourceResponse {
@@ -2636,6 +2756,36 @@ declare interface ModifyDeviceTrustStatusResponse {
   RequestId?: string;
 }
 
+declare interface ModifyINacNetDevConfigRequest {
+  /** 设备ID */
+  Id?: number;
+  /** 设备名称 */
+  Name?: string;
+  /** IP地址 */
+  Ip?: string;
+  /** MAC地址 */
+  Mac?: string;
+  /** CoA端口 */
+  CoAPort?: number;
+  /** 开启能力类型（1:访客wifi, 2:员工wifi, 3:有线） */
+  UseType?: number[];
+  /** 认证地址 */
+  AuthAddress?: string;
+  /** 用户名字段 */
+  UsernameField?: string;
+  /** 密码字段 */
+  PasswordField?: string;
+  /** 品牌 */
+  Brand?: string;
+  /** 自定义字段 */
+  CustomField?: string;
+}
+
+declare interface ModifyINacNetDevConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyVirtualDeviceGroupsRequest {
   /** 必填，操作的设备列表数据 */
   DeviceList: ModifyVirtualDeviceGroupsReqItem[];
@@ -2661,7 +2811,7 @@ declare interface UnbindVirtualAccountsRequest {
   AccountIdList?: number[];
   /** Comment: 要取消绑定的账户(目录MenuId+登录账号UserId)集合，与AccountIdList二选一或并用，查不到的账号会被跳过;Required:false */
   AccountUserList?: AccountUserIdItem[];
-  /** Comment: 管理域实例ID，用于CAM管理域权限分配。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD，具体CRUD的影响范围限制于相应接口的入参。 */
+  /** 管理域ID，用于表示管理员当前所处的管辖范围。若企业未进行管理域的划分，可直接传入根域"1"，此时表示针对当前企业的全部设备和账号进行接口CRUD。若企业配置了管理域划分，可结合当前管理员有权限管辖的域，传入对应的域 ID，域 ID 对应数值在页面「系统通用设置」-「管理员及权限」-「管理域列表」-“域ID”列 */
   DomainInstanceId?: string;
 }
 
@@ -2691,6 +2841,8 @@ declare interface Ioa {
   CreateDeviceTask(data?: CreateDeviceTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateDeviceTaskResponse>;
   /** 创建终端自定义分组 {@link CreateDeviceVirtualGroupRequest} {@link CreateDeviceVirtualGroupResponse} */
   CreateDeviceVirtualGroup(data: CreateDeviceVirtualGroupRequest, config?: AxiosRequestConfig): AxiosPromise<CreateDeviceVirtualGroupResponse>;
+  /** 创建网络设备 {@link CreateINacNetDevRequest} {@link CreateINacNetDevResponse} */
+  CreateINacNetDev(data?: CreateINacNetDevRequest, config?: AxiosRequestConfig): AxiosPromise<CreateINacNetDevResponse>;
   /** 创建特权码、卸载码 {@link CreatePrivilegeCodeRequest} {@link CreatePrivilegeCodeResponse} */
   CreatePrivilegeCode(data: CreatePrivilegeCodeRequest, config?: AxiosRequestConfig): AxiosPromise<CreatePrivilegeCodeResponse>;
   /** 删除账户分组或者目录 {@link DeleteAccountGroupRequest} {@link DeleteAccountGroupResponse} */
@@ -2705,6 +2857,8 @@ declare interface Ioa {
   DeleteDeliveryStrategy(data?: DeleteDeliveryStrategyRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDeliveryStrategyResponse>;
   /** 删除终端自定义分组 {@link DeleteDeviceVirtualGroupRequest} {@link DeleteDeviceVirtualGroupResponse} */
   DeleteDeviceVirtualGroup(data?: DeleteDeviceVirtualGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDeviceVirtualGroupResponse>;
+  /** 删除交换机设备 {@link DeleteINacNetDevRequest} {@link DeleteINacNetDevResponse} */
+  DeleteINacNetDev(data?: DeleteINacNetDevRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteINacNetDevResponse>;
   /** 获取账号分组信息 {@link DescribeAccountGroupsRequest} {@link DescribeAccountGroupsResponse} */
   DescribeAccountGroups(data?: DescribeAccountGroupsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAccountGroupsResponse>;
   /** 列表账户虚拟组 {@link DescribeAccountVirtualGroupsRequest} {@link DescribeAccountVirtualGroupsResponse} */
@@ -2747,6 +2901,8 @@ declare interface Ioa {
   DescribeDevices(data?: DescribeDevicesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDevicesResponse>;
   /** 列表账户组直接关联的资源 {@link DescribeDirectAccountGroupResourcesRequest} {@link DescribeDirectAccountGroupResourcesResponse} */
   DescribeDirectAccountGroupResources(data: DescribeDirectAccountGroupResourcesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDirectAccountGroupResourcesResponse>;
+  /** 获取网络设备列表 {@link DescribeINacNetDeviceListRequest} {@link DescribeINacNetDeviceListResponse} */
+  DescribeINacNetDeviceList(data?: DescribeINacNetDeviceListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeINacNetDeviceListResponse>;
   /** 获取账号列表 {@link DescribeLocalAccountsRequest} {@link DescribeLocalAccountsResponse} */
   DescribeLocalAccounts(data?: DescribeLocalAccountsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalAccountsResponse>;
   /** 查询终端描述字段菜单 {@link DescribeProfileFieldsMenuRequest} {@link DescribeProfileFieldsMenuResponse} */
@@ -2789,6 +2945,8 @@ declare interface Ioa {
   ModifyDeliveryStrategy(data?: ModifyDeliveryStrategyRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDeliveryStrategyResponse>;
   /** 给接入设备批量加黑加白 {@link ModifyDeviceTrustStatusRequest} {@link ModifyDeviceTrustStatusResponse} */
   ModifyDeviceTrustStatus(data: ModifyDeviceTrustStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDeviceTrustStatusResponse>;
+  /** 修改网络设备配置 {@link ModifyINacNetDevConfigRequest} {@link ModifyINacNetDevConfigResponse} */
+  ModifyINacNetDevConfig(data?: ModifyINacNetDevConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyINacNetDevConfigResponse>;
   /** 终端自定义分组批量增减终端 {@link ModifyVirtualDeviceGroupsRequest} {@link ModifyVirtualDeviceGroupsResponse} */
   ModifyVirtualDeviceGroups(data: ModifyVirtualDeviceGroupsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyVirtualDeviceGroupsResponse>;
   /** 解绑账户虚拟组 {@link UnbindVirtualAccountsRequest} {@link UnbindVirtualAccountsResponse} */

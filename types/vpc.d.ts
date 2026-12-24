@@ -4449,7 +4449,7 @@ declare interface CreateNatGatewayRequest {
   AddressCount?: number;
   /** 绑定NAT网关的已有弹性公网IP数组，其中AddressCount和PublicAddresses两个参数至少填写一个。 示例值：["139.199.232.119"] */
   PublicIpAddresses?: string[];
-  /** 可用区，形如：`ap-guangzhou-1`。 */
+  /** 可用区，形如：ap-guangzhou-1。 */
   Zone?: string;
   /** 指定绑定的标签列表，例如：[{"Key": "city", "Value": "shanghai"}] */
   Tags?: Tag[];
@@ -4467,6 +4467,8 @@ declare interface CreateNatGatewayRequest {
   DeletionProtectionEnabled?: boolean;
   /** 独享实例规格。取值范围：ExclusiveSmall/ExclusiveMedium1/ExclusiveLarge1 */
   ExclusiveType?: string;
+  /** 客户端创建请求的幂等标识，相同账号下使用相同ClientToken和相同请求参数重复请求时，仅创建一个NAT实例。入参限制：限制64个字符 */
+  ClientToken?: string;
 }
 
 declare interface CreateNatGatewayResponse {
@@ -4627,6 +4629,8 @@ declare interface CreatePrivateNatGatewayRequest {
   CcnId?: string;
   /** 私网NAT实例是否开启删除保护 */
   DeletionProtectionEnabled?: boolean;
+  /** 客户端创建请求的幂等标识，相同账号下使用相同ClientToken和相同请求参数重复请求时，仅创建一个私网NAT实例。入参限制：限制64个字符 */
+  ClientToken?: string;
 }
 
 declare interface CreatePrivateNatGatewayResponse {

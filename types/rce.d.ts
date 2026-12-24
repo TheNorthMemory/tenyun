@@ -1425,7 +1425,7 @@ declare namespace V20201103 {
 
   /** 风险识别RCE入参 */
   interface InputCryptoManageMarketingRisk {
-    /** 是否授权：1已授权，否则未授权。 调用全栈式风控引擎接口服务时，客户需先明确授权。 */
+    /** 是否授权：1已授权，否则未授权。 调用风险识别RCE接口服务时，客户需先明确授权。 */
     IsAuthorized?: string;
     /** 加密类型：1AES加密 */
     CryptoType?: string;
@@ -1499,7 +1499,7 @@ declare namespace V20201103 {
     DataContentInfo?: DataContentInfo[];
   }
 
-  /** 全栈式风控引擎入参 */
+  /** 风险识别RCE入参 */
   interface InputManageMarketingRisk {
     /** 用户账号类型；默认开通QQOpenId、手机号MD5权限；如果需要使用微信OpenId入参，则需要"提交工单"或联系对接人进行资格审核，审核通过后方可正常使用微信开放账号。1：QQ开放账号2：微信开放账号10004：手机号MD5，中国大陆11位手机号进行MD5加密，取32位小写值10005：手机号SHA256，中国大陆11位手机号进行SHA256加密，取64位小写值 */
     Account: AccountInfo;
@@ -1797,7 +1797,7 @@ declare namespace V20201103 {
     Value?: string[] | null;
   }
 
-  /** 全栈式风控引擎出参 */
+  /** 风险识别RCE出参 */
   interface OutputManageMarketingRisk {
     /** 错误码，0 表示成功，非0表示失败错误码。0：成功1002：参数错误4300：未开通服务4301：后端未创建对应产品6000：系统内部错误 */
     Code?: number;
@@ -1809,7 +1809,7 @@ declare namespace V20201103 {
     UUid?: string;
   }
 
-  /** 全栈式风控引擎出参值 */
+  /** 风险识别RCE出参值 */
   interface OutputManageMarketingRiskValue {
     /** 账号ID：对应输入参数。当AccountType为1时，对应QQ的OpenId；当AccountType为2时，对应微信的OpenId/UnionId；当AccountType为10004时，对应手机号的MD5值；当AccountType为10005时，对应手机号的SHA256值。 */
     UserId?: string;

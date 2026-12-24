@@ -1828,6 +1828,28 @@ declare interface AuditLogInfo {
   Uin?: string;
 }
 
+/** 自动共享模块信息 */
+declare interface AutoShareModule {
+  /** 计费模块枚举值：AKSK：云API异常监测DNS：DNS威胁监测SDL：日志分析DSPM：数据安全态势管理CSPM：云安全态势管理CWP：主机安全IMAGE_SCAN：容器镜像扫描CONTAINER：容器安全NET_SCAN：网络漏洞扫描 */
+  Module?: string;
+  /** 该模块是否已在保存的配置中开启。true 表示已开启自动共享，false 表示未开启。 */
+  Enabled?: boolean;
+}
+
+/** 可选订单账号信息 */
+declare interface AutoShareOwnerAccount {
+  /** 账号 AppID。 */
+  AppID?: number;
+  /** 账号 UIN。 */
+  Uin?: string;
+  /** 账号昵称。多云账号优先返回账号自填的标识名。 */
+  NickName?: string;
+  /** 账号所属云类型枚举值：0：腾讯云1：亚马逊云2：微软云3：谷歌云4：阿里云5：华为云 */
+  CloudType?: number;
+  /** 该账号是否可管理全部集团成员。true 表示可管理全部成员；false 表示仅管理部分成员的委派管理员，不能作为订单账号保存。 */
+  ManageAllMembers?: boolean;
+}
+
 /** 云边界分析自动打标项 */
 declare interface AutoTagRuleItem {
   /** 规则ID */
@@ -2536,6 +2558,22 @@ declare interface CICDToken {
   LastScanStatus?: string;
   /** 最近扫描时间 */
   LastScanTime?: string;
+}
+
+/** cls日志地域分组信息 */
+declare interface CLSRegionGroupInfo {
+  /** 地区组名 */
+  Group?: string;
+  /** 地域信息 */
+  StoreRegions?: CLSRegionInfo[];
+}
+
+/** cls地域信息 */
+declare interface CLSRegionInfo {
+  /** 地域 */
+  Region?: string;
+  /** 地域名称 */
+  RegionName?: string;
 }
 
 /** CSIP扫描任务主机额外资产信息 */
@@ -8398,6 +8436,24 @@ declare interface KafkaConfigDetailV2 {
   PasswordType?: number;
 }
 
+/** CKafka 实例信息 */
+declare interface KafkaInstanceItem {
+  /** CKafka 实例 ID */
+  Instance?: string;
+  /** CKafka 实例名称 */
+  InstanceName?: string;
+  /** CKafka 实例所在地域 ID，例如 ap-guangzhou */
+  RegionId?: string;
+}
+
+/** CKafka Topic 信息 */
+declare interface KafkaTopicItem {
+  /** Topic ID。 */
+  TopicId?: string;
+  /** Topic 名称。 */
+  TopicName?: string;
+}
+
 /** 凭证数据结构，用于列表查询和详情查询的响应 */
 declare interface KeySandboxCredential {
   /** 凭证ID */
@@ -8550,6 +8606,16 @@ declare interface LogAccessSourceEntry {
   LogExpireTime?: string;
 }
 
+/** 日志接入同步结果 */
+declare interface LogAccessSyncResult {
+  /** 用户appid */
+  AppId?: number;
+  /** 是否成功 */
+  Success?: boolean;
+  /** 错误信息 */
+  ErrMsg?: string;
+}
+
 /** 一个日志分类的投递配置 */
 declare interface LogAnalysisDeliveryCategory {
   /** 产品名称 */
@@ -8626,6 +8692,46 @@ declare interface LogAnalysisDeliveryRuleGroup {
   ErrorInfo?: string;
   /** 最近更新时间，只读字段，写入时忽略 */
   UpdateTime?: string;
+}
+
+/** 单条日志分析权益明细 */
+declare interface LogAnalysisPayItem {
+  /** 权益类型，枚举值：paid 付费订单、granted 赠送权益 */
+  ItemType?: string;
+  /** 日志存储量(GB) */
+  LogStorage?: number;
+  /** 日志采集量(GB) */
+  LogIngestion?: number;
+  /** 权益生效时间 */
+  BeginTime?: string;
+  /** 权益到期时间 */
+  EndTime?: string;
+  /** 订单状态，枚举值：0 未购买、1 正常、2 隔离、3 销毁 */
+  OrderStatus?: number;
+  /** 支付模式，枚举值：0 后付费、1 预付费 */
+  PayMode?: number;
+  /** 自动续费标志，枚举值：0 未设置、1 自动续费、2 不自动续费（赠送权益恒为 0） */
+  AutoRenew?: number;
+  /** 购买时长 */
+  TimeSpan?: number;
+  /** 时长单位 */
+  TimeUnit?: string;
+  /** 资源ID */
+  ResourceId?: string;
+}
+
+/** 日志分类 */
+declare interface LogAnalysisProductCategory {
+  /** 产品名 */
+  Product?: string;
+  /** 产品名 */
+  ProductName?: string;
+  /** 产品分类 */
+  LogCategory?: string;
+  /** 产品分类名称 */
+  LogCategoryName?: string;
+  /** 产品子分类 */
+  LogSubCategory?: KeyValue[];
 }
 
 /** splunk投递目标的配置 */
@@ -10190,6 +10296,26 @@ declare interface OrganizationInfo {
   AdminCount?: number;
 }
 
+/** 集团成员日志接入过滤与分页。不传时 Offset 为 0，Limit 为 100 */
+declare interface OrganizationLogAccessFilter {
+  /** 过滤条件。不识别的字段会被忽略 */
+  Filters?: OrganizationLogAccessFilterItem[];
+  /** 偏移量。不传为 0 */
+  Offset?: number;
+  /** 返回数量。不传或为 0 时按 100 返回 */
+  Limit?: number;
+}
+
+/** 集团成员日志接入的一条过滤条件 */
+declare interface OrganizationLogAccessFilterItem {
+  /** 过滤字段。多个过滤条件之间为 AND。Common 在 Uin、NickName、MemberId 之间为 OR枚举值：Common：同时搜索 Uin、NickName、MemberIdUin：主账号 UINNickName：账号昵称MemberId：成员 IDAppId：AppIdNodeName：部门名称 */
+  Name?: string;
+  /** 过滤值 */
+  Values?: string[];
+  /** 比较方式枚举值：1：等于6：不等于7：在列表中8：不在列表中9：模糊匹配13：非模糊匹配 */
+  OperatorType?: number;
+}
+
 /** 集团账号成员详情 */
 declare interface OrganizationUserInfo {
   /** 成员账号Uin */
@@ -10244,6 +10370,34 @@ declare interface OrganizationUserInfo {
   SharedModules?: string[];
   /** 安全分 */
   SecurityScore?: number;
+}
+
+/** 集团成员日志存储情况 */
+declare interface OrganizationUserLogAccess {
+  /** 账号AppId */
+  AppId?: number;
+  /** 账号Uin信息 */
+  Uin?: string;
+  /** 昵称 */
+  NickName?: string;
+  /** 所属部门 */
+  NodeName?: string;
+  /** 加入方式 */
+  JoinType?: string;
+  /** 开启的产品列表 */
+  ProductList?: string[];
+  /** 云账号类型 */
+  CloudType?: number;
+  /** 成员Id */
+  MemberId?: string;
+  /** 是否共享: 1共享，2非共享 */
+  IsShared?: number;
+  /** 是否自购: 1自购 2非自购 */
+  IsSelfBuy?: number;
+  /** 当前写入的日志格式版本。无版本记录为 V1枚举值：V1：老版V2：新版 */
+  Version?: string;
+  /** 升级阶段。为空表示未在升级，升级中版本仍是当前写入版本枚举值：空：未在升级PREPARING：创建新版资源HANDOVER：切换中 */
+  MigrationPhase?: string;
 }
 
 /** 操作系统信息 */
@@ -10326,6 +10480,14 @@ declare interface PortViewPortRisk {
   Uin?: string;
   /** 服务 */
   Service?: string;
+}
+
+/** 某个产品的日志接入配置状态 */
+declare interface ProductAccessStatus {
+  /** 产品编码 */
+  Product?: string;
+  /** 该产品是否已配置接入枚举值：0：未配置1：已配置 */
+  IsConfig?: number;
 }
 
 /** 漏洞信息产品支持状态 */
@@ -10932,6 +11094,14 @@ declare interface RouteInfo {
   Domain: string;
   /** 接入域名端口 */
   DomainPort: string;
+}
+
+/** 按接入方式分组的 CKafka 路由配置 */
+declare interface RouterConfigItem {
+  /** CKafka 接入方式枚举值：1：公网域名接入2：支撑环境接入4：VPC 内部路由接入 */
+  AccessMethod?: number;
+  /** 该接入方式对应的 CKafka 接入地址列表 */
+  VipList?: VipConfigItem[];
 }
 
 /** EDR命令行规则 */
@@ -11746,6 +11916,30 @@ declare interface SuperNodeWithAppIdItem {
   AppId: number;
   /** 超级节点唯一ID */
   NodeUniqueID: string;
+}
+
+/** 可同步日志接入配置的一个管辖账号 */
+declare interface SyncAccessConfig {
+  /** 账号 AppId */
+  AppId?: number;
+  /** 账号 UIN */
+  Uin?: string;
+  /** 账号昵称 */
+  NickName?: string;
+  /** 账号所属集团成员 ID */
+  MemberId?: string;
+  /** 是否已配置日志接入。任一产品已配置即为已配置枚举值：0：未配置1：已配置 */
+  IsConfig?: number;
+  /** 是否存在创建中的主题。存储天数变更不算创建中枚举值：0：不存在1：存在 */
+  ExistCreating?: number;
+  /** 按产品给出的接入配置状态。产品范围是本次结果中出现过的产品 */
+  ProductAccessStatus?: ProductAccessStatus[];
+  /** 地域是否与当前账号一致。当前固定返回 true */
+  IsSameRegion?: boolean;
+  /** 当前写入的日志格式版本。无版本记录为 V1枚举值：V1：老版V2：新版 */
+  Version?: string;
+  /** 升级阶段。为空表示未在升级，升级中版本仍是当前写入版本枚举值：空：未在升级PREPARING：创建新版资源HANDOVER：切换中 */
+  MigrationPhase?: string;
 }
 
 /** 数据库字段描述 */
@@ -12604,6 +12798,34 @@ declare interface UserItem {
   IsTrialOrder?: number;
 }
 
+/** 账号安全湖数量信息 */
+declare interface UserSecurityLakeInfo {
+  /** APPID */
+  AppID?: number;
+  /** UIN */
+  Uin?: string;
+  /** 账号昵称 */
+  NickName?: string;
+  /** 所属部分 */
+  NodeName?: string;
+  /** 账号下日志接入量 */
+  LogIngestion?: number;
+  /** 账号下日志存储量 */
+  LogStorage?: number;
+  /** 是否被共享，1-被共享，2-未被共享 */
+  IsShared?: number;
+  /** 是否单独购买，1-单独购买，2-未单独购买 */
+  IsSelfBuy?: number;
+  /** 配额来源账号 */
+  ShareFromAppID?: number;
+  /** 是否隔离中 */
+  IsIsolating?: boolean;
+  /** 是否清理中 */
+  IsDataCleaning?: boolean;
+  /** 云类型 */
+  CloudType?: number;
+}
+
 /** VPR解释卡片中的单个维度 */
 declare interface VPRExplainDimension {
   /** 标签key */
@@ -12902,6 +13124,16 @@ declare interface VULViewVULRiskData {
   IsOneClick?: number;
 }
 
+/** CKafka 路由 VIP 配置 */
+declare interface VipConfigItem {
+  /** CKafka 接入地址，格式为域名或 IP 加端口，例如 kafka.example.com:9092 */
+  Vip?: string;
+  /** 是否需要密码认证枚举值：0：不需要密码1：需要密码 */
+  HasPwd?: number;
+  /** 是否启用 SSL枚举值：0：未启用1：已启用 */
+  EnableSSL?: number;
+}
+
 /** vpc列表数据 */
 declare interface Vpc {
   /** 子网(只支持32位) */
@@ -13076,6 +13308,20 @@ declare interface VulFixRecommendItem {
   Components?: string[];
   /** 修复后是否需要重启系统 */
   NeedReboot?: boolean;
+}
+
+/** 无法创建或无法确认快照可用性的LH主机明细 */
+declare interface VulFixSnapshotPreCheckItem {
+  /** 主机实例ID参数格式：形如lhins-xxxxxxxx */
+  InstanceId?: string;
+  /** 主机名称 */
+  MachineName?: string;
+  /** 主机地域 */
+  Region?: string;
+  /** 快照异常原因码枚举值：SNAPSHOT_QUOTA_EXHAUSTED：快照配额已用满SNAPSHOT_QUOTA_INSUFFICIENT：剩余配额不足以覆盖本次任务SNAPSHOT_BUNDLE_NOT_SUPPORTED：当前实例套餐不支持创建快照SNAPSHOT_CHECK_FAILED：快照可用性检查失败 */
+  ReasonCode?: string;
+  /** 快照异常原因描述 */
+  ReasonMessage?: string;
 }
 
 /** 漏洞/KB补丁维度修复状态 */
@@ -18425,6 +18671,16 @@ declare interface DescribeCLSLogListV3Response {
   RequestId?: string;
 }
 
+declare interface DescribeCLSRegionsRequest {
+}
+
+declare interface DescribeCLSRegionsResponse {
+  /** 地域信息 */
+  RegionInfo?: CLSRegionGroupInfo[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeCSCPayInfoRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -23457,6 +23713,202 @@ declare interface DescribeLogAnalysisAccessConfigRequest {
 }
 
 declare interface DescribeLogAnalysisAccessConfigResponse {
+  /** LogAccessList 的日志格式版本。多成员时取第一个成员枚举值：1：老版2：新版 */
+  ActiveVersion?: number;
+  /** 存储页、投递页使用的当前可配置产品，结构同 LogAccessList。按成员合并：先取 LogAccessList，再补上 V1LogAccessList 里尚未出现的产品（V2 上即主机、容器等）。同一产品以 LogAccessList 整条为准，不并入老版历史分组。V1 账号与 LogAccessList 相同 */
+  ConfigLogAccessList?: LogAccessSourceEntry[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisAccessOrganizationRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤与分页。不传时返回前 100 条 */
+  Filter?: OrganizationLogAccessFilter;
+}
+
+declare interface DescribeLogAnalysisAccessOrganizationResponse {
+  /** 当前页的集团成员日志接入配置。没有符合条件的成员时为空数组 */
+  LogAccessList?: OrganizationUserLogAccess[];
+  /** 符合条件的成员总数，不受分页影响 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisAccessSyncListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisAccessSyncListResponse {
+  /** 可同步的管辖账号。没有其他账号时为空数组 */
+  SyncAccessConfigList?: SyncAccessConfig[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisAccessSyncTaskRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisAccessSyncTaskResponse {
+  /** 任务id */
+  TaskId?: string;
+  /** 任务状态枚举值：0：执行中1：已完成2：失败3：超时 */
+  Status?: number;
+  /** 成功数目 */
+  SuccessCount?: number;
+  /** 失败数目 */
+  FailCount?: number;
+  /** 各账号同步结果 */
+  AppIdResults?: LogAccessSyncResult[];
+  /** 错误信息 */
+  ErrMsg?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisCLSDeliveryRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisCLSDeliveryResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisCategoryTreeRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisCategoryTreeResponse {
+  /** 日志类型 */
+  CategoryList?: LogAnalysisProductCategory[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisKafkaDeliveryRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisKafkaDeliveryResponse {
+  /** 多账号场景下数据来源成员AppId列表 */
+  SourceAppIds?: number[];
+  /** kafka接入配置 */
+  KafkaConfig?: KafkaConfigDetailV2;
+  /** 按日志分类聚合的投递配置 */
+  DeliveryCategories?: LogAnalysisDeliveryCategory[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisKafkaInstancesRequest {
+  /** CKafka 资源所属账号的 UIN。当前账号调用时必须与登录账号 UIN 一致。 */
+  CkafkaUin: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisKafkaInstancesResponse {
+  /** 运行中的 CKafka 实例列表，按地域查询结果汇总返回。 */
+  Data?: KafkaInstanceItem[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisKafkaRoutersRequest {
+  /** CKafka 实例所在地域 ID，例如 ap-guangzhou。 */
+  RegionId: string;
+  /** 待查询路由的 CKafka 实例 ID，例如 ckafka-7ghz3q2m。 */
+  Instance: string;
+  /** CKafka 资源所属账号的 UIN。当前账号调用时必须与登录账号 UIN 一致。 */
+  CkafkaUin: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisKafkaRoutersResponse {
+  /** 按公网域名、支撑环境和 VPC 内部路由三种接入方式返回的 CKafka 路由配置。 */
+  Data?: RouterConfigItem[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisKafkaTopicsRequest {
+  /** CKafka 实例所在地域 ID，例如 ap-guangzhou。 */
+  RegionId: string;
+  /** 待查询 Topic 的 CKafka 实例 ID，例如 ckafka-7ghz3q2m。 */
+  Instance: string;
+  /** CKafka 资源所属账号的 UIN。当前账号调用时必须与登录账号 UIN 一致。 */
+  CkafkaUin: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisKafkaTopicsResponse {
+  /** CKafka Topic 列表。接口会分页查询指定 CKafka 实例中的全部 Topic。 */
+  Data?: KafkaTopicItem[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisPayInfoRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisPayInfoResponse {
+  /** 订单所属租户 AppID */
+  AppID?: number;
+  /** 账号ID */
+  Uin?: string;
+  /** 账号昵称 */
+  NickName?: string;
+  /** 可用日志采集量(GB) */
+  LogIngestion?: number;
+  /** 可用日志存储量(GB)，付费与赠送合并口径 */
+  LogStorage?: number;
+  /** 已使用量(GB) */
+  UsedLogStorage?: number;
+  /** 服务生效时间 */
+  BeginTime?: string;
+  /** 服务可用至，付费与赠送取到期更晚的一侧 */
+  EndTime?: string;
+  /** 服务器当前时间 */
+  TimeNow?: string;
+  /** 是否有付费订单，枚举值：1 自购、2 非自购、3 其他自购 */
+  IsSelfBuy?: number;
+  /** 是否共享给其它账号，枚举值：1 共享、2 非共享、3 其他共享 */
+  IsShareToOther?: number;
+  /** 公测结束时间 */
+  BetaEndTime?: string;
+  /** 权益明细，付费与赠送各一条 */
+  Items?: LogAnalysisPayItem[];
+  /** 订单状态枚举值：2： 隔离1： 正常3： 销毁 */
+  OrderStatus?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisSplunkDeliveryRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLogAnalysisSplunkDeliveryResponse {
+  /** SPLUNK 投递接入配置 */
+  SPLUNKConfig?: LogAnalysisSplunkConfig;
+  /** 投递配置详情 */
+  DeliveryConfigs?: LogAnalysisDeliveryConfig[];
+  /** 多账号场景下数据来源成员AppId列表 */
+  SourceAppIds?: number[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -24037,6 +24489,28 @@ declare interface DescribeNotifySettingResponse {
   List?: NotifySetting[];
   /** 成员账号Id */
   MemberId?: string[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeOrganizationAutoShareConfigRequest {
+}
+
+declare interface DescribeOrganizationAutoShareConfigResponse {
+  /** 自动共享开关。true 表示已开启自动共享，false 表示未开启。未保存过配置时返回 false。 */
+  Enabled?: boolean;
+  /** 作为共享来源的订单账号 AppID。未保存过配置时返回当前账号的 AppID。 */
+  OwnerAppID?: number;
+  /** 已保存的订单账号失效原因，空字符串表示正常或未保存过配置。枚举值：OWNER_LEFT_ORGANIZATION：订单账号已退出集团OWNER_NOT_ADMIN：订单账号仍在集团内但不再是管理员或委派管理员补充说明：失效期间自动共享暂停执行，原配置照常回显，需重新选择订单账号后保存。 */
+  OwnerInvalidReason?: string;
+  /** 订单账号是否可管理全部集团成员。true 表示可管理全部成员，false 表示订单账号仅管理部分成员或已失效。补充说明：OwnerInvalidReason 为空且本字段为 false 时，订单账号仅管理部分成员，自动共享仍按其管理范围执行，但再次保存前需重新选择可管理全部集团成员的订单账号。 */
+  OwnerManageAllMembers?: boolean;
+  /** 自动共享的账号范围枚举值：ALL：全部集团账号ADMIN：管理员和委派管理员补充说明：未保存过配置时返回空字符串。 */
+  AccountScope?: string;
+  /** 统一共享计费模块的自动共享配置，按模块枚举值升序返回，共 8 个，不包含 COS 审计。Enabled 区分该模块是否已开启自动共享。COS 审计共享请通过 ModifyCosAuditMonitorAccount 接口维护。 */
+  ModuleList?: AutoShareModule[];
+  /** 可作为共享来源订单账号的账号信息列表，取当前集团管理员和委派管理员中，当前账号自身或其管理范围内的账号。仅管理部分成员的委派管理员同样返回，通过 ManageAllMembers 区分，该类账号不能作为订单账号保存。已保存的订单账号不在列表中时，需从列表中重新选择订单账号后保存。 */
+  OwnerAccountList?: AutoShareOwnerAccount[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -25917,6 +26391,26 @@ declare interface DescribeUserInfoResponse {
   RequestId?: string;
 }
 
+declare interface DescribeUserSecurityLakeInfoListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 过滤条件 */
+  Filter?: Filter;
+}
+
+declare interface DescribeUserSecurityLakeInfoListResponse {
+  /** 账号安全湖列表 */
+  List?: UserSecurityLakeInfo[];
+  /** 已勾选账号日志接入量 */
+  SelectedLogIngestion?: number;
+  /** 已勾选账号日志存储量 */
+  SelectedLogStorage?: number;
+  /** 安全湖数量 */
+  Count?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeVULListRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -26093,6 +26587,28 @@ declare interface DescribeVulFixRecommendListResponse {
   AllVulIds?: number[];
   /** 推荐结果是否被截断。true 表示所选资产数超过 500，或推荐漏洞数超过 50，本次未返回完整推荐 */
   Truncated?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeVulFixSnapshotPreCheckRequest {
+  /** 修复项列表，用于确定本次实际选择的主机范围入参限制：最多100项，总实例数不超过5000 */
+  FixItems: VulFixItem[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeVulFixSnapshotPreCheckResponse {
+  /** 所选主机总数，按实例ID去重 */
+  TotalCount?: number;
+  /** 所选LH主机数量 */
+  LighthouseCount?: number;
+  /** 命中近期可复用快照的LH主机数量 */
+  ReusableSnapshotCount?: number;
+  /** 无法新建或无法确认快照可用性的LH主机数量 */
+  SnapshotUnavailableCount?: number;
+  /** 快照异常主机明细，无异常时返回空数组 */
+  Data?: VulFixSnapshotPreCheckItem[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -27363,6 +27879,22 @@ declare interface ModifyCspmShardConfigResponse {
   RequestId?: string;
 }
 
+declare interface ModifyDisableShareSecurityLakeRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 关闭sdl共享账号 */
+  SharedAppIDList?: number[];
+}
+
+declare interface ModifyDisableShareSecurityLakeResponse {
+  /** 0-成功，1-失败 */
+  Result?: number;
+  /** 成功或失败信息 */
+  Msg?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyDspmAccessRecordRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -28067,6 +28599,22 @@ declare interface ModifyEdrLogCollectPathResponse {
   RequestId?: string;
 }
 
+declare interface ModifyEnableShareSecurityLakeRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 增加sdl共享账号 */
+  SharedAppIDList?: number[];
+}
+
+declare interface ModifyEnableShareSecurityLakeResponse {
+  /** 0-成功，1-失败 */
+  Result?: number;
+  /** 成功或失败信息 */
+  Msg?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyExposureAutoTagRuleRequest {
   /** 规则名称 */
   RuleName: string;
@@ -28313,6 +28861,8 @@ declare interface ModifyLogAnalysisAccessConfigRequest {
 }
 
 declare interface ModifyLogAnalysisAccessConfigResponse {
+  /** 修改结果码 */
+  ReturnCode?: number;
   /** 修改结果信息 */
   ReturnMessage?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
@@ -28339,6 +28889,20 @@ declare interface ModifyLogAnalysisCLSDeliveryDetailRequest {
 }
 
 declare interface ModifyLogAnalysisCLSDeliveryDetailResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyLogAnalysisDeliverySwitchRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface ModifyLogAnalysisDeliverySwitchResponse {
+  /** 成功数量 */
+  SuccessCount?: number;
+  /** 未设置数量 */
+  UnsetCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -28787,6 +29351,26 @@ declare interface ModifyOrganizationAccountStatusResponse {
   RequestId?: string;
 }
 
+declare interface ModifyOrganizationAutoShareConfigRequest {
+  /** 自动共享开关。true 表示开启或修改自动共享配置，false 表示关闭自动共享。补充说明：关闭时仅可传入 Enabled=false，传入其他字段返回参数错误；关闭仅停止后续自动共享，不撤销已产生的共享。 */
+  Enabled: boolean;
+  /** 作为共享来源的订单账号 AppID。补充说明：Enabled 为 true 时必填，且需为当前集团的管理员或委派管理员账号、可管理全部集团成员（仅管理部分成员的委派管理员不可选），可通过 DescribeOrganizationAutoShareConfig 接口获取。 */
+  OwnerAppID?: number;
+  /** 自动共享的账号范围。取值：ALL：全部集团账号ADMIN：管理员和委派管理员补充说明：Enabled 为 true 时必填。 */
+  AccountScope?: string;
+  /** 开启自动共享的计费模块列表枚举值：AKSK：云API异常监测DNS：DNS威胁监测SDL：日志分析DSPM：数据安全态势管理CSPM：云安全态势管理CWP：主机安全IMAGE_SCAN：容器镜像扫描CONTAINER：容器安全NET_SCAN：网络漏洞扫描RASP: 应用防护补充说明：Enabled 为 true 时必填，至少传入一项，最多 9 项，不支持重复；同一订单表的模块不可同时传入。COS 审计不支持集团自动共享，请通过 ModifyCosAuditMonitorAccount 接口维护共享。 */
+  ModuleList?: string[];
+}
+
+declare interface ModifyOrganizationAutoShareConfigResponse {
+  /** 请求处理结果。取值：0（配置已保存）。 */
+  Result?: number;
+  /** 保存结果说明。保存成功时为 success。 */
+  Msg?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyPayConfigRequest {
   /** 主机安全模块自动扩容配置补充说明：不传则不修改主机配置；本期至少需传本模块。后续可扩展 ContainerConfig / AIAgentConfig 命名模块字段 */
   HostConfig?: HostAutoScaleConfig;
@@ -29059,6 +29643,20 @@ declare interface ModifySandboxAlertStatusRequest {
 }
 
 declare interface ModifySandboxAlertStatusResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifySandboxAutoHookSwitchRequest {
+  /** 是否下发启用 hook 的配置true：开启false：关闭 */
+  Enable: boolean;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 目标主机实例 ID 列表，为空表示当前账号下全部 AI Agent 主机入参限制：最多 1000 个，元素不可为空字符串 */
+  InstanceIDs?: string[];
+}
+
+declare interface ModifySandboxAutoHookSwitchResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -29837,6 +30435,22 @@ declare interface SyncImageRegistryResponse {
   RequestId?: string;
 }
 
+declare interface SyncLogAnalysisAccessConfigRequest {
+  /** 同步模式 */
+  SyncMode: number;
+  /** 目标appID */
+  TargetAppIds: number[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface SyncLogAnalysisAccessConfigResponse {
+  /** 任务id */
+  TaskId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface TestWebhookReceiverRequest {
   /** 机器人配置ID */
   ID: number;
@@ -30480,6 +31094,8 @@ declare interface Csip {
   DescribeCLSLogIndexV3(data: DescribeCLSLogIndexV3Request, config?: AxiosRequestConfig): AxiosPromise<DescribeCLSLogIndexV3Response>;
   /** 日志分析cls日志检索v3 {@link DescribeCLSLogListV3Request} {@link DescribeCLSLogListV3Response} */
   DescribeCLSLogListV3(data: DescribeCLSLogListV3Request, config?: AxiosRequestConfig): AxiosPromise<DescribeCLSLogListV3Response>;
+  /** 获取cls存储区域列表 {@link DescribeCLSRegionsRequest} {@link DescribeCLSRegionsResponse} */
+  DescribeCLSRegions(data?: DescribeCLSRegionsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCLSRegionsResponse>;
   /** 查询合并版计费信息 {@link DescribeCSCPayInfoRequest} {@link DescribeCSCPayInfoResponse} */
   DescribeCSCPayInfo(data?: DescribeCSCPayInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCSCPayInfoResponse>;
   /** 查询绑定任务进度 {@link DescribeCSIPLicenseBindScheduleRequest} {@link DescribeCSIPLicenseBindScheduleResponse} */
@@ -30968,6 +31584,28 @@ declare interface Csip {
   DescribeLogAnalysisAccessAutoSyncConfig(data?: DescribeLogAnalysisAccessAutoSyncConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisAccessAutoSyncConfigResponse>;
   /** 查询日志分析接入配置 {@link DescribeLogAnalysisAccessConfigRequest} {@link DescribeLogAnalysisAccessConfigResponse} */
   DescribeLogAnalysisAccessConfig(data?: DescribeLogAnalysisAccessConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisAccessConfigResponse>;
+  /** 查询集团成员日志接入配置 {@link DescribeLogAnalysisAccessOrganizationRequest} {@link DescribeLogAnalysisAccessOrganizationResponse} */
+  DescribeLogAnalysisAccessOrganization(data?: DescribeLogAnalysisAccessOrganizationRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisAccessOrganizationResponse>;
+  /** 查询日志接入同步配置列表 {@link DescribeLogAnalysisAccessSyncListRequest} {@link DescribeLogAnalysisAccessSyncListResponse} */
+  DescribeLogAnalysisAccessSyncList(data?: DescribeLogAnalysisAccessSyncListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisAccessSyncListResponse>;
+  /** 查询运行中日志接入同步任务 {@link DescribeLogAnalysisAccessSyncTaskRequest} {@link DescribeLogAnalysisAccessSyncTaskResponse} */
+  DescribeLogAnalysisAccessSyncTask(data?: DescribeLogAnalysisAccessSyncTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisAccessSyncTaskResponse>;
+  /** 查询日志分析 CLS 投递配置 {@link DescribeLogAnalysisCLSDeliveryRequest} {@link DescribeLogAnalysisCLSDeliveryResponse} */
+  DescribeLogAnalysisCLSDelivery(data?: DescribeLogAnalysisCLSDeliveryRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisCLSDeliveryResponse>;
+  /** 查询日志分析日志分类树 {@link DescribeLogAnalysisCategoryTreeRequest} {@link DescribeLogAnalysisCategoryTreeResponse} */
+  DescribeLogAnalysisCategoryTree(data?: DescribeLogAnalysisCategoryTreeRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisCategoryTreeResponse>;
+  /** 查询日志分析 Kafka 投递配置 {@link DescribeLogAnalysisKafkaDeliveryRequest} {@link DescribeLogAnalysisKafkaDeliveryResponse} */
+  DescribeLogAnalysisKafkaDelivery(data?: DescribeLogAnalysisKafkaDeliveryRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisKafkaDeliveryResponse>;
+  /** 查询日志分析 CKafka 实例列表 {@link DescribeLogAnalysisKafkaInstancesRequest} {@link DescribeLogAnalysisKafkaInstancesResponse} */
+  DescribeLogAnalysisKafkaInstances(data: DescribeLogAnalysisKafkaInstancesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisKafkaInstancesResponse>;
+  /** 查询日志分析 CKafka 路由列表 {@link DescribeLogAnalysisKafkaRoutersRequest} {@link DescribeLogAnalysisKafkaRoutersResponse} */
+  DescribeLogAnalysisKafkaRouters(data: DescribeLogAnalysisKafkaRoutersRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisKafkaRoutersResponse>;
+  /** 查询日志分析 CKafka Topic 列表 {@link DescribeLogAnalysisKafkaTopicsRequest} {@link DescribeLogAnalysisKafkaTopicsResponse} */
+  DescribeLogAnalysisKafkaTopics(data: DescribeLogAnalysisKafkaTopicsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisKafkaTopicsResponse>;
+  /** 查询日志分析权益信息 {@link DescribeLogAnalysisPayInfoRequest} {@link DescribeLogAnalysisPayInfoResponse} */
+  DescribeLogAnalysisPayInfo(data?: DescribeLogAnalysisPayInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisPayInfoResponse>;
+  /** 查询日志分析 Splunk 投递配置 {@link DescribeLogAnalysisSplunkDeliveryRequest} {@link DescribeLogAnalysisSplunkDeliveryResponse} */
+  DescribeLogAnalysisSplunkDelivery(data?: DescribeLogAnalysisSplunkDeliveryRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisSplunkDeliveryResponse>;
   /** 查询日志分析存储语言配置 {@link DescribeLogAnalysisStorageLanguageRequest} {@link DescribeLogAnalysisStorageLanguageResponse} */
   DescribeLogAnalysisStorageLanguage(data?: DescribeLogAnalysisStorageLanguageRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisStorageLanguageResponse>;
   /** 查询日志分析存储地域配置 {@link DescribeLogAnalysisStoreRegionRequest} {@link DescribeLogAnalysisStoreRegionResponse} */
@@ -31022,6 +31660,8 @@ declare interface Csip {
   DescribeNotifySettingAk(data?: DescribeNotifySettingAkRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeNotifySettingAkResponse>;
   /** 获取告警中心通知高级配置 {@link DescribeNotifySettingAlertRequest} {@link DescribeNotifySettingAlertResponse} */
   DescribeNotifySettingAlert(data?: DescribeNotifySettingAlertRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeNotifySettingAlertResponse>;
+  /** 查询集团自动共享配置 {@link DescribeOrganizationAutoShareConfigRequest} {@link DescribeOrganizationAutoShareConfigResponse} */
+  DescribeOrganizationAutoShareConfig(data?: DescribeOrganizationAutoShareConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeOrganizationAutoShareConfigResponse>;
   /** 查询集团账号详情 {@link DescribeOrganizationInfoRequest} {@link DescribeOrganizationInfoResponse} */
   DescribeOrganizationInfo(data?: DescribeOrganizationInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeOrganizationInfoResponse>;
   /** 查询集团账号用户列表 {@link DescribeOrganizationUserInfoRequest} {@link DescribeOrganizationUserInfoResponse} */
@@ -31198,6 +31838,8 @@ declare interface Csip {
   DescribeUserDspmInfoList(data?: DescribeUserDspmInfoListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUserDspmInfoListResponse>;
   /** 获取用户信息 {@link DescribeUserInfoRequest} {@link DescribeUserInfoResponse} */
   DescribeUserInfo(data?: DescribeUserInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUserInfoResponse>;
+  /** 获取用户日志分析信息列表 {@link DescribeUserSecurityLakeInfoListRequest} {@link DescribeUserSecurityLakeInfoListResponse} */
+  DescribeUserSecurityLakeInfoList(data?: DescribeUserSecurityLakeInfoListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUserSecurityLakeInfoListResponse>;
   /** 风险中心-漏洞列表 {@link DescribeVULListRequest} {@link DescribeVULListResponse} */
   DescribeVULList(data?: DescribeVULListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVULListResponse>;
   /** 查询漏洞风险高级配置 {@link DescribeVULRiskAdvanceCFGListRequest} {@link DescribeVULRiskAdvanceCFGListResponse} */
@@ -31214,6 +31856,8 @@ declare interface Csip {
   DescribeVulComponentRelateHost(data: DescribeVulComponentRelateHostRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVulComponentRelateHostResponse>;
   /** 查询同资产同组件可合并修复的漏洞 {@link DescribeVulFixRecommendListRequest} {@link DescribeVulFixRecommendListResponse} */
   DescribeVulFixRecommendList(data: DescribeVulFixRecommendListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVulFixRecommendListResponse>;
+  /** 漏洞修复快照前置检查 {@link DescribeVulFixSnapshotPreCheckRequest} {@link DescribeVulFixSnapshotPreCheckResponse} */
+  DescribeVulFixSnapshotPreCheck(data: DescribeVulFixSnapshotPreCheckRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVulFixSnapshotPreCheckResponse>;
   /** 获取漏洞修复任务详情 {@link DescribeVulFixTaskDetailRequest} {@link DescribeVulFixTaskDetailResponse} */
   DescribeVulFixTaskDetail(data: DescribeVulFixTaskDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeVulFixTaskDetailResponse>;
   /** 获取漏洞修复任务记录列表 {@link DescribeVulFixTaskListRequest} {@link DescribeVulFixTaskListResponse} */
@@ -31340,6 +31984,8 @@ declare interface Csip {
   ModifyCosMarkInfo(data: ModifyCosMarkInfoRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCosMarkInfoResponse>;
   /** 更新CSPM自动配额管理者共享开关 {@link ModifyCspmShardConfigRequest} {@link ModifyCspmShardConfigResponse} */
   ModifyCspmShardConfig(data: ModifyCspmShardConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCspmShardConfigResponse>;
+  /** 关闭sdl共享账号 {@link ModifyDisableShareSecurityLakeRequest} {@link ModifyDisableShareSecurityLakeResponse} */
+  ModifyDisableShareSecurityLake(data?: ModifyDisableShareSecurityLakeRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDisableShareSecurityLakeResponse>;
   /** 修改Dspm访问管理信息 {@link ModifyDspmAccessRecordRequest} {@link ModifyDspmAccessRecordResponse} */
   ModifyDspmAccessRecord(data?: ModifyDspmAccessRecordRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDspmAccessRecordResponse>;
   /** 修改dspm当前应用的数据识别模板 {@link ModifyDspmApplyingIdentifyComplianceGroupRequest} {@link ModifyDspmApplyingIdentifyComplianceGroupResponse} */
@@ -31416,6 +32062,8 @@ declare interface Csip {
   ModifyEdrExcludeNetworkSegments(data?: ModifyEdrExcludeNetworkSegmentsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyEdrExcludeNetworkSegmentsResponse>;
   /** 修改EDR日志采集路径配置 {@link ModifyEdrLogCollectPathRequest} {@link ModifyEdrLogCollectPathResponse} */
   ModifyEdrLogCollectPath(data?: ModifyEdrLogCollectPathRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyEdrLogCollectPathResponse>;
+  /** 开启sdl共享账号 {@link ModifyEnableShareSecurityLakeRequest} {@link ModifyEnableShareSecurityLakeResponse} */
+  ModifyEnableShareSecurityLake(data?: ModifyEnableShareSecurityLakeRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyEnableShareSecurityLakeResponse>;
   /** 云边界自动打标-规则更新 {@link ModifyExposureAutoTagRuleRequest} {@link ModifyExposureAutoTagRuleResponse} */
   ModifyExposureAutoTagRule(data: ModifyExposureAutoTagRuleRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyExposureAutoTagRuleResponse>;
   /** 云边界自动打标-规则启停 {@link ModifyExposureAutoTagRuleStatusRequest} {@link ModifyExposureAutoTagRuleStatusResponse} */
@@ -31442,6 +32090,8 @@ declare interface Csip {
   ModifyLogAnalysisCLSDeliveryConfig(data?: ModifyLogAnalysisCLSDeliveryConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisCLSDeliveryConfigResponse>;
   /** 保存CLS投递规则 {@link ModifyLogAnalysisCLSDeliveryDetailRequest} {@link ModifyLogAnalysisCLSDeliveryDetailResponse} */
   ModifyLogAnalysisCLSDeliveryDetail(data?: ModifyLogAnalysisCLSDeliveryDetailRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisCLSDeliveryDetailResponse>;
+  /** 批量修改日志分析投递开关 {@link ModifyLogAnalysisDeliverySwitchRequest} {@link ModifyLogAnalysisDeliverySwitchResponse} */
+  ModifyLogAnalysisDeliverySwitch(data?: ModifyLogAnalysisDeliverySwitchRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisDeliverySwitchResponse>;
   /** 保存Kafka接入配置及投递规则 {@link ModifyLogAnalysisKafkaDeliveryConfigRequest} {@link ModifyLogAnalysisKafkaDeliveryConfigResponse} */
   ModifyLogAnalysisKafkaDeliveryConfig(data: ModifyLogAnalysisKafkaDeliveryConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisKafkaDeliveryConfigResponse>;
   /** 保存Kafka投递规则 {@link ModifyLogAnalysisKafkaDeliveryDetailRequest} {@link ModifyLogAnalysisKafkaDeliveryDetailResponse} */
@@ -31486,6 +32136,8 @@ declare interface Csip {
   ModifyNotifySettingAlert(data: ModifyNotifySettingAlertRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyNotifySettingAlertResponse>;
   /** 修改集团账号状态 {@link ModifyOrganizationAccountStatusRequest} {@link ModifyOrganizationAccountStatusResponse} */
   ModifyOrganizationAccountStatus(data: ModifyOrganizationAccountStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyOrganizationAccountStatusResponse>;
+  /** 修改集团自动共享配置 {@link ModifyOrganizationAutoShareConfigRequest} {@link ModifyOrganizationAutoShareConfigResponse} */
+  ModifyOrganizationAutoShareConfig(data: ModifyOrganizationAutoShareConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyOrganizationAutoShareConfigResponse>;
   /** 修改付费配置信息 {@link ModifyPayConfigRequest} {@link ModifyPayConfigResponse} */
   ModifyPayConfig(data?: ModifyPayConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPayConfigResponse>;
   /** 修改策略状态 {@link ModifyPolicyStatusRequest} {@link ModifyPolicyStatusResponse} */
@@ -31512,6 +32164,8 @@ declare interface Csip {
   ModifySandboxACLRuleStatus(data: ModifySandboxACLRuleStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySandboxACLRuleStatusResponse>;
   /** 批量更新告警处理状态 {@link ModifySandboxAlertStatusRequest} {@link ModifySandboxAlertStatusResponse} */
   ModifySandboxAlertStatus(data: ModifySandboxAlertStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySandboxAlertStatusResponse>;
+  /** 设置沙箱hook自动注入开关 {@link ModifySandboxAutoHookSwitchRequest} {@link ModifySandboxAutoHookSwitchResponse} */
+  ModifySandboxAutoHookSwitch(data: ModifySandboxAutoHookSwitchRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySandboxAutoHookSwitchResponse>;
   /** 修改 DLP 规则 {@link ModifySandboxDLPRuleRequest} {@link ModifySandboxDLPRuleResponse} */
   ModifySandboxDLPRule(data: ModifySandboxDLPRuleRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySandboxDLPRuleResponse>;
   /** 批量启用或禁用 DLP 规则 {@link ModifySandboxDLPRuleStatusRequest} {@link ModifySandboxDLPRuleStatusResponse} */
@@ -31600,6 +32254,8 @@ declare interface Csip {
   SyncDspmUsers(data?: SyncDspmUsersRequest, config?: AxiosRequestConfig): AxiosPromise<SyncDspmUsersResponse>;
   /** 镜像仓库同步 {@link SyncImageRegistryRequest} {@link SyncImageRegistryResponse} */
   SyncImageRegistry(data?: SyncImageRegistryRequest, config?: AxiosRequestConfig): AxiosPromise<SyncImageRegistryResponse>;
+  /** 同步日志分析接入配置 {@link SyncLogAnalysisAccessConfigRequest} {@link SyncLogAnalysisAccessConfigResponse} */
+  SyncLogAnalysisAccessConfig(data: SyncLogAnalysisAccessConfigRequest, config?: AxiosRequestConfig): AxiosPromise<SyncLogAnalysisAccessConfigResponse>;
   /** 测试接收机器人 {@link TestWebhookReceiverRequest} {@link TestWebhookReceiverResponse} */
   TestWebhookReceiver(data: TestWebhookReceiverRequest, config?: AxiosRequestConfig): AxiosPromise<TestWebhookReceiverResponse>;
   /** 卸载集群容器安全Agent {@link UninstallClusterAgentRequest} {@link UninstallClusterAgentResponse} */

@@ -1722,6 +1722,8 @@ declare interface GetWorkflowTaskRunRsp {
   ScheduledTime?: string | null;
   /** 工作流调度文件到达方式配置 */
   FileArrivalConfig?: FileArrivalConfig | null;
+  /** 任务输出参数（JSON 字符串）。物理任务来自执行平台 BatchDescribeJobMetaData 的 ParamJson，质量任务取 RunResult。 */
+  OutputParams?: string | null;
 }
 
 /** 查询工作空间详情响应 */
@@ -4410,6 +4412,8 @@ declare interface WorkflowTaskRun {
   ScheduledTime?: string | null;
   /** 工作流调度文件到达方式配置 */
   FileArrivalConfig?: FileArrivalConfig | null;
+  /** 任务输出参数（JSON 字符串） */
+  OutputParams?: string | null;
 }
 
 /** 工作流调度高级配置。 */

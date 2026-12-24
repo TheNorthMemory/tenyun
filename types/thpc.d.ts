@@ -684,6 +684,8 @@ declare interface SpaceInfo {
   LatestOperationState?: string | null;
   /** 实例的内网IP */
   PrivateIpAddresses?: string[];
+  /** 竞价工作空间实例回收的时间参数格式：2026-12-02 17:46:11 */
+  SpotTerminationTime?: string;
 }
 
 /** 描述了工作空间的公网可访问性，声明了工作空间的公网使用计费模式，最大带宽等 */

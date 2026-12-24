@@ -21,6 +21,10 @@ declare interface SearchProRequest {
   Deeplinks?: boolean;
   /** 是否返回content全文，未传参默认返回截断content枚举值：true： 返回content全文false： 不返回content */
   NeedContent?: boolean;
+  /** 请求版本枚举值：general： 通用版flagship： 旗舰版默认值：不传时使用账号在控制台设置的默认版本 */
+  VersionID?: string;
+  /** 信源范围控制枚举值：global_acc： 召回境内+境外低风险站点cn_only： 只召回境内站点，过滤全部境外站点icp_only： 只召回境内有ICP备案站点 */
+  SourceScope?: string;
 }
 
 declare interface SearchProResponse {

@@ -1608,6 +1608,8 @@ declare interface Conversation {
   Title?: string;
   /** 会话使用的用户端 AgentId */
   AgentId?: string;
+  /** 最后一次消息时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LastMessageTime?: string;
 }
 
 /** AgentTask 智能体任务信息 */
@@ -5927,8 +5929,10 @@ declare interface DescribeConversationListRequest {
   ShareCode?: string;
   /** Type=CONVERSATION_TYPE_API 时必填，访客ID */
   UserId?: string;
-  /** 用户端 AgentId，当需要查询基于用户端 AgentId 创建的会话时使用 */
+  /** 用户端 AgentId，当需要查询基于用户端 AgentId 创建的会话时使用。传空表示查默认配置下的会话 */
   AgentId?: string;
+  /** 是否使用AgentId筛选会话 */
+  IgnoreAgentId?: boolean;
 }
 
 declare interface DescribeConversationListResponse {

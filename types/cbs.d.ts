@@ -768,6 +768,8 @@ declare interface CreateRemoteDisksRequest {
 }
 
 declare interface CreateRemoteDisksResponse {
+  /** 创建的单副本SSD硬盘ID列表 */
+  RemoteDiskIdSet?: string[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1043,6 +1045,8 @@ declare interface DescribeRemoteDisksDeniedActionsResponse {
 declare interface DescribeRemoteDisksRequest {
   /** 过滤条件。此参数不支持与 RemoteDiskIds 同时指定。 */
   Filters?: Filter[];
+  /** 一个或多个单副本SSD硬盘ID。此参数不支持与 Filters 同时指定。一次最多传入100个。 */
+  RemoteDiskIds?: string[];
 }
 
 declare interface DescribeRemoteDisksResponse {

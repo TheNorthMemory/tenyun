@@ -428,7 +428,7 @@ declare interface SubPackageBalance {
   Status?: number;
 }
 
-/** Token Plan API Key 详情 */
+/** Token Plan 企业版 API Key 详情 */
 declare interface TokenPlanApiKeyInfo {
   /** API Key ID。 */
   ApiKeyId?: string;
@@ -464,6 +464,10 @@ declare interface TokenPlanApiKeyInfo {
   TPM?: number;
   /** 套餐类型。取值：enterprise（企业版专业套餐）、enterprise-auto（企业版轻享套餐） */
   ProductType?: string;
+  /** IP 白名单列表。支持 IPv4 单地址与 IPv4 CIDR 格式，空数组表示不限制。 */
+  IpWhitelist?: string[];
+  /** 是否开启超额按量计费。开启后，若 APIKey 用量达到总额度上限，并且使用的模型已开启按量计费，将自动切换至按量计费模式；未开启时用量达上限后调用报错。 */
+  OverageEnabled?: boolean;
 }
 
 /** Token Plan API Key 列表项 */

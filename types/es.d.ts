@@ -1491,6 +1491,8 @@ declare namespace V20180416 {
     LvmStatus?: number;
     /** 仅 LvmStatus=2 时返回，值为流程id */
     LvmSwitchFlowId?: number;
+    /** TLS版本 */
+    TlsVersion?: string;
   }
 
   /** ES集群日志详细信息 */
@@ -3000,6 +3002,8 @@ declare namespace V20180416 {
     Password: string;
     /** 索引权限 */
     PrivilegeType: number;
+    /** 子用户角色类型枚举值：0： 指定索引 / 部分索引（用户设置）1： 所有索引（当前及未来创建的，用户设置） */
+    RoleType: number;
     /** 索引名称数组 */
     IndicesScope?: string[];
   }

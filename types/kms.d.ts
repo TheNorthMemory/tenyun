@@ -427,10 +427,14 @@ declare interface DecryptRequest {
   CiphertextBlob: string;
   /** key/value对的json字符串，如果Encrypt指定了该参数，则在调用Decrypt API时需要提供同样的参数，最大支持1024字符 */
   EncryptionContext?: string;
-  /** PEM 格式公钥字符串，支持 RSA2048，RSA3072，RSA4096 和 SM2 公钥，用于对返回数据中的 Plaintext 值进行加密。若为空，则不对 Plaintext 值加密。 */
+  /** PEM 格式公钥字符串，如果是ML-KEM算法的公钥则为原始 ML-KEM 公钥字节的 RFC 4648 标准 Base64，支持 RSA2048，RSA3072，RSA4096 ，ML_KEM_768，ML_KEM_1024 和 SM2 公钥，用于对返回数据中的 Plaintext 值进行加密。若为空，则不对 Plaintext 值加密。 */
   EncryptionPublicKey?: string;
-  /** 非对称加密算法，配合 EncryptionPublicKey 对返回数据进行加密。目前支持：SM2（以 C1C3C2 格式返回密文），SM2_C1C3C2_ASN1 （以 C1C3C2 ASN1 格式返回密文），RSAES_PKCS1_V1_5，RSAES_OAEP_SHA_1，RSAES_OAEP_SHA_256。若为空，则默认为 SM2。 */
+  /** 非对称加密算法，配合 EncryptionPublicKey 对返回数据进行加密。目前支持：SM2（以 C1C3C2 格式返回密文），SM2_C1C3C2_ASN1 （以 C1C3C2 ASN1 格式返回密文），RSAES_PKCS1_V1_5，RSAES_OAEP_SHA_1，RSAES_OAEP_SHA_256，ML_KEM_768，ML_KEM_1024。若为空，则默认为 SM2。 */
   EncryptionAlgorithm?: string;
+  /** 使用的密钥派生算法，只对ML-KEM算法场景有效，可选；仅支持 HKDF-SHA256，未指定时默认使用该算法。 */
+  KemKdf?: string;
+  /** 保护解密结果的算法，只对ML-KEM算法场景有效，可选 AES_256_GCM 或 SM4_GCM；未指定时默认 AES_256_GCM。 */
+  DekWrapAlgorithm?: string;
 }
 
 declare interface DecryptResponse {
@@ -438,6 +442,12 @@ declare interface DecryptResponse {
   KeyId?: string;
   /** 若调用时未提供 EncryptionPublicKey，该字段值为 Base64 编码的明文，需进行 Base64 解码以获取明文。若调用时提供了 EncryptionPublicKey，则该字段值为使用 EncryptionPublicKey 公钥进行非对称加密后的 Base64 编码的密文。需在 Base64 解码后，使用用户上传的公钥对应的私钥进行进一步解密，以获取明文。 */
   Plaintext?: string;
+  /** ML-KEM 封装密文的 Base64 编码，用于接收方解封装共享密钥。 */
+  KemCiphertext?: string;
+  /** 实际使用的 ML-KEM 算法（ML_KEM_768 或 ML_KEM_1024）。 */
+  KemAlgorithm?: string;
+  /** ML-KEM 交付时实际用于加密返回数据的算法（AES_256_GCM 或 SM4_GCM）。 */
+  DekWrapAlgorithm?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -791,9 +801,9 @@ declare interface GenerateDataKeyRequest {
   NumberOfBytes?: number;
   /** key/value对的json字符串，如果使用该字段，则返回的DataKey在解密时需要填入相同的字符串 */
   EncryptionContext?: string;
-  /** PEM 格式公钥字符串，支持 RSA2048，RSA3072，RSA4096 和 SM2 公钥，用于对返回数据中的 Plaintext 值进行加密。若为空，则不对 Plaintext 值加密。 */
+  /** PEM 格式公钥字符串，ML-KEM 的公钥为 RFC 4648 标准 Base64格式，支持 RSA2048，RSA3072，RSA4096，ML_KEM_768，ML_KEM_1024 和 SM2 公钥，用于对返回数据中的 Plaintext 值进行加密。若为空，则不对 Plaintext 值加密。 */
   EncryptionPublicKey?: string;
-  /** 非对称加密算法，配合 EncryptionPublicKey 对返回数据进行加密。目前支持：SM2（以 C1C3C2 格式返回密文），SM2_C1C3C2_ASN1 （以 C1C3C2 ASN1 格式返回密文），RSAES_PKCS1_V1_5，RSAES_OAEP_SHA_1，RSAES_OAEP_SHA_256。若为空，则默认为 SM2。 */
+  /** 非对称加密算法，配合 EncryptionPublicKey 对返回数据进行加密。目前支持：SM2（以 C1C3C2 格式返回密文），SM2_C1C3C2_ASN1 （以 C1C3C2 ASN1 格式返回密文），RSAES_PKCS1_V1_5，RSAES_OAEP_SHA_1，RSAES_OAEP_SHA_256，ML_KEM_768，ML_KEM_1024。若为空，则默认为 SM2。 */
   EncryptionAlgorithm?: string;
   /** 表示生成的数据密钥是否被KMS托管。1:表示被KMS托管保存,0:表示KMS不托管。 */
   IsHostedByKms?: number;
@@ -805,6 +815,10 @@ declare interface GenerateDataKeyRequest {
   HsmClusterId?: string;
   /** 标签列表,当参数IsHostedByKms=1，数据密钥托管到kms时有效. */
   Tags?: Tag[];
+  /** 密钥派生算法，只对ML-KEM算法场景有效，可选；仅支持 HKDF-SHA256，未指定时默认使用该算法。 */
+  KemKdf?: string;
+  /** 保护数据密钥的算法，只对ML-KEM算法场景有效，可选 AES_256_GCM 或 SM4_GCM；未指定时默认 AES_256_GCM。 */
+  DekWrapAlgorithm?: string;
 }
 
 declare interface GenerateDataKeyResponse {
@@ -820,6 +834,12 @@ declare interface GenerateDataKeyResponse {
   TagCode?: number;
   /** 标签操作的返回信息 */
   TagMsg?: string;
+  /** ML-KEM 封装密文的 Base64 编码，用于接收方解封装共享密钥。 */
+  KemCiphertext?: string;
+  /** 实际使用的 ML-KEM 算法（ML_KEM_768 或 ML_KEM_1024）。 */
+  KemAlgorithm?: string;
+  /** 实际用于加密数据密钥的算法（AES_256_GCM 或 SM4_GCM）。 */
+  DekWrapAlgorithm?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -853,15 +873,25 @@ declare interface GetDataKeyCiphertextBlobResponse {
 declare interface GetDataKeyPlaintextRequest {
   /** 数据密钥的唯一标志符 */
   DataKeyId: string;
-  /** PEM 格式公钥字符串，支持 RSA2048 和 SM2 公钥，用于对返回数据中的 Plaintext 值进行加密。若为空，则不对 Plaintext 值加密。 */
+  /** PEM 格式公钥字符串，如果是ML-KEM算法的公钥则为原始 ML-KEM 公钥字节的 RFC 4648 标准 Base64，支持 RSA2048，RSA3072，RSA4096 ，ML_KEM_768，ML_KEM_1024 和 SM2 公钥，用于对返回数据中的 Plaintext 值进行加密。若为空，则不对 Plaintext 值加密。 */
   EncryptionPublicKey?: string;
-  /** 非对称加密算法，配合 EncryptionPublicKey 对返回数据进行加密。目前支持：SM2（以 C1C3C2 格式返回密文），SM2_C1C3C2_ASN1 （以 C1C3C2 ASN1 格式返回密文），RSAES_PKCS1_V1_5，RSAES_OAEP_SHA_1，RSAES_OAEP_SHA_256。若为空，则默认为 SM2。 */
+  /** 非对称加密算法，配合 EncryptionPublicKey 对返回数据进行加密。目前支持：SM2（以 C1C3C2 格式返回密文），SM2_C1C3C2_ASN1 （以 C1C3C2 ASN1 格式返回密文），RSAES_PKCS1_V1_5，RSAES_OAEP_SHA_1，RSAES_OAEP_SHA_256，ML_KEM_768，ML_KEM_1024。若为空，则默认为 SM2。 */
   EncryptionAlgorithm?: string;
+  /** 密钥派生算法，只对ML-KEM算法场景有效，可选；仅支持 HKDF-SHA256，未指定时默认使用该算法。 */
+  KemKdf?: string;
+  /** 保护数据密钥的算法，只对ML-KEM算法场景有效，可选 AES_256_GCM 或 SM4_GCM；未指定时默认 AES_256_GCM。 */
+  DekWrapAlgorithm?: string;
 }
 
 declare interface GetDataKeyPlaintextResponse {
   /** 若调用时未提供 EncryptionPublicKey，该字段值为 Base64 编码的明文，需进行 Base64 解码以获取明文。 若调用时提供了 EncryptionPublicKey，则该字段值为使用 EncryptionPublicKey 公钥进行非对称加密后的 Base64 编码的密文。需在 Base64 解码后，使用用户上传的公钥对应的私钥进行进一步解密，以获取明文。 */
   Plaintext?: string;
+  /** ML-KEM 封装密文的 Base64 编码，用于接收方解封装共享密钥。 */
+  KemCiphertext?: string;
+  /** 实际使用的 ML-KEM 算法（ML_KEM_768 或 ML_KEM_1024）。 */
+  KemAlgorithm?: string;
+  /** 实际使用的 ML-KEM 算法（ML_KEM_768 或 ML_KEM_1024）。 */
+  DekWrapAlgorithm?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
