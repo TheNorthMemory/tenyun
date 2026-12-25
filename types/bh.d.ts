@@ -654,7 +654,7 @@ declare interface LoginEvent {
 
 /** 登录安全设置 */
 declare interface LoginSetting {
-  /** 登录会话超时，10分钟，20分钟，30分钟，默认20分钟 */
+  /** 登录会话超时时间取值范围：[10, 1440]单位：分该字段准备废弃，推荐使用Timeout */
   TimeOut: number;
   /** 连续密码错误次数，超过锁定账号，3-5 */
   LockThreshold: number;
@@ -666,6 +666,8 @@ declare interface LoginSetting {
   EnableSingleLogin?: number;
   /** 主机指纹校验开关枚举值：0： 关闭1： 开启 */
   EnableDeviceFingerprintVerify?: number;
+  /** 登录会话超时时间取值范围：[10, 1440]单位：分 */
+  Timeout?: number;
 }
 
 /** OAuth认证配置 */

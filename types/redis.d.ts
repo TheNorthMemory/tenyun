@@ -108,6 +108,14 @@ declare interface CDCResource {
   DedicatedClusterId?: string;
 }
 
+/** 克隆实例接口选择克隆账号配置 */
+declare interface CloneCustomAccountPasswordConfig {
+  /** 自定义账号名称 */
+  AccountName: string;
+  /** 自定义账号密码 */
+  AccountPassword?: string;
+}
+
 /** 命令耗时 */
 declare interface CommandTake {
   /** 命令名。 */
@@ -1437,6 +1445,12 @@ declare interface CloneInstancesRequest {
   SSLBindPrivateIPv4?: boolean;
   /** 指实例类型枚举值：local： 通用 I 型localv2： 通用 II 型不传则默认和原实例类型保持一致 */
   ProductVersion?: string;
+  /** 是否同步自定义账号和权限默认值：false */
+  CloneCustomAccounts?: boolean;
+  /** 密码模式：inherit（继承源密码）或 reset（统一重置）枚举值：inherit： 继承源密码reset： 统一重置 */
+  CustomAccountPasswordMode?: string;
+  /** 逐账号密码配置 */
+  CustomAccountPasswordConfigs?: CloneCustomAccountPasswordConfig[];
 }
 
 declare interface CloneInstancesResponse {

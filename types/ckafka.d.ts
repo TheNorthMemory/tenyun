@@ -4958,7 +4958,7 @@ declare interface ModifyTopicAttributesRequest {
   EnableAclRule?: number;
   /** ACL规则名 */
   AclRuleName?: string;
-  /** 可选, 保留文件大小取值范围：[1073741824, 1099511627776]单位：Bytes特殊值：-1表示无限制 */
+  /** 可选, 保留文件大小取值范围：[1073741824, 1099511627776]单位：Bytes */
   RetentionBytes?: number;
   /** 标签列表 */
   Tags?: Tag[];

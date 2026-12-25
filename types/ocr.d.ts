@@ -1774,6 +1774,8 @@ declare interface QuestionInfo {
   ClassName?: string;
   /** 文档所在页 */
   PageIndex?: number;
+  /** 单张试卷维度的个人信息，json结构返回 */
+  ExamineeInfo?: string;
 }
 
 /** 定额发票 */
@@ -5615,7 +5617,7 @@ declare interface SubmitQuestionMarkAgentJobRequest {
   BoolSingleQuestion?: boolean;
   /** 默认false 表示关闭深度思考 true 表示打开深度思考，更深层次推理分析，速度更慢 */
   EnableDeepThink?: boolean;
-  /** 题目信息输出配置（默认快速模式只输出题目外层题目边框坐标、批改答案、手写答案坐标、答案分析、正确答案）当key为QuickGradingEnabled value为false表示关闭快速模式（速度会变慢），新增输出手写作答、题干、插图坐标、知识点当key为StepCorrection value为true表示启用步骤级批改（速度会变慢）；备注：可通过ModelType切换模型体验不同模型的快速模式，速度都是8s左右，效果各有优劣 */
+  /** 题目信息输出配置（默认快速模式只输出题目外层题目边框坐标、批改答案、手写答案坐标、答案分析、正确答案）当key为QuickGradingEnabled value为false表示关闭快速模式（速度会变慢），新增输出手写作答、题干、插图坐标、知识点；当key为StepCorrection value为true表示启用步骤级批改（速度会变慢）；当key为PaperStudentInfo value为true表示需要返回单张试卷维度的个人信息（比如姓名、学号、班级信息）；备注：可通过ModelType切换模型体验不同模型的快速模式，速度都是8s左右，效果各有优劣 */
   QuestionConfigMap?: string;
   /** 【废弃字段】 */
   ReferenceAnswer?: string;

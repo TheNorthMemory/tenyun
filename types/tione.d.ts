@@ -320,6 +320,34 @@ declare interface CFSTurbo {
   Path?: string | null;
 }
 
+/** CVM实例信息与TI配置项信息 */
+declare interface CVMInstanceWithSpec {
+  /** CVM实例ID */
+  Id?: string | null;
+  /** CVM实例名称 */
+  Name?: string | null;
+  /** 配置项 */
+  Spec?: Spec | null;
+  /** 刊例价 */
+  Price?: number | null;
+  /** 无法纳管原因 */
+  RejectedReasons?: string[] | null;
+  /** 相关安全组ID */
+  SecurityGroupIds?: string[] | null;
+  /** VPC相关信息 */
+  VirtualPrivateCloud?: VPCInfo | null;
+  /** 系统盘信息 */
+  SystemDisk?: SystemDisk | null;
+  /** 数据盘信息 */
+  DataDisks?: DataDisk[] | null;
+  /** 节点的标签信息 */
+  TagSet?: Tag[];
+  /** 本地盘信息 */
+  LocalDiskTypeList?: LocalDiskType[];
+  /** 队列ID */
+  Quota?: number;
+}
+
 /** cam详细信息 */
 declare interface CamTag {
   /** tag键值 */
@@ -588,6 +616,18 @@ declare interface ClsTopicInfo {
   BillingMode?: number;
   /** 异步任务成功后的新计费模式 */
   NewBillingMode?: number;
+}
+
+/** 集群机房信息 */
+declare interface ClusterRoomInfo {
+  /** 集群id */
+  ClusterId?: string;
+  /** 机房id */
+  RoomId?: string;
+  /** 队列id */
+  QueueId?: string;
+  /** 供给说明 */
+  Supplier?: string;
 }
 
 /** 代码仓库配置 */
@@ -950,6 +990,30 @@ declare interface DataConfig {
   GooseFSxClientClusterId?: string;
   /** 是否是只读存储 */
   ReadOnly?: boolean;
+}
+
+/** CVM节点数据盘 */
+declare interface DataDisk {
+  /** 云硬盘容量 */
+  DiskSize?: number | null;
+  /** 云硬盘类型 */
+  DiskType?: string | null;
+  /** 云硬盘ID */
+  DiskId?: string | null;
+  /** 是否在CVM实例删除时一并删掉 */
+  DeleteWithInstance?: boolean | null;
+  /** 磁盘快照ID */
+  SnapshotId?: string | null;
+  /** 是否加密 */
+  Encrypt?: boolean | null;
+  /** 加密key的ID */
+  KmsKeyId?: string | null;
+  /** 云硬盘性能，单位：MB/s */
+  ThroughputPerformance?: number | null;
+  /** 所属的独享集群ID */
+  CdcId?: string | null;
+  /** 突发性能 */
+  BurstPerformance?: boolean | null;
 }
 
 /** 数据点 */
@@ -1752,6 +1816,34 @@ declare interface ExposePortConfig {
   PortElements?: PortElement[] | null;
 }
 
+/** 第三方节点 */
+declare interface ExternalNode {
+  /** 节点ip */
+  Ip: string;
+  /** ssh登录端口号 */
+  Port: string;
+  /** ssh登录用户名 */
+  User: string;
+  /** ssh登录用户密码 */
+  Password: string;
+  /** kms加密秘钥ID */
+  KeyId: string;
+  /** 节点名称 */
+  Name?: string;
+  /** 异构加速器类型，可选值NVIDIA、AMD、DCU、XPU、ZIXIAO等 */
+  AcceleratorType?: string;
+  /** 节点是否开启大页(目前仅服务内网版)默认值：false */
+  EnableHugePages?: boolean;
+}
+
+/** 按量计费纳管失败的节点信息 */
+declare interface FailedPostpaidSWInstance {
+  /** CVM节点ID */
+  CVMInstanceId?: string | null;
+  /** 纳管失败原因 */
+  FailedErrorMessage?: string | null;
+}
+
 /** 过滤器 */
 declare interface Filter {
   /** 过滤字段名称 */
@@ -2044,12 +2136,34 @@ declare interface Instance {
   ZoneName?: string;
 }
 
+/** cvm购买市场选项 */
+declare interface InstanceMarketOptions {
+  /** 竞价市场选项 */
+  SpotOptions?: SpotOptions;
+  /** 市场类型 */
+  MarketType?: string;
+}
+
 /** 资源组节点状态统计 */
 declare interface InstanceStatusStatistic {
   /** 节点状态注意：枚举值RUNNING (运行中)DEPLOYING （部署中）DEPLOY_FAILED （部署失败）RELEASED （已经释放）EXCEPTION （异常）RELEASING （释放中） */
-  InstanceStatus: string | null;
+  InstanceStatus?: string | null;
   /** 此状态节点总数 */
-  Count: number | null;
+  Count?: number | null;
+}
+
+/** 网络带宽相关信息配置 */
+declare interface InternetAccessible {
+  /** 计费类型 */
+  InternetChargeType?: string;
+  /** 带宽 */
+  InternetMaxBandwidthOut?: number;
+  /** 是否已指定公网ip */
+  PublicIpAssigned?: boolean;
+  /** 带宽包 */
+  BandwidthPackageId?: string;
+  /** 网络提供方 */
+  InternetServiceProvider?: string;
 }
 
 /** 内网调用信息 */
@@ -2072,6 +2186,30 @@ declare interface IsaacSimConfig {
   Enable?: boolean;
   /** 访问方式：BROWSER（浏览器访问）/ STREAMING（串流访问） */
   AccessType?: string;
+}
+
+/** 资源组中的任务简要信息 */
+declare interface JobBrief {
+  /** 任务ID */
+  TaskId?: string;
+  /** 任务名称 */
+  TaskName?: string;
+  /** 任务类型 */
+  TaskType?: string;
+  /** 任务状态 */
+  TaskStatus?: string;
+  /** 任务创建者子账号UIN */
+  SubUin?: string;
+  /** 任务创建者子账号名称 */
+  SubUinName?: string;
+  /** 启动时间 */
+  StartTime?: string;
+  /** 任务占用的资源信息 */
+  TaskResourceInfos?: TaskResourceInfo[];
+  /** 任务调度到的节点信息 */
+  InstanceSet?: ResourceInstanceInfo[];
+  /** 任务启动的Pod名 */
+  PodNames?: string[];
 }
 
 /** 裁判模型配置 */
@@ -2170,6 +2308,22 @@ declare interface LocalDisk {
   InstanceId: string | null;
   /** 本地路径 */
   LocalPath?: string | null;
+}
+
+/** 本地磁盘规格 */
+declare interface LocalDiskType {
+  /** 本地磁盘类型。 */
+  Type?: string;
+  /** 本地磁盘属性。 */
+  PartitionType?: string;
+  /** 本地磁盘最小值。 */
+  MinSize?: number;
+  /** 本地磁盘最大值。 */
+  MaxSize?: number;
+  /** 购买时本地盘是否为必选。取值范围：REQUIRED：表示必选OPTIONAL：表示可选。 */
+  RequiredLength?: string;
+  /** 购买时本地盘是否为必选。取值范围：REQUIRED：表示必选OPTIONAL：表示可选。 */
+  Required?: string;
 }
 
 /** 日志配置 */
@@ -3210,6 +3364,14 @@ declare interface PerformanceTimeSeriesPoint {
   Metrics?: JudgedMetric[];
 }
 
+/** 有权限的资源组 */
+declare interface PermissionResourceGroup {
+  /** 资源组id */
+  ResourceGroupId?: string;
+  /** 是否开启空间内编辑 */
+  SpaceEditEnabled?: boolean;
+}
+
 /** 针对当前评测集、当前评测指标的某一条数据的打分详情 */
 declare interface PipelineDetailedResults {
   /** 分数 */
@@ -3242,6 +3404,20 @@ declare interface PipelineItemResult {
   PostProcessDetail?: PostProcessDetail;
   /** 该结果是否是平台默认添加的步骤而产生的 */
   IsDefault?: boolean;
+}
+
+/** 可用区信息 */
+declare interface Placement {
+  /** 地域 */
+  Zone?: string;
+  /** 项目Id */
+  ProjectIdSet?: string;
+  /** 主机Id */
+  HostIds?: string[];
+  /** 主机ip */
+  HostIp?: string;
+  /** 项目Id */
+  ProjectId?: string;
 }
 
 /** 平台镜像信息详情 */
@@ -3372,6 +3548,16 @@ declare interface PreProcessDetail {
   Result?: string;
   /** 错误信息 */
   Error?: string;
+}
+
+/** CVM纳管前的预检查结果 */
+declare interface PrecheckResult {
+  /** CVM节点ID */
+  CVMInstanceId?: string;
+  /** 是否能被纳管，为true时RejectedInfo为空，为false的时候需要展示RejectedInfo中的信息 */
+  Valid?: boolean;
+  /** 被拒绝纳管的原因 */
+  RejectedInfo?: RejectedInfo[];
 }
 
 /** 预加载文件 */
@@ -3566,6 +3752,14 @@ declare interface RDMAConfig {
   Enable?: boolean | null;
 }
 
+/** CVM节点被拒绝纳管的原因 */
+declare interface RejectedInfo {
+  /** CVM节点被拒绝纳管的原因类型 */
+  Code?: string;
+  /** CVM节点被拒绝纳管的具体原因信息 */
+  Reason?: string;
+}
+
 /** cvm维修任务信息 */
 declare interface RepairTaskInfo {
   /** 维修任务ID */
@@ -3646,6 +3840,16 @@ declare interface ResourceGroup {
   TagSet?: Tag[] | null;
 }
 
+/** 资源组关联的工作空间信息 */
+declare interface ResourceGroupAttachedWorkspace {
+  /** 工作空间ID */
+  TiProjectId?: string;
+  /** 工作空间名 */
+  TiProjectName?: string;
+  /** 资源组在当前工作空间下占用资源的任务列表 */
+  RunningJobs?: JobBrief[];
+}
+
 /** 工作空间绑定的资源组信息 */
 declare interface ResourceGroupInWorkspace {
   /** 资源组ID */
@@ -3692,9 +3896,51 @@ declare interface ResourceGroupJobInfo {
   SubUin?: string;
   /** 子账号名称 */
   SubUinName?: string;
+  /** 资源组节点信息 */
+  InstanceSet?: ResourceInstanceInfo[];
   /** 标签信息 */
   Tags?: Tag[];
   /** 工作空间信息 */
+  WorkspaceBriefInfo?: WorkspaceBriefInfo;
+  /** 源头任务ID */
+  OriginalTaskId?: string;
+  /** 任务运行优先级 0-9（0 为最高），默认值为5 */
+  Priority?: number;
+}
+
+/** 资源组运行中的任务信息 */
+declare interface ResourceGroupRunningJobInfo {
+  /** 任务类型 */
+  TaskType?: string;
+  /** 任务 ID */
+  TaskId?: string;
+  /** 任务名称 */
+  TaskName?: string;
+  /** 任务运行实例ID */
+  TaskInstanceId?: string;
+  /** 占用资源的时长，单位秒 */
+  RunningSeconds?: number;
+  /** 资源配置信息 */
+  TaskResourceInfos?: TaskResourceInfo[];
+  /** 用户UIN */
+  Uin?: string;
+  /** 子账号UIN */
+  SubUin?: string;
+  /** 子账号名称 */
+  SubUinName?: string;
+  /** GPU平均利用率 */
+  TaskGpuUtilizationAvg?: number;
+  /** GPU最大利用率 */
+  TaskGpuUtilizationMax?: number;
+  /** 资源组节点信息 */
+  InstanceSet?: ResourceInstanceInfo[];
+  /** 任务创建时间 */
+  CreateTime?: string;
+  /** 运行的pod的名称 */
+  PodNames?: string[];
+  /** 标签信息 */
+  Tags?: Tag[];
+  /** 任务所在的工作空间信息 */
   WorkspaceBriefInfo?: WorkspaceBriefInfo;
   /** 源头任务ID */
   OriginalTaskId?: string;
@@ -3726,6 +3972,14 @@ declare interface ResourceInfo {
   DataDisk?: number;
   /** rdma取值范围：[0, 99] */
   Rdma?: number;
+}
+
+/** 资源组节点信息 */
+declare interface ResourceInstanceInfo {
+  /** 资源组节点ID */
+  InstanceId?: string;
+  /** 资源组节点名称 */
+  InstanceName?: string;
 }
 
 /** 资源组节点运行任务信息 */
@@ -3870,6 +4124,18 @@ declare interface SchedulePolicy {
   CheckNodeFailureAsRestartTrigger?: boolean;
   /** 重启保留资源配置 */
   ResourceReservationConfig?: ResourceReservationConfig;
+}
+
+/** 表单模式调度策略参数 */
+declare interface ScheduleStrategyForm {
+  /** 默认优先级 0-9 */
+  DefaultPriority?: number;
+  /** 排队策略 */
+  QueuePolicy?: string;
+  /** 是否禁用抢占 */
+  DisablePreempt?: boolean;
+  /** 可被抢占的任务类型 */
+  PreemptiveTaskTypes?: string[];
 }
 
 /** 定时的事务和行为 */
@@ -4356,8 +4622,34 @@ declare interface Spec {
   SpecType?: string | null;
   /** GPU类型 */
   GpuType?: string | null;
+  /** 计费项pid */
+  Pid?: string | null;
   /** 计费项CategoryId */
   CategoryId?: string | null;
+  /** CPU核数; 单位为1/1000核，比如100表示0.1核 */
+  Cpu?: number | null;
+  /** 内存；单位为1MB */
+  Memory?: number | null;
+  /** 总卡数；单位为1/100卡，比如100代表1卡 */
+  Gpu?: number | null;
+  /** 显存；单位为1/100GB，比如100代表1GB */
+  GpuMemory?: number | null;
+  /** cvm类型 */
+  CVMInstanceType?: string | null;
+  /** 是否被配额限制 */
+  QuotaAllowed?: boolean;
+  /** CVM机型实例族 */
+  InstanceFamily?: string;
+  /** 本地磁盘信息 */
+  LocalDiskTypeList?: LocalDiskType[];
+  /** 规格对应的额度(非精确) */
+  Quota?: number;
+  /** 支持的集群队列列表 */
+  SupportedClusterList?: ClusterRoomInfo[];
+  /** 可供货的可用区列表 */
+  AvailableZones?: ZoneInfo[];
+  /** 售罄原因 */
+  SoldOutReason?: string;
 }
 
 /** 计费项询价结果 */
@@ -4372,12 +4664,68 @@ declare interface SpecPrice {
   SpecCount?: number;
 }
 
+/** 规格模版 */
+declare interface SpecTemp {
+  /** 规格模版名称 */
+  Name: string;
+  /** 默认取值1.0，范围0.0-10000.0，步长为0.1 */
+  Cpu: number;
+  /** 单位G，默认取值1.00，范围0.25-1024000.00，步长为0.25 */
+  Memory: number;
+  /** 规格模版id，新增可不传，修改必传 */
+  Id?: string;
+  /** 卡型号 */
+  GpuType?: string;
+  /** 默认取值0.0，范围0.0-1025，步长为0.1（取值在0-1之间时）和1（取值大于等于1时） */
+  Gpu?: number;
+  /** 规格模版是否资源充足 */
+  Available?: boolean | null;
+}
+
 /** 计费项询价单元 */
 declare interface SpecUnit {
   /** 计费项名称 */
   SpecName: string;
   /** 计费项数量,建议不超过100万 */
   SpecCount: number;
+}
+
+/** 竞价实例购买选项 */
+declare interface SpotOptions {
+  /** 最高价格 */
+  MaxPrice?: string;
+  /** 竞价类型 */
+  SpotInstanceType?: string;
+}
+
+/** 竞价类型节点购买参数 */
+declare interface SpotPaidNode {
+  /** 计费类型, 竞价默认写SPOTPAID */
+  InstanceChargeType?: string;
+  /** 实例所属可用区 */
+  Placement?: Placement;
+  /** 实例机型, S5.LARGE4 */
+  InstanceType?: string;
+  /** 实例系统盘配置信息 */
+  SystemDisk?: SystemDisk;
+  /** 实例数据盘配置信息 */
+  DataDisks?: DataDisk[];
+  /** 私有网络相关信息配置 */
+  VirtualPrivateCloud?: VirtualPrivateCloud;
+  /** 网络带宽相关信息配置 */
+  InternetAccessible?: InternetAccessible;
+  /** 购买实例数量 */
+  InstanceCount?: number;
+  /** 实例计费参数 */
+  InstanceMarketOptions?: InstanceMarketOptions;
+  /** 高性能计算集群ID */
+  HpcClusterId?: string;
+  /** 实例所属安全组 */
+  SecurityGroupIds?: string[];
+  /** 是否自动续买 */
+  AutoRenew?: boolean;
+  /** 实例名称模板 */
+  InstanceName?: string;
 }
 
 /** 启动命令信息 */
@@ -4604,6 +4952,18 @@ declare interface Supplier {
   UpdateTime?: string;
   /** 创建时间 */
   CreateTime?: string;
+}
+
+/** 系统盘信息 */
+declare interface SystemDisk {
+  /** 云硬盘大小 */
+  DiskSize?: number | null;
+  /** 云硬盘类型 */
+  DiskType?: string | null;
+  /** 云硬盘ID */
+  DiskId?: string | null;
+  /** 所属的独享集群ID */
+  CdcId?: string | null;
 }
 
 /** 系统盘配置 */
@@ -4964,6 +5324,34 @@ declare interface UserRoleInfo {
   Roles?: RoleInfo[];
 }
 
+/** 预付费纳管节点VPC信息 */
+declare interface VPCInfo {
+  /** vpc id */
+  VpcId?: string | null;
+  /** subnet id */
+  SubnetId?: string | null;
+  /** 内网IP地址 */
+  PrivateIpAddresses?: string[] | null;
+  /** 是否作为VPC网关 */
+  AsVpcGateway?: boolean | null;
+  /** ip v6地址数 */
+  Ipv6AddressCount?: number | null;
+}
+
+/** 私有网络相关信息配置 */
+declare interface VirtualPrivateCloud {
+  /** vpcid */
+  VpcId?: string;
+  /** 子网id */
+  SubnetId?: string;
+  /** 是否是VpcGateway */
+  AsVpcGateway?: boolean;
+  /** ip */
+  PrivateIpAddresses?: string[];
+  /** 0 */
+  Ipv6AddressCount?: number;
+}
+
 /** 外部挂载信息 */
 declare interface VolumeMount {
   /** cfs的配置信息 */
@@ -5098,6 +5486,14 @@ declare interface WorkspaceTaskInfo {
   ResourceGroupId?: string;
 }
 
+/** 可用区基础信息 */
+declare interface ZoneInfo {
+  /** 可用区名 */
+  Zone?: string;
+  /** 可用区ID */
+  ZoneId?: number;
+}
+
 declare interface ChatCompletionRequest {
   /** 对话的目标模型ID。自行部署的开源大模型聊天：部署的模型服务组ID，形如ms-q7pfr29p。 */
   Model: string;
@@ -5155,21 +5551,39 @@ declare interface CreateBaselineResponse {
 }
 
 declare interface CreateBillingInstanceSemiCheckTaskRequest {
+  /** 资源组id */
+  ResourceGroupId: string;
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
+  /** 计费类型 */
+  ChargeType?: string;
+  /** cvm实例id */
+  CVMInstanceIds?: string[];
 }
 
 declare interface CreateBillingInstanceSemiCheckTaskResponse {
+  /** 任务id */
+  TaskId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
 
 declare interface CreateBillingPostpaidSWInstancesRequest {
+  /** 资源组ID */
+  ResourceGroupId: string;
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
+  /** 纳管的CVM节点列表 */
+  CVMInstanceIds?: string[];
+  /** 第三方节点 */
+  ExternalNodes?: ExternalNode[];
+  /** 竞价资源购买节点 */
+  SpotPaidNodes?: SpotPaidNode[];
 }
 
 declare interface CreateBillingPostpaidSWInstancesResponse {
+  /** 纳管失败的节点列表 */
+  FailedCVMInstances?: FailedPostpaidSWInstance[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5183,6 +5597,32 @@ declare interface CreateBillingResourceGroupRequest {
   Type?: string;
   /** 资源组标签列表注意：此字段从腾讯云标签服务获取。 */
   TagSet?: Tag[];
+  /** 纳管资源组类型，可填空、NORMAL、SW */
+  SWType?: string;
+  /** 调度策略 */
+  ScheduleStrategy?: string;
+  /** 是否限制GPU按比例申请资源 */
+  GpuPackageEnabled?: boolean;
+  /** 资源组负责人 */
+  SupervisorUins?: string[];
+  /** 资源出借范围 */
+  ResourceLendingScopes?: string[];
+  /** 是否热备资源组 */
+  IsHotBackupResourceGroup?: boolean;
+  /** 需要关联的工作空间ID列表 */
+  AttachedWorkspaceIds?: string[];
+  /** 是否启用空间编辑, true-启用，false-禁用 */
+  SpaceEditEnabled?: boolean;
+  /** 第三方资源组关联的VpcId */
+  VpcId?: string;
+  /** 第三方资源组关联的子网ID */
+  SubnetId?: string;
+  /** 资源组节点来源类型枚举值：TIDE： 潮汐EXCLUSIVE： 独占 */
+  ResourceMode?: string;
+  /** 调度策略模式：form=表单模式，json=JSON模式；不传默认 json枚举值：form： 表单模式json： JSON模式 */
+  ScheduleStrategyMode?: string;
+  /** 表单模式调度策略参数 */
+  ScheduleStrategyForm?: ScheduleStrategyForm;
 }
 
 declare interface CreateBillingResourceGroupResponse {
@@ -6339,9 +6779,23 @@ declare interface DescribeAnnotatedTaskListResponse {
 declare interface DescribeAvailableSWInstancesRequest {
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
+  /** 资源组ID */
+  ResourceGroupId?: string;
+  /** 节点计费类型，可选值为PREPAID和POSTPAID_BY_HOUR，默认值为PREPAID */
+  ChargeType?: string;
+  /** 分页的Marker */
+  Marker?: string;
+  /** 过滤条件 */
+  Filters?: Filter[];
+  /** 标签过滤条件 */
+  TagFilters?: TagFilter[];
 }
 
 declare interface DescribeAvailableSWInstancesResponse {
+  /** CVM实例与TI配置项信息 */
+  Instances?: CVMInstanceWithSpec[];
+  /** 下一页分页的Marker */
+  Marker?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6411,9 +6865,13 @@ declare interface DescribeBaselineListResponse {
 declare interface DescribeBillingPermissionResourceGroupsRequest {
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
+  /** 资源组id列表 */
+  ResourceGroupIds?: string[];
 }
 
 declare interface DescribeBillingPermissionResourceGroupsResponse {
+  /** 有权限的资源组 */
+  ResourceGroups?: PermissionResourceGroup[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6426,6 +6884,8 @@ declare interface DescribeBillingResourceGroupAttachedWorkspacesRequest {
 }
 
 declare interface DescribeBillingResourceGroupAttachedWorkspacesResponse {
+  /** 工作空间列表 */
+  Workspaces?: ResourceGroupAttachedWorkspace[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6459,11 +6919,25 @@ declare interface DescribeBillingResourceGroupResponse {
 }
 
 declare interface DescribeBillingResourceGroupRunningJobsRequest {
+  /** 资源组id */
+  ResourceGroupId: string;
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
+  /** 过滤条件。ResourceInstanceId: 资源组节点ID，TaskType: 任务类型，TaskId: 任务 ID，TaskName: 任务名称，JobStatus: 任务状态 */
+  Filters?: Filter[];
+  /** 偏移量 */
+  Offset?: number;
+  /** 数据条数 */
+  Limit?: number;
+  /** 排序方向，ASC|DESC */
+  Order?: string;
+  /** 排序字段 */
+  OrderField?: string;
 }
 
 declare interface DescribeBillingResourceGroupRunningJobsResponse {
+  /** 资源组运行中的任务信息 */
+  ResourceGroupRunningJobInfos?: ResourceGroupRunningJobInfo[] | null;
   /** 资源组中调度的任务信息 */
   ResourceGroupJobInfos?: ResourceGroupJobInfo[];
   /** 唯一请求 ID，每次请求都会返回。 */
@@ -6517,6 +6991,8 @@ declare interface DescribeBillingResourceInstanceStatusStatisticRequest {
   ResourceGroupId: string;
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
+  /** 是否用在现实历史节点 */
+  HistoryInstances?: boolean;
 }
 
 declare interface DescribeBillingResourceInstanceStatusStatisticResponse {
@@ -6573,11 +7049,19 @@ declare interface DescribeBuildInImagesResponse {
 }
 
 declare interface DescribeCVMSemiPrecheckRequest {
+  /** 需要检查的CVM节点ID */
+  CVMInstanceIds: string[];
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
+  /** 资源组ID */
+  ResourceGroupId?: string;
+  /** 计费类型，当前无用 */
+  ChargeType?: string;
 }
 
 declare interface DescribeCVMSemiPrecheckResponse {
+  /** 预检结果 */
+  Result?: PrecheckResult[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -8631,6 +9115,30 @@ declare interface ModifyBillingResourceGroupRequest {
   Type?: string;
   /** 资源组标签列表 */
   TagSet?: Tag[];
+  /** 资源组调度策略 */
+  ScheduleStrategy?: string;
+  /** 是否限制GPU按比例申请资源 */
+  GpuPackageEnabled?: boolean;
+  /** 更多配置开启模块 */
+  EnableModels?: string[];
+  /** 规格模版 */
+  SpecTemps?: SpecTemp[];
+  /** 预设资源开关：枚举值： CLOSE,GPU.TEMPLATE */
+  PresetResourceSwitch?: string;
+  /** 是否可修改预设资源 */
+  IsCanModifyPreset?: boolean;
+  /** 资源组负责人 */
+  SupervisorUins?: string[];
+  /** 资源出借范围 */
+  ResourceLendingScopes?: string[];
+  /** 源组回收策略，取值范围：unified-scheduling（统一调度）或 force-reclaim（强制回收） */
+  ReclaimPolicy?: string;
+  /** 是否启用空间编辑, true-启用，false-禁用 */
+  SpaceEditEnabled?: boolean;
+  /** 调度策略模式枚举值：form： 表单模式json： JSON模式 */
+  ScheduleStrategyMode?: string;
+  /** 表单模式调度策略参数 */
+  ScheduleStrategyForm?: ScheduleStrategyForm;
 }
 
 declare interface ModifyBillingResourceGroupResponse {
@@ -9207,6 +9715,10 @@ declare interface PushTrainingMetricsResponse {
 }
 
 declare interface ReleaseBillingPostpaidSWInstancesRequest {
+  /** 资源组ID */
+  ResourceGroupId: string;
+  /** 纳管节点列表 */
+  InstanceIds: string[];
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
 }
@@ -10110,12 +10622,12 @@ declare interface Tione {
   /** 创建基线标准 {@link CreateBaselineRequest} {@link CreateBaselineResponse} */
   CreateBaseline(data?: CreateBaselineRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBaselineResponse>;
   /** 创建纳管预检查任务 {@link CreateBillingInstanceSemiCheckTaskRequest} {@link CreateBillingInstanceSemiCheckTaskResponse} */
-  CreateBillingInstanceSemiCheckTask(data?: CreateBillingInstanceSemiCheckTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBillingInstanceSemiCheckTaskResponse>;
+  CreateBillingInstanceSemiCheckTask(data: CreateBillingInstanceSemiCheckTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBillingInstanceSemiCheckTaskResponse>;
   /** 创建按量计费资源组纳管节点 {@link CreateBillingPostpaidSWInstancesRequest} {@link CreateBillingPostpaidSWInstancesResponse} */
-  CreateBillingPostpaidSWInstances(data?: CreateBillingPostpaidSWInstancesRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBillingPostpaidSWInstancesResponse>;
+  CreateBillingPostpaidSWInstances(data: CreateBillingPostpaidSWInstancesRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBillingPostpaidSWInstancesResponse>;
   /** 创建资源组 {@link CreateBillingResourceGroupRequest} {@link CreateBillingResourceGroupResponse} */
   CreateBillingResourceGroup(data: CreateBillingResourceGroupRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBillingResourceGroupResponse>;
-  /** 添加资源组节点 {@link CreateBillingResourceInstanceRequest} {@link CreateBillingResourceInstanceResponse} */
+  /** 确认是否能够添加资源组节点 {@link CreateBillingResourceInstanceRequest} {@link CreateBillingResourceInstanceResponse} */
   CreateBillingResourceInstance(data: CreateBillingResourceInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBillingResourceInstanceResponse>;
   /** 创建资源组节点健康检测任务 {@link CreateBillingResourceInstanceHealthCheckTaskRequest} {@link CreateBillingResourceInstanceHealthCheckTaskResponse} */
   CreateBillingResourceInstanceHealthCheckTask(data?: CreateBillingResourceInstanceHealthCheckTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBillingResourceInstanceHealthCheckTaskResponse>;
@@ -10236,7 +10748,7 @@ declare interface Tione {
   /** 查询资源组绑定的工作空间列表 {@link DescribeBillingResourceGroupAttachedWorkspacesRequest} {@link DescribeBillingResourceGroupAttachedWorkspacesResponse} */
   DescribeBillingResourceGroupAttachedWorkspaces(data: DescribeBillingResourceGroupAttachedWorkspacesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBillingResourceGroupAttachedWorkspacesResponse>;
   /** 查询资源组运行中的任务 {@link DescribeBillingResourceGroupRunningJobsRequest} {@link DescribeBillingResourceGroupRunningJobsResponse} */
-  DescribeBillingResourceGroupRunningJobs(data?: DescribeBillingResourceGroupRunningJobsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBillingResourceGroupRunningJobsResponse>;
+  DescribeBillingResourceGroupRunningJobs(data: DescribeBillingResourceGroupRunningJobsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBillingResourceGroupRunningJobsResponse>;
   /** 查询资源组列表 {@link DescribeBillingResourceGroupsRequest} {@link DescribeBillingResourceGroupsResponse} */
   DescribeBillingResourceGroups(data?: DescribeBillingResourceGroupsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBillingResourceGroupsResponse>;
   /** 查询资源组节点运行中的任务 {@link DescribeBillingResourceInstanceRunningJobsRequest} {@link DescribeBillingResourceInstanceRunningJobsResponse} */
@@ -10250,7 +10762,7 @@ declare interface Tione {
   /** 获取内置镜像列表 {@link DescribeBuildInImagesRequest} {@link DescribeBuildInImagesResponse} */
   DescribeBuildInImages(data?: DescribeBuildInImagesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeBuildInImagesResponse>;
   /** 检查纳管可选节点的配置是否符合纳管要求 {@link DescribeCVMSemiPrecheckRequest} {@link DescribeCVMSemiPrecheckResponse} */
-  DescribeCVMSemiPrecheck(data?: DescribeCVMSemiPrecheckRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCVMSemiPrecheckResponse>;
+  DescribeCVMSemiPrecheck(data: DescribeCVMSemiPrecheckRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCVMSemiPrecheckResponse>;
   /** 对比大模型评测 {@link DescribeComparisonResultsRequest} {@link DescribeComparisonResultsResponse} */
   DescribeComparisonResults(data?: DescribeComparisonResultsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeComparisonResultsResponse>;
   /** 下载评测对比结果 {@link DescribeComparisonsOutputsRequest} {@link DescribeComparisonsOutputsResponse} */
@@ -10500,7 +11012,7 @@ declare interface Tione {
   /** 上报训练自定义指标 {@link PushTrainingMetricsRequest} {@link PushTrainingMetricsResponse} */
   PushTrainingMetrics(data?: PushTrainingMetricsRequest, config?: AxiosRequestConfig): AxiosPromise<PushTrainingMetricsResponse>;
   /** 释放按量计费的纳管节点 {@link ReleaseBillingPostpaidSWInstancesRequest} {@link ReleaseBillingPostpaidSWInstancesResponse} */
-  ReleaseBillingPostpaidSWInstances(data?: ReleaseBillingPostpaidSWInstancesRequest, config?: AxiosRequestConfig): AxiosPromise<ReleaseBillingPostpaidSWInstancesResponse>;
+  ReleaseBillingPostpaidSWInstances(data: ReleaseBillingPostpaidSWInstancesRequest, config?: AxiosRequestConfig): AxiosPromise<ReleaseBillingPostpaidSWInstancesResponse>;
   /** 启动Notebook {@link StartNotebookRequest} {@link StartNotebookResponse} */
   StartNotebook(data: StartNotebookRequest, config?: AxiosRequestConfig): AxiosPromise<StartNotebookResponse>;
   /** 启动模型训练任务 {@link StartTrainingTaskRequest} {@link StartTrainingTaskResponse} */

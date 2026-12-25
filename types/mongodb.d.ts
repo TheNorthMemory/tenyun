@@ -536,6 +536,8 @@ declare interface InstanceUserInfo {
   EnablePasswordRotation?: number;
   /** 自定义描述 */
   Description?: string;
+  /** 账号状态：LOCKED、UNLOCKED */
+  AccountStatus?: string;
 }
 
 /** KMS密钥信息 */
@@ -2887,6 +2889,8 @@ declare interface UpdateInstanceUserRequest {
   AuthRole?: Auth[];
   /** 用户描述（可选，为空则不修改描述） */
   Description?: string;
+  /** 账号状态：LOCKED、UNLOCKED */
+  AccountStatus?: string;
 }
 
 declare interface UpdateInstanceUserResponse {

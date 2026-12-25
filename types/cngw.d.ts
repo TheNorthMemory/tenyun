@@ -320,6 +320,26 @@ declare interface AIGWGatewayVerifyOAuthConfig {
   TokenHeader?: string;
 }
 
+/** MCP Tool分组的Tool信息 */
+declare interface AIGWGroupToolItem {
+  /** MCP Tool所属的MCP Server的ID */
+  ServerId: string;
+  /** MCP Tool的ID */
+  ToolId: string;
+  /** MCP Tool在分组内的名称 */
+  AliasName?: string;
+  /** MCP Tool在分组里的添加时间参数格式：YYYY-MM-DD HH:mm:ss */
+  CreateTime?: string;
+  /** MCP Tool的描述 */
+  Description?: string;
+  /** MCP Tool所属的MCP Server的名称 */
+  ServerName?: string;
+  /** MCP Tool的状态枚举值：Enable： 启用Disable： 禁用 */
+  Status?: string;
+  /** MCP Tool的名称 */
+  ToolName?: string;
+}
+
 /** MCP路由 Header规则对象 */
 declare interface AIGWHeaderRule {
   /** Header的Key */
@@ -670,6 +690,62 @@ declare interface AIGWLLMModelServiceSubRoute {
   LatencyPriorityConfig?: AIGWLatencyPriorityConfig;
   /** 指定模型路由（暂时只用在Token长度路由时的子路由选择） */
   ModelServiceConfig?: AIGWRouteModelServiceConfig;
+}
+
+/** 有序参数改写动作 */
+declare interface AIGWLLMParamRewriteAction {
+  /** 动作。取值：add：仅当目标不存在时写入set：覆盖已有值，不存在则创建remove：删除rename：重命名与旧接口相同。旧结构的 rename 仅响应 Body 支持，新路径写在 Value。有序规则的 rename 新路径写在 NewKey，不要传 Type 和 Value。 */
+  Operate?: string;
+  /** 参数路径。最大 128 字符。未转义的点号表示分层，反斜杠加点表示键名里的点。不支持数组下标。旧结构中，请求 Body 最多 1 个未转义点号，响应 Body 最多 2 个。有序规则的路径最多 5 段。查询参数不能分层，只允许字母、数字、下划线和中划线。 */
+  Key?: string;
+  /** 参数类型。取值：string：字符串number：数字boolean：布尔json：对象或数组unset：仅 Legacy 为 true 的兼容动作使用add 和 set 必填。remove 和 rename 不要传。查询参数只允许 string。 */
+  Type?: string;
+  /** 参数值。按 JSON 书写，长度不超过 4096 字节。字符串、数字、布尔、对象或数组直接写 JSON 值。等于和不等于时必填；存在、不存在和删除时不要传。旧结构重命名时，该字段是新的参数路径字符串。有序规则重命名使用 NewKey，不要传本字段。 */
+  Value?: string;
+  /** 重命名后的参数路径。最大 128 字符。仅动作为 rename 时必填，不能与原路径相同，也不能互为父子路径。其他动作不要传。 */
+  NewKey?: string;
+  /** 是否来自旧结构。true 表示该配置或动作由旧结构转换而来，类型为 unset，可以按旧结构写回。不改变 add 和 set 的执行方式。false 表示调用方直接提交的有序规则。 */
+  Legacy?: boolean;
+}
+
+/** 参数改写匹配条件 */
+declare interface AIGWLLMParamRewriteCondition {
+  /** 位置。规则取值：- req-body：请求 Body- req-query：请求 Query- resp-body：响应 Body条件还可以取 req-header、resp-header。请求阶段只能使用请求侧位置，响应阶段只能使用响应侧位置。Header 键名不区分大小写。 */
+  Location?: string;
+  /** 参数路径。最大 128 字符。未转义的点号表示分层，反斜杠加点表示键名里的点。不支持数组下标。旧结构中，请求 Body 最多 1 个未转义点号，响应 Body 最多 2 个。有序规则的路径最多 5 段。查询参数不能分层，只允许字母、数字、下划线和中划线。 */
+  Key?: string;
+  /** 比较方式。取值：- eq：等于- ne：不等于- exists：字段存在- absent：字段不存在等于和不等于需要 Value。存在和不存在不要传 Value。 */
+  Operator?: string;
+  /** 条件值类型。取值：string、number、boolean、json。等于和不等于未传时按 string 处理。 */
+  ValueType?: string;
+  /** 参数值。按 JSON 书写，长度不超过 4096 字节。字符串、数字、布尔、对象或数组直接写 JSON 值。等于和不等于时必填；存在、不存在和删除时不要传。旧结构重命名时，该字段是新的参数路径字符串。有序规则重命名使用 NewKey，不要传本字段。 */
+  Value?: string;
+}
+
+/** 有序参数改写配置 */
+declare interface AIGWLLMParamRewriteConfigV2 {
+  /** 规则格式。取值：v2。 */
+  Schema?: string;
+  /** 是否启用参数改写。true 表示启用，false 表示停用。停用后已保存的规则不生效。 */
+  Enabled?: boolean;
+  /** 是否来自旧结构。true 表示该配置或动作由旧结构转换而来，类型为 unset，可以按旧结构写回。不改变 add 和 set 的执行方式。false 表示调用方直接提交的有序规则。 */
+  Legacy?: boolean;
+  /** 请求阶段规则列表。最多 32 条。规则位置只允许 req-body 或 req-query。 */
+  RequestRules?: AIGWLLMParamRewriteRuleV2[];
+  /** 响应阶段规则列表。最多 32 条。规则位置只允许 resp-body。非空数组按元素改写，空数组保持为空数组，空对象可以写入子字段。 */
+  ResponseRules?: AIGWLLMParamRewriteRuleV2[];
+}
+
+/** 有序参数改写规则 */
+declare interface AIGWLLMParamRewriteRuleV2 {
+  /** 规则 ID。 */
+  Id?: string;
+  /** 位置。规则取值：- req-body：请求 Body- req-query：请求 Query- resp-body：响应 Body条件还可以取 req-header、resp-header。请求阶段只能使用请求侧位置，响应阶段只能使用响应侧位置。Header 键名不区分大小写。 */
+  Location?: string;
+  /** 匹配条件列表。最多 5 条，全部满足才执行。条件按改写前的原始内容判断。 */
+  Conditions?: AIGWLLMParamRewriteCondition[];
+  /** 动作列表。按数组顺序执行，后一条可以看到前一条的写入结果。 */
+  Actions?: AIGWLLMParamRewriteAction[];
 }
 
 /** 云原生网关模型API 配额降级触发条件信息 */
@@ -1722,6 +1798,38 @@ declare interface AIGWTokenLengthRouteRule {
   Target: AIGWLLMModelServiceSubRoute;
 }
 
+/** MCP Tool分组信息 */
+declare interface AIGWToolGroup {
+  /** MCP Tool分组的冲突处理策略 */
+  ConflictStrategy?: string;
+  /** MCP Tool分组的创建时间 */
+  CreateTime?: string;
+  /** MCP Tool分组的描述 */
+  Description?: string;
+  /** MCP Tool分组的展示名称 */
+  DisplayName?: string;
+  /** MCP Tool分组ID */
+  GroupId?: string;
+  /** MCP Tool的访问端点 */
+  MCPEndpoint?: string;
+  /** MCP Tool分组名称 */
+  Name?: string;
+  /** MCP Tool分组的状态枚举值：Online： 在线Offline： 下线Error： 健康检查失败 */
+  Status?: string;
+  /** MCP Tool分组的工具数量上限 */
+  ToolCountLimit?: number;
+  /** MCP Tool分组的修改时间 */
+  UpdateTime?: string;
+}
+
+/** MCP Tool分组的Tool列表结果 */
+declare interface AIGWToolGroupToolListResult {
+  /** MCP Tool分组内的Tool列表 */
+  DataList?: AIGWGroupToolItem[];
+  /** MCP Tool分组内的Tool数量 */
+  TotalCount?: number;
+}
+
 /** 最高Token用量消费者 */
 declare interface AIGWTopConsumersItem {
   /** 消费者Id */
@@ -1910,6 +2018,22 @@ declare interface CNAPIGwConsumerGroup {
   ModelScope?: AIGWModelScope;
   /** 生效的模型 + 供应商明细 */
   EffectiveAllowedModels?: AIGWAllowedModel[];
+}
+
+/** 分组列表 */
+declare interface CNAPIGwConsumerGroupList {
+  /** 总数 */
+  TotalCount?: number;
+  /** 消费者分组信息 */
+  ConsumerGroups?: CNAPIGwConsumerGroup[];
+}
+
+/** 消费者列表 */
+declare interface CNAPIGwConsumerList {
+  /** 总数 */
+  TotalCount?: number;
+  /** 消费者列表 */
+  Consumers?: CNAPIGwConsumer[] | null;
 }
 
 /** 创建资源通用结果 */
@@ -2152,6 +2276,12 @@ declare interface CNAPIGwSecretKeyList {
   ExpiringSoonCount?: number;
 }
 
+/** 证书信息 */
+declare interface CertificateInfo {
+  /** 唯一id */
+  Id?: string;
+}
+
 /** LLM 模型 API */
 declare interface CloudNativeAPIGatewayLLMModelAPI {
   /** 模型 API ID。 */
@@ -2374,6 +2504,22 @@ declare interface CloudNativeAPIGatewayLLMModelServiceRouteWeightedStrategy {
   StandardModelName?: string;
 }
 
+/** 云原生API网关节点配置。 */
+declare interface CloudNativeAPIGatewayNodeConfig {
+  /** 节点配置, 1c2g|2c4g|4c8g|8c16g。 */
+  Specification: string;
+  /** 节点数量，2-9。 */
+  Number: number;
+}
+
+/** 云原生API网关vpc配置。 */
+declare interface CloudNativeAPIGatewayVpcConfig {
+  /** 私有网络ID。 */
+  VpcId?: string;
+  /** 子网ID。 */
+  SubnetId?: string;
+}
+
 /** 创建自定义安全护栏策略结果 */
 declare interface CreateAIGWCustomGuardrailPolicyResult {
   /** 本次配置同步是否全部成功。即使云 API 未返回 Response.Error，仍须检查此值、SyncStatus 和 FailedResources。 */
@@ -2386,6 +2532,16 @@ declare interface CreateAIGWCustomGuardrailPolicyResult {
   FailedResources?: CustomGuardrailSyncFailure[];
   /** 同步状态：pending 待同步，synced 已完成本次配置同步，partial 部分失败，failed 失败。需结合 FailedResources/SyncError；synced 不等于已完成所有数据面实例的业务端到端验证。 */
   SyncStatus?: string;
+}
+
+/** 创建云原生API网关响应结果。 */
+declare interface CreateCloudNativeAPIGatewayResult {
+  /** 云原生API网关ID。 */
+  GatewayId?: string;
+  /** 云原生网关状态。 */
+  Status?: string;
+  /** 任务ID */
+  TaskId?: string;
 }
 
 /** 自定义安全护栏鉴权配置；不返回 API Key 明文 */
@@ -2888,6 +3044,16 @@ declare interface DeleteAIGWCustomGuardrailPolicyResult {
   FailedResources?: CustomGuardrailSyncFailure[];
 }
 
+/** 删除云原生API网关响应结果。 */
+declare interface DeleteCloudNativeAPIGatewayResult {
+  /** 云原生网关ID。 */
+  GatewayId?: string;
+  /** 云原生网关状态。 */
+  Status?: string;
+  /** 任务ID */
+  TaskId?: string;
+}
+
 /** 查询自定义安全护栏可绑定资源结果 */
 declare interface DescribeAIGWCustomGuardrailBindableResourcesResult {
   /** 符合条件的资源总数 */
@@ -2972,6 +3138,74 @@ declare interface DescribeAIGWCustomGuardrailPolicyResult {
   ModificationTime?: string;
 }
 
+/** 获取云原生API网关基础信息响应结果。 */
+declare interface DescribeCloudNativeAPIGatewayResult {
+  /** 云原生API网关ID。 */
+  GatewayId?: string;
+  /** 云原生API网关状态。 */
+  Status?: string;
+  /** 云原生API网关名。 */
+  Name?: string;
+  /** 云原生API网关类型。 */
+  Type?: string;
+  /** 实例版本：2.4.12.5.1 */
+  GatewayVersion?: string;
+  /** 云原生API网关节点信息。 */
+  NodeConfig?: CloudNativeAPIGatewayNodeConfig;
+  /** 云原生API网关vpc配置。 */
+  VpcConfig?: CloudNativeAPIGatewayVpcConfig;
+  /** 云原生API网关描述。 */
+  Description?: string;
+  /** 云原生API网关创建时间。 */
+  CreateTime?: string;
+  /** 实例的标签信息 */
+  Tags?: InstanceTagInfo[];
+  /** 是否开启 cls 日志 */
+  EnableCls?: boolean;
+  /** 付费模式，0表示后付费，1预付费 */
+  TradeType?: number;
+  /** 实例版本，当前支持开发版、标准版、专业版【TRIAL、STANDARD、PROFESSIONAL】 */
+  FeatureVersion?: string;
+  /** 公网出流量带宽，[1,2048]Mbps */
+  InternetMaxBandwidthOut?: number;
+  /** 自动续费标记，0表示默认状态(用户未设置，即初始状态)；1表示自动续费，2表示明确不自动续费(用户设置)，若业务无续费概念或无需自动续费，需要设置为0 */
+  AutoRenewFlag?: number;
+  /** 到期时间，预付费时使用 */
+  CurDeadline?: string;
+  /** 隔离时间，实例隔离时使用 */
+  IsolateTime?: string;
+  /** 是否开启客户端公网。 */
+  EnableInternet?: boolean;
+  /** 实例实际的地域信息 */
+  EngineRegion?: string;
+  /** Ingress class名称 */
+  IngressClassName?: string;
+  /** 公网计费方式。可选取值 BANDWIDTH | TRAFFIC ，表示按带宽和按流量计费。 */
+  InternetPayMode?: string;
+  /** 云原生API网关小版本号 */
+  GatewayMinorVersion?: string;
+  /** 实例监听的端口信息 */
+  InstancePort?: InstancePort;
+  /** 公网CLB默认类型 */
+  LoadBalancerType?: string;
+  /** 公网IP地址列表 */
+  PublicIpAddresses?: string[];
+  /** 是否开启删除保护 */
+  DeleteProtect?: boolean;
+  /** 表示可以升级的版本号 */
+  AvailableVersions?: string[] | null;
+  /** 网关可以升级的版本号列表 */
+  AvailableUpgradeVersions?: string[];
+  /** 是否提示可升级 */
+  AvailableUpgrade?: boolean;
+  /** 可回退的版本 */
+  AvailableRollbackVersion?: string;
+  /** 强制跳转HTTPS开关 */
+  ForceHTTPSRedirect?: boolean;
+  /** 内网IP地址列表 */
+  PrivateIpAddresses?: string[];
+}
+
 /** 查询云原生网关访问控制配置出参 */
 declare interface DescribeKongIpRestrictionResult {
   /** cidr｜ip */
@@ -3006,6 +3240,46 @@ declare interface Filter {
   Values: string[];
 }
 
+/** 实例监听端口信息 */
+declare interface InstancePort {
+  /** 监听的 http 端口范围。 */
+  HttpPort?: string;
+  /** 监听的 https 端口范围。 */
+  HttpsPort?: string;
+  /** 监听的 tcp 端口范围。 */
+  TcpPort?: string;
+  /** 监听的 udp 端口范围。 */
+  UdpPort?: string;
+}
+
+/** 引擎实例的标签信息 */
+declare interface InstanceTagInfo {
+  /** 标签键 */
+  TagKey?: string;
+  /** 标签值 */
+  TagValue?: string;
+}
+
+/** 公网负载均衡配置 */
+declare interface InternetConfig {
+  /** 公网地址版本，可选："IPV4" | "IPV6" 。不填默认 IPV4 。 */
+  InternetAddressVersion?: string;
+  /** 公网付费类型，当前仅可选："BANDWIDTH"。不填默认为 "BANDWIDTH" */
+  InternetPayMode?: string;
+  /** 公网带宽。 */
+  InternetMaxBandwidthOut?: number;
+  /** 负载均衡描述 */
+  Description?: string;
+  /** 负载均衡的规格类型，支持clb.c2.medium、clb.c3.small、clb.c3.medium、clb.c4.small、clb.c4.medium、clb.c4.large、clb.c4.xlarge，不传为共享型。 */
+  SlaType?: string;
+  /** 负载均衡是否多可用区 */
+  MultiZoneFlag?: boolean;
+  /** 主可用区 */
+  MasterZoneId?: string;
+  /** 备可用区 */
+  SlaveZoneId?: string;
+}
+
 /** 键值对 */
 declare interface KVMapping {
   /** 键值映射的键 */
@@ -3020,6 +3294,54 @@ declare interface KeyValue {
   Key?: string;
   /** 条件的Value */
   Value?: string;
+}
+
+/** 云原生网关证书 */
+declare interface KongCertificate {
+  /** 证书预览信息 */
+  Cert?: KongCertificatesPreview;
+}
+
+/** kong证书列表 */
+declare interface KongCertificatesList {
+  /** 证书列表 */
+  CertificatesList?: KongCertificatesPreview[] | null;
+  /** 证书列表总数 */
+  Total?: number;
+  /** 分页 */
+  Pages?: number | null;
+}
+
+/** 云原生网关证书预览信息 */
+declare interface KongCertificatesPreview {
+  /** 绑定的域名 */
+  BindDomains?: string[];
+  /** ssl平台证书Id */
+  CertId?: string;
+  /** 证书来源：native(kong自定义证书) ssl(ssl平台证书) */
+  CertSource?: string;
+  /** 证书上传时间 */
+  CreateTime?: string;
+  /** 证书pem格式 */
+  Crt?: string;
+  /** 证书过期时间 */
+  ExpireTime?: string;
+  /** 证书预览ID */
+  Id?: string;
+  /** 证书签发时间 */
+  IssueTime?: string;
+  /** 证书私钥 */
+  Key?: string;
+  /** 证书名称 */
+  Name?: string;
+  /** 证书状态：expired(已过期) active(生效中) */
+  Status?: string;
+  /** 证书类型枚举值：SVR： 服务证书CA： CA证书 */
+  CertType?: string;
+  /** 证书用途枚举值：SERVER： 用作服务端证书CLIENT： 用作客户端证书默认值：SERVER */
+  CertUsage?: string;
+  /** 证书被引用的次数 */
+  ReferCount?: number;
 }
 
 /** 云原生网关路由信息 */
@@ -3236,6 +3558,60 @@ declare interface ModifyAIGWCustomGuardrailPolicyResult {
   SyncStatus?: string;
 }
 
+declare interface AddAIGWAuthResourceToConsumerRequest {
+  /** 消费者ID */
+  ConsumerId: string;
+  /** 网关实例ID */
+  GatewayId: string;
+  /** 资源ID列表 */
+  ResourceIds: string[];
+  /** 资源类型枚举值：ModelAPI： 模型APIMCPSever： MCP服务 */
+  ResourceType: string;
+  /** 模型可用范围，与 ResourceIds 一一对应，长度必须一致 */
+  ModelScopes?: AIGWModelScope[];
+}
+
+declare interface AddAIGWAuthResourceToConsumerResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface AddAIGWConsumerAuthToResourceRequest {
+  /** 消费者ID列表 */
+  ConsumerIds: string[];
+  /** 网关实例ID */
+  GatewayId: string;
+  /** 资源ID */
+  ResourceId: string;
+  /** 资源类型枚举值：ModelAPI： 模型APIMCPServer： MCP服务 */
+  ResourceType: string;
+  /** AI网关模型可用范围 */
+  ModelScopes?: AIGWModelScope[];
+}
+
+declare interface AddAIGWConsumerAuthToResourceResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface AddCloudNativeAPIGatewayAuthResourceToConsumerGroupRequest {
+  /** 资源类型 */
+  ConsumerGroupId: string;
+  /** 网关实例id */
+  GatewayId: string;
+  /** 资源id, 最多10个 */
+  ResourceIds: string[];
+  /** 资源类型：ModelAPI: 模型API */
+  ResourceType: string;
+  /** 模型可用范围，与 ResourceIds 一一对应，长度必须一致 */
+  ModelScopes?: AIGWModelScope[];
+}
+
+declare interface AddCloudNativeAPIGatewayAuthResourceToConsumerGroupResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface AddCloudNativeAPIGatewayConsumerGroupAuthRequest {
   /** 网关实例id */
   GatewayId: string;
@@ -3265,6 +3641,22 @@ declare interface AddCloudNativeAPIGatewayConsumerInGroupRequest {
 
 declare interface AddCloudNativeAPIGatewayConsumerInGroupResponse {
   /** 是否成功。 */
+  Result?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface AddCloudNativeAPIGatewayToolsToMCPToolGroupRequest {
+  /** 网关实例ID */
+  GatewayId: string;
+  /** MCP Tool分组ID */
+  GroupId: string;
+  /** 待导入的MCP Tool的ID */
+  ToolIdList: string[];
+}
+
+declare interface AddCloudNativeAPIGatewayToolsToMCPToolGroupResponse {
+  /** 添加结果 */
   Result?: boolean;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -3538,6 +3930,32 @@ declare interface CreateCloudNativeAPIGatewayAIServiceSourceResponse {
   RequestId?: string;
 }
 
+declare interface CreateCloudNativeAPIGatewayCertificateRequest {
+  /** ssl平台证书 Id */
+  CertId: string;
+  /** 网关ID */
+  GatewayId: string;
+  /** 绑定的域名 */
+  BindDomains?: string[];
+  /** 证书名称 */
+  Name?: string;
+  /** 证书类型枚举值：SVR： 服务证书CA： CA证书 */
+  CertType?: string;
+  /** 证书用途枚举值：SERVER： 作为服务端证书CLIENT： 作为客户端证书默认值：SERVER */
+  CertUsage?: string;
+  /** 证书私钥（已废弃，请使用 CertId 通过SSL平台管理证书） */
+  Key?: string;
+  /** 证书PEM格式内容（已废弃，请使用 CertId 通过SSL平台管理证书） */
+  Crt?: string;
+}
+
+declare interface CreateCloudNativeAPIGatewayCertificateResponse {
+  /** 创建证书结果 */
+  Result?: CertificateInfo;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateCloudNativeAPIGatewayConsumerGroupRequest {
   /** 网关实例id */
   GatewayId: string;
@@ -3582,6 +4000,24 @@ declare interface CreateCloudNativeAPIGatewayConsumerRequest {
 declare interface CreateCloudNativeAPIGatewayConsumerResponse {
   /** 创建结果。包含成功标识与新建资源 ID。 */
   Result?: CNAPIGwCreateCommonResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateCloudNativeAPIGatewayLLMModelAPIBindModelServiceRequest {
+  /** 网关 id。 */
+  GatewayId: string;
+  /** 模型 API ID，全局唯一标识 */
+  ModelAPIId: string;
+  /** 关联的模型服务 ID，目前限制了一个模型 API 只能关联一个模型服务。 */
+  ModelServiceId: string;
+  /** 标准模型名称 */
+  StandardModelName?: string;
+}
+
+declare interface CreateCloudNativeAPIGatewayLLMModelAPIBindModelServiceResponse {
+  /** 是否成功 */
+  Result?: boolean;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -3842,6 +4278,28 @@ declare interface CreateCloudNativeAPIGatewayMCPServerResponse {
   RequestId?: string;
 }
 
+declare interface CreateCloudNativeAPIGatewayMCPToolGroupRequest {
+  /** MCP分组的展示名称 */
+  DisplayName: string;
+  /** 网关实例ID */
+  GatewayId: string;
+  /** MCP 分组名称 */
+  Name: string;
+  /** Tool名称冲突处理策略枚举值：AutoPrefix： 分组内已有的同名tool时自动增加MCP 名称作为前缀Reject： 不允许存在同名的Tool */
+  ConflictStrategy?: string;
+  /** MCP分组描述 */
+  Description?: string;
+  /** MCP 分组内的允许的最大工具数量取值范围：[1, 100] */
+  ToolCountLimit?: number;
+}
+
+declare interface CreateCloudNativeAPIGatewayMCPToolGroupResponse {
+  /** MCP Tool分组的创建结果 */
+  Result?: CNAPIGwCreateCommonResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateCloudNativeAPIGatewayMCPToolRequest {
   /** 网关实例 id */
   GatewayId: string;
@@ -3868,6 +4326,48 @@ declare interface CreateCloudNativeAPIGatewayMCPToolRequest {
 declare interface CreateCloudNativeAPIGatewayMCPToolResponse {
   /** 创建结果 */
   Result?: CNAPIGwCreateCommonResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateCloudNativeAPIGatewayRequest {
+  /** 云原生API网关名字, 最多支持60个字符。 */
+  Name: string;
+  /** 云原生API网关类型, 目前只支持kong。 */
+  Type: string;
+  /** 云原生API网关版本。参考值：2.4.12.5.1 */
+  GatewayVersion: string;
+  /** 云原生API网关节点配置。 */
+  NodeConfig: CloudNativeAPIGatewayNodeConfig;
+  /** 云原生API网关vpc配置。 */
+  VpcConfig: CloudNativeAPIGatewayVpcConfig;
+  /** 云原生API网关描述信息, 最多支持120个字符。 */
+  Description?: string;
+  /** 标签列表 */
+  Tags?: InstanceTagInfo[];
+  /** 是否开启 CLS 日志。默认值：fasle */
+  EnableCls?: boolean;
+  /** 产品版本枚举值：STANDARD： 标准版PROFESSIONAL： 专业版 */
+  FeatureVersion?: string;
+  /** 公网出流量带宽，[1,2048]Mbps */
+  InternetMaxBandwidthOut?: number;
+  /** 实例实际的地域信息，默认值：ap-guangzhou */
+  EngineRegion?: string;
+  /** ingress Class名称 */
+  IngressClassName?: string;
+  /** 付费类型。参考值：0：后付费（默认值）1：预付费（接口暂不支持创建预付费实例） */
+  TradeType?: number;
+  /** 公网相关配置 */
+  InternetConfig?: InternetConfig;
+  /** 关联的prometheus ID */
+  PromId?: string;
+  /** 是否开启HTTP 80 端口访问 */
+  EnableHttpPort?: boolean;
+}
+
+declare interface CreateCloudNativeAPIGatewayResponse {
+  /** 创建云原生API网关实例响应结果。 */
+  Result?: CreateCloudNativeAPIGatewayResult;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4006,6 +4506,18 @@ declare interface DeleteCloudNativeAPIGatewayAIServiceSourceResponse {
   RequestId?: string;
 }
 
+declare interface DeleteCloudNativeAPIGatewayCertificateRequest {
+  /** 网关ID */
+  GatewayId: string;
+  /** 证书Id */
+  Id: string;
+}
+
+declare interface DeleteCloudNativeAPIGatewayCertificateResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteCloudNativeAPIGatewayConsumerGroupRequest {
   /** 网关实例id */
   GatewayId: string;
@@ -4058,6 +4570,22 @@ declare interface DeleteCloudNativeAPIGatewayLLMCacheRequest {
 }
 
 declare interface DeleteCloudNativeAPIGatewayLLMCacheResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteCloudNativeAPIGatewayLLMModelAPIBindModelServiceRequest {
+  /** 网关 id。 */
+  GatewayId: string;
+  /** 模型 API ID，全局唯一标识 */
+  ModelAPIId: string;
+  /** 关联的模型服务 ID，目前限制了一个模型 API 只能关联一个模型服务。 */
+  ModelServiceId: string;
+}
+
+declare interface DeleteCloudNativeAPIGatewayLLMModelAPIBindModelServiceResponse {
+  /** 是否成功 */
+  Result?: boolean;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4130,6 +4658,20 @@ declare interface DeleteCloudNativeAPIGatewayMCPServerResponse {
   RequestId?: string;
 }
 
+declare interface DeleteCloudNativeAPIGatewayMCPToolGroupRequest {
+  /** 网关实例ID */
+  GatewayId: string;
+  /** MCP Tool分组ID */
+  GroupId: string;
+}
+
+declare interface DeleteCloudNativeAPIGatewayMCPToolGroupResponse {
+  /** 删除结果 */
+  Result?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteCloudNativeAPIGatewayMCPToolRequest {
   /** 网关实例ID */
   GatewayId: string;
@@ -4158,6 +4700,20 @@ declare interface DeleteCloudNativeAPIGatewayMCPToolVersionRequest {
 declare interface DeleteCloudNativeAPIGatewayMCPToolVersionResponse {
   /** 删除mcp tool版本结果 */
   Result?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteCloudNativeAPIGatewayRequest {
+  /** 云原生API网关实例ID。 */
+  GatewayId: string;
+  /** 是否删除实例关联的 CLS 日志主题。 */
+  DeleteClsTopic?: boolean;
+}
+
+declare interface DeleteCloudNativeAPIGatewayResponse {
+  /** 删除云原生API网关实例响应结果。 */
+  Result?: DeleteCloudNativeAPIGatewayResult;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4452,6 +5008,58 @@ declare interface DescribeCloudNativeAPIGatewayAIServiceSourceListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeCloudNativeAPIGatewayCertificateDetailsRequest {
+  /** 网关ID */
+  GatewayId: string;
+  /** 证书Id */
+  Id: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayCertificateDetailsResponse {
+  /** 证书详情 */
+  Result?: KongCertificate;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayCertificatesRequest {
+  /** 网关ID */
+  GatewayId: string;
+  /** 列表数量 */
+  Limit?: number;
+  /** 列表offset */
+  Offset?: number;
+  /** 过滤条件，多个过滤条件之间是与的关系，支持BindDomain ，Name */
+  Filters?: ListFilter[];
+  /** 证书类型枚举值：SVR： 服务证书CA： CA证书 */
+  CertType?: string;
+  /** 证书用途枚举值：SERVER： 用作服务端证书CLIENT： 用作客户端证书 */
+  CertUsage?: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayCertificatesResponse {
+  /** 无 */
+  Result?: KongCertificatesList;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayConsumerGroupListRequest {
+  /** 网关实例id */
+  GatewayId: string;
+  /** 必填，每页条数范围 [1, 100]，作用于整个合并列表。 */
+  Limit: number;
+  /** 整个合并列表的起始位置，从 0 开始。 */
+  Offset: number;
+}
+
+declare interface DescribeCloudNativeAPIGatewayConsumerGroupListResponse {
+  /** 普通查询返回合并列表及总数，保持原字段结构。存量组保留 cg-*，部门用 UUID；部门 Status 映射为 Enable/Disable（soft_deleted 原样），BindCount 为直属成员数，缺失时间返回空字符串。SourceType 保持公共资源来源语义，实例内部门为 Private，SyncedVersion 为空。授权资源查询仍为原组列表。 */
+  Result?: CNAPIGwConsumerGroupList;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeCloudNativeAPIGatewayConsumerGroupRequest {
   /** 网关实例id */
   GatewayId: string;
@@ -4462,6 +5070,34 @@ declare interface DescribeCloudNativeAPIGatewayConsumerGroupRequest {
 declare interface DescribeCloudNativeAPIGatewayConsumerGroupResponse {
   /** 消费者组详情。 */
   Result?: CNAPIGwConsumerGroup;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayConsumerListRequest {
+  /** 网关实例id */
+  GatewayId: string;
+  /** 页显示条数，最大20 */
+  Limit: number;
+  /** 起始位置 */
+  Offset: number;
+  /** 资源ID */
+  ResourceId?: string;
+  /** 资源类型枚举值：ModelAPI： 模型APIMCPServer： MCP服务 */
+  ResourceType?: string;
+  /** 仅查询指定同步源产生的消费者。 */
+  SyncSourceId?: string;
+  /** 仅查询不属于外部同步源的消费者；不能与 SyncSourceId 同时设置。 */
+  WithoutSyncSource?: boolean;
+  /** 消费者来源筛选：manual / sync（小写），与现有控制面校验一致。 */
+  Origin?: string;
+  /** 目录消费者状态筛选：active / disabled / soft_deleted（小写）。 */
+  Status?: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayConsumerListResponse {
+  /** 消费者列表 */
+  Result?: CNAPIGwConsumerList;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4642,6 +5278,22 @@ declare interface DescribeCloudNativeAPIGatewayLLMModelServicesResponse {
   RequestId?: string;
 }
 
+declare interface DescribeCloudNativeAPIGatewayLLMParamRewritesV2Request {
+  /** 网关实例 ID。可通过 DescribeCloudNativeAPIGateways 接口获取。 */
+  GatewayId: string;
+  /** 资源类型。取值：ModelAPI：模型 APIModelService：模型服务 */
+  ResourceType: string;
+  /** 资源 ID。模型 API 可通过 DescribeCloudNativeAPIGatewayLLMModelAPIs 接口获取，模型服务可通过 DescribeCloudNativeAPIGatewayLLMModelServices 接口获取。 */
+  ResourceId: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayLLMParamRewritesV2Response {
+  /** 查询结果。未配置或配置不可读时不返回该字段。资源上仍是旧结构时，本次响应会转换成有序规则，不会改写已保存的配置。 */
+  Result?: AIGWLLMParamRewriteConfigV2;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeCloudNativeAPIGatewayLLMTokenUsageListRequest {
   /** 网关实例Id */
   GatewayId: string;
@@ -4784,6 +5436,40 @@ declare interface DescribeCloudNativeAPIGatewayMCPToolACLListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeCloudNativeAPIGatewayMCPToolGroupRequest {
+  /** 网关实例ID */
+  GatewayId: string;
+  /** MCP Tool分组ID */
+  GroupId: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayMCPToolGroupResponse {
+  /** MCP Tool Group的详情 */
+  Result?: AIGWToolGroup;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayMCPToolGroupToolListRequest {
+  /** 网关实例ID */
+  GatewayId: string;
+  /** MCP Tool分组ID */
+  GroupId: string;
+  /** 搜索的关键字 */
+  Keyword?: string;
+  /** 分页参数 */
+  Limit?: number;
+  /** 分页参数 */
+  Offset?: number;
+}
+
+declare interface DescribeCloudNativeAPIGatewayMCPToolGroupToolListResponse {
+  /** 查询结果 */
+  Result?: AIGWToolGroupToolListResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeCloudNativeAPIGatewayMCPToolImportTaskRequest {
   /** 网关实例ID */
   GatewayId: string;
@@ -4884,6 +5570,18 @@ declare interface DescribeCloudNativeAPIGatewayMCPToolsFromFileRequest {
 declare interface DescribeCloudNativeAPIGatewayMCPToolsFromFileResponse {
   /** 解析结果 */
   Result?: CNAPIGwParseMCPToolsResult;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayRequest {
+  /** 云原生API网关实例ID */
+  GatewayId: string;
+}
+
+declare interface DescribeCloudNativeAPIGatewayResponse {
+  /** 获取云原生API网关基础信息响应结果。 */
+  Result?: DescribeCloudNativeAPIGatewayResult;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5102,6 +5800,30 @@ declare interface ModifyCloudNativeAPIGatewayAIServiceSourceResponse {
   RequestId?: string;
 }
 
+declare interface ModifyCloudNativeAPIGatewayCertificateRequest {
+  /** 网关实例ID，格式如 gateway-xxxxxxxx。可通过DescribeCloudNativeAPIGateways接口获取。 */
+  GatewayId: string;
+  /** 证书ID，用于唯一标识一个证书。可通过DescribeCloudNativeAPIGatewayCertificates接口获取。 */
+  Id: string;
+  /** SSL平台证书ID，当CertSource为ssl时必填。可在SSL证书管理控制台获取证书ID。 */
+  CertId?: string;
+  /** 证书来源类型：- ssl：SSL平台证书（默认值），需同时提供CertId- native：自定义证书，需同时提供Key和Crt */
+  CertSource?: string;
+  /** 证书PEM格式的公钥内容，当CertSource为native时必填。需包含完整的证书链（含BEGIN CERTIFICATE和END CERTIFICATE标记）。 */
+  Crt?: string;
+  /** 证书私钥内容，当CertSource为native时必填。需包含完整的私钥内容（含BEGIN PRIVATE KEY/END PRIVATE KEY或BEGIN RSA PRIVATE KEY/END RSA PRIVATE KEY标记）。 */
+  Key?: string;
+  /** 绑定的域名列表（已废弃）。如需修改证书的绑定域名，请使用UpdateCloudNativeAPIGatewayCertificateInfo接口。 */
+  BindDomains?: string[];
+  /** 证书名称（已废弃）。如需修改证书名称，请使用UpdateCloudNativeAPIGatewayCertificateInfo接口。 */
+  Name?: string;
+}
+
+declare interface ModifyCloudNativeAPIGatewayCertificateResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyCloudNativeAPIGatewayConsumerGroupRequest {
   /** 网关实例id */
   GatewayId: string;
@@ -5308,6 +6030,22 @@ declare interface ModifyCloudNativeAPIGatewayLLMModelServiceResponse {
   RequestId?: string;
 }
 
+declare interface ModifyCloudNativeAPIGatewayLLMParamRewritesV2Request {
+  /** 网关Id */
+  GatewayId: string;
+  /** 资源类型枚举值：ModelAPI： 模型API */
+  ResourceType: string;
+  /** 资源Id */
+  ResourceId: string;
+  /** 参数改写配置 */
+  Config: AIGWLLMParamRewriteConfigV2;
+}
+
+declare interface ModifyCloudNativeAPIGatewayLLMParamRewritesV2Response {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyCloudNativeAPIGatewayMCPRouteRequest {
   /** 网关ID */
   GatewayId: string;
@@ -5466,6 +6204,28 @@ declare interface ModifyCloudNativeAPIGatewayMCPToolACLResponse {
   RequestId?: string;
 }
 
+declare interface ModifyCloudNativeAPIGatewayMCPToolGroupRequest {
+  /** 网关实例ID */
+  GatewayId: string;
+  /** MCP Tool分组ID */
+  GroupId: string;
+  /** MCP Tool分组的命名冲突处理策略 */
+  ConflictStrategy?: string;
+  /** MCP Tool分组的描述 */
+  Description?: string;
+  /** MCP Tool分组的展示名称 */
+  DisplayName?: string;
+  /** MCP Tool分组内的工具数量上限 */
+  ToolCountLimit?: number;
+}
+
+declare interface ModifyCloudNativeAPIGatewayMCPToolGroupResponse {
+  /** 修改结果 */
+  Result?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyCloudNativeAPIGatewayMCPToolRequest {
   /** 网关实例 id */
   GatewayId: string;
@@ -5514,6 +6274,26 @@ declare interface ModifyCloudNativeAPIGatewayMCPToolStatusResponse {
   RequestId?: string;
 }
 
+declare interface ModifyCloudNativeAPIGatewayRequest {
+  /** 云原生API网关实例ID。 */
+  GatewayId: string;
+  /** 是否开启实例删除保护,默认false */
+  DeleteProtect?: boolean;
+  /** 云原生API网关描述信息, 最多支持120个字符。 */
+  Description?: string;
+  /** 是否开启 CLS 日志。暂时取值只能是 true，即只能从关闭状态变成开启状态。 */
+  EnableCls?: boolean;
+  /** 公网计费模式。可选取值 BANDWIDTH | TRAFFIC ，表示按带宽和按流量计费。 */
+  InternetPayMode?: string;
+  /** 云原生API网关名字, 最多支持60个字符。 */
+  Name?: string;
+}
+
+declare interface ModifyCloudNativeAPIGatewayResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyCloudNativeAPIGatewaySecretKeyRequest {
   /** 实例 ID */
   GatewayId: string;
@@ -5526,6 +6306,54 @@ declare interface ModifyCloudNativeAPIGatewaySecretKeyRequest {
 }
 
 declare interface ModifyCloudNativeAPIGatewaySecretKeyResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface RemoveAIGWAuthResourceFromConsumerRequest {
+  /** 消费者ID */
+  ConsumerId: string;
+  /** 网关实例ID */
+  GatewayId: string;
+  /** 资源ID列表 */
+  ResourceIds: string[];
+  /** 资源类型枚举值：ModelAPI： 模型APIMCPServer： MCP服务 */
+  ResourceType: string;
+}
+
+declare interface RemoveAIGWAuthResourceFromConsumerResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface RemoveAIGWConsumerAuthFromResourceRequest {
+  /** 消费者ID列表 */
+  ConsumerIds: string[];
+  /** 网关实例ID */
+  GatewayId: string;
+  /** 资源ID */
+  ResourceId: string;
+  /** 资源类型枚举值：ModelAPI： 模型APIMCPServer： MCP服务 */
+  ResourceType: string;
+}
+
+declare interface RemoveAIGWConsumerAuthFromResourceResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface RemoveCloudNativeAPIGatewayAuthResourceFromConsumerGroupRequest {
+  /** 分组id */
+  ConsumerGroupId: string;
+  /** 网关实例id */
+  GatewayId: string;
+  /** 资源ID列表 */
+  ResourceIds: string[];
+  /** 资源类型- ModelAPI: 模型API */
+  ResourceType: string;
+}
+
+declare interface RemoveCloudNativeAPIGatewayAuthResourceFromConsumerGroupResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5556,6 +6384,22 @@ declare interface RemoveCloudNativeAPIGatewayConsumerInGroupRequest {
 }
 
 declare interface RemoveCloudNativeAPIGatewayConsumerInGroupResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface RemoveCloudNativeAPIGatewayToolsFromMCPToolGroupRequest {
+  /** 网关实例ID */
+  GatewayId: string;
+  /** MCP Tool分组的ID */
+  GroupId: string;
+  /** 待移除的Tools的ID */
+  ToolIdList: string[];
+}
+
+declare interface RemoveCloudNativeAPIGatewayToolsFromMCPToolGroupResponse {
+  /** Tool移除结果 */
+  Result?: boolean;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5613,10 +6457,18 @@ declare interface UpdateCloudNativeAPIGatewayMCPToolsResponse {
 /** {@link Cngw 云原生智能网关} */
 declare interface Cngw {
   (): Versions;
+  /** 为消费者批量添加AI网关资源授权 {@link AddAIGWAuthResourceToConsumerRequest} {@link AddAIGWAuthResourceToConsumerResponse} */
+  AddAIGWAuthResourceToConsumer(data: AddAIGWAuthResourceToConsumerRequest, config?: AxiosRequestConfig): AxiosPromise<AddAIGWAuthResourceToConsumerResponse>;
+  /** 为AI网关资源添加消费者认证授权 {@link AddAIGWConsumerAuthToResourceRequest} {@link AddAIGWConsumerAuthToResourceResponse} */
+  AddAIGWConsumerAuthToResource(data: AddAIGWConsumerAuthToResourceRequest, config?: AxiosRequestConfig): AxiosPromise<AddAIGWConsumerAuthToResourceResponse>;
+  /** 消费者组添加授权资源 {@link AddCloudNativeAPIGatewayAuthResourceToConsumerGroupRequest} {@link AddCloudNativeAPIGatewayAuthResourceToConsumerGroupResponse} */
+  AddCloudNativeAPIGatewayAuthResourceToConsumerGroup(data: AddCloudNativeAPIGatewayAuthResourceToConsumerGroupRequest, config?: AxiosRequestConfig): AxiosPromise<AddCloudNativeAPIGatewayAuthResourceToConsumerGroupResponse>;
   /** 添加AI网关消费者组授权 {@link AddCloudNativeAPIGatewayConsumerGroupAuthRequest} {@link AddCloudNativeAPIGatewayConsumerGroupAuthResponse} */
   AddCloudNativeAPIGatewayConsumerGroupAuth(data: AddCloudNativeAPIGatewayConsumerGroupAuthRequest, config?: AxiosRequestConfig): AxiosPromise<AddCloudNativeAPIGatewayConsumerGroupAuthResponse>;
   /** AI网关添加消费者到消费者组 {@link AddCloudNativeAPIGatewayConsumerInGroupRequest} {@link AddCloudNativeAPIGatewayConsumerInGroupResponse} */
   AddCloudNativeAPIGatewayConsumerInGroup(data: AddCloudNativeAPIGatewayConsumerInGroupRequest, config?: AxiosRequestConfig): AxiosPromise<AddCloudNativeAPIGatewayConsumerInGroupResponse>;
+  /** MCP Tool分组增加Tools {@link AddCloudNativeAPIGatewayToolsToMCPToolGroupRequest} {@link AddCloudNativeAPIGatewayToolsToMCPToolGroupResponse} */
+  AddCloudNativeAPIGatewayToolsToMCPToolGroup(data: AddCloudNativeAPIGatewayToolsToMCPToolGroupRequest, config?: AxiosRequestConfig): AxiosPromise<AddCloudNativeAPIGatewayToolsToMCPToolGroupResponse>;
   /** 创建或修改模型API缓存策略 {@link ApplyCloudNativeAPIGatewayLLMCacheRequest} {@link ApplyCloudNativeAPIGatewayLLMCacheResponse} */
   ApplyCloudNativeAPIGatewayLLMCache(data: ApplyCloudNativeAPIGatewayLLMCacheRequest, config?: AxiosRequestConfig): AxiosPromise<ApplyCloudNativeAPIGatewayLLMCacheResponse>;
   /** 绑定AI网关密钥 {@link BindCloudNativeAPIGatewaySecretKeyRequest} {@link BindCloudNativeAPIGatewaySecretKeyResponse} */
@@ -5635,16 +6487,22 @@ declare interface Cngw {
   CreateAIGWLLMAutoRouteRecommendation(data: CreateAIGWLLMAutoRouteRecommendationRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAIGWLLMAutoRouteRecommendationResponse>;
   /** 创建AI网关模型访问组 {@link CreateAIGWMAGRequest} {@link CreateAIGWMAGResponse} */
   CreateAIGWMAG(data: CreateAIGWMAGRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAIGWMAGResponse>;
+  /** 创建云原生API网关实例 {@link CreateCloudNativeAPIGatewayRequest} {@link CreateCloudNativeAPIGatewayResponse} */
+  CreateCloudNativeAPIGateway(data: CreateCloudNativeAPIGatewayRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayResponse>;
   /** 创建AI网关配额配置 {@link CreateCloudNativeAPIGatewayAIQuotaRequest} {@link CreateCloudNativeAPIGatewayAIQuotaResponse} */
   CreateCloudNativeAPIGatewayAIQuota(data: CreateCloudNativeAPIGatewayAIQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayAIQuotaResponse>;
   /** 云原生网关新建AI服务来源 {@link CreateCloudNativeAPIGatewayAIServiceSourceRequest} {@link CreateCloudNativeAPIGatewayAIServiceSourceResponse} */
   CreateCloudNativeAPIGatewayAIServiceSource(data: CreateCloudNativeAPIGatewayAIServiceSourceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayAIServiceSourceResponse>;
+  /** 创建云原生网关证书 {@link CreateCloudNativeAPIGatewayCertificateRequest} {@link CreateCloudNativeAPIGatewayCertificateResponse} */
+  CreateCloudNativeAPIGatewayCertificate(data: CreateCloudNativeAPIGatewayCertificateRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayCertificateResponse>;
   /** 创建AI网关消费者 {@link CreateCloudNativeAPIGatewayConsumerRequest} {@link CreateCloudNativeAPIGatewayConsumerResponse} */
   CreateCloudNativeAPIGatewayConsumer(data: CreateCloudNativeAPIGatewayConsumerRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayConsumerResponse>;
   /** 创建AI网关消费者分组 {@link CreateCloudNativeAPIGatewayConsumerGroupRequest} {@link CreateCloudNativeAPIGatewayConsumerGroupResponse} */
   CreateCloudNativeAPIGatewayConsumerGroup(data: CreateCloudNativeAPIGatewayConsumerGroupRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayConsumerGroupResponse>;
   /** 创建 AI 网关模型 API {@link CreateCloudNativeAPIGatewayLLMModelAPIRequest} {@link CreateCloudNativeAPIGatewayLLMModelAPIResponse} */
   CreateCloudNativeAPIGatewayLLMModelAPI(data: CreateCloudNativeAPIGatewayLLMModelAPIRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayLLMModelAPIResponse>;
+  /** 创建 LLM 模型 API 和模型服务关联关系 {@link CreateCloudNativeAPIGatewayLLMModelAPIBindModelServiceRequest} {@link CreateCloudNativeAPIGatewayLLMModelAPIBindModelServiceResponse} */
+  CreateCloudNativeAPIGatewayLLMModelAPIBindModelService(data: CreateCloudNativeAPIGatewayLLMModelAPIBindModelServiceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayLLMModelAPIBindModelServiceResponse>;
   /** AI网关新建模型单价配置 {@link CreateCloudNativeAPIGatewayLLMModelPriceRequest} {@link CreateCloudNativeAPIGatewayLLMModelPriceResponse} */
   CreateCloudNativeAPIGatewayLLMModelPrice(data: CreateCloudNativeAPIGatewayLLMModelPriceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayLLMModelPriceResponse>;
   /** 创建 LLM 模型服务 {@link CreateCloudNativeAPIGatewayLLMModelServiceRequest} {@link CreateCloudNativeAPIGatewayLLMModelServiceResponse} */
@@ -5655,6 +6513,8 @@ declare interface Cngw {
   CreateCloudNativeAPIGatewayMCPServer(data: CreateCloudNativeAPIGatewayMCPServerRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayMCPServerResponse>;
   /** AI网关新建MCP Tool {@link CreateCloudNativeAPIGatewayMCPToolRequest} {@link CreateCloudNativeAPIGatewayMCPToolResponse} */
   CreateCloudNativeAPIGatewayMCPTool(data: CreateCloudNativeAPIGatewayMCPToolRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayMCPToolResponse>;
+  /** 创建MCP tool分组 {@link CreateCloudNativeAPIGatewayMCPToolGroupRequest} {@link CreateCloudNativeAPIGatewayMCPToolGroupResponse} */
+  CreateCloudNativeAPIGatewayMCPToolGroup(data: CreateCloudNativeAPIGatewayMCPToolGroupRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewayMCPToolGroupResponse>;
   /** 创建AI网关密钥 {@link CreateCloudNativeAPIGatewaySecretKeyRequest} {@link CreateCloudNativeAPIGatewaySecretKeyResponse} */
   CreateCloudNativeAPIGatewaySecretKey(data: CreateCloudNativeAPIGatewaySecretKeyRequest, config?: AxiosRequestConfig): AxiosPromise<CreateCloudNativeAPIGatewaySecretKeyResponse>;
   /** 创建或编辑云原生网关访问控制 {@link CreateOrModifyCloudNativeAPIGatewayIPRestrictionRequest} {@link CreateOrModifyCloudNativeAPIGatewayIPRestrictionResponse} */
@@ -5665,10 +6525,14 @@ declare interface Cngw {
   DeleteAIGWLLMCustomModel(data: DeleteAIGWLLMCustomModelRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAIGWLLMCustomModelResponse>;
   /** 删除AI网关模型访问组 {@link DeleteAIGWMAGRequest} {@link DeleteAIGWMAGResponse} */
   DeleteAIGWMAG(data: DeleteAIGWMAGRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAIGWMAGResponse>;
+  /** 删除云原生API网关实例 {@link DeleteCloudNativeAPIGatewayRequest} {@link DeleteCloudNativeAPIGatewayResponse} */
+  DeleteCloudNativeAPIGateway(data: DeleteCloudNativeAPIGatewayRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayResponse>;
   /** 删除AI网关配额配置 {@link DeleteCloudNativeAPIGatewayAIQuotaRequest} {@link DeleteCloudNativeAPIGatewayAIQuotaResponse} */
   DeleteCloudNativeAPIGatewayAIQuota(data: DeleteCloudNativeAPIGatewayAIQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayAIQuotaResponse>;
   /** 删除云原生网关AI服务来源 {@link DeleteCloudNativeAPIGatewayAIServiceSourceRequest} {@link DeleteCloudNativeAPIGatewayAIServiceSourceResponse} */
   DeleteCloudNativeAPIGatewayAIServiceSource(data: DeleteCloudNativeAPIGatewayAIServiceSourceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayAIServiceSourceResponse>;
+  /** 删除云原生网关证书 {@link DeleteCloudNativeAPIGatewayCertificateRequest} {@link DeleteCloudNativeAPIGatewayCertificateResponse} */
+  DeleteCloudNativeAPIGatewayCertificate(data: DeleteCloudNativeAPIGatewayCertificateRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayCertificateResponse>;
   /** 删除AI网关消费者 {@link DeleteCloudNativeAPIGatewayConsumerRequest} {@link DeleteCloudNativeAPIGatewayConsumerResponse} */
   DeleteCloudNativeAPIGatewayConsumer(data: DeleteCloudNativeAPIGatewayConsumerRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayConsumerResponse>;
   /** 删除AI网关消费者组 {@link DeleteCloudNativeAPIGatewayConsumerGroupRequest} {@link DeleteCloudNativeAPIGatewayConsumerGroupResponse} */
@@ -5679,6 +6543,8 @@ declare interface Cngw {
   DeleteCloudNativeAPIGatewayLLMCache(data: DeleteCloudNativeAPIGatewayLLMCacheRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayLLMCacheResponse>;
   /** 删除 LLM 模型 API {@link DeleteCloudNativeAPIGatewayLLMModelAPIRequest} {@link DeleteCloudNativeAPIGatewayLLMModelAPIResponse} */
   DeleteCloudNativeAPIGatewayLLMModelAPI(data: DeleteCloudNativeAPIGatewayLLMModelAPIRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayLLMModelAPIResponse>;
+  /** 删除 LLM 模型 API 和模型服务关联关系 {@link DeleteCloudNativeAPIGatewayLLMModelAPIBindModelServiceRequest} {@link DeleteCloudNativeAPIGatewayLLMModelAPIBindModelServiceResponse} */
+  DeleteCloudNativeAPIGatewayLLMModelAPIBindModelService(data: DeleteCloudNativeAPIGatewayLLMModelAPIBindModelServiceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayLLMModelAPIBindModelServiceResponse>;
   /** AI网关删除LLM模型单价配置 {@link DeleteCloudNativeAPIGatewayLLMModelPriceRequest} {@link DeleteCloudNativeAPIGatewayLLMModelPriceResponse} */
   DeleteCloudNativeAPIGatewayLLMModelPrice(data: DeleteCloudNativeAPIGatewayLLMModelPriceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayLLMModelPriceResponse>;
   /** 删除 LLM 模型服务 {@link DeleteCloudNativeAPIGatewayLLMModelServiceRequest} {@link DeleteCloudNativeAPIGatewayLLMModelServiceResponse} */
@@ -5689,6 +6555,8 @@ declare interface Cngw {
   DeleteCloudNativeAPIGatewayMCPServer(data: DeleteCloudNativeAPIGatewayMCPServerRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayMCPServerResponse>;
   /** 删除AI网关MCP Tool {@link DeleteCloudNativeAPIGatewayMCPToolRequest} {@link DeleteCloudNativeAPIGatewayMCPToolResponse} */
   DeleteCloudNativeAPIGatewayMCPTool(data: DeleteCloudNativeAPIGatewayMCPToolRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayMCPToolResponse>;
+  /** 删除 MCP Tool分组 {@link DeleteCloudNativeAPIGatewayMCPToolGroupRequest} {@link DeleteCloudNativeAPIGatewayMCPToolGroupResponse} */
+  DeleteCloudNativeAPIGatewayMCPToolGroup(data: DeleteCloudNativeAPIGatewayMCPToolGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayMCPToolGroupResponse>;
   /** 删除mcp tool版本 {@link DeleteCloudNativeAPIGatewayMCPToolVersionRequest} {@link DeleteCloudNativeAPIGatewayMCPToolVersionResponse} */
   DeleteCloudNativeAPIGatewayMCPToolVersion(data: DeleteCloudNativeAPIGatewayMCPToolVersionRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteCloudNativeAPIGatewayMCPToolVersionResponse>;
   /** 删除AI网关密钥 {@link DeleteCloudNativeAPIGatewaySecretKeyRequest} {@link DeleteCloudNativeAPIGatewaySecretKeyResponse} */
@@ -5717,16 +6585,26 @@ declare interface Cngw {
   DescribeAIGWMAGList(data: DescribeAIGWMAGListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIGWMAGListResponse>;
   /** 查询云原生网关服务和路由列表 {@link DescribeCNGWServicesWithRoutesRequest} {@link DescribeCNGWServicesWithRoutesResponse} */
   DescribeCNGWServicesWithRoutes(data: DescribeCNGWServicesWithRoutesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCNGWServicesWithRoutesResponse>;
+  /** 获取云原生API网关实例信息 {@link DescribeCloudNativeAPIGatewayRequest} {@link DescribeCloudNativeAPIGatewayResponse} */
+  DescribeCloudNativeAPIGateway(data: DescribeCloudNativeAPIGatewayRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayResponse>;
   /** 查询AI配额配置详情 {@link DescribeCloudNativeAPIGatewayAIQuotaRequest} {@link DescribeCloudNativeAPIGatewayAIQuotaResponse} */
   DescribeCloudNativeAPIGatewayAIQuota(data: DescribeCloudNativeAPIGatewayAIQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayAIQuotaResponse>;
   /** 查询AI网关配额配置列表 {@link DescribeCloudNativeAPIGatewayAIQuotaListRequest} {@link DescribeCloudNativeAPIGatewayAIQuotaListResponse} */
   DescribeCloudNativeAPIGatewayAIQuotaList(data: DescribeCloudNativeAPIGatewayAIQuotaListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayAIQuotaListResponse>;
   /** 查询云原生网关AI服务来源 {@link DescribeCloudNativeAPIGatewayAIServiceSourceListRequest} {@link DescribeCloudNativeAPIGatewayAIServiceSourceListResponse} */
   DescribeCloudNativeAPIGatewayAIServiceSourceList(data: DescribeCloudNativeAPIGatewayAIServiceSourceListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayAIServiceSourceListResponse>;
+  /** 查询云原生网关单个证书详情 {@link DescribeCloudNativeAPIGatewayCertificateDetailsRequest} {@link DescribeCloudNativeAPIGatewayCertificateDetailsResponse} */
+  DescribeCloudNativeAPIGatewayCertificateDetails(data: DescribeCloudNativeAPIGatewayCertificateDetailsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayCertificateDetailsResponse>;
+  /** 查询云原生网关证书列表 {@link DescribeCloudNativeAPIGatewayCertificatesRequest} {@link DescribeCloudNativeAPIGatewayCertificatesResponse} */
+  DescribeCloudNativeAPIGatewayCertificates(data: DescribeCloudNativeAPIGatewayCertificatesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayCertificatesResponse>;
   /** 查询AI网关消费者详情 {@link DescribeCloudNativeAPIGatewayConsumerRequest} {@link DescribeCloudNativeAPIGatewayConsumerResponse} */
   DescribeCloudNativeAPIGatewayConsumer(data: DescribeCloudNativeAPIGatewayConsumerRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayConsumerResponse>;
   /** 查询AI网关消费者分组 {@link DescribeCloudNativeAPIGatewayConsumerGroupRequest} {@link DescribeCloudNativeAPIGatewayConsumerGroupResponse} */
   DescribeCloudNativeAPIGatewayConsumerGroup(data: DescribeCloudNativeAPIGatewayConsumerGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayConsumerGroupResponse>;
+  /** 查询云原生网关消费者分组列表 {@link DescribeCloudNativeAPIGatewayConsumerGroupListRequest} {@link DescribeCloudNativeAPIGatewayConsumerGroupListResponse} */
+  DescribeCloudNativeAPIGatewayConsumerGroupList(data: DescribeCloudNativeAPIGatewayConsumerGroupListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayConsumerGroupListResponse>;
+  /** 查询云原生网关消费者列表 {@link DescribeCloudNativeAPIGatewayConsumerListRequest} {@link DescribeCloudNativeAPIGatewayConsumerListResponse} */
+  DescribeCloudNativeAPIGatewayConsumerList(data: DescribeCloudNativeAPIGatewayConsumerListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayConsumerListResponse>;
   /** 查询云原生网关访问控制 {@link DescribeCloudNativeAPIGatewayIPRestrictionRequest} {@link DescribeCloudNativeAPIGatewayIPRestrictionResponse} */
   DescribeCloudNativeAPIGatewayIPRestriction(data: DescribeCloudNativeAPIGatewayIPRestrictionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayIPRestrictionResponse>;
   /** 查询模型API缓存策略 {@link DescribeCloudNativeAPIGatewayLLMCacheRequest} {@link DescribeCloudNativeAPIGatewayLLMCacheResponse} */
@@ -5745,6 +6623,8 @@ declare interface Cngw {
   DescribeCloudNativeAPIGatewayLLMModelService(data: DescribeCloudNativeAPIGatewayLLMModelServiceRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayLLMModelServiceResponse>;
   /** 查询 LLM 模型服务列表 {@link DescribeCloudNativeAPIGatewayLLMModelServicesRequest} {@link DescribeCloudNativeAPIGatewayLLMModelServicesResponse} */
   DescribeCloudNativeAPIGatewayLLMModelServices(data: DescribeCloudNativeAPIGatewayLLMModelServicesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayLLMModelServicesResponse>;
+  /** 查询 LLM 参数改写 V2 配置 {@link DescribeCloudNativeAPIGatewayLLMParamRewritesV2Request} {@link DescribeCloudNativeAPIGatewayLLMParamRewritesV2Response} */
+  DescribeCloudNativeAPIGatewayLLMParamRewritesV2(data: DescribeCloudNativeAPIGatewayLLMParamRewritesV2Request, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayLLMParamRewritesV2Response>;
   /** 查询AI网关Token用量详情 {@link DescribeCloudNativeAPIGatewayLLMTokenUsageListRequest} {@link DescribeCloudNativeAPIGatewayLLMTokenUsageListResponse} */
   DescribeCloudNativeAPIGatewayLLMTokenUsageList(data: DescribeCloudNativeAPIGatewayLLMTokenUsageListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayLLMTokenUsageListResponse>;
   /** 查询AI网关Token用量消耗统计汇总结果 {@link DescribeCloudNativeAPIGatewayLLMTokenUsageStatisticsRequest} {@link DescribeCloudNativeAPIGatewayLLMTokenUsageStatisticsResponse} */
@@ -5763,6 +6643,10 @@ declare interface Cngw {
   DescribeCloudNativeAPIGatewayMCPTool(data: DescribeCloudNativeAPIGatewayMCPToolRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayMCPToolResponse>;
   /** 查看 MCP Server Tool ACL 列表 {@link DescribeCloudNativeAPIGatewayMCPToolACLListRequest} {@link DescribeCloudNativeAPIGatewayMCPToolACLListResponse} */
   DescribeCloudNativeAPIGatewayMCPToolACLList(data: DescribeCloudNativeAPIGatewayMCPToolACLListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayMCPToolACLListResponse>;
+  /** 查询 MCP Tool 分组详情 {@link DescribeCloudNativeAPIGatewayMCPToolGroupRequest} {@link DescribeCloudNativeAPIGatewayMCPToolGroupResponse} */
+  DescribeCloudNativeAPIGatewayMCPToolGroup(data: DescribeCloudNativeAPIGatewayMCPToolGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayMCPToolGroupResponse>;
+  /** 查询MCP Tool分组内的Tool 列表 {@link DescribeCloudNativeAPIGatewayMCPToolGroupToolListRequest} {@link DescribeCloudNativeAPIGatewayMCPToolGroupToolListResponse} */
+  DescribeCloudNativeAPIGatewayMCPToolGroupToolList(data: DescribeCloudNativeAPIGatewayMCPToolGroupToolListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayMCPToolGroupToolListResponse>;
   /** 查询批量导入MCP Tools的任务进度 {@link DescribeCloudNativeAPIGatewayMCPToolImportTaskRequest} {@link DescribeCloudNativeAPIGatewayMCPToolImportTaskResponse} */
   DescribeCloudNativeAPIGatewayMCPToolImportTask(data: DescribeCloudNativeAPIGatewayMCPToolImportTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeCloudNativeAPIGatewayMCPToolImportTaskResponse>;
   /** 查询AI网关MCP Tool 列表 {@link DescribeCloudNativeAPIGatewayMCPToolListRequest} {@link DescribeCloudNativeAPIGatewayMCPToolListResponse} */
@@ -5787,10 +6671,14 @@ declare interface Cngw {
   ModifyAIGWLLMModelAPIIPRestriction(data: ModifyAIGWLLMModelAPIIPRestrictionRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAIGWLLMModelAPIIPRestrictionResponse>;
   /** 修改AI网关模型访问组 {@link ModifyAIGWMAGRequest} {@link ModifyAIGWMAGResponse} */
   ModifyAIGWMAG(data: ModifyAIGWMAGRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAIGWMAGResponse>;
+  /** 修改云原生API网关实例基础信息 {@link ModifyCloudNativeAPIGatewayRequest} {@link ModifyCloudNativeAPIGatewayResponse} */
+  ModifyCloudNativeAPIGateway(data: ModifyCloudNativeAPIGatewayRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayResponse>;
   /** 修改AI配额配置 {@link ModifyCloudNativeAPIGatewayAIQuotaRequest} {@link ModifyCloudNativeAPIGatewayAIQuotaResponse} */
   ModifyCloudNativeAPIGatewayAIQuota(data: ModifyCloudNativeAPIGatewayAIQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayAIQuotaResponse>;
   /** 云原生网关修改AI服务来源 {@link ModifyCloudNativeAPIGatewayAIServiceSourceRequest} {@link ModifyCloudNativeAPIGatewayAIServiceSourceResponse} */
   ModifyCloudNativeAPIGatewayAIServiceSource(data: ModifyCloudNativeAPIGatewayAIServiceSourceRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayAIServiceSourceResponse>;
+  /** 更新云原生网关证书 {@link ModifyCloudNativeAPIGatewayCertificateRequest} {@link ModifyCloudNativeAPIGatewayCertificateResponse} */
+  ModifyCloudNativeAPIGatewayCertificate(data: ModifyCloudNativeAPIGatewayCertificateRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayCertificateResponse>;
   /** 修改AI网关消费者 {@link ModifyCloudNativeAPIGatewayConsumerRequest} {@link ModifyCloudNativeAPIGatewayConsumerResponse} */
   ModifyCloudNativeAPIGatewayConsumer(data: ModifyCloudNativeAPIGatewayConsumerRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayConsumerResponse>;
   /** 修改AI网关消费者组 {@link ModifyCloudNativeAPIGatewayConsumerGroupRequest} {@link ModifyCloudNativeAPIGatewayConsumerGroupResponse} */
@@ -5801,6 +6689,8 @@ declare interface Cngw {
   ModifyCloudNativeAPIGatewayLLMModelPrice(data: ModifyCloudNativeAPIGatewayLLMModelPriceRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayLLMModelPriceResponse>;
   /** 修改 LLM 模型服务 {@link ModifyCloudNativeAPIGatewayLLMModelServiceRequest} {@link ModifyCloudNativeAPIGatewayLLMModelServiceResponse} */
   ModifyCloudNativeAPIGatewayLLMModelService(data: ModifyCloudNativeAPIGatewayLLMModelServiceRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayLLMModelServiceResponse>;
+  /** 修改参数改写配置V2版本 {@link ModifyCloudNativeAPIGatewayLLMParamRewritesV2Request} {@link ModifyCloudNativeAPIGatewayLLMParamRewritesV2Response} */
+  ModifyCloudNativeAPIGatewayLLMParamRewritesV2(data: ModifyCloudNativeAPIGatewayLLMParamRewritesV2Request, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayLLMParamRewritesV2Response>;
   /** 修改mcp路由 {@link ModifyCloudNativeAPIGatewayMCPRouteRequest} {@link ModifyCloudNativeAPIGatewayMCPRouteResponse} */
   ModifyCloudNativeAPIGatewayMCPRoute(data: ModifyCloudNativeAPIGatewayMCPRouteRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayMCPRouteResponse>;
   /** 修改MCP路由启用禁用状态 {@link ModifyCloudNativeAPIGatewayMCPRouteStatusRequest} {@link ModifyCloudNativeAPIGatewayMCPRouteStatusResponse} */
@@ -5817,14 +6707,24 @@ declare interface Cngw {
   ModifyCloudNativeAPIGatewayMCPTool(data: ModifyCloudNativeAPIGatewayMCPToolRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayMCPToolResponse>;
   /** 修改 MCP Server Tool ACL {@link ModifyCloudNativeAPIGatewayMCPToolACLRequest} {@link ModifyCloudNativeAPIGatewayMCPToolACLResponse} */
   ModifyCloudNativeAPIGatewayMCPToolACL(data: ModifyCloudNativeAPIGatewayMCPToolACLRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayMCPToolACLResponse>;
+  /** 修改MCP Tool分组 {@link ModifyCloudNativeAPIGatewayMCPToolGroupRequest} {@link ModifyCloudNativeAPIGatewayMCPToolGroupResponse} */
+  ModifyCloudNativeAPIGatewayMCPToolGroup(data: ModifyCloudNativeAPIGatewayMCPToolGroupRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayMCPToolGroupResponse>;
   /** AI网关修改MCP Tool上下线状态 {@link ModifyCloudNativeAPIGatewayMCPToolStatusRequest} {@link ModifyCloudNativeAPIGatewayMCPToolStatusResponse} */
   ModifyCloudNativeAPIGatewayMCPToolStatus(data: ModifyCloudNativeAPIGatewayMCPToolStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewayMCPToolStatusResponse>;
   /** 修改AI网关密钥 {@link ModifyCloudNativeAPIGatewaySecretKeyRequest} {@link ModifyCloudNativeAPIGatewaySecretKeyResponse} */
   ModifyCloudNativeAPIGatewaySecretKey(data: ModifyCloudNativeAPIGatewaySecretKeyRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCloudNativeAPIGatewaySecretKeyResponse>;
+  /** 批量解除消费者与资源的授权关系 {@link RemoveAIGWAuthResourceFromConsumerRequest} {@link RemoveAIGWAuthResourceFromConsumerResponse} */
+  RemoveAIGWAuthResourceFromConsumer(data: RemoveAIGWAuthResourceFromConsumerRequest, config?: AxiosRequestConfig): AxiosPromise<RemoveAIGWAuthResourceFromConsumerResponse>;
+  /** 移除AI网关资源的消费者认证授权 {@link RemoveAIGWConsumerAuthFromResourceRequest} {@link RemoveAIGWConsumerAuthFromResourceResponse} */
+  RemoveAIGWConsumerAuthFromResource(data: RemoveAIGWConsumerAuthFromResourceRequest, config?: AxiosRequestConfig): AxiosPromise<RemoveAIGWConsumerAuthFromResourceResponse>;
+  /** 消费者组移除授权资源 {@link RemoveCloudNativeAPIGatewayAuthResourceFromConsumerGroupRequest} {@link RemoveCloudNativeAPIGatewayAuthResourceFromConsumerGroupResponse} */
+  RemoveCloudNativeAPIGatewayAuthResourceFromConsumerGroup(data: RemoveCloudNativeAPIGatewayAuthResourceFromConsumerGroupRequest, config?: AxiosRequestConfig): AxiosPromise<RemoveCloudNativeAPIGatewayAuthResourceFromConsumerGroupResponse>;
   /** 移除AI网关消费者组授权 {@link RemoveCloudNativeAPIGatewayConsumerGroupAuthRequest} {@link RemoveCloudNativeAPIGatewayConsumerGroupAuthResponse} */
   RemoveCloudNativeAPIGatewayConsumerGroupAuth(data: RemoveCloudNativeAPIGatewayConsumerGroupAuthRequest, config?: AxiosRequestConfig): AxiosPromise<RemoveCloudNativeAPIGatewayConsumerGroupAuthResponse>;
   /** AI网关消费者组中移除消费者 {@link RemoveCloudNativeAPIGatewayConsumerInGroupRequest} {@link RemoveCloudNativeAPIGatewayConsumerInGroupResponse} */
   RemoveCloudNativeAPIGatewayConsumerInGroup(data: RemoveCloudNativeAPIGatewayConsumerInGroupRequest, config?: AxiosRequestConfig): AxiosPromise<RemoveCloudNativeAPIGatewayConsumerInGroupResponse>;
+  /** 移除MCP Tool 分组的Tools {@link RemoveCloudNativeAPIGatewayToolsFromMCPToolGroupRequest} {@link RemoveCloudNativeAPIGatewayToolsFromMCPToolGroupResponse} */
+  RemoveCloudNativeAPIGatewayToolsFromMCPToolGroup(data: RemoveCloudNativeAPIGatewayToolsFromMCPToolGroupRequest, config?: AxiosRequestConfig): AxiosPromise<RemoveCloudNativeAPIGatewayToolsFromMCPToolGroupResponse>;
   /** 回滚mcp tool版本 {@link RollbackCloudNativeAPIGatewayMCPToolVersionRequest} {@link RollbackCloudNativeAPIGatewayMCPToolVersionResponse} */
   RollbackCloudNativeAPIGatewayMCPToolVersion(data: RollbackCloudNativeAPIGatewayMCPToolVersionRequest, config?: AxiosRequestConfig): AxiosPromise<RollbackCloudNativeAPIGatewayMCPToolVersionResponse>;
   /** 解绑AI网关密钥 {@link UnbindCloudNativeAPIGatewaySecretKeyRequest} {@link UnbindCloudNativeAPIGatewaySecretKeyResponse} */

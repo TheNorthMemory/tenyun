@@ -526,6 +526,28 @@ declare interface BuildStepStatus {
   Duration?: string;
 }
 
+/** 同[CfsConfig](https://document.capi.woa.com/document/product/583/17244) */
+declare interface CfsConfig {
+  /** 文件系统配置列表 */
+  CfsInsList?: CfsIns[] | null;
+}
+
+/** 同[CfsInsInfo](https://document.capi.woa.com/document/product/583/17244) */
+declare interface CfsIns {
+  /** 文件系统ID */
+  CfsId?: string | null;
+  /** mount id */
+  MountInsId?: string | null;
+  /** 本地mount路径 */
+  LocalMountDir?: string | null;
+  /** 远程mount地址 */
+  RemoteMountDir?: string | null;
+  /** 用户id */
+  UserId?: string | null;
+  /** 用户组id */
+  UserGroupId?: string | null;
+}
+
 /** 云应用过滤 */
 declare interface CloudAppFilter {
   /** 云应用过滤列表 */
@@ -866,6 +888,16 @@ declare interface DbInstance {
   Schema?: string;
 }
 
+/** 同[DeadLetterConfig](https://document.capi.woa.com/document/product/583/17244) */
+declare interface DeadLetterConfig {
+  /** 类型（如 cos、cmq） */
+  Type?: string | null;
+  /** 资源名称 */
+  Name?: string | null;
+  /** 过滤类型 */
+  FilterType?: string | null;
+}
+
 /** 删除tcb用户返回值 */
 declare interface DeleteUsersResp {
   /** 成功个数 */
@@ -914,6 +946,10 @@ declare interface DestroyMySQLResult {
 declare interface DropIndex {
   /** 索引名称 */
   IndexName?: string;
+}
+
+/** 同[EipConfigOut](https://document.capi.woa.com/document/product/583/17244) */
+declare interface EipConfig {
 }
 
 /** 同[EipOutConfig](https://document.capi.woa.com/document/product/583/17244) */
@@ -1056,6 +1092,12 @@ declare interface EnvInfo {
   PostgreSQL?: PostgreSQLInfo[];
   /** 平台版套餐id */
   PlatformId?: string;
+}
+
+/** EnvInfo，环境详细信息（公司内部版） */
+declare interface EnvInfoInner {
+  /** 当前周期结束时间 */
+  CircleEndTime?: string;
 }
 
 /** 模块内资源点用量及原始用量数据结构 */
@@ -1550,12 +1592,64 @@ declare interface Indexkey {
   Direction?: string;
 }
 
+/** 同[InstanceConcurrencyConfig](https://document.capi.woa.com/document/product/583/17244) */
+declare interface InstanceConcurrencyConfig {
+  /** 是否开启智能动态并发 */
+  DynamicEnabled?: string;
+  /** 单实例并发数最大值 */
+  MaxConcurrency?: number;
+  /** 安全隔离开关 */
+  InstanceIsolationEnabled?: string | null;
+  /** 基于会话：Session-Based ， 或者基于请求：Request-Based，二选一 */
+  Type?: string | null;
+  /** 动态并发参数 */
+  MixNodeConfig?: MixNodeConfig[] | null;
+  /** 会话配置参数 */
+  SessionConfig?: SessionConfig | null;
+}
+
+/** 云函数内网访问配置 */
+declare interface IntranetConfigIn {
+  /** ENABLE 开启固定内网 IP，DISABLE 关闭 */
+  IpFixed?: string;
+}
+
+/** 内网配置 */
+declare interface IntranetConfigOut {
+  /** 是否固定内网 IP */
+  IpFixed?: string;
+  /** 若已启用固定内网IP，则该字段返回使用的IP列表 */
+  IpAddress?: string[];
+}
+
 /** 键值对 */
 declare interface KVPair {
   /** 键 */
   Key: string;
   /** 值 */
   Value: string;
+}
+
+/** 同[LayerVersionInfo](https://document.capi.woa.com/document/product/583/17244) */
+declare interface LayerVersionInfo {
+  /** 适用的运行时列表 */
+  CompatibleRuntimes?: string[] | null;
+  /** 创建时间 */
+  AddTime?: string | null;
+  /** 版本描述 */
+  Description?: string | null;
+  /** 许可证信息 */
+  LicenseInfo?: string | null;
+  /** 版本号（整数） */
+  LayerVersion?: number | null;
+  /** 层名称 */
+  LayerName?: string | null;
+  /** 状态（如 "Active"） */
+  Status?: string | null;
+  /** Stamp 字段 */
+  Stamp?: string | null;
+  /** 标签列表 */
+  Tags?: Tag[] | null;
 }
 
 /** 可以为每种语言配置一个字符串。比如：name，中文展示为：名字，英文展示为 name，韩文展示为：이름 */
@@ -1808,6 +1902,14 @@ declare interface MigrationSummary {
   Source?: string;
   /** migration 创建时间deprecated */
   CreatedBy?: string;
+}
+
+/** 动态并发配置同[MixNodeConfig](https://document.capi.woa.com/document/product/583/17244) */
+declare interface MixNodeConfig {
+  /** GPU机型名 */
+  NodeSpec?: string | null;
+  /** 并发个数 */
+  Num?: number | null;
 }
 
 /** 修改资源基础权限结果 */
@@ -2108,6 +2210,12 @@ declare interface PrivateConfig {
   Language?: string;
 }
 
+/** 同(ProtocolParams)[https://document.capi.woa.com/document/product/583/17244 */
+declare interface ProtocolParams {
+  /** 协议参数（HTTP 函数） */
+  WSParams?: WSParams;
+}
+
 /** 身份源配置信息。描述云开发环境下用户登录身份源的完整配置，定义了用户通过何种方式进入系统并完成身份认证。支持多种类型：包括标准协议身份源（OAuth 2.0、OIDC、SAML 2.0）、内置身份源（邮箱登录、自定义登录）以及通过插件机制扩展的身份源（如 CAS）。每个身份源包含认证配置、启用状态、用户自动注册策略、信息透传模式等核心属性，是登录认证流程的核心数据结构。 */
 declare interface Provider {
   /** 身份源的唯一标识符，用于在系统内区分不同的身份源。格式要求：2~32 位，仅支持小写英文字母和数字，不可包含空格或特殊字符。创建后不可修改 */
@@ -2218,6 +2326,14 @@ declare interface ProviderResponseParametersMap {
   Groups?: string | null;
 }
 
+/** 云函数公网访问配置 */
+declare interface PublicNetConfig {
+  /** 是否开启公网访问能力取值['DISABLE','ENABLE'] */
+  PublicNetStatus?: string | null;
+  /** Eip配置 */
+  EipConfig?: EipConfig | null;
+}
+
 /** 环境qps配置 */
 declare interface QpsConfig {
   /**  */
@@ -2274,6 +2390,34 @@ declare interface SMSTemplateParams {
   Key?: string | null;
   /** 短信模板的自定义参数对应的value */
   Value?: string | null;
+}
+
+/** 会话参数同[SessionConfig](https://document.capi.woa.com/document/product/583/17244) */
+declare interface SessionConfig {
+  /** session 来源，三选一：'HEADER', 'COOKIE', 'QUERY_STRING' */
+  SessionSource?: string | null;
+  /** session 名称，以字母开头，非首字母可包含数字、字母、下划线、中划线，长度5-40个字符 */
+  SessionName?: string | null;
+  /** 最大并发会话数 */
+  MaximumConcurrencySessionPerInstance?: number | null;
+  /** 生命周期 */
+  MaximumTTLInSeconds?: number | null;
+  /** 空闲时长 */
+  MaximumIdleTimeInSeconds?: number | null;
+  /** session 对应的路径信息 */
+  SessionPath?: string | null;
+  /** 自动销毁 FATAL、自动暂停PAUSE， 只有启动安全隔离的时候才会有 */
+  IdleTimeoutStrategy?: string | null;
+}
+
+/** session 源配置 */
+declare interface SessionSourceInfo {
+  /** session 来源枚举值：HEADER： 请求头COOKIE： 请求cookieQUERY_STRING： 请求query */
+  SessionSource?: string;
+  /** session 名称，以字母开头，非首字母可包含数字、字母、下划线、中划线，长度5-40个字符 */
+  SessionName?: string;
+  /** session 对应的路径信息 */
+  SessionPath?: string;
 }
 
 /** 静态托管的执行命令 */
@@ -2512,6 +2656,12 @@ declare interface VerifyHTTPServiceRouteCheckItem {
   Message?: string;
   /** 域名归属权验证指引信息，仅在所有权校验未通过时有值 */
   OwnershipVerification?: OwnershipVerificationInfo;
+}
+
+/** 同[WSParams](https://document.capi.woa.com/document/product/583/17244) */
+declare interface WSParams {
+  /** 空闲超时时间, 单位秒，默认15s。可配置范围1~1800s。 */
+  IdleTimeOut?: number;
 }
 
 /** 安全网关自定义配置 */
@@ -2971,16 +3121,24 @@ declare interface CreateFunctionRequest {
   ProtocolType?: string;
   /** 环境变量 */
   Environment?: FunctionEnvironment;
+  /** 单实例多并发配置。只支持Web函数。 */
+  InstanceConcurrencyConfig?: InstanceConcurrencyConfig;
   /** 函数初始化超时时间，默认 65s，镜像部署函数默认 90s。 */
   InitTimeout?: number;
+  /** HTTP函数配置ProtocolType访问协议，当前协议可配置的参数 */
+  ProtocolParams?: ProtocolParams;
   /** 代码来源，支持ZipFile, Cos, Demo 其中之一 */
   CodeSource?: string;
   /** 函数的私有网络配置 */
   VpcConfig?: FunctionVpcConfig;
   /** 函数要关联的Layer版本列表，Layer会按照在列表中顺序依次覆盖。 */
   Layers?: FunctionLayer[];
+  /** 死信队列参数 */
+  DeadLetterConfig?: DeadLetterConfig;
   /** 公网访问配置 */
   PublicNetConfig?: FunctionPublicNetConfig;
+  /** 文件系统配置参数，用于云函数挂载文件系统 */
+  CfsConfig?: CfsConfig;
   /** 是否开启异步属性，TRUE 为开启，FALSE为关闭 */
   AsyncRunEnable?: string;
   /** 是否开启事件追踪，TRUE 为开启，FALSE为关闭 */
@@ -2991,6 +3149,8 @@ declare interface CreateFunctionRequest {
   AutoDeployClsTopicIndex?: string;
   /** 是否开启Dns缓存能力。只支持EVENT函数。默认为FALSE，TRUE 为开启，FALSE为关闭 */
   DnsCache?: string;
+  /** 内网访问配置 */
+  IntranetConfig?: IntranetConfigIn;
   /** EipConfig固定ip配置 */
   EipConfig?: FunctionEipConfigFixed;
 }
@@ -3980,6 +4140,8 @@ declare interface DescribeEnvInfoRequest {
 }
 
 declare interface DescribeEnvInfoResponse {
+  /** 环境资源详情 */
+  EnvInfo?: EnvInfoInner;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -4762,10 +4924,18 @@ declare interface GetFunctionResponse {
   Type?: string;
   /** 是否启用 L5 ("TRUE"/"FALSE") */
   L5Enable?: string;
+  /** 关联的 Layer（注意：文档字段名为 Layers） */
+  Layers?: LayerVersionInfo[] | null;
+  /** 死信队列 */
+  DeadLetterConfig?: DeadLetterConfig | null;
   /** 函数创建时间 */
   AddTime?: string;
+  /** 公网访问配置 */
+  PublicNetConfig?: PublicNetConfig | null;
   /** 对应scf.GetFunction接口的OnsEnable，是否启用 Ons ("TRUE"/"FALSE") */
   OnsEnable?: string;
+  /** 对应scf.GetFunction接口的CfsConfig，文件系统配置 */
+  CfsConfig?: CfsConfig | null;
   /** 计费状态 ("Available" 等) */
   AvailableStatus?: string;
   /** 函数版本（查询时传入的） */
@@ -4778,6 +4948,16 @@ declare interface GetFunctionResponse {
   TraceEnable?: string;
   /** 镜像配置 */
   ImageConfig?: AgentRuntimeCodeImageConfig | null;
+  /** HTTP 协议类型（如 "WebSockets"） */
+  ProtocolType?: string;
+  /** 协议参数 */
+  ProtocolParams?: ProtocolParams | null;
+  /** 单实例并发 */
+  InstanceConcurrencyConfig?: InstanceConcurrencyConfig | null;
+  /** 是否开启 DNS 缓存 ("TRUE"/"FALSE") */
+  DnsCache?: string;
+  /** 内网访问配置 */
+  IntranetConfig?: IntranetConfigOut | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5635,6 +5815,8 @@ declare interface UpdateFunctionConfigurationRequest {
   VpcConfig?: FunctionVpcConfig;
   /** 公网访问配置 */
   PublicNetConfig?: FunctionPublicNetConfig;
+  /** 单实例多并发配置。只支持Web函数。 */
+  InstanceConcurrencyConfig?: InstanceConcurrencyConfig;
   /** 函数运行环境，创建时指定，目前不支持修改。 */
   Runtime?: string;
   /** 函数绑定的角色 */
@@ -5651,12 +5833,24 @@ declare interface UpdateFunctionConfigurationRequest {
   L5Enable?: string;
   /** 函数要关联的层版本列表，层的版本会按照在列表中顺序依次覆盖。 */
   Layers?: FunctionLayer[];
+  /** 函数关联的死信队列信息 */
+  DeadLetterConfig?: DeadLetterConfig;
+  /** 文件系统配置入参，用于云函数绑定CFS文件系统 */
+  CfsConfig?: CfsConfig;
   /** 函数初始化执行超时时间 */
   InitTimeout?: number;
+  /** HTTP函数配置ProtocolType访问协议，当前协议可配置的参数 */
+  ProtocolParams?: ProtocolParams;
   /** 是否开启Dns缓存能力。只支持EVENT函数。默认值：FALSE */
   DnsCache?: string;
+  /** 内网访问配置 */
+  IntranetConfig?: IntranetConfigIn;
   /** 忽略系统日志上报 */
   IgnoreSysLog?: string;
+  /** session源配置 */
+  SessionSourceConfig?: SessionSourceInfo[];
+  /** 请求类型枚举值：Session-Based： 基于会话Request-Based： 基于请求 */
+  RequestType?: string;
 }
 
 declare interface UpdateFunctionConfigurationResponse {

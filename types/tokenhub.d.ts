@@ -40,6 +40,8 @@ declare interface ApiKeyDetail {
   QuotaSet?: QuotaInfo[];
   /** Token 限额状态。空字符串表示未配置任何限额包；active 表示已配置且当前可用；inactive 表示已配置但额度耗尽 */
   QuotaStatus?: string;
+  /** 所属企业空间 ID。 */
+  WorkspaceId?: string;
 }
 
 /** 批量创建失败项 */
@@ -378,6 +380,8 @@ declare interface QuotaInfo {
   StartTime?: string;
   /** 限额过期时间。 */
   ExpireTime?: string;
+  /** 月度重置日，1–31；仅月度周期返回。 */
+  MonthStartDay?: number;
 }
 
 /** Token 限额期望状态 */
@@ -1168,6 +1172,10 @@ declare interface DescribeModelQuotaResponse {
   TPMInputReservePostPaidLimit?: number;
   /** TPM 预留后付费 output 配额 */
   TPMOutputReservePostPaidLimit?: number;
+  /** 是否开通 Flex 低优模式 */
+  FlexEnabled?: boolean;
+  /** 当前用户该模型生效的 Flex TPM 额度 */
+  FlexTpmLimit?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

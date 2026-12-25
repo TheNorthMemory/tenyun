@@ -540,6 +540,10 @@ declare interface CreateInstanceModel {
   CopyPairId?: string;
   /** 容灾演练的恢复时间点，仅 CreateInstanceDrillPairs 场景生效 */
   RecoveryTime?: string;
+  /** 创建复制对场景使用，目标端加密盘使用的 KMS ID 信息，只有生产端 CVM 包含加密盘时需要传。 */
+  DiskKmsInfos?: DiskKmsInfo[];
+  /** 实例所属安全组。若不指定该参数，则绑定指定项目下的默认安全组，如默认安全组不存在则将自动创建。 */
+  SecurityGroupIds?: string[];
 }
 
 /** 跨云信息 */
@@ -712,6 +716,14 @@ declare interface DiskInfo {
   DiskId?: string;
   /** 云盘的镜像格式。QCOW2: qcow2格式，这种格式的云盘不能用于容灾；RAW：raw格式，可以用于容灾。 */
   ImageFormat?: string;
+}
+
+/** 云盘 KMS 相关信息 */
+declare interface DiskKmsInfo {
+  /** 生产端云盘ID */
+  SourceDiskId?: string;
+  /** 目标端云盘使用的 KMS ID，只有生产端为加密盘时需要传，不传使用默认 KMS。 */
+  TargetKmsKeyId?: string;
 }
 
 /** 云盘信息 */
@@ -890,8 +902,10 @@ declare interface InternetAccessible {
   InternetMaxBandwidthOut?: number;
   /** 是否分配公网IP。取值范围：true（表示分配公网IP）/false（表示不分配公网IP）。当公网带宽大于0Mbps时，可自由选择开通与否，默认开通公网IP；当公网带宽为0，则不允许分配公网IP。该参数仅在 RunInstances 接口中作为入参使用。 */
   PublicIpAssigned?: boolean;
-  /** 网络模式：移动:"CMCC"、电信:"CTCC"、联通:"CUCC"。 */
+  /** 网络模式：常规BGP线路："BGP"、移动:"CMCC"、电信:"CTCC"、联通:"CUCC"。枚举值：BGP： 常规BGP线路CMCC： 移动线路CTCC： 电信线路CUCC： 联通线路 */
   InternetServiceProvider?: string;
+  /** 带宽包 ID，计费类型为 BANDWIDTH_PACKAGE 时必传 */
+  BandwidthPackageId?: string;
 }
 
 /** 描述了实例登录相关配置与信息。 */

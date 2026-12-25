@@ -3462,9 +3462,9 @@ declare interface StageInfoDetail {
   TimeConsuming?: string;
   /** id，前端用 */
   Id?: number;
-  /** 开始时间 */
-  EndTime?: string;
   /** 结束时间 */
+  EndTime?: string;
+  /** 开始时间 */
   StartTime?: string;
 }
 

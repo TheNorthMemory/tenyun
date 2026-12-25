@@ -2,6 +2,32 @@
 
 import { AxiosPromise, AxiosRequestConfig } from "axios";
 
+/** 用户认证信息 */
+declare interface AuthData {
+  /** 成员类型:0个人，1企业 */
+  MemberType: string;
+  /** 成员名称:个人姓名或企业名称 */
+  MemberName: string;
+  /** 成员地域:0大陆、1港澳、2台湾、3外籍 */
+  MemberArea: string;
+  /** 实名认证方式:0未知，1有效证件，2财富通，3银行卡，4微信，5手Q */
+  AuthType: string;
+  /** 企业认证类型:0营业执照号认证,1社会信用代码认证,2非盈利机构认证；type=1时才关注这个字段 */
+  AuthenticateType: string;
+  /** 证件类型:身份证号/护照/回乡证/台胞证/营业执照号/社会信用代码 */
+  IdCardType: string;
+  /** 证件号码:身份证号/护照/回乡证/台胞证/营业执照号/社会信用代码 */
+  IdCard: string;
+  /** 组织结构代码:0营业执照号认证,1社会信用代码认证,2非盈利机构认证；type=1时才关注这个字段 */
+  OrgCode: string;
+  /** 企业联系人 */
+  Contact: string;
+  /** 实名认证通过时间 */
+  PassTime: string;
+  /** 地址 */
+  Address: string;
+}
+
 /** 区块对象 */
 declare interface Block {
   /** 区块编号 */
@@ -386,6 +412,26 @@ declare interface GetClusterSummaryResponse {
   RequestId?: string;
 }
 
+declare interface GetConsortiumMemberAuthDataRequest {
+  /** 模块名 */
+  Module: string;
+  /** 操作名 */
+  Operation: string;
+  /** 成员账号ID */
+  MemberUin: string;
+  /** 成员APPID */
+  MemberAppId: string;
+}
+
+declare interface GetConsortiumMemberAuthDataResponse {
+  /** 是否实名认证：0，无；1，有 */
+  IsAuthenticated?: number;
+  /** 用户认证信息，IsAuthenticated=1时有效 */
+  AuthData?: AuthData;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface GetInvokeTxRequest {
   /** 模块名，固定字段：transaction */
   Module: string;
@@ -510,6 +556,34 @@ declare interface InviteConsortiumMemberJoinFabricChannelRequest {
 declare interface InviteConsortiumMemberJoinFabricChannelResponse {
   /** 事件ID */
   EventId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface InviteConsortiumMemberRequest {
+  /** 模块名称 */
+  Module: string;
+  /** 操作名 */
+  Operation: string;
+  /** 成员名称 */
+  MemberName: string;
+  /** 成员账号 */
+  MemberUin: string;
+  /** 联盟ID */
+  ConsortiumId: number;
+  /** 邀请成员Appid */
+  MemberAppId: string;
+  /** 成员电话 */
+  PhoneNumber?: string;
+  /** 成员邮箱 */
+  Email?: string;
+  /** 备注 */
+  Notes?: string;
+  /** 邀请原因 */
+  InviteReason?: string;
+}
+
+declare interface InviteConsortiumMemberResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -849,12 +923,16 @@ declare interface Tbaas {
   GetBlockTransactionListForUser(data: GetBlockTransactionListForUserRequest, config?: AxiosRequestConfig): AxiosPromise<GetBlockTransactionListForUserResponse>;
   /** 获取区块链网络概要 {@link GetClusterSummaryRequest} {@link GetClusterSummaryResponse} */
   GetClusterSummary(data: GetClusterSummaryRequest, config?: AxiosRequestConfig): AxiosPromise<GetClusterSummaryResponse>;
+  /** 获取成员认证信息 {@link GetConsortiumMemberAuthDataRequest} {@link GetConsortiumMemberAuthDataResponse} */
+  GetConsortiumMemberAuthData(data: GetConsortiumMemberAuthDataRequest, config?: AxiosRequestConfig): AxiosPromise<GetConsortiumMemberAuthDataResponse>;
   /** Invoke异步调用结果查询 {@link GetInvokeTxRequest} {@link GetInvokeTxResponse} */
   GetInvokeTx(data: GetInvokeTxRequest, config?: AxiosRequestConfig): AxiosPromise<GetInvokeTxResponse>;
   /** 获取fabric最新交易列表 {@link GetLatestTransactionListRequest} {@link GetLatestTransactionListResponse} */
   GetLatestTransactionList(data: GetLatestTransactionListRequest, config?: AxiosRequestConfig): AxiosPromise<GetLatestTransactionListResponse>;
   /** 获取交易的详情 {@link GetTransactionDetailForUserRequest} {@link GetTransactionDetailForUserResponse} */
   GetTransactionDetailForUser(data: GetTransactionDetailForUserRequest, config?: AxiosRequestConfig): AxiosPromise<GetTransactionDetailForUserResponse>;
+  /** 邀请成员加入联盟 {@link InviteConsortiumMemberRequest} {@link InviteConsortiumMemberResponse} */
+  InviteConsortiumMember(data: InviteConsortiumMemberRequest, config?: AxiosRequestConfig): AxiosPromise<InviteConsortiumMemberResponse>;
   /** 邀请联盟成员加入Fabric通道 {@link InviteConsortiumMemberJoinFabricChannelRequest} {@link InviteConsortiumMemberJoinFabricChannelResponse} */
   InviteConsortiumMemberJoinFabricChannel(data: InviteConsortiumMemberJoinFabricChannelRequest, config?: AxiosRequestConfig): AxiosPromise<InviteConsortiumMemberJoinFabricChannelResponse>;
   /** 邀请外部成员加入Fabric通道 {@link InviteExternalMemberJoinFabricChannelRequest} {@link InviteExternalMemberJoinFabricChannelResponse} */

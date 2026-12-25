@@ -540,6 +540,20 @@ declare interface MetricTypeValue {
   Detail?: TimingDetail[] | null;
 }
 
+/** 平台中间件 */
+declare interface MiddlewareScript {
+  /** 工作空间ID。 */
+  ZoneId?: string;
+  /** 中间件文件名。 */
+  FileName?: string;
+  /** 中间件文件大小。 */
+  FileSize?: number;
+  /** 最后一次上传时间。 */
+  ModifiedOn?: string;
+  /** 中间件生效状态。 */
+  Published?: boolean;
+}
+
 /** NS 归属校验信息。Makers 目前恒为 null */
 declare interface NsVerification {
   /** NS 服务器 */
@@ -1144,6 +1158,20 @@ declare interface DeleteKVRecordResponse {
   RequestId?: string;
 }
 
+declare interface DeletePlatformMiddlewareRequest {
+  /** 工作空间ID。 */
+  ZoneId: string;
+}
+
+declare interface DeletePlatformMiddlewareResponse {
+  /** 工作空间ID。 */
+  ZoneId?: string;
+  /** 中间件生效状态。false为中间件已下线。 */
+  Published?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteProjectCustomDomainsRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -1612,6 +1640,46 @@ declare interface DescribeKVRecordResponse {
   RequestId?: string;
 }
 
+declare interface DescribePlatformMiddlewareRequest {
+  /** 工作空间ID。 */
+  ZoneId: string;
+}
+
+declare interface DescribePlatformMiddlewareResponse {
+  /** 中间件列表。 */
+  Scripts?: MiddlewareScript[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribePlatformMiddlewareTokenRequest {
+  /** 工作空间ID。 */
+  ZoneId: string;
+  /** 中间件文件名。 */
+  FileName: string;
+}
+
+declare interface DescribePlatformMiddlewareTokenResponse {
+  /** 腾讯云 COS 桶。 */
+  Bucket?: string;
+  /** 腾讯云 COS 地域。 */
+  Region?: string;
+  /** 实际上传路径，调用ModifyPlatformMiddleware时传入。 */
+  SourceKey?: string;
+  /** 腾讯云 COS 桶临时密钥ID。 */
+  TmpSecretId?: string;
+  /** 腾讯云 COS 桶临时密钥Key。 */
+  TmpSecretKey?: string;
+  /** 腾讯云 COS Token。 */
+  SessionToken?: string;
+  /** 临时秘钥过期时间戳。单位：秒 */
+  ExpiredTime?: number;
+  /** 可上传最大文件大小。单位：字节 */
+  MaxFileSizeBytes?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeProjectDatabasesRequest {
   /** 工作空间 ID，必须属于当前账号。Makers 站点 ID。站点守卫用来确认站点属于当前账号 */
   ZoneId: string;
@@ -1898,6 +1966,30 @@ declare interface ModifyEventSubscriptionsResponse {
   RequestId?: string;
 }
 
+declare interface ModifyPlatformMiddlewareRequest {
+  /** 工作空间ID。 */
+  ZoneId: string;
+  /** 上传的中间件文件名。 */
+  FileName: string;
+  /** DescribePlatformMiddlewareToken 返回的 SourceKey。调用此接口前请务必先使用上述接口查询COS临时秘钥后再将中间件内容传至平台COS桶。 */
+  SourceKey: string;
+}
+
+declare interface ModifyPlatformMiddlewareResponse {
+  /** 工作空间ID。 */
+  ZoneId?: string;
+  /** 上传的中间件文件名。 */
+  FileName?: string;
+  /** 文件大小。 */
+  FileSize?: number;
+  /** 最后一次上传时间。 */
+  ModifiedOn?: string;
+  /** 平台中间件生效状态。枚举值：true： 已生效false： 未生效 */
+  Published?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyProjectEnvsRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -2109,6 +2201,8 @@ declare interface Makers {
   DeleteKVNamespace(data: DeleteKVNamespaceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteKVNamespaceResponse>;
   /** 删除 KV 记录 {@link DeleteKVRecordRequest} {@link DeleteKVRecordResponse} */
   DeleteKVRecord(data: DeleteKVRecordRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteKVRecordResponse>;
+  /** 删除平台请求中间件 {@link DeletePlatformMiddlewareRequest} {@link DeletePlatformMiddlewareResponse} */
+  DeletePlatformMiddleware(data: DeletePlatformMiddlewareRequest, config?: AxiosRequestConfig): AxiosPromise<DeletePlatformMiddlewareResponse>;
   /** 删除项目 {@link DeleteProjectRequest} {@link DeleteProjectResponse} */
   DeleteProject(data: DeleteProjectRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteProjectResponse>;
   /** 删除项目自定义域名 {@link DeleteProjectCustomDomainsRequest} {@link DeleteProjectCustomDomainsResponse} */
@@ -2153,6 +2247,10 @@ declare interface Makers {
   DescribeKVNamespaces(data: DescribeKVNamespacesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeKVNamespacesResponse>;
   /** 查询 KV 记录 {@link DescribeKVRecordRequest} {@link DescribeKVRecordResponse} */
   DescribeKVRecord(data: DescribeKVRecordRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeKVRecordResponse>;
+  /** 查询平台请求中间件 {@link DescribePlatformMiddlewareRequest} {@link DescribePlatformMiddlewareResponse} */
+  DescribePlatformMiddleware(data: DescribePlatformMiddlewareRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePlatformMiddlewareResponse>;
+  /** 获取平台请求中间件上传Token {@link DescribePlatformMiddlewareTokenRequest} {@link DescribePlatformMiddlewareTokenResponse} */
+  DescribePlatformMiddlewareToken(data: DescribePlatformMiddlewareTokenRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePlatformMiddlewareTokenResponse>;
   /** 查询项目绑定的数据库 {@link DescribeProjectDatabasesRequest} {@link DescribeProjectDatabasesResponse} */
   DescribeProjectDatabases(data: DescribeProjectDatabasesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeProjectDatabasesResponse>;
   /** 获取项目环境变量 {@link DescribeProjectEnvsRequest} {@link DescribeProjectEnvsResponse} */
@@ -2177,6 +2275,8 @@ declare interface Makers {
   ModifyEnvironment(data: ModifyEnvironmentRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyEnvironmentResponse>;
   /** 修改事件订阅 {@link ModifyEventSubscriptionsRequest} {@link ModifyEventSubscriptionsResponse} */
   ModifyEventSubscriptions(data: ModifyEventSubscriptionsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyEventSubscriptionsResponse>;
+  /** 修改平台请求中间件 {@link ModifyPlatformMiddlewareRequest} {@link ModifyPlatformMiddlewareResponse} */
+  ModifyPlatformMiddleware(data: ModifyPlatformMiddlewareRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPlatformMiddlewareResponse>;
   /** 编辑项目基本信息 {@link ModifyProjectRequest} {@link ModifyProjectResponse} */
   ModifyProject(data: ModifyProjectRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyProjectResponse>;
   /** 编辑项目环境变量 {@link ModifyProjectEnvsRequest} {@link ModifyProjectEnvsResponse} */

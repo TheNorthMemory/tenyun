@@ -1060,6 +1060,10 @@ declare interface EndPoint {
   CdcId?: string;
   /** 标签键值对。 */
   TagSet?: Tag[];
+  /** 删除保护。 */
+  TerminationProtection?: boolean;
+  /** 流量保护。 */
+  TrafficProtection?: boolean;
 }
 
 /** 终端节点服务对象。 */
@@ -5009,6 +5013,10 @@ declare interface CreateVpcEndPointRequest {
   Tags?: Tag[];
   /** 协议类型，支持 Ipv4，Ipv6，默认 Ipv4 */
   IpAddressType?: string;
+  /** 删除保护。 */
+  TerminationProtection?: boolean;
+  /** 流量保护。 */
+  TrafficProtection?: boolean;
 }
 
 declare interface CreateVpcEndPointResponse {
@@ -5601,6 +5609,8 @@ declare interface DeleteNetworkAclResponse {
 declare interface DeleteNetworkInterfaceRequest {
   /** 弹性网卡实例ID，例如：eni-m6dyj72l。可通过[DescribeNetworkInterfaces](https://cloud.tencent.com/document/product/215/15817)接口获取。 */
   NetworkInterfaceId: string;
+  /** 忽略删除保护。 */
+  SkipTerminationProtection?: boolean;
 }
 
 declare interface DeleteNetworkInterfaceResponse {
@@ -5859,6 +5869,8 @@ declare interface DeleteVpcEndPointRequest {
   EndPointId: string;
   /** 协议类型，支持 Ipv4，Ipv6，默认 Ipv4。 */
   IpAddressType?: string;
+  /** 忽略删除保护。 */
+  SkipTerminationProtection?: boolean;
 }
 
 declare interface DeleteVpcEndPointResponse {
@@ -7979,7 +7991,7 @@ declare interface DescribeUsedIpAddressResponse {
 }
 
 declare interface DescribeVpcEndPointRequest {
-  /** 过滤条件。当前支持如下过滤条件： end-point-service-id- String - （过滤条件）终端节点服务ID。可通过[DescribeVpcEndPointService](https://cloud.tencent.com/document/product/215/54678)接口获取。end-point-name - String - （过滤条件）终端节点实例名称。 end-point-id- String - （过滤条件）终端节点实例ID。可通过[DescribeVpcEndPoint](https://cloud.tencent.com/document/product/215/54679) 接口获取。 vpc-id- String - （过滤条件）VPC实例ID。可通过[DescribeVpcs](https://cloud.tencent.com/document/product/1108/43663)接口获取。 */
+  /** 过滤条件。当前支持如下过滤条件： end-point-service-id - String - （过滤条件）终端节点服务ID。可通过[DescribeVpcEndPointService](https://cloud.tencent.com/document/product/215/54678)接口获取。end-point-name - String - （过滤条件）终端节点实例名称。 end-point-id - String - （过滤条件）终端节点实例ID。可通过[DescribeVpcEndPoint](https://cloud.tencent.com/document/product/215/54679) 接口获取。 vpc-id - String - （过滤条件）VPC实例ID。可通过[DescribeVpcs](https://cloud.tencent.com/document/product/1108/43663)接口获取。termination-protection - String - 删除保护。取值: true; false。traffic-protection - String - 流量保护。取值: true; false。 */
   Filters?: Filter[];
   /** 偏移量，默认为0。 */
   Offset?: number;
@@ -8373,6 +8385,8 @@ declare interface DetachNetworkInterfaceRequest {
   InstanceId: string;
   /** 用于保证请求幂等性的字符串。该字符串由客户生成，需保证不同请求之间唯一，最大值不超过64个ASCII字符。若不指定该参数，则无法保证请求的幂等性。 */
   ClientToken?: string;
+  /** 忽略删除保护。 */
+  SkipTerminationProtection?: boolean;
 }
 
 declare interface DetachNetworkInterfaceResponse {
@@ -9869,6 +9883,10 @@ declare interface ModifyVpcEndPointAttributeRequest {
   SecurityGroupIds?: string[];
   /** 协议类型，支持 Ipv4，Ipv6，默认 Ipv4。 */
   IpAddressType?: string;
+  /** 删除保护。 */
+  TerminationProtection?: boolean;
+  /** 流量保护。 */
+  TrafficProtection?: boolean;
 }
 
 declare interface ModifyVpcEndPointAttributeResponse {

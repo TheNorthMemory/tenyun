@@ -3010,10 +3010,10 @@ declare interface ModelParams {
   StopSequenceList?: string[];
   /** 温度 */
   Temperature?: number | null;
-  /** top_p */
-  TopP?: number | null;
   /** top_k */
   TopK?: number;
+  /** top_p */
+  TopP?: number | null;
 }
 
 /** 模型属性（支持工作流类型/AI 通话类型/是否关闭模型参数/是否支持深度思考/是否限时免费/是否默认模型等） */

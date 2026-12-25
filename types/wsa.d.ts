@@ -7,7 +7,7 @@ declare interface SearchProRequest {
   Query: string;
   /** 返回结果类型，不传默认为0。（仅旗舰版支持该参数）枚举值：0： 公开网页信源结果 注：旗舰版在此模式下会额外返回一部分不影响接口耗时的“优质权威垂直信源”结果。1： 优质权威垂直信源结果2： 混合结果 */
   Mode?: number;
-  /** 指定网址搜索/过滤。指定网址搜索：需要查询某个特定网址的内容时，传入"Site=qq.com"，实现只搜索qq.com的结果；每次搜索仅支持指定一个域名。指定网址过滤：需要排除某个特定网址的内容时，传入"Site=exclude:qq.com|sohu.com"，实现过滤qq.com和sohu.com的结果；每次搜索最多支持过滤五个域名。注意： 该参数与mode参数共同使用时，仅对公开网页信源结果（自然结果）生效，对优质权威垂直信源结果（VR卡）不生效。 */
+  /** 指定网址搜索/过滤。指定网址搜索：需要查询某个特定网址的内容时，传入"Site=qq.com|sohu.com"，实现只搜索qq.com和sohu.com的结果；每次搜索仅支持指定20个域名。指定网址过滤：需要排除某个特定网址的内容时，传入"Site=exclude:qq.com|sohu.com"，实现过滤qq.com和sohu.com的结果；每次搜索最多支持过滤20个域名。注意： 该参数与mode参数共同使用时，仅对公开网页信源结果（自然结果）生效，对优质权威垂直信源结果（VR卡）不生效。 */
   Site?: string;
   /** 控制返回结果条数，可取值：cnt=10/20/30/40/50。枚举值：10： 返回10条结果20： 返回20条结果30： 返回30条结果40： 返回40条结果50： 返回50条结果 */
   Cnt?: number;
@@ -30,7 +30,7 @@ declare interface SearchProRequest {
 declare interface SearchProResponse {
   /** 原始查询语 */
   Query?: string;
-  /** 搜索结果页面详情，格式为json字符串。title：结果标题date：内容发布时间url：内容发布源urlpassage：标准摘要content：动态摘要site：网站名称，部分不知名站点结果可能为空score：相关性得分，取值0～1，越靠近1表示越相关authority_level：权威度得分，取值0～5，数值越大表示越权威（仅旗舰版返回该字段）pics：图片列表，单个doc返回0～10条caption：图片描述origin_url：源图url地favicon：网站图标链接，部分不知名站点结果可能为空deeplinks：附件子链信息，单个doc最多返回10条子链信息。（仅旗舰版返回该字段，通过Deeplinks入参控制）title：子链标题url：子链地址 */
+  /** 搜索结果页面详情，格式为json字符串。title：结果标题date：内容发布时间url：内容发布源urlpassage：摘要content：默认返回截断正文，通过入参NeedContent控制返回完整正文或关闭正文site：网站名称，部分不知名站点结果可能为空score：相关性得分，取值0～1，越靠近1表示越相关authority_level：权威度得分，取值0～5，数值越大表示越权威pics：图片列表，单个doc返回0～10条caption：图片描述origin_url：源图url地址favicon：网站图标链接，部分不知名站点结果可能为空deeplinks：附件子链信息，单个doc最多返回10条子链信息。（仅旗舰版返回该字段，通过Deeplinks入参控制）title：子链标题url：子链地址 */
   Pages?: string[];
   /** 用户版本：general/flagship（通用/旗舰） */
   Version?: string;

@@ -142,6 +142,24 @@ declare interface ApproverOption {
   AddSignComponentUseSealSize?: number;
 }
 
+/** 签署方PinCode */
+declare interface ApproverPinCode {
+  /** 签署方的参与角色 ID，为 32 位字符串 */
+  RecipientId: string;
+  /** PinCode计算规则 当使用 PIN 码授权签进行身份验证时，需要按以下规则生成 PinCode。 计算公式 PinCode = HMAC_SHA256(SHA256(PIN 码)，合同名称) 示例： PinCode = HMAC_SHA256(SHA256("v0ZIwH8lRDLsWRHJWJT7PR05FoXdl4S2")，"给张三的入职合同") 参数 说明 PIN 码 企业员工、他方(合作方)企业、个人授权的 PIN 码 合同名称 签署流程名称，即FlowName，需去除合同名称前后空格后再进行计算 */
+  PinCode: string;
+}
+
+/** 签署方PinCode更新结果 */
+declare interface ApproverPinUpdateResult {
+  /** 签署方的参与角色 ID，为 32 位字符串 */
+  RecipientId?: string;
+  /** 是否成功 */
+  Success?: boolean;
+  /** 失败原因，仅在更新失败时返回 */
+  FailReason?: string;
+}
+
 /** 指定签署人限制项 */
 declare interface ApproverRestriction {
   /** 指定签署人名字 */
@@ -942,6 +960,14 @@ declare interface FlowApproverDetail {
   ForwardRecords?: ForwardRecord[];
 }
 
+/** 合同中多个签署方PinCode信息 */
+declare interface FlowApproverPinCodeInfo {
+  /** 合同ID */
+  FlowId: string;
+  /** 签署方PinCode信息 */
+  ApproverPinCodes: ApproverPinCode[];
+}
+
 /** 签署链接信息。 */
 declare interface FlowApproverUrlInfo {
   /** 签署短链接。注意:1. 该链接有效期为30分钟，同时需要注意保密，不要外泄给无关用户。2. 该链接不支持小程序嵌入，仅支持移动端浏览器打开。3. 生成的链路后面不能再增加参数（会出现覆盖链接中已有参数导致错误） */
@@ -1206,6 +1232,16 @@ declare interface FlowGroupUrlInfo {
 declare interface FlowOperateLimit {
   /** 发起合同流程时，对签署完成后是否能发起对应的解除合同加以限制：false（默认值）: 合同流程完成签署后，支持发起对应的解除协议。true : 合同流程完成签署后，不支持发起对应的解除协议。 */
   NoRelease?: boolean;
+}
+
+/** 合同签署方PInCode更新结果同一合同下各签署方独立成败，允许部分成功 */
+declare interface FlowPinUpdateResult {
+  /** 合同ID */
+  FlowId?: string;
+  /** 此合同下签署人PinCode更新汇总结果状态枚举值：0： 全部成功1： 部分成功2： 全部失败 */
+  ResultStatus?: number;
+  /** 此合同下所有签署人PinCode更新的具体结果 */
+  ApproverResults?: ApproverPinUpdateResult[];
 }
 
 /** 合同备注 */
@@ -2092,7 +2128,7 @@ declare interface SignUrl {
   AppSignUrl?: string;
   /** 签署链接有效时间，格式类似"2022-08-05 15:55:01" */
   EffectiveTime?: string;
-  /** 跳转至电子签名小程序签署的链接地址，格式类似于https://essurl.cn/xxx。打开此链接将会展示H5中间页面，随后唤起电子签名小程序以进行合同签署。 */
+  /** 跳转至电子签名小程序签署的链接地址，格式类似于https://res.ess.tencent.cn/xxxxx。打开此链接将会展示H5中间页面，随后唤起电子签名小程序以进行合同签署。 */
   HttpSignUrl?: string;
 }
 
@@ -5750,6 +5786,22 @@ declare interface ModifyExtendedServiceResponse {
   RequestId?: string;
 }
 
+declare interface ModifyFlowApproverPinCodesRequest {
+  /** 执行本接口操作的员工信息。注: 在调用此接口时，请确保指定的员工已获得所需的接口调用权限，并具备接口传入的相应资源的数据权限。 */
+  Operator: UserInfo;
+  /** 待更新的合同及其签署方PIN码，单次最多100个合同（合同组请传子合同id） */
+  FlowPinCodes: FlowApproverPinCodeInfo[];
+  /** 代理相关应用信息，如集团主企业代子企业操作的场景中ProxyOrganizationId必填 */
+  Agent?: Agent;
+}
+
+declare interface ModifyFlowApproverPinCodesResponse {
+  /** 逐合同更新结果（顺序与请求一致）；同一合同下各签署方独立成败，允许部分成功 */
+  FlowResults?: FlowPinUpdateResult[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyFlowDeadlineRequest {
   /** 执行本接口操作的员工信息。注: `在调用此接口时，请确保指定的员工已获得所需的接口调用权限，并具备接口传入的相应资源的数据权限。` */
   Operator: UserInfo;
@@ -6421,6 +6473,8 @@ declare interface Ess {
   ModifyApplicationCallbackInfo(data: ModifyApplicationCallbackInfoRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyApplicationCallbackInfoResponse>;
   /** 管理企业扩展服务 {@link ModifyExtendedServiceRequest} {@link ModifyExtendedServiceResponse} */
   ModifyExtendedService(data: ModifyExtendedServiceRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyExtendedServiceResponse>;
+  /** 更新签署方PinCode {@link ModifyFlowApproverPinCodesRequest} {@link ModifyFlowApproverPinCodesResponse} */
+  ModifyFlowApproverPinCodes(data: ModifyFlowApproverPinCodesRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyFlowApproverPinCodesResponse>;
   /** 修改签署流程截止时间 {@link ModifyFlowDeadlineRequest} {@link ModifyFlowDeadlineResponse} */
   ModifyFlowDeadline(data: ModifyFlowDeadlineRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyFlowDeadlineResponse>;
   /** 更新企业部门信息 {@link ModifyIntegrationDepartmentRequest} {@link ModifyIntegrationDepartmentResponse} */

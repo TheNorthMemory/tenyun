@@ -6461,6 +6461,10 @@ declare interface CreateApiKeyRequest {
   Name: string;
   /** 绑定的推理服务ID（可选，为空表示创建后不绑定任何服务） */
   ServiceId?: string;
+  /** 负载类型编号 */
+  WorkloadId?: string;
+  /** lab 公钥 */
+  PublicKey?: string;
 }
 
 declare interface CreateApiKeyResponse {
@@ -6486,6 +6490,18 @@ declare interface CreateApiKeyResponse {
   UpdateTime?: number;
   /** 子账号UIN（实际操作者） */
   SubAccountUin?: string;
+  /** 负载类型编号 */
+  WorkloadId?: string;
+  /** apikey 过期时间 */
+  ExpiresAt?: number;
+  /** 通道类型 */
+  TunnelUrl?: string;
+  /** Lab 上 SSH 服务的主机公钥 */
+  HostKey?: string;
+  /** 用户名称 */
+  User?: string;
+  /** 访问地址 */
+  DashboardUrl?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

@@ -16420,6 +16420,8 @@ declare interface DeleteClusterResponse {
 declare interface DeleteCosAkAssetRequest {
   /** 要删除的cos ak集合 */
   CosAkSet: CosAkSet[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
 }
 
 declare interface DeleteCosAkAssetResponse {
@@ -16428,6 +16430,8 @@ declare interface DeleteCosAkAssetResponse {
 }
 
 declare interface DeleteCosPolicyRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
   /** 要删除的策略集合 */
   PolicyIdSet?: number[];
   /** 是否删除所有 */
@@ -20428,6 +20432,8 @@ declare interface DescribeCosAccessPermissionsResponse {
 }
 
 declare interface DescribeCosActionListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
   /** 过滤器 */
   Filter?: Filter;
 }
@@ -20532,6 +20538,8 @@ declare interface DescribeCosAssetSyncTaskResponse {
 }
 
 declare interface DescribeCosAuditAppIdListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
 }
 
 declare interface DescribeCosAuditAppIdListResponse {
@@ -20544,6 +20552,8 @@ declare interface DescribeCosAuditAppIdListResponse {
 declare interface DescribeCosAuditDictionaryListRequest {
   /** 字典类型（RootCategory：一级分类，IdentifyRule:敏感识别数据项） */
   DictType: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
   /** 筛选条件 */
   Filters?: WhereFilter[];
 }
@@ -20556,6 +20566,8 @@ declare interface DescribeCosAuditDictionaryListResponse {
 }
 
 declare interface DescribeCosAuditPayInfoRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
 }
 
 declare interface DescribeCosAuditPayInfoResponse {
@@ -23534,6 +23546,8 @@ declare interface DescribeIpInvokeRecordDetailResponse {
 }
 
 declare interface DescribeIpInvokeRecordRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
   /** 过滤条件 */
   Filter?: Filter;
 }
@@ -27396,6 +27410,8 @@ declare interface ModifyAlarmRiskStatusRequest {
   AlarmRiskType: number;
   /** 处置状态 */
   HandleStatus: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
 }
 
 declare interface ModifyAlarmRiskStatusResponse {
@@ -27794,6 +27810,8 @@ declare interface ModifyCosAuditBucketMonitorStatusRequest {
   BucketNameSet: string[];
   /** 0 关闭 1 开启 */
   MonitorStatus: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
 }
 
 declare interface ModifyCosAuditBucketMonitorStatusResponse {
@@ -27804,6 +27822,8 @@ declare interface ModifyCosAuditBucketMonitorStatusResponse {
 declare interface ModifyCosAuditMonitorAccountRequest {
   /** 资源id */
   ResourceId: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
   /** 需要监测的appid信息 */
   MonitorAppIdSet?: number[];
   /** 选择存储桶映射关系 */
@@ -27822,6 +27842,8 @@ declare interface ModifyCosAuditObjectIdentifyStatusRequest {
   TextIdentifyStatus: number;
   /** 图片识别状态 */
   ImageIdentifyStatus: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
 }
 
 declare interface ModifyCosAuditObjectIdentifyStatusResponse {
@@ -27830,6 +27852,8 @@ declare interface ModifyCosAuditObjectIdentifyStatusResponse {
 }
 
 declare interface ModifyCosAuditObjectSampleRateRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
   /** 存储桶资产id集合 */
   BucketIdSet?: number[];
   /** 采样率集合 */
@@ -27856,6 +27880,8 @@ declare interface ModifyCosMarkInfoRequest {
   BucketNameSet: CosBucketInfo[];
   /** 备注信息 */
   MarkInfo: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
 }
 
 declare interface ModifyCosMarkInfoResponse {
@@ -29388,6 +29414,8 @@ declare interface ModifyPolicyStatusRequest {
   PolicyIdSet: number[];
   /** 状态值 */
   Status: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
 }
 
 declare interface ModifyPolicyStatusResponse {

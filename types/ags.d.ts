@@ -56,6 +56,48 @@ declare interface AgentCbsSpec {
   Capacity?: string;
 }
 
+/** 异步任务 */
+declare interface AsyncTask {
+  /** 异步任务 ID。变配任务的 ID 由 ResizeSandboxInstance 接口返回。 */
+  TaskId?: string;
+  /** 异步任务类型。SANDBOX_INSTANCE_RESIZE 表示沙箱实例变配。 */
+  TaskType?: string;
+  /** 任务关联的资源 ID。变配任务中为沙箱实例 ID。 */
+  ResourceId?: string;
+  /** 任务创建时间，采用 RFC 3339 格式，使用 UTC 时间。 */
+  CreateTime?: string;
+  /** 任务结束时间，采用 RFC 3339 格式，使用 UTC 时间。任务尚未结束时不返回。 */
+  FinishTime?: string;
+  /** 任务失败时返回的错误码和错误描述。 */
+  Error?: AsyncTaskError;
+  /** 与任务类型对应的执行详情。沙箱实例变配任务可查看 Resize 字段。 */
+  Details?: AsyncTaskDetails;
+}
+
+/** 异步任务详情 */
+declare interface AsyncTaskDetails {
+  /** 沙箱实例变配任务详情，包含原规格、目标规格及是否保留内存。 */
+  Resize?: AsyncTaskResizeDetails;
+}
+
+/** 异步任务错误信息 */
+declare interface AsyncTaskError {
+  /** 任务失败的错误码。FailedOperation.ResizeRolledBack 表示变配失败，实例已回退至原规格。 */
+  Code?: string;
+  /** 任务失败的原因，可结合错误码判断是否需要检查实例状态后再重试。 */
+  Message?: string;
+}
+
+/** 变配异步任务详情 */
+declare interface AsyncTaskResizeDetails {
+  /** 是否保留进程内存。当前仅支持 false，恢复后需重新启动业务进程。 */
+  PreserveMemory?: boolean;
+  /** 本次变配前的主容器规格。 */
+  SourceResources?: ResizeResources;
+  /** 本次变配请求指定的主容器目标规格。 */
+  TargetResources?: ResizeResources;
+}
+
 /** 沙箱工具日志推送CLS相关配置 */
 declare interface CLSConfig {
   /** 沙箱工具日志推送所使用的CLS日志主题ID */
@@ -900,6 +942,14 @@ declare interface QuotaResourceInfo {
   MemoryGiB?: number;
   /** 最大镜像预热并发处理数量单位：个 */
   PreCacheImageConcurrency?: number;
+}
+
+/** 自定义沙箱实例需要调整的 CPU 和内存规格配置。- CPU 配置。例如 2 表示 2 核，2000m 表示 2000 毫核- 内存配置。例如 4Gi 或 4096Mi */
+declare interface ResizeResources {
+  /** 沙箱实例主容器的 CPU 规格。可按核或毫核指定，例如 2 和 2000m 均表示 2 核。 */
+  CPU: string;
+  /** 沙箱实例主容器的内存规格。使用 Gi 或 Mi 指定，例如 4Gi 和 4096Mi 均表示 4 GiB。 */
+  Memory: string;
 }
 
 /** 分辨率配置 */
@@ -1796,6 +1846,24 @@ declare interface DescribeAPIKeyListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeAsyncTaskRequest {
+  /** 异步任务 ID。查询变配结果时，传入 ResizeSandboxInstance 返回的 ResizeTaskId。未传入时须同时指定 TaskType 和 ResourceId。 */
+  TaskId?: string;
+  /** 异步任务类型。沙箱实例变配使用 SANDBOX_INSTANCE_RESIZE。按实例查询时须同时指定 ResourceId。 */
+  TaskType?: string;
+  /** 任务关联的资源 ID。查询沙箱实例变配任务时填写实例 ID，并指定 TaskType。未指定 TaskId 时返回该实例最近一次变配任务。 */
+  ResourceId?: string;
+}
+
+declare interface DescribeAsyncTaskResponse {
+  /** 任务状态。NOT_FOUND 表示未找到匹配任务，PROCESSING 表示处理中，SUCCEEDED 表示成功，FAILED 表示失败。失败时可查看 AsyncTask.Error。 */
+  TaskStatus?: string;
+  /** 匹配的异步任务信息。TaskStatus 为 NOT_FOUND 时不返回此字段。 */
+  AsyncTask?: AsyncTask;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeDeploymentListRequest {
   /** 分页偏移量，默认 0，必须大于等于 0。 */
   Offset?: number;
@@ -2566,6 +2634,24 @@ declare interface RejectRegistryRecordResponse {
   RequestId?: string;
 }
 
+declare interface ResizeSandboxInstanceRequest {
+  /** 待变配的自定义沙箱实例 ID。 */
+  InstanceId: string;
+  /** 主容器的目标规格。需同时指定 CPU 和内存。 */
+  Resources: ResizeResources;
+  /** 是否保留进程内存。当前仅支持传入 false，运行中的实例会重启，进程内存不会保留。 */
+  PreserveMemory: boolean;
+  /** 用于保证请求幂等性的客户端令牌，区分大小写，最长 64 个字符。重试同一请求时请保持令牌和请求参数不变。 */
+  ClientToken?: string;
+}
+
+declare interface ResizeSandboxInstanceResponse {
+  /** 变配任务 ID。返回该 ID 表示请求已受理。将其作为 TaskId 传给 DescribeAsyncTask 可查询执行结果。 */
+  ResizeTaskId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ResumeSandboxInstanceRequest {
   /** 沙箱实例ID */
   InstanceId: string;
@@ -2871,6 +2957,8 @@ declare interface Ags {
   DeleteVolumeTemplate(data?: DeleteVolumeTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteVolumeTemplateResponse>;
   /** 获取API密钥列表 {@link DescribeAPIKeyListRequest} {@link DescribeAPIKeyListResponse} */
   DescribeAPIKeyList(data?: DescribeAPIKeyListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAPIKeyListResponse>;
+  /** 查询异步任务 {@link DescribeAsyncTaskRequest} {@link DescribeAsyncTaskResponse} */
+  DescribeAsyncTask(data?: DescribeAsyncTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAsyncTaskResponse>;
   /** 查询 Deployment {@link DescribeDeploymentRequest} {@link DescribeDeploymentResponse} */
   DescribeDeployment(data: DescribeDeploymentRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDeploymentResponse>;
   /** 查询 Deployment 列表 {@link DescribeDeploymentListRequest} {@link DescribeDeploymentListResponse} */
@@ -2943,6 +3031,8 @@ declare interface Ags {
   PreviewRegistryRecord(data: PreviewRegistryRecordRequest, config?: AxiosRequestConfig): AxiosPromise<PreviewRegistryRecordResponse>;
   /** 驳回 Record 版本 {@link RejectRegistryRecordRequest} {@link RejectRegistryRecordResponse} */
   RejectRegistryRecord(data: RejectRegistryRecordRequest, config?: AxiosRequestConfig): AxiosPromise<RejectRegistryRecordResponse>;
+  /** 调整沙箱实例资源配置 {@link ResizeSandboxInstanceRequest} {@link ResizeSandboxInstanceResponse} */
+  ResizeSandboxInstance(data: ResizeSandboxInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<ResizeSandboxInstanceResponse>;
   /** 恢复沙箱实例 {@link ResumeSandboxInstanceRequest} {@link ResumeSandboxInstanceResponse} */
   ResumeSandboxInstance(data: ResumeSandboxInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<ResumeSandboxInstanceResponse>;
   /** 启动沙箱实例 {@link StartSandboxInstanceRequest} {@link StartSandboxInstanceResponse} */

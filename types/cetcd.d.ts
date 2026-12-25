@@ -308,6 +308,30 @@ declare interface DeleteEtcdInstanceResponse {
   RequestId?: string;
 }
 
+declare interface DeleteEtcdSnapshotPolicyRequest {
+  /** etcd实例id */
+  InstanceId: string;
+  /** 快照策略名称 */
+  SnapshotPolicyName: string;
+}
+
+declare interface DeleteEtcdSnapshotPolicyResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteEtcdSnapshotRequest {
+  /** etcd实例id */
+  InstanceId: string;
+  /** 快照名称 */
+  SnapshotName: string;
+}
+
+declare interface DeleteEtcdSnapshotResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeEtcdAvailableVersionsRequest {
 }
 
@@ -549,6 +573,10 @@ declare interface Cetcd {
   CreateEtcdSnapshotPolicy(data: CreateEtcdSnapshotPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<CreateEtcdSnapshotPolicyResponse>;
   /** 删除etcd实例 {@link DeleteEtcdInstanceRequest} {@link DeleteEtcdInstanceResponse} */
   DeleteEtcdInstance(data: DeleteEtcdInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEtcdInstanceResponse>;
+  /** 删除etcd快照 {@link DeleteEtcdSnapshotRequest} {@link DeleteEtcdSnapshotResponse} */
+  DeleteEtcdSnapshot(data: DeleteEtcdSnapshotRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEtcdSnapshotResponse>;
+  /** 删除etcd快照策略 {@link DeleteEtcdSnapshotPolicyRequest} {@link DeleteEtcdSnapshotPolicyResponse} */
+  DeleteEtcdSnapshotPolicy(data: DeleteEtcdSnapshotPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEtcdSnapshotPolicyResponse>;
   /** 查看etcd可用版本 {@link DescribeEtcdAvailableVersionsRequest} {@link DescribeEtcdAvailableVersionsResponse} */
   DescribeEtcdAvailableVersions(data?: DescribeEtcdAvailableVersionsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEtcdAvailableVersionsResponse>;
   /** 查看etcd集群创建进度 {@link DescribeEtcdCreatingProgressRequest} {@link DescribeEtcdCreatingProgressResponse} */

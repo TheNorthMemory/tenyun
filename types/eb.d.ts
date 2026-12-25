@@ -244,6 +244,12 @@ declare interface PlatformProduct {
   ProductType?: string;
 }
 
+/** 发送事件接口返回体 */
+declare interface PutEventsRespEventList {
+  /** eventId */
+  Id?: string | null;
+}
+
 /** 用来描述一个ckafka投递目标的重试策略 */
 declare interface RetryPolicy {
   /** 重试间隔 单位:秒 */
@@ -836,6 +842,8 @@ declare interface PutEventsRequest {
 }
 
 declare interface PutEventsResponse {
+  /** eventList */
+  EventList?: PutEventsRespEventList[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
