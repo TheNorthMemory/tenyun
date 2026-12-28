@@ -72,6 +72,26 @@ declare interface AnalysisAgentHealth {
   RunningCheckId?: string;
 }
 
+/** 分析智能体单个真实模型的变更。ModelId 去掉 custom-local: 前缀后不得重复。 */
+declare interface AnalysisAgentModelChange {
+  /** 当前编辑者目录中的完整模型 ID，不能是 Auto。 */
+  ModelId: string;
+  /** 未传保留原状态；允许禁用全部真实模型。 */
+  Enabled: boolean | null;
+  /** 未传保留原覆盖；空串清除覆盖；非空须为模型支持的强度档位。 */
+  DefaultEffort: string | null;
+}
+
+/** 分析智能体模型策略增量，V1 / V2 共用。 */
+declare interface AnalysisAgentModelPolicyPatch {
+  /** 必填：ListAgentModels 编辑视图返回的 PolicyRevision，初始为 0。 */
+  ExpectedRevision: string | null;
+  /** 未传保留原默认（若本次禁用它则改为 Auto）；空串或 Auto 模型 ID 表示显式选择 Auto。 */
+  DefaultModelId: string | null;
+  /** 只提交有变动的模型；未提交的模型配置不变。 */
+  Changes: AnalysisAgentModelChange[];
+}
+
 /** 分析空间列表项（精简视图；详情请调 GetAnalysisSpace） */
 declare interface AnalysisSpaceListItem {
   /** 分析空间唯一标识。由 CreateAnalysisSpace 创建成功后返回；也可从 ListAnalysisSpaces 列表项或 GetAnalysisSpace 返回值获取。 */
@@ -3784,6 +3804,8 @@ declare interface UnbindWorkflowBundleRsp {
 declare interface UpdateAnalysisSpaceRsp {
   /** 已更新的分析空间唯一标识，与请求中的 AnalysisSpaceId 一致。 */
   AnalysisSpaceId?: string;
+  /** 仅提交模型策略时返回更新后的版本。 */
+  PolicyRevision?: string | null;
 }
 
 /** 修改数据目录信息响应 */
@@ -6969,6 +6991,8 @@ declare interface UpdateAnalysisSpaceRequest {
   Avatar?: string;
   /** 分析报告偏好（可选）：TRACEABLE=分析溯源，PRESENTATION=汇报与分享；未传表示不修改。 */
   ReportStyle?: string;
+  /** 未传不修改模型策略。提交时须携带版本及至少一项变更。 */
+  ModelPolicyPatch?: AnalysisAgentModelPolicyPatch;
 }
 
 declare interface UpdateAnalysisSpaceResponse {

@@ -18,6 +18,28 @@ declare interface ContainerNetwork {
   SubnetIds: string[];
 }
 
+/** DB Custom 组件信息。 */
+declare interface DBCustomAddon {
+  /** 组件名称 */
+  AddonName?: string;
+  /** 组件展示名称 */
+  DisplayName?: string;
+  /** 组件版本 */
+  Version?: string;
+  /** 组件描述 */
+  Description?: string;
+  /** 是否默认启用枚举值：true： 默认启用false： 默认不启用 */
+  DefaultEnabled?: boolean;
+}
+
+/** 创建 DB Custom 集群时的组件配置参数 */
+declare interface DBCustomAddonSpec {
+  /** 组件名称 */
+  AddonName: string;
+  /** 启用状态枚举值：true： 启用false： 不启用 */
+  Enabled: boolean;
+}
+
 /** DB Custom 集群信息。 */
 declare interface DBCustomCluster {
   /** 集群ID */
@@ -42,6 +64,22 @@ declare interface DBCustomCluster {
   Tags?: Tag[] | null;
   /** 是否启用集群删除保护枚举值：true： 启用false： 不启用 */
   DeletionProtection?: boolean;
+}
+
+/** DB Custom 集群的组件信息 */
+declare interface DBCustomClusterAddon {
+  /** 组件名称 */
+  AddonName?: string;
+  /** 展示名称 */
+  DisplayName?: string;
+  /** 组件版本 */
+  Version?: string;
+  /** 组件描述 */
+  Description?: string;
+  /** 启用状态枚举值：true： 已启用false： 未启用 */
+  Enabled?: boolean;
+  /** 下发状态枚举值：true： 已下发至集群false： 还未下发至集群 */
+  Applied?: boolean;
 }
 
 /** DB Custom 集群节点信息。 */
@@ -138,6 +176,8 @@ declare interface DBCustomNode {
   OsName?: string;
   /** 节点的操作系统镜像ID */
   ImageId?: string;
+  /** 镜像类型枚举值：PUBLIC_IMAGE： 公共镜像PRIVATE_IMAGE： 私有镜像 */
+  ImageType?: string;
   /** 节点SSH Endpoint 所属的VPC ID */
   VpcId?: string;
   /** 节点SSH Endpoint 所属的VPC 子网ID */
@@ -626,6 +666,20 @@ declare interface ZoneInfo {
   ZoneState?: string;
 }
 
+declare interface AddDBCustomClusterContainerSubnetsRequest {
+  /** 集群ID参数格式：dbcc-vduu0jih */
+  ClusterId: string;
+  /** 集群容器子网参数格式：subnet-clk8il4i */
+  SubnetIds?: string[];
+}
+
+declare interface AddDBCustomClusterContainerSubnetsResponse {
+  /** 本次添加容器子网的任务ID */
+  TaskId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface AddNodesToDBCustomClusterRequest {
   /** 集群ID */
   ClusterId: string;
@@ -679,6 +733,8 @@ declare interface CreateDBCustomClusterRequest {
   ClusterDescription?: string;
   /** 集群标签 */
   Tags?: Tag[];
+  /** 组件配置 */
+  Addons?: DBCustomAddonSpec[];
   /** 客户端Token */
   ClientToken?: string;
   /** 试运行开关，true 时只执行参数校验，不发起创建流程，默认 false */
@@ -812,6 +868,50 @@ declare interface DeleteDBCustomNodesDisasterRecoverGroupRequest {
 declare interface DeleteDBCustomNodesDisasterRecoverGroupResponse {
   /** 任务ID */
   TaskId?: number | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeDBCustomAddonsRequest {
+}
+
+declare interface DescribeDBCustomAddonsResponse {
+  /** DB Custom 支持的组件列表 */
+  AddonSet?: DBCustomAddon[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeDBCustomClusterAddonConfigRequest {
+  /** 集群 ID */
+  ClusterId: string;
+  /** 组件名称 */
+  AddonName: string;
+}
+
+declare interface DescribeDBCustomClusterAddonConfigResponse {
+  /** 组件名称 */
+  AddonName?: string;
+  /** 组件配置 */
+  AddonConfig?: string;
+  /** 组件版本号 */
+  Version?: string;
+  /** 组件启用状态枚举值：true： 已启用false： 未启用 */
+  Enabled?: boolean;
+  /** 配置下发状态枚举值：true： 已下发false： 下发中 */
+  Applied?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeDBCustomClusterAddonsRequest {
+  /** 集群 ID */
+  ClusterId: string;
+}
+
+declare interface DescribeDBCustomClusterAddonsResponse {
+  /** 组件列表 */
+  AddonSet?: DBCustomClusterAddon[] | null;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1298,6 +1398,24 @@ declare interface IsolateDBCustomNodeResponse {
   RequestId?: string;
 }
 
+declare interface ModifyDBCustomClusterAddonRequest {
+  /** 集群 ID */
+  ClusterId: string;
+  /** 组件名称 */
+  AddonName: string;
+  /** 启用或禁用组件功能枚举值：true： 启用false： 禁用 */
+  Enabled?: boolean;
+  /** 组件配置需要填写完整的 Json 文本，如果需要清空规则，则直接传 "{}"。 */
+  AddonConfig?: string;
+}
+
+declare interface ModifyDBCustomClusterAddonResponse {
+  /** 任务 ID */
+  TaskId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyDBCustomClusterAttributesRequest {
   /** 集群ID参数格式：dbcc-hj7gab15 */
   ClusterId?: string;
@@ -1583,6 +1701,8 @@ declare interface StopDBCustomNodesResponse {
 /** {@link Dbdc 云数据库独享集群} */
 declare interface Dbdc {
   (): Versions;
+  /** 增加集群容器子网 {@link AddDBCustomClusterContainerSubnetsRequest} {@link AddDBCustomClusterContainerSubnetsResponse} */
+  AddDBCustomClusterContainerSubnets(data: AddDBCustomClusterContainerSubnetsRequest, config?: AxiosRequestConfig): AxiosPromise<AddDBCustomClusterContainerSubnetsResponse>;
   /** 添加节点到集群 {@link AddNodesToDBCustomClusterRequest} {@link AddNodesToDBCustomClusterResponse} */
   AddNodesToDBCustomCluster(data: AddNodesToDBCustomClusterRequest, config?: AxiosRequestConfig): AxiosPromise<AddNodesToDBCustomClusterResponse>;
   /** 角色授权检查 {@link CheckRoleAuthorizedRequest} {@link CheckRoleAuthorizedResponse} */
@@ -1597,6 +1717,12 @@ declare interface Dbdc {
   DeleteDBCustomDisasterRecoverGroups(data: DeleteDBCustomDisasterRecoverGroupsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDBCustomDisasterRecoverGroupsResponse>;
   /** 移除节点的置放群组 {@link DeleteDBCustomNodesDisasterRecoverGroupRequest} {@link DeleteDBCustomNodesDisasterRecoverGroupResponse} */
   DeleteDBCustomNodesDisasterRecoverGroup(data: DeleteDBCustomNodesDisasterRecoverGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDBCustomNodesDisasterRecoverGroupResponse>;
+  /** 查询组件列表 {@link DescribeDBCustomAddonsRequest} {@link DescribeDBCustomAddonsResponse} */
+  DescribeDBCustomAddons(data?: DescribeDBCustomAddonsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDBCustomAddonsResponse>;
+  /** 查询集群中组件的配置 {@link DescribeDBCustomClusterAddonConfigRequest} {@link DescribeDBCustomClusterAddonConfigResponse} */
+  DescribeDBCustomClusterAddonConfig(data: DescribeDBCustomClusterAddonConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDBCustomClusterAddonConfigResponse>;
+  /** 查询集群的组件列表 {@link DescribeDBCustomClusterAddonsRequest} {@link DescribeDBCustomClusterAddonsResponse} */
+  DescribeDBCustomClusterAddons(data: DescribeDBCustomClusterAddonsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDBCustomClusterAddonsResponse>;
   /** 查询集群详情 {@link DescribeDBCustomClusterDetailRequest} {@link DescribeDBCustomClusterDetailResponse} */
   DescribeDBCustomClusterDetail(data: DescribeDBCustomClusterDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDBCustomClusterDetailResponse>;
   /** 查询集群 Kubeconfig {@link DescribeDBCustomClusterKubeconfigRequest} {@link DescribeDBCustomClusterKubeconfigResponse} */
@@ -1645,6 +1771,8 @@ declare interface Dbdc {
   DestroyDBCustomNode(data: DestroyDBCustomNodeRequest, config?: AxiosRequestConfig): AxiosPromise<DestroyDBCustomNodeResponse>;
   /** 隔离节点 {@link IsolateDBCustomNodeRequest} {@link IsolateDBCustomNodeResponse} */
   IsolateDBCustomNode(data: IsolateDBCustomNodeRequest, config?: AxiosRequestConfig): AxiosPromise<IsolateDBCustomNodeResponse>;
+  /** 修改集群中组件的配置 {@link ModifyDBCustomClusterAddonRequest} {@link ModifyDBCustomClusterAddonResponse} */
+  ModifyDBCustomClusterAddon(data: ModifyDBCustomClusterAddonRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDBCustomClusterAddonResponse>;
   /** 修改集群属性 {@link ModifyDBCustomClusterAttributesRequest} {@link ModifyDBCustomClusterAttributesResponse} */
   ModifyDBCustomClusterAttributes(data?: ModifyDBCustomClusterAttributesRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDBCustomClusterAttributesResponse>;
   /** 修改集群中节点的配置 {@link ModifyDBCustomClusterNodeConfigRequest} {@link ModifyDBCustomClusterNodeConfigResponse} */

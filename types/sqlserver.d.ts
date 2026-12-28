@@ -406,6 +406,8 @@ declare interface DBInstance {
   MultiSlaveZones?: SlaveZones[];
   /** 额外IO吞吐量单位：MB/s */
   ThroughputPerformance?: number | null;
+  /** 是否开启强密码策略枚举值：0： 未开启1： 开启中2： 已开启3： 开启失败 */
+  PasswordPolicyStatus?: number;
 }
 
 /** 账号的数据库权限信息 */
@@ -1340,6 +1342,14 @@ declare interface SSLConfig {
   CMKId?: string;
   /** CMK所属的地域，不同地域的CMK数据不互通 */
   CMKRegion?: string;
+  /** SSL证书来源（云端/自定义） */
+  CertificateSource?: string;
+  /** 自定义SSL证书ID */
+  CertificateName?: string | null;
+  /** 自定义SSL证书中携带的SAN信息 */
+  SubjectAltName?: string[] | null;
+  /** 自定义SSL证书生效日期 */
+  CertBeginTime?: string | null;
 }
 
 /** 安全组 */
@@ -2854,6 +2864,8 @@ declare interface DescribeDBInstancesAttributeResponse {
   IsSupportSA?: number;
   /** 慢SQL阈值，单位毫秒 */
   SlowLogThreshold?: number | null;
+  /** 密码复杂度增强状态枚举值：0： 未开启1： 开启中2： 已开启3： 开启失败 */
+  PasswordPolicyStatus?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

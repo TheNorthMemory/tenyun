@@ -1916,7 +1916,7 @@ declare interface SlowLogHost {
 
 /** 慢日志详细信息 */
 declare interface SlowLogInfoItem {
-  /** 慢日志开始时间，格式: "yyyy-MM-dd HH:mm:ss" */
+  /** 慢日志记录时间，当product=mysql时，如果数据库版本<=8.0.14 记录的是慢sql完成时间，否则记录的是开始执行时间，格式: "yyyy-MM-dd HH:mm:ss" */
   Timestamp?: string;
   /** sql语句 */
   SqlText?: string;

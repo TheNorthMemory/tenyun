@@ -2560,6 +2560,18 @@ declare interface CICDToken {
   LastScanTime?: string;
 }
 
+/** CLS 接入配置详情 */
+declare interface CLSConfigDetailV2 {
+  /** 账号 AppId */
+  AppId?: string;
+  /** CLS 账号 UIN */
+  Uin?: string;
+  /** 地域 */
+  Region?: string;
+  /** 成员 ID */
+  MemberId?: string;
+}
+
 /** cls日志地域分组信息 */
 declare interface CLSRegionGroupInfo {
   /** 地区组名 */
@@ -23791,6 +23803,14 @@ declare interface DescribeLogAnalysisCLSDeliveryRequest {
 }
 
 declare interface DescribeLogAnalysisCLSDeliveryResponse {
+  /** 多账号场景下数据来源成员AppId列表 */
+  SourceAppIds?: number[];
+  /** CLS接入配置 */
+  CLSConfig?: CLSConfigDetailV2;
+  /** 按日志分类聚合的投递配置 */
+  DeliveryCategories?: LogAnalysisDeliveryCategory[];
+  /** 投递配置总数 */
+  TotalCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

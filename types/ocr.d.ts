@@ -5625,7 +5625,7 @@ declare interface SubmitQuestionMarkAgentJobRequest {
   ImageBase64List?: string[];
   /** 批量ImageUrl图片入口，每个ImageUrl参考单独ImageUrl参数规则。当AssistMarkType为2时，用于提供题目相关的辅助批改图片信息.ImageBase64List.N/ImageUrlList.N 来输入含正确解析试卷，最多1张当AssistMarkType为1时，ImageBase64List.N/ImageUrlList.N图片会执行多图同时批改逻辑（解决单题跨页场景） */
   ImageUrlList?: string[];
-  /** 辅助批改类型，默认0枚举值：0： 无辅助批改，直接模型批改1： 单题文本辅助批改，配合AnswerAssistMap使用2： 整页辅助批改，待批改试卷使用ImageUrl/ImageBase64，答案部分使用ImageBase64List.N/ImageUrlList.N */
+  /** 辅助批改类型，默认0枚举值：0： 无辅助批改，直接模型批改1： 单题文本辅助批改，配合AnswerAssistMap使用2： 整页辅助批改，待批改试卷使用ImageUrl/ImageBase64，答案部分使用ImageBase64List.N/ImageUrlList.N3： 答题卡批改模式支持「答题卡+参考试卷（含答案/不含答案）」与「待批改试卷+标准答案试卷」两种组合：ImageUrl/ImageBase64 用于传入待批改答题卡（支持多页），ImageBase64List.N/ImageUrlList.N 用于传入参考试卷，且每一项仅支持单份参考试卷文件（支持多页）。 */
   AssistMarkType?: number;
   /** 单题辅助批改文本内容列表，当AssistMarkType为1时生效，用于提供题目相关的辅助文本信息。当key为ReferenceAnswer，value可以输入单题的辅助答案文本。当key为QuestionAuxStem，value可以输入单题的辅助题干。 */
   AnswerAssistMap?: string;

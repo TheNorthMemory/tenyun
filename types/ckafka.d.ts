@@ -3768,6 +3768,8 @@ declare interface DescribeConnectResourcesRequest {
   Limit?: number;
   /** 连接源的关键字查询, 根据地域查询本地域内连接管理列表中的连接(仅支持包含region输入的连接源) */
   ResourceRegion?: string;
+  /** 自建连接过滤标识 true:过滤自建连接 false:不过滤自建连接 */
+  SelfBuilt?: boolean;
 }
 
 declare interface DescribeConnectResourcesResponse {
@@ -4736,11 +4738,11 @@ declare interface ModifyDatahubTaskRequest {
   TaskName?: string;
   /** 任务描述信息 */
   Description?: string;
-  /** 任务并发上限 */
+  /** 任务并发上限，数据同步限流生效值，内网约一个并发20MB/s */
   TasksMax?: number;
-  /** 数据同步限流值上限单位：MB/s */
+  /** 数据同步限流值上限,根据TasksMax参数预估参考值，可不传，实际不生效，内网约为一个并发20MB/s单位：MB/s */
   SyncThrottleLimit?: number;
-  /** 开启自动扩容枚举值： true： 自动扩容 false： 手动扩容 */
+  /** 开启自动扩容枚举值：true： 自动扩容false： 手动扩容 */
   AutoExpandFlag?: boolean;
 }
 

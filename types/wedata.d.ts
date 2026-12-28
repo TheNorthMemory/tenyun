@@ -19490,6 +19490,8 @@ declare namespace V20210820 {
     OrderFields?: OrderField[];
     /** 可选过滤条件，Filter可选配置(参考): "Name": { "type": "string", "description": "数据源名称" }, "Type": { "type": "string", "description": "类型" }, "ClusterId": { "type": "string", "description": "集群id" }, "CategoryId": { "type": "string", "description": "分类，项目或空间id" } */
     Filters?: Filter[];
+    /** 项目ID */
+    ProjectId?: string;
   }
 
   interface DescribeDataSourceListResponse {

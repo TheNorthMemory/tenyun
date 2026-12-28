@@ -3129,7 +3129,7 @@ declare interface CreateFunctionRequest {
   ProtocolParams?: ProtocolParams;
   /** 代码来源，支持ZipFile, Cos, Demo 其中之一 */
   CodeSource?: string;
-  /** 函数的私有网络配置 */
+  /** 函数的私有网络配置云函数绑定 VPC 会消耗 HAVIP，每个私有网络、子网与安全组组合消耗 1 个 HAVIP，每个账号默认允许创建 10 个 HAVIP，即可绑定 10 个 VPC。详见 HAVIP 概述 与 HAVIP 限制说明。 */
   VpcConfig?: FunctionVpcConfig;
   /** 函数要关联的Layer版本列表，Layer会按照在列表中顺序依次覆盖。 */
   Layers?: FunctionLayer[];
@@ -5811,7 +5811,7 @@ declare interface UpdateFunctionConfigurationRequest {
   Timeout?: number;
   /** 函数的环境变量 */
   Environment?: FunctionEnvironment;
-  /** 函数的私有网络配置 */
+  /** 函数的私有网络配置云函数绑定 VPC 会消耗 HAVIP，每个私有网络、子网与安全组组合消耗 1 个 HAVIP，每个账号默认允许创建 10 个 HAVIP，即可绑定 10 个 VPC。详见 HAVIP 概述 与 HAVIP 限制说明。 */
   VpcConfig?: FunctionVpcConfig;
   /** 公网访问配置 */
   PublicNetConfig?: FunctionPublicNetConfig;

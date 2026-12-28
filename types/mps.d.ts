@@ -2022,13 +2022,13 @@ declare interface AigcImageInfo {
   ReferenceType?: string;
 }
 
-/** Aigc结果文件上传COS时，需传入的信息。 需创建并授权MPS_QcsRole角色。 */
+/** Aigc结果文件上传COS时，需传入的信息。需创建并授权MPS_QcsRole角色。 */
 declare interface AigcStoreCosParam {
-  /** 存储至 cos 的 bucket 桶名称。需要cos存储时，该值必填。 示例值：bucket。 */
+  /** 存储至 COS 的 bucket 桶名称（含 appid 后缀）。需要转存至客户 COS 时必填。示例值：bucket-1250000000。 */
   CosBucketName?: string;
-  /** 存储至 cos 的 bucket 区域。与bucket所属区域相同，上传cos时必填。 示例值：ap-guangzhou */
+  /** 存储至 COS 的 bucket 区域，需与 bucket 所属区域一致。需要转存至客户 COS 时必填。示例值：ap-guangzhou。 */
   CosBucketRegion?: string;
-  /** 存储至 cos 的 bucket 路径。可选。示例值：my_file */
+  /** 存储至 COS 的 bucket 路径前缀，可选。为空时按任务 ID 命名；以 / 结尾时作为目录前缀；否则作为文件名前缀。示例值：my_file。 */
   CosBucketPath?: string;
 }
 
@@ -3938,6 +3938,16 @@ declare interface FaceEnhanceConfig {
 declare interface FailOverOption {
   /** 热备 */
   FailOverType?: string;
+}
+
+/** Query 返回的单个产物文件 */
+declare interface File3D {
+  /** 文件类型枚举值：OBJ： 3D 通用交换格式（Wavefront OBJ）OBJ_ZIP： OBJ 打包 ZIP（内含 obj、mtl 与贴图）GLB： glTF 2.0 二进制FBX： Autodesk FBX，仅 Submit 指定 ResultFormat=FBX 时返回 */
+  Type?: string;
+  /** 文件下载 URL（临时签名，TTL 一般 24h）。若 Submit 传了 StoreCosParam 或默认转存成功，会改写为转存后的 COS URL。 */
+  Url?: string;
+  /** 预览图 URL（若有）。OBJ / GLB 主产物会携带；FBX / OBJ_ZIP 不携带。转存后同样会改写为 COS URL。 */
+  PreviewImageUrl?: string;
 }
 
 /** 商品裂变任务信息 */
@@ -8930,6 +8940,14 @@ declare interface VideoTemplateInfoForUpdate {
   CompressType?: string | null;
 }
 
+/** 多视角图生 3D 场景下，MultiViewImages 数组中的单个视角。 */
+declare interface ViewImage {
+  /** 视角类型枚举值：front： 正视图（必填）back： 背视图left： 左视图right： 右视图top： 顶视图bottom： 底视图left_front： 左前 45 度right_front： 右前 45 度MultiViewImages 数组长度 2 至 8；必须包含 front 视角；除 front 外至少提供 1 个其他视角；同一 ViewType 不允许重复；每项必须提供 ViewImageUrl。 */
+  ViewType: string | null;
+  /** 图片 URL（http/https）。支持 jpeg / jpg / png / webp，要求分辨率大于 128x128、大小小于 10MB；不支持 Base64。 */
+  ViewImageUrl: string | null;
+}
+
 /** 音色信息 */
 declare interface VoiceInfo {
   /** 音色ID */
@@ -13404,6 +13422,46 @@ declare interface ProcessMediaResponse {
   RequestId?: string;
 }
 
+declare interface QueryHunyuan3DTaskRequest {
+  /** 任务 ID（SubmitHunyuan3DTask 返回的 TaskId）。必填；为空时返回 ResourceNotFound.TaskId。 */
+  TaskId?: string;
+}
+
+declare interface QueryHunyuan3DTaskResponse {
+  /** 任务状态枚举值：WAIT： 已排队，等待执行RUN： 正在执行DONE： 已成功完成，ResultFile3Ds 有值FAIL： 已失败，ErrorCode / ErrorMessage 有值 */
+  Status?: string;
+  /** 任务进度百分比，范围 0 至 100。WAIT 排队阶段可能不返回；RUN 为当前进度；DONE 固定为 100；FAIL 时可能为 0。 */
+  Progress?: number;
+  /** 仅 Status=FAIL 时有值，字符串错误码（如 InternalError.ModelInference）。任务执行失败使用平铺 ErrorCode / ErrorMessage，不使用 Response.Error。 */
+  ErrorCode?: string;
+  /** 仅 Status=FAIL 时有值，详细失败文案。 */
+  ErrorMessage?: string;
+  /** 仅 Status=DONE 时有值，产物文件列表。可能包含 GLB、OBJ、OBJ_ZIP；Submit 指定 ResultFormat=FBX 时额外包含 FBX；纯几何模型通常只返回 GLB。传了 StoreCosParam 时 URL 会改写为转存后的 COS URL。 */
+  ResultFile3Ds?: File3D[];
+  /** 任务 ID（与 SubmitHunyuan3DTask 返回的 TaskId 一致）。 */
+  TaskId?: string;
+  /** 任务类型枚举值：text_to_3d： 文生3Dimage_to_3d： 图生3Dmultiview_to_3d： 多视图生3Dmesh_to_texture： 网格生纹理mesh_to_geometry： 网格生几何按 Submit 输入推导，优先级 MeshUrl > MultiViewImages > ImageUrl > Prompt：MeshUrl 对应 mesh_to_texture / mesh_to_geometry，MultiViewImages 对应 multiview_to_3d，ImageUrl 对应 image_to_3d，Prompt 对应 text_to_3d。 */
+  TaskType?: string;
+  /** 文生场景下输入的 Prompt；非文生场景不返回。 */
+  Prompt?: string;
+  /** 单图场景下输入的图片 URL（ImageUrl）；非单图场景不返回。 */
+  RefImage?: string;
+  /** 多视角场景下输入的图片列表（结构同 Submit 的 MultiViewImages）；非多视角场景不返回。 */
+  MultiViewImages?: ViewImage[];
+  /** 任务创建时间，UTC RFC3339 格式（如 2026-09-15T03:56:40Z）。 */
+  CreateTime?: string;
+  /** 任务更新时间，UTC RFC3339 格式（如 2026-09-15T04:00:14Z）。 */
+  UpdateTime?: string;
+  /** 提交任务的目标面数回显；未传时按 500000 回显。 */
+  FaceCount?: number;
+  /** 实际生效的生成类型（未传时为 Normal；传了 MeshUrl 时强制为 Texture）。枚举值：Normal： 生成完整 3D 资产（几何 + 纹理）Geometry： 只生成几何体（无纹理，输出速度更快）Texture： 只生成纹理（需要传 MeshUrl） */
+  GenerateType?: string;
+  /** 仅任务处于本地排队且尚未下发时返回；数值越小越靠前，0 表示队首、即将被调度。未返回表示任务已下发或位置未知（可稍后重试查询）。 */
+  QueuePosition?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface QueryProjectRequest {
   /** 项目id */
   ProjectId?: string;
@@ -13530,6 +13588,58 @@ declare interface StopStreamPackageLinearAssemblyChannelRequest {
 }
 
 declare interface StopStreamPackageLinearAssemblyChannelResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface SubmitHunyuan3DTaskRequest {
+  /** 指定模型版本号，决定按意图路由到的下游模型。未传时默认 3.1。枚举值：3.1： 混元 v3.1 系列（兼容旧请求）3.6： 混元 v3.6 旗舰版，支持 1000 至 2000000 面，纹理支持 2k/4k/8k（默认 4k）3.6-flash： 混元 v3.6 极速版，支持 1000 至 2000000 面，纹理支持 2k/4k（默认 2k），生成速度约为旗舰版 1/3兼容带 v 前缀的写法（如 v3.6-flash）。 */
+  ModelVersion?: string;
+  /** 文生 3D 的提示词。输入维度为 Prompt 时必填，适用于 text2gen（GenerateType 为 Normal 或未传）与 text2geometry（GenerateType=Geometry）场景；建议单次聚焦单一主体。 */
+  Prompt?: string;
+  /** 图生 3D 的参考图片 URL（http/https）。适用于 image2gen / image2geometry，以及配合 MeshUrl 的 image2texture（图生纹理）。支持 jpeg / jpg / png / webp，要求分辨率大于 128x128、大小小于 10MB。不支持 Base64；与 Prompt 同时传入时按 ImageUrl 处理，与 MultiViewImages 同时传入时以 MultiViewImages 为准。 */
+  ImageUrl?: string;
+  /** 多视角图生 3D 的视角图片数组。适用于 views2gen / views2geometry / views2texture。数量要求 2 至 8 张，必须包含 front 视角，且除 front 外至少提供 1 个其他视角；同一 ViewType 不允许重复；每项必须提供 ViewImageUrl。图片要求同 ImageUrl：jpeg / jpg / png / webp，分辨率大于 128x128，大小小于 10MB。与 ImageUrl 同时传入时以 MultiViewImages 为准。 */
+  MultiViewImages?: ViewImage[];
+  /** 生成类型，默认 Normal。与输入维度组合路由到下游模型：Normal： 生成完整 3D 资产（几何 + 纹理）；Prompt 对应 text2gen，ImageUrl 对应 image2gen，MultiViewImages 对应 views2genGeometry： 只生成几何体（无纹理）；Prompt 对应 text2geometry，ImageUrl 对应 image2geometry，MultiViewImages 对应 views2geometryTexture： 只生成纹理，需同时提供 MeshUrl；ImageUrl 对应 image2texture，MultiViewImages 对应 views2texture传了 MeshUrl 时最终生效值强制为 Texture。网关仅校验该字段枚举，传入 Normal / Geometry / Texture 之外的值返回 InvalidParameter.InvalidGenerateType。 */
+  GenerateType?: string;
+  /** 已有 3D 模型的 URL，仅支持 .glb / .obj 后缀；其他后缀不会下发。传了 MeshUrl 后最终生效 GenerateType 强制为 Texture，并需同时提供 ImageUrl（路由到 image2texture）或 MultiViewImages（路由到 views2texture）。 */
+  MeshUrl?: string;
+  /** 是否输出 PBR 材质（基于物理的渲染）。默认 false。适用于 Normal（gen）与 Texture 场景；Geometry 场景不涉及纹理。 */
+  EnablePBR?: boolean;
+  /** 生成的目标面数（建议值）。仅 Normal / Geometry 场景生效，Texture 场景忽略。配合 FaceStrictMode=true 可按目标面数强制生成。取值范围与默认值随 ModelVersion 不同：3.1： 取值范围 [3000, 1500000]，默认 5000003.6 / 3.6-flash： 取值范围 [1000, 2000000]，默认 2000000Query 回显该字段时，未传按 500000 回显。 */
+  FaceCount?: number;
+  /** 是否保留已有模型的 UV 展开。默认 false。仅 Texture 场景（配合 MeshUrl，image2texture / views2texture）支持。 */
+  KeepUV?: boolean;
+  /** 除默认返回的 OBJ / GLB 外附加输出的格式。当前仅支持 FBX（映射下游 enable_fbx_url=true），其他值不会下发。仅 Normal（gen）模型支持；Geometry / Texture 场景不生效。 */
+  ResultFormat?: string;
+  /** 随机种子，取值范围 [1, 4294967295]；传 0 或不传时随机。适用于 Normal / Geometry 场景；Texture 场景不生效。 */
+  Seed?: number;
+  /** 文生 3D 的纹理风格，默认空串（不带风格）。可选值：qinghuaci、china_style、sculpture、cartoon、cyberpunk。仅文生场景（text2gen / text2geometry）生效。 */
+  Style?: string;
+  /** 是否按 FaceCount 强制生成面数：true 严格按目标面数生成，false 由模型按几何误差调整面数。默认 false。适用于 3.6 / 3.6-flash 的 Normal（gen）与 Geometry 场景；3.1 与 Texture 场景不生效。 */
+  FaceStrictMode?: boolean;
+  /** 纹理贴图偏好：true 优先减少接缝，false 优先保留细节。默认 false。适用于 3.6 / 3.6-flash 的 Normal（gen）与 Texture 场景；Geometry 场景不生效。 */
+  SeamLess?: boolean;
+  /** 纹理贴图分辨率。可选值：2k、4k、8k。3.6： 支持 2k / 4k / 8k，默认 4k3.6-flash： 支持 2k / 4k，默认 2k（不支持 8k）仅 3.6 / 3.6-flash 的 Normal（gen）与 Texture 场景支持；Geometry 场景不生效。 */
+  TexRes?: string;
+  /** 纹理贴图格式。可选值：png、jpeg、jpg、webp。默认 jpeg。仅 3.6 / 3.6-flash 的 Normal（gen）与 Texture 场景支持；Geometry 场景不生效。 */
+  TexFmt?: string;
+  /** 是否将输入图中的光照效果烘焙到贴图：true 保留原图光影，false 去除光照生成固有色贴图。默认 false。仅 3.6 / 3.6-flash 的 Normal（gen）与 Texture 场景支持；Geometry 场景不生效。 */
+  BakeLighting?: boolean;
+  /** AO（环境光遮蔽）强度，取值范围 [0, 1]，默认 0。支持范围：3.6 为 views2gen（Normal）与 views2texture；3.6-flash 为 text2gen / image2gen / views2gen（Normal）与 image2texture / views2texture。Geometry 及其他模型不生效。 */
+  AoStrength?: number;
+  /** 是否额外输出 RMA 贴图。默认 false。仅 3.6 / 3.6-flash 的 image2texture / views2texture 支持；其他模型不生效。 */
+  AddRma?: boolean;
+  /** 业务自定义水印内容，生成在图片右下角。去除换行与空格后最多 16 个字符。支持 3.6 / 3.6-flash 的 gen（Normal）、text2geometry 及 image2texture / views2texture；image2geometry / views2geometry 不支持。 */
+  Footnote?: string;
+  /** 客户自有 COS 存储桶转存参数。传入后 Query 返回的模型文件与预览图 URL 会转存到指定桶并改写为桶内 URL；不传则使用服务端默认桶转存。需提前创建并授权对应角色。 */
+  StoreCosParam?: AigcStoreCosParam;
+}
+
+declare interface SubmitHunyuan3DTaskResponse {
+  /** 任务 ID，用于调用 QueryHunyuan3DTask 查询任务结果。 */
+  TaskId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -14137,6 +14247,8 @@ declare interface Mps {
   ProcessLiveStream(data: ProcessLiveStreamRequest, config?: AxiosRequestConfig): AxiosPromise<ProcessLiveStreamResponse>;
   /** 发起媒体处理 {@link ProcessMediaRequest} {@link ProcessMediaResponse} */
   ProcessMedia(data: ProcessMediaRequest, config?: AxiosRequestConfig): AxiosPromise<ProcessMediaResponse>;
+  /** 查询混元3D任务结果 {@link QueryHunyuan3DTaskRequest} {@link QueryHunyuan3DTaskResponse} */
+  QueryHunyuan3DTask(data?: QueryHunyuan3DTaskRequest, config?: AxiosRequestConfig): AxiosPromise<QueryHunyuan3DTaskResponse>;
   /** 剧集项目查询 {@link QueryProjectRequest} {@link QueryProjectResponse} */
   QueryProject(data?: QueryProjectRequest, config?: AxiosRequestConfig): AxiosPromise<QueryProjectResponse>;
   /** 识别音频 {@link RecognizeAudioRequest} {@link RecognizeAudioResponse} */
@@ -14153,6 +14265,8 @@ declare interface Mps {
   StopStreamLinkFlow(data: StopStreamLinkFlowRequest, config?: AxiosRequestConfig): AxiosPromise<StopStreamLinkFlowResponse>;
   /** 停止线性组装频道 {@link StopStreamPackageLinearAssemblyChannelRequest} {@link StopStreamPackageLinearAssemblyChannelResponse} */
   StopStreamPackageLinearAssemblyChannel(data: StopStreamPackageLinearAssemblyChannelRequest, config?: AxiosRequestConfig): AxiosPromise<StopStreamPackageLinearAssemblyChannelResponse>;
+  /** 提交混元3D任务 {@link SubmitHunyuan3DTaskRequest} {@link SubmitHunyuan3DTaskResponse} */
+  SubmitHunyuan3DTask(data?: SubmitHunyuan3DTaskRequest, config?: AxiosRequestConfig): AxiosPromise<SubmitHunyuan3DTaskResponse>;
   /** 同步配音 {@link SyncDubbingRequest} {@link SyncDubbingResponse} */
   SyncDubbing(data?: SyncDubbingRequest, config?: AxiosRequestConfig): AxiosPromise<SyncDubbingResponse>;
   /** 同步语音合成 {@link TextToSpeechRequest} {@link TextToSpeechResponse} */

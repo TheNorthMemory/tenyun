@@ -42,11 +42,11 @@ declare interface AccessControlRule {
 
 /** 高级过滤规则 */
 declare interface AdvanceFilterRuleInfo {
-  /** 过滤字段 */
+  /** 用于过滤日志的字段名。自建 Kubernetes 采集配置中不能为空，且仅允许字母、数字及 _、.、/、@、-。 */
   Key: string;
-  /** 过滤规则，0:等于，1:字段存在，2:字段不存在 */
+  /** 过滤规则：0 表示等于，1 表示字段存在，2 表示字段不存在。自建 Kubernetes 采集配置还支持 3，表示不等于。 */
   Rule: number;
-  /** 过滤值 */
+  /** 过滤匹配值。自建 Kubernetes 采集配置中，Rule 为 0（等于）或 3（不等于）时按此值匹配，允许空字符串；Rule 为 1 或 2 时按字段是否存在过滤，无需传入 Value。 */
   Value?: string;
 }
 
@@ -564,15 +564,15 @@ declare interface CloudProductTopicConfig {
 
 /** 采集配置信息 */
 declare interface CollectConfig {
-  /** 指定采集类型的采集配置名称信息。当CollectInfo中Type为0：表示元数据配置，name为元数据名称。目前支持"container_id"，"container_name"，"image_name"，"namespace"，"pod_uid"，"pod_name"，"pod_ip"。当CollectInfo中Type为1：指定pod label，name为指定pod label名称。 */
+  /** 采集项名称，不能为空。- Type=0：Pod 元数据名称，如 container_id、container_name、image_name、namespace、pod_uid、pod_name、pod_ip、cluster_id。- Type=1：Pod Label Key。- Type=2：节点元数据名称，仅支持 node_zone（可用区）、node_region（地域）、node_instance_type（实例机型）。- Type=3：Node Label Key，例如 topology.kubernetes.io/zone。格式为 name 或 prefix/name；可选的 DNS 子域名前缀最长 253 个字符，名称为 1～63 个字符。 */
   Name: string;
 }
 
 /** 采集配置信息 */
 declare interface CollectInfo {
-  /** 采集类型，必填字段。0：元数据配置。1：指定Pod Label。 */
+  /** 采集类型，必填。同一采集配置中每种类型最多出现一次。0：Pod 元数据；1：Pod Label；2：节点元数据；3：指定 Node Label。2 和 3 仅适用于容器标准输出（container_stdout）和容器文件（container_file）采集，不支持主机文件（host_file）采集。 */
   Type: number;
-  /** 指定采集类型的采集配置信息。当Type为0时，CollectConfigs不允许为空。当Type为1时，CollectConfigs为空时，表示选择所有Pod Label；否则CollectConfigs为指定Pod Label。 */
+  /** 该类型要采集的配置项，同一类型中的 Name 不可重复。- Type=0：指定 Pod 元数据，列表不能为空。- Type=1：空列表表示选择所有 Pod Label；按名称指定时最多 10 个。- Type=2：选择 1～3 项节点元数据。- Type=3：指定 1～30 个 Node Label Key，不支持以空列表表示选择全部。 */
   CollectConfigs?: CollectConfig[];
 }
 
@@ -884,6 +884,8 @@ declare interface ContainerFileInfo {
 declare interface ContainerStdoutInfo {
   /** 是否所有容器 */
   AllContainers: boolean;
+  /** 选择采集的容器标准流，仅在采集配置 Type 为 container_stdout 时可设置。all：同时采集标准输出和标准错误；stdout：仅采集标准输出；stderr：仅采集标准错误。未配置时按 all 采集，查询时不返回此字段。 */
+  ContainerSource?: string;
   /** container为空表所有的，不为空采集指定的容器 */
   Container?: string;
   /** namespace可以多个，用分隔号分割,例如A,B；为空或者没有这个字段，表示所有namespace */
@@ -1672,6 +1674,10 @@ declare interface ExtractRuleInfo {
   KeysDelimiter?: string[];
   /** 字段标志位数组（长度 = keys.length），0 = 普通字段，1 = 包含子字段需二次拆分 */
   KeysFlag?: number[];
+  /** 默认抽样比例取值范围：[0.01, 100]最多两位小数 */
+  SampleRate?: number;
+  /** 抽样规则 */
+  SampleRules?: SampleRuleInfo[];
 }
 
 /** 文件路径信息 */
@@ -2930,6 +2936,16 @@ declare interface S3RechargeInfo {
   SQSEnabled?: boolean;
   /** SQS队列URL。 */
   SQSUrl?: string;
+}
+
+/** 采集抽样规则 */
+declare interface SampleRuleInfo {
+  /** 参与匹配的字段名。日志中不存在该字段时视为不命中，继续匹配下一条规则。入参限制：长度小于128，且不能为空字符串全文类日志固定填 __CONTENT__ 。 */
+  Key: string;
+  /** 匹配正则。入参限制：长度小于256，不能为空字符串 */
+  Rule: string;
+  /** 命中本规则时的上报比例取值范围：[0.01, 100]最多两位小数 */
+  Rate: number;
 }
 
 /** ScheduledSql的资源信息 */
@@ -7031,13 +7047,13 @@ declare interface ModifyConfigExtraRequest {
   HostFile?: HostFileInfo;
   /** 采集配置标记。- 目前只支持label_k8s，用于标记自建k8s集群使用的采集配置- 详情参考 [ ContainerFileInfo](https://cloud.tencent.com/document/api/614/56471) 文档 */
   ContainerFile?: ContainerFileInfo;
-  /** 自建k8s-容器标准输出信息，包括容器、命名空间等，- 详情参考 [ContainerStdoutInfo]( https://cloud.tencent.com/document/api/614/56471) 文档 */
+  /** 自建 Kubernetes 容器标准输出配置。不传此对象则保留原配置；传入时整体替换，须同时提供需要保留的容器选择条件。详见 [ContainerStdoutInfo](https://cloud.tencent.com/document/api/614/56471)。 */
   ContainerStdout?: ContainerStdoutInfo;
   /** 采集的日志类型，默认为minimalist_log。支持以下类型：- json_log代表：JSON-文件日志（详见[使用 JSON 提取模式采集日志](https://cloud.tencent.com/document/product/614/17419)）；- delimiter_log代表：分隔符-文件日志（详见[使用分隔符提取模式采集日志](https://cloud.tencent.com/document/product/614/17420)）；- minimalist_log代表：单行全文-文件日志（详见[使用单行全文提取模式采集日志](https://cloud.tencent.com/document/product/614/17421)）；- fullregex_log代表：单行完全正则-文件日志（详见[使用单行-完全正则提取模式采集日志](https://cloud.tencent.com/document/product/614/52365)）；- multiline_log代表：多行全文-文件日志（详见[使用多行全文提取模式采集日志](https://cloud.tencent.com/document/product/614/17422)）；- multiline_fullregex_log代表：多行完全正则-文件日志（详见[使用多行-完全正则提取模式采集日志](https://cloud.tencent.com/document/product/614/52366)）；- user_define_log代表：组合解析（适用于多格式嵌套的日志，详见[使用组合解析提取模式采集日志](https://cloud.tencent.com/document/product/614/61310)）。 */
   LogType?: string;
   /** 日志格式化方式，用于容器采集场景。- stdout-docker-json：用于docker容器采集场景- stdout-containerd：用于containerd容器采集场景 */
   LogFormat?: string;
-  /** 提取规则，如果设置了ExtractRule，则必须设置LogType。 */
+  /** 日志提取规则。不传则保留原规则；传入时整体替换，包括其中的 AdvanceFilterRules。要清除高级过滤，可在新的提取规则中省略 AdvanceFilterRules 或传入空数组；请保留当前日志类型要求的其他提取字段。未同时传入 LogType 时，按配置已有的日志类型校验。 */
   ExtractRule?: ExtractRuleInfo;
   /** 采集黑名单路径列表 */
   ExcludePaths?: ExcludePathInfo[];

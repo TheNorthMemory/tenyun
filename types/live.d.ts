@@ -7857,7 +7857,7 @@ declare interface Live {
   CreateAuditRule(data: CreateAuditRuleRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAuditRuleResponse>;
   /** 创建审核模板 {@link CreateAuditTemplateRequest} {@link CreateAuditTemplateResponse} */
   CreateAuditTemplate(data: CreateAuditTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAuditTemplateResponse>;
-  /** 创建实时编辑数字人 {@link CreateAvatarEditingLiveRequest} {@link CreateAvatarEditingLiveResponse} */
+  /** 创建实时编辑 {@link CreateAvatarEditingLiveRequest} {@link CreateAvatarEditingLiveResponse} */
   CreateAvatarEditingLive(data: CreateAvatarEditingLiveRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAvatarEditingLiveResponse>;
   /** 创建实时会话数字人 {@link CreateAvatarRealtimeSessionRequest} {@link CreateAvatarRealtimeSessionResponse} */
   CreateAvatarRealtimeSession(data: CreateAvatarRealtimeSessionRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAvatarRealtimeSessionResponse>;
@@ -8029,7 +8029,7 @@ declare interface Live {
   DescribeAuditTemplate(data: DescribeAuditTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAuditTemplateResponse>;
   /** 获取审核模板列表 {@link DescribeAuditTemplatesRequest} {@link DescribeAuditTemplatesResponse} */
   DescribeAuditTemplates(data?: DescribeAuditTemplatesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAuditTemplatesResponse>;
-  /** 查询数字人实时编辑直播间状态 {@link DescribeAvatarEditingLiveRequest} {@link DescribeAvatarEditingLiveResponse} */
+  /** 查询实时编辑视频流状态 {@link DescribeAvatarEditingLiveRequest} {@link DescribeAvatarEditingLiveResponse} */
   DescribeAvatarEditingLive(data: DescribeAvatarEditingLiveRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAvatarEditingLiveResponse>;
   /** 查询数字人实时会话状态 {@link DescribeAvatarRealtimeSessionRequest} {@link DescribeAvatarRealtimeSessionResponse} */
   DescribeAvatarRealtimeSession(data: DescribeAvatarRealtimeSessionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAvatarRealtimeSessionResponse>;
@@ -8357,7 +8357,7 @@ declare interface Live {
   StartLiveStreamMonitor(data: StartLiveStreamMonitorRequest, config?: AxiosRequestConfig): AxiosPromise<StartLiveStreamMonitorResponse>;
   /** 开始直播字幕 {@link StartLiveSubtitleRequest} {@link StartLiveSubtitleResponse} */
   StartLiveSubtitle(data: StartLiveSubtitleRequest, config?: AxiosRequestConfig): AxiosPromise<StartLiveSubtitleResponse>;
-  /** 停止实时编辑数字人 {@link StopAvatarEditingLiveRequest} {@link StopAvatarEditingLiveResponse} */
+  /** 停止实时编辑 {@link StopAvatarEditingLiveRequest} {@link StopAvatarEditingLiveResponse} */
   StopAvatarEditingLive(data: StopAvatarEditingLiveRequest, config?: AxiosRequestConfig): AxiosPromise<StopAvatarEditingLiveResponse>;
   /** 停止实时会话数字人 {@link StopAvatarRealtimeSessionRequest} {@link StopAvatarRealtimeSessionResponse} */
   StopAvatarRealtimeSession(data: StopAvatarRealtimeSessionRequest, config?: AxiosRequestConfig): AxiosPromise<StopAvatarRealtimeSessionResponse>;
@@ -8379,7 +8379,7 @@ declare interface Live {
   StopRecordTask(data: StopRecordTaskRequest, config?: AxiosRequestConfig): AxiosPromise<StopRecordTaskResponse>;
   /** 终止截图任务 {@link StopScreenshotTaskRequest} {@link StopScreenshotTaskResponse} */
   StopScreenshotTask(data: StopScreenshotTaskRequest, config?: AxiosRequestConfig): AxiosPromise<StopScreenshotTaskResponse>;
-  /** 切换数字人实时编辑场景 {@link SwitchAvatarEditingSceneRequest} {@link SwitchAvatarEditingSceneResponse} */
+  /** 切换实时编辑场景 {@link SwitchAvatarEditingSceneRequest} {@link SwitchAvatarEditingSceneResponse} */
   SwitchAvatarEditingScene(data: SwitchAvatarEditingSceneRequest, config?: AxiosRequestConfig): AxiosPromise<SwitchAvatarEditingSceneResponse>;
   /** 切换数字人实时会话参考图 {@link SwitchAvatarRealtimePromptRequest} {@link SwitchAvatarRealtimePromptResponse} */
   SwitchAvatarRealtimePrompt(data: SwitchAvatarRealtimePromptRequest, config?: AxiosRequestConfig): AxiosPromise<SwitchAvatarRealtimePromptResponse>;

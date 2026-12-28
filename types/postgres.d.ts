@@ -684,19 +684,19 @@ declare interface ParamInfo {
   ID?: number;
   /** 参数名 */
   Name?: string;
-  /** 参数值类型：integer（整型）、real（浮点型）、bool（布尔型）、enum（枚举类型）、mutil_enum（枚举类型、支持多选）。当参数类型为integer（整型）、real（浮点型）时，参数的取值范围根据返回值的Max、Min确定； 当参数类型为bool（布尔型）时，参数设置值取值范围是true | false； 当参数类型为enum（枚举类型）、mutil_enum（多枚举类型）时，参数的取值范围由返回值中的EnumValue确定。 */
+  /** 参数值类型：integer（整型）、real（浮点型）、bool（布尔型）、enum（枚举类型）、mutil_enum（枚举类型、支持多选）。当参数类型为integer（整型）、real（浮点型）时，参数的取值范围根据返回值的Max、Min确定；当参数类型为bool（布尔型）时，参数设置值取值范围是true | false；当参数类型为enum（枚举类型）、mutil_enum（多枚举类型）时，参数的取值范围由返回值中的EnumValue确定。 */
   ParamValueType?: string;
   /** 参数值 单位。参数没有单位时，该字段返回空 */
   Unit?: string;
   /** 参数默认值。以字符串形式返回 */
   DefaultValue?: string;
-  /** 参数当前运行值。以字符串形式返回 */
+  /** 查询实例参数时返回当前运行值，公式表达式见 Func。查询模板时，固定值参数返回配置值，使用平台默认公式的参数返回空字符串，使用自定义公式的参数返回完整表达式。 */
   CurrentValue?: string;
-  /** 数值类型（integer、real）参数，取值下界 */
+  /** 数值类型参数允许的最大值。适用于 integer 和 real 类型。 */
   Max?: number;
-  /** 枚举类型参数，取值范围 */
+  /** 枚举类型参数的可选值列表。示例为 wal_level 参数的可选值。 */
   EnumValue?: string[] | null;
-  /** 数值类型（integer、real）参数，取值上界 */
+  /** 数值类型参数允许的最小值。适用于 integer 和 real 类型。 */
   Min?: number;
   /** 参数中文描述 */
   ParamDescriptionCH?: string;
@@ -708,7 +708,7 @@ declare interface ParamInfo {
   ClassificationCN?: string;
   /** 参数英文分类 */
   ClassificationEN?: string;
-  /** 是否和规格相关。（true为相关，false为不想关） */
+  /** 参数是否与实例规格相关。true 表示相关，false 表示无关。 */
   SpecRelated?: boolean;
   /** 是否为重点参数。（true为重点参数，修改是需要重点关注，可能会影响实例性能） */
   Advanced?: boolean;
@@ -720,6 +720,16 @@ declare interface ParamInfo {
   VersionRelationSet?: ParamVersionRelation[] | null;
   /** 参数规格关联信息，内容为相应规格下的参数详细信息 */
   SpecRelationSet?: ParamSpecRelation[] | null;
+  /** 该参数是否支持公式。true 表示支持公式。 */
+  SupportFunc?: boolean;
+  /** 该参数当前是否使用公式。true 表示当前使用公式。 */
+  IsFunc?: boolean;
+  /** 公式模板。%d 表示可调整的系数，分数的分子和分母各占一个 %d。仅在参数支持公式时返回。 */
+  FuncPattern?: string;
+  /** 当前使用的公式。采用公式模式且存在当前公式时返回。 */
+  Func?: string;
+  /** 平台默认公式的完整表达式，包含默认系数。仅在参数支持公式时返回。 */
+  FuncPatternArgs?: string;
 }
 
 /** 各规格下的参数信息 */
@@ -1571,12 +1581,18 @@ declare interface CreateInstancesResponse {
 declare interface CreateParameterTemplateRequest {
   /** 模板名称，长度为1～60个字符，仅支持数字,英文大小写字母、中文以及特殊字符_-./()（）[]+=：:@ */
   TemplateName: string;
-  /** 数据库大版本号，例如：11，12，13。可通过[DescribeDBVersions](https://cloud.tencent.com/document/api/409/89018)接口获取 */
+  /** 数据库大版本号，例如：11，12，13。可通过DescribeDBVersions接口获取 */
   DBMajorVersion: string;
   /** 数据库引擎，例如：postgresql，mssql_compatible */
   DBEngine: string;
   /** 参数模板描述，长度为0～60个字符，仅支持数字,英文大小写字母、中文以及特殊字符_-./()（）[]+=：:@ */
   TemplateDescription?: string;
+  /** 复制已有模板时传入源模板 ID。与 SourceInstanceId 互斥，可同时传 ParamList 覆盖源模板中的同名参数。 */
+  SourceTemplateId?: string;
+  /** 从实例另存为模板时传入源实例 ID，并传入公共参数 Region。支持物理机本地盘实例。与 SourceTemplateId 互斥。 */
+  SourceInstanceId?: string;
+  /** 创建模板时指定的参数列表。复制模板或从实例另存时，列表中的参数会覆盖来源中的同名参数。每项用 Name 指定参数名，用 ExpectedValue 指定固定值。对于支持公式的参数，也可传入带花括号的公式，或传入空字符串使用平台默认公式。 */
+  ParamList?: ParamEntry[];
 }
 
 declare interface CreateParameterTemplateResponse {
