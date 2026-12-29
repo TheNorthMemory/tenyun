@@ -1920,6 +1920,28 @@ declare interface ModifyDatabaseBindingResponse {
   RequestId?: string;
 }
 
+declare interface ModifyDomainHttpConfigRequest {
+  /** Makers 站点 ID */
+  ZoneId: string;
+  /** 要修改 HTTP 配置的域名 */
+  Domain: string;
+  /** IPv6 开关 */
+  Ipv6?: SwitchConfig;
+  /** HTTP/2 开关 */
+  Http2?: SwitchConfig;
+  /** OCSP 装订开关 */
+  OcspStapling?: SwitchConfig;
+  /** 强制 HTTPS 跳转 */
+  ForceRedirect?: ForceRedirectConfig;
+  /** HSTS 配置 */
+  Hsts?: HstsConfig;
+}
+
+declare interface ModifyDomainHttpConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyEnvironmentRequest {
   /** Makers 站点 ID */
   ZoneId: string;
@@ -2271,6 +2293,8 @@ declare interface Makers {
   ExecuteDatabaseStatement(data: ExecuteDatabaseStatementRequest, config?: AxiosRequestConfig): AxiosPromise<ExecuteDatabaseStatementResponse>;
   /** 修改数据库绑定 {@link ModifyDatabaseBindingRequest} {@link ModifyDatabaseBindingResponse} */
   ModifyDatabaseBinding(data: ModifyDatabaseBindingRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDatabaseBindingResponse>;
+  /** 修改域名 HTTP 配置 {@link ModifyDomainHttpConfigRequest} {@link ModifyDomainHttpConfigResponse} */
+  ModifyDomainHttpConfig(data: ModifyDomainHttpConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDomainHttpConfigResponse>;
   /** 修改项目环境 {@link ModifyEnvironmentRequest} {@link ModifyEnvironmentResponse} */
   ModifyEnvironment(data: ModifyEnvironmentRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyEnvironmentResponse>;
   /** 修改事件订阅 {@link ModifyEventSubscriptionsRequest} {@link ModifyEventSubscriptionsResponse} */

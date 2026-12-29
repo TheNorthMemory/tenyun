@@ -1894,6 +1894,10 @@ declare interface BashEventsInfoNew {
   FileAccessTime?: string;
   /** 高危命令事件类型枚举值：filemon： 文件监控事件connect： 外联行为事件process： 进程启动事件 */
   BashType?: string;
+  /** 完整版执行命令 */
+  LargeCmd?: string;
+  /** 完整版执行命令(解码后) */
+  LargeCmdDecoded?: string;
 }
 
 /** 高危命令策略 */
@@ -4486,6 +4490,26 @@ declare interface RaspAttackTypeListItem {
   AttackTypeID?: number;
   /** 漏洞对应的功能类型，rasp:漏洞防御,memshell_inject:内存马注入 */
   Source?: string;
+}
+
+/** 新增资产自动开启应用防护时使用的防护配置 */
+declare interface RaspAutoOpenProtectionConfig {
+  /** 应用攻击防护 0:关闭 1:开启枚举值：0： 关闭1： 开启 */
+  VulDefEnable: number;
+  /** 检测模式 0:标准 1:重保枚举值：0： 标准1： 重保 */
+  VulDefMode: number;
+  /** 拦截动作 0:仅告警 1:全量拦截 2:仅拦截标准模式告警枚举值：0： 仅告警1： 全量拦截2： 仅拦截标准模式告警 */
+  VulDefAction: number;
+  /** 内存马扫描 0:关闭 1:开启枚举值：0： 关闭1： 开启 */
+  MemShellDefEnable: number;
+  /** 更多防护 0:不注入会重启的进程 1:注入枚举值：0： 不注入会重启的进程1： 注入 */
+  SafeInject: number;
+  /** CPU阈值百分比 可配区间50-95取值范围：[50, 95]默认值：90 */
+  PerformanceLimitCpu: number;
+  /** 内存阈值百分比 可配区间50-95取值范围：[50, 95]默认值：90 */
+  PerformanceLimitMem: number;
+  /** 剩余内存阈值，单位MB，取值100-1024取值范围：[100, 1024]单位：MB默认值：500 */
+  PerformanceLimitMemAmount: number;
 }
 
 /** 应用防护事件 */
@@ -11614,6 +11638,20 @@ declare interface DescribeRansomDefenseTrendResponse {
   RequestId?: string;
 }
 
+declare interface DescribeRaspAutoOpenConfigRequest {
+}
+
+declare interface DescribeRaspAutoOpenConfigResponse {
+  /** 主机资产自动开启 0:关闭 1:开启枚举值：0： 关闭1： 开启 */
+  HostSwitch?: number;
+  /** 容器资产(容器主机节点+超级节点)自动开启 0:关闭 1:开启枚举值：0： 关闭1： 开启 */
+  ContainerSwitch?: number;
+  /** 防护配置，未配置时为默认配置 */
+  Config?: RaspAutoOpenProtectionConfig;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeRaspEventCWPRequest {
   /** 过滤条件：Keywords: ip或者主机名, VulKeywords漏洞名或者CveId模糊查询;AttackTypeKeywords攻击类型名模糊查询;Quuid，VulId，EventType，Status精确匹配，CreateBeginTime，CreateEndTime时间段查询Source区分内存马注入和漏洞防御，rasp：漏洞防御，memshell_inject：内存马注入 */
   Filters?: Filter[];
@@ -15428,6 +15466,20 @@ declare interface ModifyRansomDefenseStrategyStatusResponse {
   RequestId?: string;
 }
 
+declare interface ModifyRaspAutoOpenConfigRequest {
+  /** 主机资产自动开启 0:关闭 1:开启枚举值：0： 关闭1： 开启默认值：0 */
+  HostSwitch: number;
+  /** 容器资产自动开启 0:关闭 1:开启枚举值：0： 关闭1： 开启默认值：0 */
+  ContainerSwitch: number;
+  /** 防护配置 */
+  Config: RaspAutoOpenProtectionConfig;
+}
+
+declare interface ModifyRaspAutoOpenConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyRaspMaxCpuRequest {
   /** rasp当前最大cpu限制，大于0，小于等于100，默认100表示不限制 */
   RaspMaxCpu?: number;
@@ -16781,6 +16833,8 @@ declare interface Cwp {
   DescribeRansomDefenseStrategyMachines(data: DescribeRansomDefenseStrategyMachinesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRansomDefenseStrategyMachinesResponse>;
   /** 获取全网勒索态势 {@link DescribeRansomDefenseTrendRequest} {@link DescribeRansomDefenseTrendResponse} */
   DescribeRansomDefenseTrend(data?: DescribeRansomDefenseTrendRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRansomDefenseTrendResponse>;
+  /** 查询新增资产自动开启应用防护的开关与防护配置 {@link DescribeRaspAutoOpenConfigRequest} {@link DescribeRaspAutoOpenConfigResponse} */
+  DescribeRaspAutoOpenConfig(data?: DescribeRaspAutoOpenConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRaspAutoOpenConfigResponse>;
   /** 主机视角应用防护事件列表 {@link DescribeRaspEventCWPRequest} {@link DescribeRaspEventCWPResponse} */
   DescribeRaspEventCWP(data?: DescribeRaspEventCWPRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeRaspEventCWPResponse>;
   /** 获取应用防护事件详情 {@link DescribeRaspEventDetailCWPRequest} {@link DescribeRaspEventDetailCWPResponse} */
@@ -17211,6 +17265,8 @@ declare interface Cwp {
   ModifyRansomDefenseEventsStatus(data: ModifyRansomDefenseEventsStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRansomDefenseEventsStatusResponse>;
   /** 批量修改防勒索策略状态 {@link ModifyRansomDefenseStrategyStatusRequest} {@link ModifyRansomDefenseStrategyStatusResponse} */
   ModifyRansomDefenseStrategyStatus(data: ModifyRansomDefenseStrategyStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRansomDefenseStrategyStatusResponse>;
+  /** 新增或修改新增资产自动开启应用防护的开关与防护配置 {@link ModifyRaspAutoOpenConfigRequest} {@link ModifyRaspAutoOpenConfigResponse} */
+  ModifyRaspAutoOpenConfig(data: ModifyRaspAutoOpenConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRaspAutoOpenConfigResponse>;
   /** 编辑rasp最大cpu限制 {@link ModifyRaspMaxCpuRequest} {@link ModifyRaspMaxCpuResponse} */
   ModifyRaspMaxCpu(data?: ModifyRaspMaxCpuRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRaspMaxCpuResponse>;
   /** 编辑或者创建rasp白名单规则 {@link ModifyRaspRulesRequest} {@link ModifyRaspRulesResponse} */

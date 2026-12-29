@@ -478,6 +478,8 @@ declare interface InstanceNode {
   RealResourceId?: string;
   /** 子网信息 */
   SubnetId?: string;
+  /** 私有链接的直连ip */
+  DirectIP?: string;
 }
 
 /** 集群状态抽象后的结构体 */

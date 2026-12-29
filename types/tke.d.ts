@@ -1725,12 +1725,12 @@ declare namespace V20180525 {
     Enabled: boolean;
     /** 允许访问的来源CIDR列表 */
     AllowFromCidrs?: string[];
-    /** 安全策略放通单个IP或CIDR(例如: "192.168.1.0/24",默认为拒绝所有) */
-    SecurityPolicies?: string[];
     /** 外网访问相关的扩展参数，格式为json */
     ExtraParam?: string;
     /** 新内外网功能，需要传递安全组 */
     SecurityGroup?: string;
+    /** 安全策略放通单个IP或CIDR(例如: "192.168.1.0/24",默认为拒绝所有) */
+    SecurityPolicies?: string[];
   }
 
   /** 集群发布序列标签 */
@@ -8787,6 +8787,16 @@ declare namespace V20180525 {
     RequestId?: string;
   }
 
+  interface SyncClusterSecurityGroupVpcCIDRsRequest {
+    /** 集群ID */
+    ClusterId: string;
+  }
+
+  interface SyncClusterSecurityGroupVpcCIDRsResponse {
+    /** 唯一请求 ID，每次请求都会返回。 */
+    RequestId?: string;
+  }
+
   interface SyncPrometheusTempRequest {
     /** 实例id */
     TemplateId: string;
@@ -9661,6 +9671,8 @@ declare interface Tke {
   SetNodePoolNodeProtection(data: V20180525.SetNodePoolNodeProtectionRequest, config: AxiosRequestConfig & V20180525.VersionHeader): AxiosPromise<V20180525.SetNodePoolNodeProtectionResponse>;
   /** 切换集群网络访问链路为直连 {@link V20180525.SwitchClusterEndpointRequest} {@link V20180525.SwitchClusterEndpointResponse} */
   SwitchClusterEndpoint(data: V20180525.SwitchClusterEndpointRequest, config: AxiosRequestConfig & V20180525.VersionHeader): AxiosPromise<V20180525.SwitchClusterEndpointResponse>;
+  /** 集群核心安全组规则允许VPC辅助网段同步 {@link V20180525.SyncClusterSecurityGroupVpcCIDRsRequest} {@link V20180525.SyncClusterSecurityGroupVpcCIDRsResponse} */
+  SyncClusterSecurityGroupVpcCIDRs(data: V20180525.SyncClusterSecurityGroupVpcCIDRsRequest, config: AxiosRequestConfig & V20180525.VersionHeader): AxiosPromise<V20180525.SyncClusterSecurityGroupVpcCIDRsResponse>;
   /** 同步模板 {@link V20180525.SyncPrometheusTempRequest} {@link V20180525.SyncPrometheusTempResponse} */
   SyncPrometheusTemp(data: V20180525.SyncPrometheusTempRequest, config: AxiosRequestConfig & V20180525.VersionHeader): AxiosPromise<V20180525.SyncPrometheusTempResponse>;
   /** 同步模板到实例或者集群 {@link V20180525.SyncPrometheusTemplateRequest} {@link V20180525.SyncPrometheusTemplateResponse} */

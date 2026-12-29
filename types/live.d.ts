@@ -2765,12 +2765,12 @@ declare interface CreateAvatarEditingLiveRequest {
   PublishCdnUrl?: string;
   /** 实时编辑模型枚举值：V-avatar-s2： avatar-s2V-avatar-s3： avatar-s3默认值：V-avatar-s2 */
   Model?: string;
-  /** 编辑所需要的源图片 */
-  ImageUrls?: string[];
+  /** 编辑场景的原素材 */
+  Images?: string[];
   /** 想编辑的内容提示词 */
   Prompt?: string;
   /** 表示开启提示词增强，平台先增强提示词，再开始编辑。枚举值：true： 开启提示词增强false： 关闭提示词增强直接使用传入的 prompt。 省略或 null 时默认为 true； 已使用增强接口返回的 prompt 时，传 false，避免重复增强 */
-  Enhance?: string;
+  Enhance?: boolean;
 }
 
 declare interface CreateAvatarEditingLiveResponse {
@@ -7709,10 +7709,10 @@ declare interface SwitchAvatarEditingSceneRequest {
   Model?: string;
   /** 想编辑的内容提示词 */
   Prompt?: string;
-  /** 编辑所需要的源图片 */
-  ImageUrls?: string[];
+  /** 编辑场景时的素材 */
+  Images?: string[];
   /** 表示开启提示词增强，平台先增强提示词，再开始编辑。枚举值：true： 开启提示词增强false： 关闭提示词增强直接使用传入的 prompt。 省略或 null 时默认为 true； 已使用增强接口返回的 prompt 时，传 false，避免重复增强 */
-  Enhance?: string;
+  Enhance?: boolean;
 }
 
 declare interface SwitchAvatarEditingSceneResponse {

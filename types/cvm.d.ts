@@ -1126,10 +1126,12 @@ declare interface ResourcePoolPack {
   AutoPlacement?: boolean;
   /** 自动续费标识。返回项：NOTIFY_AND_AUTO_RENEW (通知且自动续费) | NOTIFY_AND_MANUAL_RENEW (通知不自动续费) | DISABLE_NOTIFY_AND_MANUAL_RENEW (不通知不自动续费)。 */
   RenewFlag?: string;
-  /** 实例资源池预扣包创建时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：`YYYY-MM-DDThh:mm:ssZ`。 */
+  /** 实例资源池预扣包创建时间。按照ISO8601标准表示，并且使用UTC时间。格式为：YYYY-MM-DDThh:mm:ssZ。 */
   StartTime?: string;
-  /** 实例资源池到期时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：`YYYY-MM-DDThh:mm:ssZ`。 */
+  /** 实例资源池到期时间。按照ISO8601标准表示，并且使用UTC时间。格式为：YYYY-MM-DDThh:mm:ssZ。 */
   EndTime?: string;
+  /** 专有预扣资源实例的物理机ID。参数格式：pm-6prezzv7。 */
+  PhysicalMachineId?: string;
 }
 
 /** 描述实例资源池内已创建实例的信息 */
@@ -2942,7 +2944,7 @@ declare interface ProgramFpgaImageResponse {
 }
 
 declare interface PurchaseResourcePoolPacksRequest {
-  /** 实例资源池预扣包所在可用区。形如：ap-guangzhou-6。可通过[DescribeZones](https://cloud.tencent.com/document/product/213/15707)接口获取可用区列表。 */
+  /** 实例资源池预扣包所在可用区。形如：ap-guangzhou-6。可通过DescribeZones接口获取可用区列表。 */
   Zone: string;
   /** 实例资源池预扣包的规格，仅支持半整机/整机规格。形如：SA9.96XLARGE1152（SA9半整机）。 */
   InstanceType: string;
@@ -3280,8 +3282,10 @@ declare interface TerminateInstancesResponse {
 }
 
 declare interface TerminateResourcePoolPacksRequest {
-  /** 实例资源池ID列表，支持批量销毁。形如：rpp-6rk3550n。每次请求的实例的上限为100。 */
-  DedicatedResourcePackIds: string[];
+  /** 实例资源池ID列表，支持批量销毁。形如：rpp-6rk3550n。每次请求的实例的上限为100。入参限制：入参DedicatedResourcePackIds和PhysicalMachineIds至少指定其中一个 */
+  DedicatedResourcePackIds?: string[];
+  /** 专有预扣资源实例所在的物理机ID列表，每次请求的实例的上限为50。参数格式：pm-6prezzv7入参限制：入参DedicatedResourcePackIds和PhysicalMachineIds至少指定其中一个 */
+  PhysicalMachineIds?: string[];
 }
 
 declare interface TerminateResourcePoolPacksResponse {
@@ -3507,7 +3511,7 @@ declare interface Cvm {
   /** 退还实例 {@link TerminateInstancesRequest} {@link TerminateInstancesResponse} */
   TerminateInstances(data: TerminateInstancesRequest, config?: AxiosRequestConfig): AxiosPromise<TerminateInstancesResponse>;
   /** 销毁实例资源池预扣包 {@link TerminateResourcePoolPacksRequest} {@link TerminateResourcePoolPacksResponse} */
-  TerminateResourcePoolPacks(data: TerminateResourcePoolPacksRequest, config?: AxiosRequestConfig): AxiosPromise<TerminateResourcePoolPacksResponse>;
+  TerminateResourcePoolPacks(data?: TerminateResourcePoolPacksRequest, config?: AxiosRequestConfig): AxiosPromise<TerminateResourcePoolPacksResponse>;
 }
 
 export declare type Versions = ["2017-03-12"];

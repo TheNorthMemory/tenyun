@@ -3102,6 +3102,8 @@ declare interface ScheduledTaskDetail {
   Prompts?: ScheduledTaskPromptBlock[];
   /** 任务标签，英文逗号分隔；无标签时为空。 */
   Tags?: string;
+  /** 实际生效的调度时区（IANA，如 Asia/Shanghai）。兼容期内与 Timezone 返回同值。 */
+  TimeZone?: string;
 }
 
 /** 定时任务提示词中引用的文件 */
@@ -4540,6 +4542,10 @@ declare interface WorkspaceUserInfo {
   IsAdmin?: boolean;
   /** 合并后标签（用户直绑 + 用户组继承） */
   Tags?: UserTagInfo[];
+  /** CAM用户绑定的手机号 */
+  PhoneNum?: string;
+  /** CAM用户绑定的邮箱地址 */
+  Email?: string;
 }
 
 /** YAML操作详情 */
@@ -4957,6 +4963,8 @@ declare interface CreateScheduledTaskRequest {
   Prompts?: ScheduledTaskPromptBlock[];
   /** 模板 Tags，英文逗号分隔，整体最多 256 字符；不传表示无标签。 */
   Tags?: string;
+  /** 调度时区（IANA，如 Asia/Shanghai）。不传时使用部署地域默认时区；与 Timezone 同传时必须同值。 */
+  TimeZone?: string;
 }
 
 declare interface CreateScheduledTaskResponse {
@@ -5347,6 +5355,10 @@ declare interface DeleteViewRequest {
   ViewName: string;
   /** 调用时所在workspace唯一id */
   WorkspaceId: string;
+  /** 数据源连接ID，可选（融合版新增字段）；分析版 catalog 不支持删除视图，传入非空（或 CatalogSource=CONNECTION）时返回 CATALOG_SOURCE_NOT_SUPPORTED。 */
+  ConnectionId?: string;
+  /** 数据目录来源，可选（Setats 融合新增字段）；取值参考 CatalogSourceEnum；仅 METALAKE 支持删除视图，其它取值一律返回不支持错误。 */
+  CatalogSource?: string;
 }
 
 declare interface DeleteViewResponse {
@@ -5795,6 +5807,10 @@ declare interface GetViewRequest {
   WorkspaceId: string;
   /** 数据获取选项，可选，控制是否返回权限信息及按权限过滤 */
   FetchOption?: FetchOption;
+  /** 数据源连接ID，可选（融合版新增字段）；非空 → 走分析版路径（CONNECTION），从直连数据源实时查询 view 详情；空 / 缺省 → 由 CatalogSource 决定路由，未传 CatalogSource 时默认走专业版 TCLake（METALAKE）路径 */
+  ConnectionId?: string;
+  /** 数据目录来源，可选（Setats 融合新增字段）；取值参考 CatalogSourceEnum：METALAKE / CONNECTION / SETATS；路由优先级：显式非空 CatalogSource > 非空 ConnectionId（视为 CONNECTION）> 默认 METALAKE；说明：CatalogSource 非空时，ConnectionId 将被忽略，仅当 CatalogSource 为空且 ConnectionId 非空时才按 CONNECTION 兜底路由。 */
+  CatalogSource?: string;
 }
 
 declare interface GetViewResponse {
@@ -7267,6 +7283,10 @@ declare interface UpdateScheduledTaskRequest {
   Prompts?: ScheduledTaskPromptBlock[];
   /** 分析空间 ID（不传=保持原值；传空串=解除绑定，数据分析任务解除后执行时默认使用隐藏智能体；非空=改为该分析空间，须为当前工作空间下存在的分析空间） */
   AnalysisSpaceId?: string;
+  /** 调度时区（IANA，如 Asia/Shanghai）。不传保持原值，空串恢复部署地域默认时区；与 Timezone 同传时必须同值。 */
+  TimeZone?: string;
+  /** 任务标签（英文逗号分隔，最多 256 字符，不含控制字符；不传保留，空串清空，非空覆盖）。 */
+  Tags?: string;
 }
 
 declare interface UpdateScheduledTaskResponse {
@@ -7393,6 +7413,10 @@ declare interface UpdateViewRequest {
   NewName?: string;
   /** 新描述，可选，为空表示不修改注释 */
   NewComment?: string;
+  /** 数据源连接ID，可选（融合版新增字段） */
+  ConnectionId?: string;
+  /** 数据目录来源，可选（Setats 融合新增字段）；取值参考 CatalogSourceEnum：METALAKE / CONNECTION / SETATS；路由优先级：显式非空 CatalogSource > 非空 ConnectionId（视为 CONNECTION）> 默认 METALAKE；行为说明：METALAKE 下发 tcLake 引擎（支持改视图名+描述）；CONNECTION 外接直连数据源不支持修改视图，一律返回 CATALOG_SOURCE_NOT_SUPPORTED；SETATS 待支持。 */
+  CatalogSource?: string;
 }
 
 declare interface UpdateViewResponse {

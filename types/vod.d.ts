@@ -1835,9 +1835,21 @@ declare namespace V20180717 {
     FileId?: string;
     /** 音频文件 URL，需要外网可访问。当 Type 取值为 Url 时，本参数有效。 */
     Url?: string;
+    /** 参考类型。枚举值：reference： 参考音乐控制音乐生成。vocal： 参考音色控制音乐生成。melody： 参考旋律控制音乐生成。 */
+    ReferenceType?: string;
   }
 
-  /** 用于AIGC视频生成的参考视频素材。 */
+  /** 用于AIGC音频生成的参考图片素材。 */
+  interface AigcAudioReferenceImageInfo {
+    /** 输入的视频文件类型。取值有： File：点播媒体文件； Url：可访问的 Url； */
+    Type?: string;
+    /** 视频文件的媒体文件 ID，即该文件在云点播上的全局唯一标识符，在上传成功后由云点播后台分配。可以在 视频上传完成事件通知 或 云点播控制台 获取该字段。当 Type 取值为 File 时，本参数有效。 */
+    FileId?: string;
+    /** 参考图片URL，需要外网可访问。当 Type 取值为 Url 时，本参数有效。 */
+    Url?: string;
+  }
+
+  /** 用于AIGC音频生成的参考视频素材。 */
   interface AigcAudioReferenceVideoInfo {
     /** 输入的视频文件类型。取值有： File：点播媒体文件； Url：可访问的 Url； */
     Type?: string;
@@ -1881,6 +1893,8 @@ declare namespace V20180717 {
     NegativePrompt?: string;
     /** 参考音频信息 */
     AudioInfos?: AigcAudioReferenceAudioInfo[];
+    /** 参考图片信息。 */
+    ImageInfos?: AigcAudioReferenceImageInfo[];
     /** 参考视频信息 */
     VideoInfos?: AigcAudioReferenceVideoInfo[];
     /** 是否自动优化提示词。开启时将自动优化传入的Prompt，以提升生成质量。取值有： Enabled：开启； Disabled：关闭； */
@@ -10142,6 +10156,8 @@ declare namespace V20180717 {
     Prompt?: string;
     /** 参考视频信息 */
     VideoInfos?: AigcAudioReferenceVideoInfo[];
+    /** 参考图片信息 */
+    ImageInfos?: AigcAudioReferenceImageInfo[];
     /** 传入参考音频信息。比如传入音频生成音乐时需要传入。 */
     AudioInfos?: AigcAudioReferenceAudioInfo[];
     /** 输出参数 */

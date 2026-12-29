@@ -840,10 +840,16 @@ declare interface AiAnalysisTaskReelInput {
 declare interface AiAnalysisTaskReelOutput {
   /** 解说视频路径。 */
   VideoPath?: string;
+  /** 解说视频FileId。 */
+  VideoFileId?: string;
   /** 解说视频路径列表。注意：当返回一个文件时，VideoPath返回一个文件路径，VideoPaths也会填充同样路径的一个元素。当返回多个文件时，VideoPath返回为空字符串，VideoPaths返回多文件路径列表。 */
   VideoPaths?: string[];
+  /** 解说视频FileId列表。注意：当返回一个文件时，VideoFileId返回一个文件FileId，VideoFileIds也会填充同样FileId的一个元素。当返回多个文件时，VideoFileId返回为空字符串，VideoFileIds返回多文件FileId列表。 */
+  VideoFileIds?: string[];
   /** 脚本文件路径 */
   ScriptPath?: string;
+  /** 脚本文件FileId。 */
+  ScriptFileId?: string;
   /** 多个脚本文件路径 */
   ScriptPaths?: string[];
   /** 解说视频存储位置。 */
@@ -5682,6 +5688,8 @@ declare interface MediaSnapshotByTimePicInfoItem {
 declare interface MediaTranscodeItem {
   /** 转码后文件的目标存储。 */
   OutputStorage?: TaskOutputStorage;
+  /** vod结果Fileld */
+  FileId?: string;
   /** 转码后的视频文件路径。 */
   Path?: string;
   /** 转码规格 ID，参见转码参数模板。 */
@@ -8006,6 +8014,8 @@ declare interface SubtitleResult {
   SubtitleEmbedPath?: string;
   /** 字幕文件FileId。 */
   SubtitleFileId?: string;
+  /** 字幕压制视频FileId。 */
+  SubtitleEmbedFileId?: string;
 }
 
 /** 字幕压制模块文字阴影配置 */
@@ -8094,6 +8104,8 @@ declare interface SubtitleTransResultItem {
   SubtitleEmbedPath?: string;
   /** 字幕文件FileId。 */
   SubtitleFileId?: string;
+  /** 翻译字幕压制视频FileId */
+  SubtitleEmbedFileId?: string;
 }
 
 /** 超分配置 */
@@ -8180,13 +8192,13 @@ declare interface TaskNotifyConfig {
 
 /** 媒体处理输出对象信息。 */
 declare interface TaskOutputStorage {
-  /** 媒体处理输出对象存储位置的类型，支持：COS：COS存储AWS-S3：AWS 存储，只适用于AWS任务，且要求同区域 VOD：点播专业版 */
+  /** 媒体处理输出对象存储位置的类型，支持：COS：COS存储AWS-S3：AWS 存储，只适用于AWS任务，且要求同区域 VOD：点播存储 */
   Type: string;
   /** 当 Type 为 COS 时有效，则该项为必填，表示媒体处理 COS 输出位置。 */
   CosOutputStorage?: CosOutputStorage | null;
   /** 当 Type 为 AWS-S3 时有效，则该项为必填，表示媒体处理 AWS S3 输出位置。 */
   S3OutputStorage?: S3OutputStorage | null;
-  /** 当 Type 为 VOD 时有效，则该项为必填，表示媒体处理 点播专业版 输出位置。 */
+  /** 当 Type 为 VOD 时有效，则该项为必填，表示媒体处理点播存储输出位置。 */
   VODOutputStorage?: VODOutputStorage | null;
 }
 
@@ -8728,6 +8740,8 @@ declare interface VODOutputStorage {
   SubAppId?: number;
   /** 任务输出是否使用VOD标准版。注意：不填表示使用VOD专业版。枚举值：0： 不使用VOD标准版1： 使用VOD标准版 */
   VodBasic?: number;
+  /** vod区域。注意：对vod区域没有特殊要求的可以不填 */
+  AccessRegion?: string;
 }
 
 /** 视频分镜理解结果 */

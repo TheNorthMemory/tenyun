@@ -36,7 +36,7 @@ declare interface CheckStep {
   StepId?: string;
   /** 步骤名称 */
   StepName?: string;
-  /** 此检查步骤的结果，pass(校验通过)、failed(校验失败)、notStarted(校验还未开始进行)、blocked(检验阻塞)、warning(校验有告警，但仍通过) */
+  /** 检查步骤结果枚举值：pass： 校验通过failed： 校验失败warning： 校验有告警，但仍通过notStarted： 校验还未开始进行blocked： 检验阻塞error： 执行出错skipped： 已跳过running： 执行中 */
   StepStatus?: string;
   /** 此检查步骤的错误消息 */
   StepMessage?: string;
@@ -494,7 +494,7 @@ declare interface DetailCheckItem {
   CheckItemName?: string;
   /** 检查项详细内容 */
   Description?: string;
-  /** pass(通过)，failed(失败), warning(校验有警告，但仍通过) */
+  /** 检查项结果枚举值：pass： 通过failed： 失败warning： 校验有警告，但仍通过error： 执行出错skipped： 已跳过notStarted： 未执行 */
   CheckResult?: string;
   /** 检查项失败原因 */
   FailureReason?: string;
@@ -506,6 +506,12 @@ declare interface DetailCheckItem {
   HelpDoc?: string[];
   /** 跳过风险文案 */
   SkipInfo?: string;
+  /** 检查项 ID */
+  CheckItemId?: number;
+  /** conductor 检查类型 */
+  CheckItemType?: string;
+  /** 是否允许跳过仅 true 时输出 */
+  Skippable?: boolean;
 }
 
 /** 数据块内不一致数据的详情信息 */
@@ -846,6 +852,12 @@ declare interface IncCompareAbstractInfo {
   DiffRecord?: number;
   /** 不一致表的数量 */
   DiffTable?: number;
+  /** 时间范围增量校验起始时间，Unix 秒级时间戳单位：秒 */
+  StartPositionTime?: number;
+  /** 时间范围增量校验当前进度时间，Unix 秒级时间戳单位：秒 */
+  CurrentPositionTime?: number;
+  /** 跳过校验记录数：无主键表等场景未校验的记录数 */
+  UnavailableRecord?: number;
 }
 
 /** 迁移任务列表 */
@@ -1134,6 +1146,16 @@ declare interface ProcessStepTip {
   Solution?: string;
   /** 文档提示 */
   HelpDoc?: string;
+  /** 检查项 ID */
+  CheckItemId?: number;
+  /** 检查项名称 */
+  CheckItemName?: string;
+  /** conductor 检查类型 */
+  CheckItemType?: string;
+  /** 检查项状态 */
+  Status?: string;
+  /** 是否允许跳过 */
+  Skippable?: boolean;
 }
 
 /** 数据迁移限速配置对象 */
@@ -1186,17 +1208,17 @@ declare interface RateLimitOption {
   HasUserSetRateLimit: string;
   /** 默认的全量导出BPS，目前仅支持mongodb链路，单位MB/s */
   DefaultDumpBps?: number;
-  /** 增量导入RPS，目前仅支持mongodb链路 */
+  /** 增量导入RPS，目前仅支持mongodb链路，注意：如果不设置或设置为0则表示保持当前值 */
   CurrentSinkerRps?: number;
   /** 默认的增量导入RPS，目前仅支持mongodb链路 */
   DefaultSinkerRps?: number;
-  /** 当前导入BPS，暂时只有redis在用，单位MB/s */
+  /** 当前导入BPS，暂时只有redis在用，单位MB/s，注意：如果不设置或设置为0则表示保持当前值 */
   CurrentLoadBps?: number;
-  /** 目标库分片数，暂时只有redis在用 */
+  /** 目标库分片数，暂时只有redis在用，注意：如果不设置或设置为0则表示保持当前值 */
   CurrentDstShardCount?: number;
-  /** 全量导出BPS，目前仅支持mongodb链路，单位MB/s */
+  /** 全量导出BPS，目前仅支持mongodb链路，单位MB/s，注意：如果不设置或设置为0则表示保持当前值 */
   CurrentDumpBps?: number;
-  /** 增量导入BPS，目前仅支持mongodb链路，单位MB/s */
+  /** 增量导入BPS，目前仅支持mongodb链路，单位MB/s，注意：如果不设置或设置为0则表示保持当前值 */
   CurrentSinkerBps?: number;
   /** 默认的增量导入BPS，目前仅支持mongodb链路，单位MB/s */
   DefaultSinkerBps?: number;
@@ -1749,6 +1771,8 @@ declare interface ConfigureSubscribeJobRequest {
   ConsumerVpcId?: string;
   /** subnet id */
   ConsumerSubnetId?: string;
+  /** 消费接入点安全组 ids */
+  ConsumerSecurityGroupIds?: string[];
 }
 
 declare interface ConfigureSubscribeJobResponse {
@@ -2462,7 +2486,7 @@ declare interface DescribeSubscribeDetailResponse {
   InstanceId?: string;
   /** 订阅的云数据库实例状态，只有订阅云数据库该值才有意义。可能值为：running, isolated, offline */
   InstanceStatus?: string;
-  /** 订阅任务计费状态，可能值为：正常normal, 隔离中isolating, 已隔离isolated, 下线中offlining, 按量转包年包月中 post2PrePayIng, 待支付 pendingPayment */
+  /** 订阅任务计费状态，可能值为：正常normal, 隔离中isolating, 已隔离isolated, 下线中offlining, 按量转包年包月中 post2PrePayIng */
   Status?: string;
   /** 订阅任务状态，可能值为：未启动notStarted, 校验中checking, 校验不通过checkNotPass, 校验通过checkPass, 启动中starting, 运行中running, 异常出错error */
   SubsStatus?: string;
@@ -2530,6 +2554,8 @@ declare interface DescribeSubscribeDetailResponse {
   PendingPaymentExpireTime?: string | null;
   /** 是否存在有效期内的未支付订单 */
   HasUnpaidOrder?: boolean | null;
+  /** 消费接入点安全组 ids */
+  ConsumerSecurityGroupIds?: string[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

@@ -946,6 +946,8 @@ declare interface DynamicInstanceForm {
   CFSVolumes?: CFSVolume[] | null;
   /** cos存储卷列表 */
   COSVolumes?: COSVolume[] | null;
+  /** 已存在的存储卷 */
+  ExistingPVCVolumes?: ExistingPVCVolume[];
   /** 挂载卷列表 */
   VolumeMounts?: VolumeMount[] | null;
   /** pod标签 */
@@ -1018,6 +1020,10 @@ declare interface DynamicInstanceGroup {
   PreStartCommand?: string;
   /** Ray启动前指令 */
   RayStartParams?: string;
+  /** gpu算力 */
+  PodGpuCore?: number;
+  /** 显存 */
+  PodGpuMemory?: number;
 }
 
 /** DynamicInstanceGroupSpec */
@@ -1058,6 +1064,12 @@ declare interface DynamicInstanceGroupSpec {
   PreStartCommand?: string;
   /** RayStart启动参数 */
   RayStartParams?: string;
+  /** gpu算力 */
+  GpuCore?: number;
+  /** 显存 */
+  GpuMemory?: number;
+  /** 类型 */
+  GpuShareScheme?: string;
 }
 
 /** POD浮动规格 */
@@ -1276,6 +1288,14 @@ declare interface Execution {
   JobType: string;
   /** 任务参数，提供除提交指令以外的参数。 */
   Args: string[];
+}
+
+/** 已有PVC存储卷 */
+declare interface ExistingPVCVolume {
+  /** k8s存储名 */
+  VolumeName: string;
+  /** pvc名 */
+  PVCName: string;
 }
 
 /** 指定要导出配置的上下文结构 */
@@ -1960,6 +1980,8 @@ declare interface ModifyDynamicInstanceForm {
   CFSVolumes?: CFSVolume[];
   /** cos存储卷列表 */
   COSVolumes?: COSVolume[];
+  /** 已存在的存储卷 */
+  ExistingPVCVolumes?: ExistingPVCVolume[];
   /** 挂载卷列表 */
   VolumeMounts?: VolumeMount[];
   /** pod标签 */
@@ -2580,6 +2602,8 @@ declare interface PersistentVolume {
   CFSVolumes?: CFSVolume[];
   /** cos 存储卷 */
   COSVolumes?: COSVolume[];
+  /** 已存在的存储卷 */
+  ExistingPVCVolumes?: ExistingPVCVolume[];
   /** 存储卷名称（yaml 提交的没有存储卷的类型） */
   StorageVolumeName?: string[];
   /** 存储卷列表 */
@@ -6014,7 +6038,7 @@ declare interface InstallSoftwareRequest {
   /** 集群实例号 */
   InstanceId: string;
   /** 组件版本号，例如presto-0.161，可根据InstallSoftWareInfo查看当前集群可安装的组件 */
-  SoftInfo: string[];
+  SoftInfo?: string[];
   /** 如果需要购买CDB，如果是包年包月集群，是否为这个cdb自动续费，默认AUTO_RENEW,如不自动续费新增的CDB，则填入NOT_AUTO_RENEW */
   CdbAutoRenew?: string;
   /** hive共享元数据库类型。取值范围：EMR_NEW_META：表示集群默认创建EMR_EXIT_METE：表示集群使用指定EMR-MetaDB。USER_CUSTOM_META：表示集群使用自定义MetaDB。 */
@@ -6041,6 +6065,14 @@ declare interface InstallSoftwareRequest {
   CheckServiceDeployInfo?: boolean;
   /** 自定义metadb信息 */
   MetaDBGroupInfo?: CustomMetaDBInfo[];
+  /** 应开启日志采集的组件全集 */
+  LogCollectionServices?: string[];
+  /** 应开启指标采集的组件全集 */
+  MetricsCollectionServices?: string[];
+  /** prometheus实例ID */
+  PrometheusInstanceId?: string;
+  /** 日志存储store ID */
+  LogStoreID?: string;
 }
 
 declare interface InstallSoftwareResponse {

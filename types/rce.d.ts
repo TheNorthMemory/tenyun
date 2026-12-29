@@ -128,6 +128,8 @@ declare interface AssessDeviceRiskPremiumRsp {
   Device?: Device;
   /** IP环境基础信息 */
   Environment?: Environment | null;
+  /** 额外信息 */
+  ExtraInfo?: Cust[];
 }
 
 /** 设备风险评估基础版返回结果 */
@@ -138,6 +140,8 @@ declare interface AssessDeviceRiskRsp {
   Device?: Device;
   /** IP环境基础信息 */
   Environment?: Environment | null;
+  /** 额外信息 */
+  ExtraInfo?: Cust[];
 }
 
 /** 环境风险评估返回结果 */

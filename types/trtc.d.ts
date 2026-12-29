@@ -1847,6 +1847,8 @@ declare interface AsyncTextToSpeechRequest {
   AlignmentMode?: number;
   /** 需要合成的语言，默认为空，表示自动识别枚举值：zh： 中文en： 英文ja： 日语ko： 韩语yue： 粤语ms： 马来语ar： 阿拉伯语id： 印尼语th： 泰语vi： 越南语 */
   LanguageCode?: string;
+  /** 文本归一化模式，0表示快速的规则归一化，1表示LLM+规则的归一化，更准确，但会增加一定的延迟默认值：0 */
+  TextNormMode?: number;
 }
 
 declare interface AsyncTextToSpeechResponse {
@@ -3633,6 +3635,8 @@ declare interface TextToSpeechRequest {
   PronunciationDict?: PronunciationDict[];
   /** 字幕级别枚举值：0： 无字幕1： 句子级别字幕2： 词级别字幕，目前只有flow_01_ex支持词级别字幕默认值：0 */
   AlignmentMode?: number;
+  /** 文本归一化模式，0表示快速的规则归一化，1表示LLM+规则的归一化，更准确，但会增加一定的延迟默认值：0 */
+  TextNormMode?: number;
   /** json字符串，用于拓展用法 */
   ExtraParams?: string;
 }
@@ -3669,6 +3673,8 @@ declare interface TextToSpeechSSERequest {
   PronunciationDict?: PronunciationDict[];
   /** 字幕级别枚举值：0： 无字幕1： 句子级别字幕2： 词级别字幕，目前只有flow_01_ex支持默认值：0 */
   AlignmentMode?: number;
+  /** 文本归一化模式，0表示快速的规则归一化，1表示LLM+规则的归一化，更准确，但会增加一定的延迟默认值：0 */
+  TextNormMode?: number;
   /** json字符串，用于拓展用法 */
   ExtraParams?: string;
 }

@@ -722,6 +722,18 @@ declare interface ConnectionStateTimeouts {
   TCPTimeWaitTimeout?: number;
 }
 
+/** 弹性网卡连接跟踪超时时间配置 */
+declare interface ConnectionTrackingSpecification {
+  /** TCP ESTABLISHED 状态的连接跟踪超时时间，单位：秒。取值范围 [60, 432000]，默认值 1200。 */
+  TcpEstablishedTimeout?: number;
+  /** TCP TIME_WAIT 状态的连接跟踪超时时间，单位：秒。取值范围 [10, 120]，默认值 60。 */
+  TcpTimeWaitTimeout?: number;
+  /** TCP CLOSE 状态的连接跟踪超时时间，单位：秒。取值范围 [3, 30]，默认值 10。 */
+  TcpClosedTimeout?: number;
+  /** UDP的连接跟踪超时时间，单位：秒。取值范围 [10, 180]，默认值 180。 */
+  UdpTimeout?: number;
+}
+
 /** 创建路由添加的指向此通道的路由 */
 declare interface CreateVpnConnRoute {
   /** 目的端IDC网段 */
@@ -6447,9 +6459,9 @@ declare interface DescribeCrossBorderCcnRegionBandwidthLimitsResponse {
 }
 
 declare interface DescribeCrossBorderComplianceRequest {
-  /** （精确匹配）服务商，可选值：`UNICOM`。 */
+  /** （精确匹配）服务商，可选值：UNICOM。 */
   ServiceProvider?: string;
-  /** （精确匹配）合规化审批单`ID`。 */
+  /** （精确匹配）合规化审批单ID。 */
   ComplianceId?: number;
   /** （模糊查询）公司名称。 */
   Company?: string;
@@ -6475,11 +6487,11 @@ declare interface DescribeCrossBorderComplianceRequest {
   ManagerTelephone?: string;
   /** （精确匹配）电子邮箱。 */
   Email?: string;
-  /** （精确匹配）服务开始日期，如：`2020-07-28`。 */
+  /** （精确匹配）服务开始日期，如：2020-07-28。 */
   ServiceStartDate?: string;
-  /** （精确匹配）服务结束日期，如：`2021-07-28`。 */
+  /** （精确匹配）服务结束日期，如：2021-07-28。 */
   ServiceEndDate?: string;
-  /** （精确匹配）状态。待审批：`PENDING`，通过：`APPROVED `，拒绝：`DENY`。 */
+  /** （精确匹配）状态。待审批：PENDING，通过：APPROVED，拒绝：DENY。 */
   State?: string;
   /** 偏移量 */
   Offset?: number;
@@ -9569,16 +9581,18 @@ declare interface ModifyNetworkAclQuintupleEntriesResponse {
 }
 
 declare interface ModifyNetworkInterfaceAttributeRequest {
-  /** 弹性网卡实例ID，例如：eni-pxir56ns。可通过[DescribeNetworkInterfaces](https://cloud.tencent.com/document/product/215/15817)接口获取。 */
+  /** 弹性网卡实例ID，例如：eni-pxir56ns。可通过DescribeNetworkInterfaces接口获取。 */
   NetworkInterfaceId: string;
   /** 弹性网卡名称，最大长度不能超过60个字节。 */
   NetworkInterfaceName?: string;
   /** 弹性网卡描述，可任意命名，但不得超过60个字符。 */
   NetworkInterfaceDescription?: string;
-  /** 指定绑定的安全组，例如:['sg-1dd51d']。可通过[DescribeSecurityGroups](https://cloud.tencent.com/document/product/215/15808)接口获取。 */
+  /** 指定绑定的安全组，例如:['sg-1dd51d']。可通过DescribeSecurityGroups接口获取。 */
   SecurityGroupIds?: string[];
   /** 网卡trunking模式设置，Enable-开启，Disable--关闭，默认关闭。 */
   TrunkingFlag?: string;
+  /** 连接跟踪超时时间配置，单位：秒。只修改结构体内填写的字段，未填写的字段保持原值不变。 */
+  ConnectionTrackingSpecification?: ConnectionTrackingSpecification;
 }
 
 declare interface ModifyNetworkInterfaceAttributeResponse {

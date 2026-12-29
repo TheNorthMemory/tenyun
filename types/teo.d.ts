@@ -1154,7 +1154,7 @@ declare interface ConfigGroupVersionInfo {
   VersionNumber?: string;
   /** 配置组版本所基于的来源版本 ID，在创建配置组版本时进行指定来源版本 ID，新版本将在该来源版本的配置基础上派生创建。参数格式：ver-2kplomhisdcb取值参考：CreateConfigGroupVersion 返回值 VersionIdDescribeConfigGroupVersions 返回值 ConfigGroupVersionInfos */
   SourceVersion?: string;
-  /** 版本归属的配置组类型。枚举值：l7_acceleration： 七层加速配置组edge_functions： 边缘函数配置组web_security： Web 防护配置组 */
+  /** 版本归属的配置组类型。枚举值：l7_acceleration： 七层加速配置组edge_functions： 原边缘函数触发规则配置组，已废弃，现使用 edge_function_triggers。web_security： Web 防护配置组edge_function_lists： 边缘函数代码配置组edge_function_triggers： 边缘函数触发规则配置组 */
   GroupType?: string;
   /** 版本归属的配置组 ID。参数格式：cg-2kplomhisdcb */
   GroupId?: string;
@@ -1168,7 +1168,7 @@ declare interface ConfigGroupVersionInfo {
 
 /** 版本管理配置组工作模式信息。 */
 declare interface ConfigGroupWorkModeInfo {
-  /** 配置组类型，可选项如下：l7_acceleration: 七层加速配置组；edge_functions: 边缘函数配置组。web_security: Web 防护配置组。 */
+  /** 配置组类型。枚举值：l7_acceleration： 七层加速配置组edge_functions： 原边缘函数触发规则配置组，已废弃，请使用 edge_function_triggers。web_security： Web 防护配置组edge_function_lists： 边缘函数代码配置组edge_function_triggers： 边缘函数触发规则配置组 */
   ConfigGroupType: string;
   /** 工作模式，可选项如下：immediate_effect: 即时生效模式；version_control: 版本管理模式。 */
   WorkMode: string;
@@ -2752,6 +2752,16 @@ declare interface InferenceServiceDeploymentRecord {
   CreateTime?: string;
   /** 该部署配置是否是当前生效配置，取值： active：当前生效配置； inactive：历史版本或异常版本配置。 */
   ActiveStatus?: string;
+}
+
+/** 推理服务的实例信息。 */
+declare interface InferenceServiceInstance {
+  /** 实例 ID。 */
+  InstanceId?: string;
+  /** 实例状态。枚举值：Pending： 等待中；Running： 运行中；Succeeded： 成功结束；Failed： 失败结束；Unknown： 未知状态。 */
+  Status?: string;
+  /** 创建时间。 */
+  CreateTime?: string;
 }
 
 /** 推理服务监控数据项。 */
@@ -5705,8 +5715,8 @@ declare interface CreateConfigGroupVersionRequest {
   ZoneId: string;
   /** 待新建版本的配置组 ID。您可以通过查询环境信息接口（DescribeEnvironments）获取完整的环境信息，环境信息中包含了每个配置组类型的配置组 ID。取值参考：DescribeEnvironments 返回值 EnvInfos */
   GroupId: string;
-  /** 待导入的配置内容。要求采用 JSON 格式，按照 UTF-8 方式进行编码。配置文件内容可参考下方示例和 配置组语法说明。 */
-  Content: string;
+  /** 待提交的版本配置内容。要求采用 JSON 格式，按照 UTF-8 方式进行编码。配置文件内容可参考下方示例和 配置组语法说明。注意：当 InputType 为 Content（或不传）时本参数必填，且配置内容大小不能超过 10 MB；当 InputType 为 UploadId 时本参数不能传入。 */
+  Content?: string;
   /** 版本描述，可输入最大长度为 50 个字符，可以通过本字段填写该版本的使用场景等。 */
   Description?: string;
   /** 新版本所基于的来源版本 ID。新版本将在该来源版本的配置基础上派生创建。该字段可选，未传入时默认采用当前生产环境正在生效的版本作为来源版本。取值参考：CreateConfigGroupVersion 返回值 VersionIdDescribeConfigGroupVersions 返回值 ConfigGroupVersionInfos */
@@ -6991,14 +7001,14 @@ declare interface DescribeBillingDataResponse {
 declare interface DescribeConfigGroupVersionDetailRequest {
   /** 站点 ID。 */
   ZoneId: string;
-  /** 版本 ID。 */
+  /** 版本 ID。VersionId 在创建版本接口（CreateConfigGroupVersion）的出参中会返回。也可通过查询配置组版本列表接口（DescribeConfigGroupVersions）获取。 */
   VersionId: string;
 }
 
 declare interface DescribeConfigGroupVersionDetailResponse {
   /** 版本信息。 */
   ConfigGroupVersionInfo?: ConfigGroupVersionInfo;
-  /** 版本文件的内容。以 JSON 格式返回。 */
+  /** 版本文件的内容，仅当版本文件大小不超过 10 MB 时返回；超过 10 MB 时本参数为空，请通过出参 ContentDownloadUrl 返回的下载链接获取。以 JSON 格式返回，详情可参考 配置组语法说明。 */
   Content?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -7624,6 +7634,32 @@ declare interface DescribeInferenceServiceDeploymentRecordsResponse {
   TotalCount?: number;
   /** 推理服务部署历史列表。 */
   RecordSet?: InferenceServiceDeploymentRecord[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeInferenceServiceInstancesRequest {
+  /** 站点 ID。 */
+  ZoneId: string;
+  /** 推理服务 ID。 */
+  ServiceId: string;
+  /** 过滤条件，多个条件为且关系，Filters.Values 的上限为 20。不填写该参数时，返回当前推理服务下符合其他查询条件的所有实例。入参限制：Filter.Name：过滤条件名称。当前支持以下取值：Status：按状态过滤。 */
+  Filters?: Filter[];
+  /** 排序字段。枚举值：CreateTime： 实例创建时间。默认值：CreateTime */
+  SortBy?: string;
+  /** 排序方式。枚举值：Asc： 升序方式；Desc： 降序方式。默认值：Desc。 */
+  SortOrder?: string;
+  /** 分页查询偏移量。默认值：0。 */
+  Offset?: number;
+  /** 分页查询限制数目。默认值：20。最大值：1000。 */
+  Limit?: number;
+}
+
+declare interface DescribeInferenceServiceInstancesResponse {
+  /** 符合当前查询条件的实例总数。 */
+  TotalCount?: number;
+  /** 推理服务的实例列表。 */
+  Instances?: InferenceServiceInstance[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -8881,12 +8917,12 @@ declare interface EnableOriginACLResponse {
 declare interface ExportZoneConfigRequest {
   /** 站点 ID。 */
   ZoneId: string;
-  /** 导出配置项的类型列表，不填表示导出所有类型的配置，当前支持的取值有：L7AccelerationConfig：表示导出七层加速配置，对应控制台「站点加速-全局加速配置」和「站点加速-规则引擎」。WebSecurity：表示导出 Web 防护配置。 AccelerationDomain：表示导出加速域名配置，对应控制台「域名服务-域名管理」和「域名服务-共享 CNAME 管理」。 Origin：表示导出源站配置，对应控制台「源站配置-源站组」和「源站配置-负载均衡」。 需注意：后续支持导出的类型会随着迭代增加，导出所有类型时需要注意导出文件大小，建议使用时指定需要导出的配置类型，以便控制请求响应包负载大小。 */
+  /** 导出配置项的类型列表，不填表示导出所有类型的配置，当前支持的取值有：L7AccelerationConfig：表示导出七层加速配置，对应控制台「站点加速-全局加速配置」和「站点加速-规则引擎」。WebSecurity：表示导出 Web 防护配置。AccelerationDomain：表示导出加速域名配置，对应控制台「域名服务-域名管理」和「域名服务-共享 CNAME 管理」。Origin：表示导出源站配置，对应控制台「源站配置-源站组」和「源站配置-负载均衡」。 需注意：后续支持导出的类型会随着迭代增加，导出所有类型时需要注意导出文件大小，建议使用时指定需要导出的配置类型，以便控制请求响应包负载大小。 */
   Types?: string[];
 }
 
 declare interface ExportZoneConfigResponse {
-  /** 导出的配置的具体内容。以 JSON 格式返回，按照 UTF-8 方式进行编码。配置内容可参考下方示例。 */
+  /** 导出的配置内容，仅当导出配置文件大小不超过 10 MB 时返回；超过 10 MB 时本参数为空，请通过出参 ContentDownloadUrl 返回的下载链接获取。以 JSON 格式返回，按照 UTF-8 方式进行编码，配置内容可参考下方示例。 */
   Content?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
@@ -8927,8 +8963,8 @@ declare interface IdentifyZoneResponse {
 declare interface ImportZoneConfigRequest {
   /** 站点 ID。 */
   ZoneId: string;
-  /** 待导入的配置内容。要求采用 JSON 格式，按照 UTF-8 方式进行编码。配置内容可通过站点配置导出接口（ExportZoneConfig）获取。您可以单独导入「站点加速-全局加速配置」或「站点加速-规则引擎」，传入对应的字段即可，详情可以参考下方示例。注意：ExportZoneConfig 导出的 AccelerationDomain（加速域名配置）、Origin（源站配置）暂不支持通过本接口导入，若 Content 中包含上述配置内容，将导致导入失败。 */
-  Content: string;
+  /** 待导入的配置内容，适用于快速导入的场景。要求采用 JSON 格式，按照 UTF-8 方式进行编码。配置内容可通过站点配置导出接口（ExportZoneConfig）获取。您可以单独导入「站点加速-全局加速配置」、「站点加速-规则引擎」或「站点加速-规则引擎-站点级自定义变量」，传入对应的字段即可，详情可以参考下方示例。注意：ExportZoneConfig 导出的 AccelerationDomain（加速域名配置）、Origin（源站配置）暂不支持通过本接口导入，若 Content 中包含上述配置内容，将导致导入失败。「站点加速-规则引擎-站点级自定义变量」对应字段 ZoneCustomVariables。Content 中未包含该字段时，将清空站点上已有的站点级自定义变量；该字段已传入，且 CustomVariables、CustomVariableOperations 均为空列表时，同样清空。版本管理发布或回滚到未包含该字段的版本时，也会清空站点级自定义变量，效果与回滚到当时未配置该项的版本一致。若 Content 已包含该字段，但上述两个子字段未同时给出，将导致导入失败。注意：InputType 为 Content（或不传）时本参数必填，且不能超过 10 MB；为 UploadId 时不能传入 */
+  Content?: string;
 }
 
 declare interface ImportZoneConfigResponse {
@@ -10465,6 +10501,8 @@ declare interface Teo {
   DescribeInferenceServiceDeploymentLogs(data: DescribeInferenceServiceDeploymentLogsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeInferenceServiceDeploymentLogsResponse>;
   /** 查询推理服务部署历史列表 {@link DescribeInferenceServiceDeploymentRecordsRequest} {@link DescribeInferenceServiceDeploymentRecordsResponse} */
   DescribeInferenceServiceDeploymentRecords(data: DescribeInferenceServiceDeploymentRecordsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeInferenceServiceDeploymentRecordsResponse>;
+  /** 查询推理服务实例 {@link DescribeInferenceServiceInstancesRequest} {@link DescribeInferenceServiceInstancesResponse} */
+  DescribeInferenceServiceInstances(data: DescribeInferenceServiceInstancesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeInferenceServiceInstancesResponse>;
   /** 查询推理服务监控数据 {@link DescribeInferenceServiceMonitorDataRequest} {@link DescribeInferenceServiceMonitorDataResponse} */
   DescribeInferenceServiceMonitorData(data: DescribeInferenceServiceMonitorDataRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeInferenceServiceMonitorDataResponse>;
   /** 查询推理服务 {@link DescribeInferenceServicesRequest} {@link DescribeInferenceServicesResponse} */

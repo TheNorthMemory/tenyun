@@ -138,7 +138,7 @@ declare interface BackupGroup {
   DeadlineTime?: string | null;
   /** 创建备份组的实例ID。 */
   InstanceId?: string | null;
-  /** 创建备份组时刻实例的详情。 */
+  /** 创建备份组时刻实例的详情，只包括创建备份成功的盘信息。 */
   InstanceDetails?: string | null;
   /** 创建人名称。 */
   AccountName?: string | null;
@@ -202,7 +202,7 @@ declare interface BackupInfo {
   AspInstanceId?: string;
   /** 资源ID */
   ResourceId?: string;
-  /** 备份状态，取值如下：0 备份完成1 创建中（备份进行中）2 部分成功（指定的备份路径中部分目录不存在）3 恢复中（该备份点正在被恢复任务使用）92 已取消98 创建失败99 已删除100 删除中 */
+  /** 备份状态，取值如下：0 备份完成1 创建中（备份进行中）2 部分成功（指定的备份路径中部分目录不存在）3 恢复中（该备份点正在被恢复任务使用）92 已取消98 创建失败99 已删除100 删除中101 待回收（欠费隔离，由 life_state=isolated 派生，仅对外展示不落库） */
   Status?: number;
   /** 备份路径 */
   BackupPaths?: string[];
@@ -256,9 +256,9 @@ declare interface BackupInfo {
   EnableObjectTags?: boolean | null;
   /** 云上资源ID */
   CloudResourceId?: string | null;
-  /** 产品存储类型。CFS 资源返回文件系统存储类型；非 CFS 资源无存储类型，返回资源类型标识。枚举值：SD： 文件系统通用标准型存储HP： 文件系统通用性能性存储TB： 文件系统Turbo标准型存储TP： 文件系统Turbo性能型存储THP： 文件系统Turbo吞吐型存储CVM_AGENT： CVM 资源（非 CFS 资源时返回）COS_AGENT： COS 资源（非 CFS 资源时返回） */
+  /** 产品存储类型。CFS 资源返回文件系统存储类型；非 CFS 资源无存储类型，返回资源类型标识。枚举值：SD： 文件系统通用标准型存储HP： 文件系统通用性能性存储TB： 文件系统Turbo标准型存储TP： 文件系统Turbo性能型存储THP： 文件系统Turbo吞吐型存储CVM_AGENT： CVM 资源（非 CFS 资源时返回）COS_AGENT： COS 资源（非 CFS 资源时返回）LOCAL_CVM_AGENT： 云下本地虚拟机/物理机备份（非 CFS 资源时返回）LOCAL_CFS_AGENT： 云下本地NAS备份（非 CFS 资源时返回）LOCAL_COS_AGENT： 云下/第三方对象存储备份（非 CFS 资源时返回） */
   ProductType?: string | null;
-  /** 备份完成量单位：MB */
+  /** 备份完成量（归档阶段实际完成的数据量 archive.bytes_done），与 ScannedSize 同量纲。旧备份点（上线前）该值为 0。单位：字节（B），未做 MB 换算 */
   BackupCompletedSize?: number | null;
   /** 备份完成量 */
   BackupCompletedSizeFormatted?: string | null;
@@ -320,7 +320,7 @@ declare interface BackupPolicyOverview {
 
 /** 文件备份资源 */
 declare interface BackupResourceInfo {
-  /** 资源类型枚举值：CVM_AGENT： CVM文件备份COS_AGENT： COS备份CFS_AGENT： CFS文件备份INSTANCE： CVM整机备份 */
+  /** 资源类型枚举值：CVM_AGENT： CVM文件备份COS_AGENT： COS备份CFS_AGENT： CFS文件备份INSTANCE： CVM整机备份LOCAL_CVM_AGENT： 云下本地虚拟机/物理机文件备份LOCAL_CFS_AGENT： 云下本地NAS备份LOCAL_COS_AGENT： 云下/第三方对象存储备份注：未登记的存量内部值可能原样返回。 */
   ResourceType?: string;
   /** 资源ID */
   ResourceIds?: string[];
@@ -1128,7 +1128,7 @@ declare interface ResourcePlan {
   ResourceId: string;
   /** 备份路径，[0,20] */
   BackupPaths?: string[];
-  /** 包含文件类型，[0,20] */
+  /** 包含文件类型，0~20 个。每项为点开头的扩展名（如 .log、.tar.gz），最长 64 字符，仅允许字母、数字与点，不支持通配符（如 *.log 非法）。示例值：[".log"] */
   IncludeFileTypes?: string[];
   /** 排除路径，[0,20] */
   ExcludePatterns?: string[];
@@ -1517,7 +1517,7 @@ declare interface CreateFileBackupPlanRequest {
   PolicyId: string;
   /** 备份库ID */
   BackupStorageId?: string;
-  /** 计划名称 */
+  /** 计划名称，最长128个字符；不传时默认为 Untitled */
   PlanName?: string;
   /** 实例配置列表，1~20 项，此参数必填。 */
   Resources?: ResourcePlan[];
@@ -1539,7 +1539,7 @@ declare interface CreateFileBackupRequest {
   PlanId?: string;
   /** 备份路径列表，0~20 个。不传或传空数组时，CVM/CFS 默认 ["/"]（根目录），COS 默认整桶；COS 最多 1 个对象前缀。 */
   BackupPaths?: string[];
-  /** 包含文件类型，0~20 个 */
+  /** 包含文件类型（CVM/CFS/COS 通用）。每项为点开头的扩展名（如 .log、.tar.gz），最长 64 字符，仅允许字母、数字与点，不支持通配符（如 *.log 非法）。传空列表表示不过滤文件类型。示例值：[".log",".conf"] */
   IncludeFileTypes?: string[];
   /** 排除文件路径列表，0~20 个 */
   ExcludePatterns?: string[];
@@ -1789,11 +1789,11 @@ declare interface DescribeAutoBackupPoliciesResponse {
 }
 
 declare interface DescribeBackupGroupRollbackTasksRequest {
-  /** 过滤条件，支持恢复任务ID（task-id）、备份组ID（backup-group-id）、源实例ID（source-instance-id）、目标实例ID（target-instance-id）、恢复状态（status）和回滚类型（rollback-type）过滤 */
+  /** 过滤条件。task-id - Array of String - 是否必填：否 - 按恢复任务ID过滤。backup-group-id - Array of String - 是否必填：否 - 按备份组ID过滤。source-instance-id - Array of String - 是否必填：否 - 按源实例ID过滤，如 ins-xxx。target-instance-id - Array of String - 是否必填：否 - 按目标实例ID过滤，如 ins-xxx。instance-id - Array of String - 是否必填：否 - 按实例ID过滤，同时匹配源实例和目标实例。status - Array of String - 是否必填：否 - 按恢复任务状态过滤，取值：init（初始化）、migrating（恢复中）、done（已完成）、failed（失败）、partialSuccess（部分成功）。rollback-type - Array of String - 是否必填：否 - 按恢复类型过滤，取值：ORIGINAL（原实例恢复）、NEW（新建实例恢复）。说明：单个过滤条件的 Values 数量上限为 100，超出将返回 InvalidParameterValue.LimitExceeded。 */
   Filters?: FilterModel[];
   /** 偏移量，默认0 */
   Offset?: number;
-  /** 返回数量，默认20，最大1000 */
+  /** 返回数量，默认20，最大100 */
   Limit?: number;
   /** 排序方式枚举值：ASC： 升序排序DESC： 降序排序默认值：DESC */
   Order?: string;
@@ -1823,7 +1823,7 @@ declare interface DescribeBackupGroupsDeniedActionsResponse {
 }
 
 declare interface DescribeBackupGroupsRequest {
-  /** 过滤条件。backup-group-id - Array of String - 是否必填：否 -（过滤条件）按备份组ID过滤 ;backup-group-state - Array of String - 是否必填：否 -（过滤条件）按备份组状态过滤。(NORMAL: 正常 | CREATING:创建中 | ROLLBACKING:回滚中) ;backup-group-name - Array of String - 是否必填：否 -（过滤条件）按备份组名称过滤 ;backup-id - Array of String - 是否必填：否 -（过滤条件）按备份组内的备份ID过滤 */
+  /** 过滤条件。backup-group-id - Array of String - 是否必填：否 - 按备份组ID过滤。backup-group-name - Array of String - 是否必填：否 - 按备份组名称过滤，支持模糊匹配，多个取值之间为“或”关系。backup-group-state - Array of String - 是否必填：否 - 按备份组状态过滤，取值：NORMAL（正常）、CREATING（创建中）、ROLLBACKING（回滚中）、TORECYCLE（待回收）。backup-id - Array of String - 是否必填：否 - 按备份组内的备份ID过滤。instance-id - Array of String - 是否必填：否 - 按备份组所属实例ID过滤，如 ins-xxx。auto-backup-policy-id - Array of String - 是否必填：否 - 按创建备份组的定期备份策略ID过滤。create-time-range - Array of String - 是否必填：否 - 按创建时间范围过滤，需传入 2 个取值（起始时间、结束时间），格式为 YYYY-MM-DD HH:MM:SS。说明：单个过滤条件的 Values 数量上限为 100，超出将返回 InvalidParameterValue.LimitExceeded；其中 create-time-range 另有特定的取值数量要求，以该过滤条件的说明为准。 */
   Filters?: FilterModel[];
   /** 偏移量，默认0 */
   Offset?: number;
@@ -1985,7 +1985,7 @@ declare interface DescribeCopyPairsRequest {
   CopyPairType: string;
   /** 要查询复制对ID列表 */
   CopyPairIds?: string[];
-  /** 过滤条件。支持的Name：disaster-recovery-site-pair-id、target-resource-id、source-resource-id、copy-pair-id、copy-pair-name */
+  /** 过滤条件。copy-pair-id - Array of String - 是否必填：否 - 按复制对ID过滤。实例复制对（入参 CopyPairType 为 INSTANCE）取值格式为 cvmcopypair-xxxxxxxx，云硬盘/文件系统复制对取值格式为 copypair-xxxxxxxx，格式非法将报错。copy-pair-name - Array of String - 是否必填：否 - 按复制对名称过滤，模糊匹配，多个取值之间为“或”关系。copy-pair-state - Array of String - 是否必填：否 - 按复制对状态过滤，取值：CREATING（创建中）、INIT（初始化）、RUNNING（启动中）、FULL_COPYING（全量复制中）、INC_COPYING（增量同步中）、COPY_FAILED（复制失败）、STOPPED（已停止）、SWITCHING（故障切换中）、SWITCH_SUCCESS（故障切换成功）、SWITCH_FAILED（故障切换失败）、REVERSE_WATTING（切换方向待启动）、TORECYCLE（待回收）、DELETED（已删除）。传入 TORECYCLE 时额外返回处于隔离状态的复制对；未传 TORECYCLE 时不返回隔离状态的复制对。取值非法将报错。source-resource-id - Array of String - 是否必填：否 - 按源端资源ID过滤，取值形态由入参 CopyPairType 决定：DISK 为云硬盘ID、CFS 为文件系统ID、INSTANCE 为实例ID。后端自动兼容数据方向：正向复制按源端匹配，反向复制按目标端匹配。target-resource-id - Array of String - 是否必填：否 - 按目标端资源ID过滤，取值形态同 source-resource-id。后端自动兼容数据方向：正向复制按源端匹配，反向复制按目标端匹配。protected-resource-id - Array of String - 是否必填：否 - 按受保护资源ID过滤，仅在入参 CopyPairType 为 INSTANCE（按源实例ID匹配）或 CFS（按源文件系统ID匹配）时生效。disaster-recovery-site-pair-id - Array of String - 是否必填：否 - 按容灾站点对ID过滤，取值格式为 sitepair-xxxxxxxx，格式非法将报错。disaster-recovery-protect-group-id - Array of String - 是否必填：否 - 按容灾保护组ID过滤，取值格式为 pg-xxxxxxxx，格式非法将报错。disaster-recovery-type - Array of String - 是否必填：否 - 按容灾类型过滤，取值：CROSS_ZONE（跨可用区容灾）、CROSS_REGION（跨地域容灾）、CROSS_CLOUD（跨云容灾）。取值非法将报错。create-from - Array of String - 是否必填：否 - 按复制对创建端过滤，取值：LOCAL（本端创建）、PEER（对端创建）。取值非法将报错。source-zone - Array of String - 是否必填：否 - 按源端可用区过滤，取值为当前地域的可用区ID（如 ap-guangzhou-1），取值非法将报错。后端自动兼容数据方向：正向复制按源端匹配，反向复制按目标端匹配。target-zone - Array of String - 是否必填：否 - 按目标端可用区过滤，取值为可用区ID；因可能为其他地域的可用区，不做取值校验。后端自动兼容数据方向：正向复制按源端匹配，反向复制按目标端匹配。source-region - Array of String - 是否必填：否 - 按源端地域过滤，取值为地域ID（如 ap-guangzhou）；因可能为其他云的地域，不做取值校验。后端自动兼容数据方向：正向复制按源端匹配，反向复制按目标端匹配。target-region - Array of String - 是否必填：否 - 按目标端地域过滤，取值为当前配置支持的地域ID，取值非法将报错。后端自动兼容数据方向：正向复制按源端匹配，反向复制按目标端匹配。query-protected-resource - Array of String - 是否必填：否 - 查询本端受保护资源，取值：true、false（不区分大小写）。该过滤条件一经传入即生效，筛选出对端创建的正向复制对、本端创建的反向复制对以及全部跨可用区复制对；传 true 与传 false 效果相同。if-can-failover - Array of String - 是否必填：否 - 按是否可执行故障切换过滤，取值：true、false（不区分大小写）。传 true 返回存在保护点且状态为 INC_COPYING、SWITCH_FAILED、STOPPED 的复制对，传 false 返回其余复制对；true 与 false 同时传入时该过滤条件不生效，返回全部复制对。说明：单个过滤条件的 Values 数量上限为 100，超出将返回 InvalidParameterValue.LimitExceeded。 */
   Filters?: FilterModel[];
   /** 偏移量，默认为0。关于Offset的更进一步介绍请参考 API 简介中的相关小节 */
   Offset?: number;
@@ -2019,7 +2019,7 @@ declare interface DescribeDisasterRecoveryDrillGroupsRequest {
   DrillGroupType: string;
   /** 要查询的容灾演练组ID列表。 */
   DrillGroupIds?: string[];
-  /** 过滤条件，详见定期快照过滤条件表。 */
+  /** 过滤条件。disaster-recovery-drill-group-id - Array of String - 是否必填：否 - 按演练组ID过滤，取值格式为 dg-xxxxxxxx，格式非法将报错。disaster-recovery-drill-group-name - Array of String - 是否必填：否 - 按演练组名称过滤，模糊匹配，多个取值之间为“或”关系。disaster-recovery-drill-group-state - Array of String - 是否必填：否 - 按演练组状态过滤，取值：NORMAL（可用）。已删除的演练组不会返回。disaster-recovery-site-pair-id - Array of String - 是否必填：否 - 按容灾站点对ID过滤，取值格式为 sitepair-xxxxxxxx，格式非法将报错。disaster-recovery-protect-group-id - Array of String - 是否必填：否 - 按容灾保护组ID过滤，取值格式为 pg-xxxxxxxx，格式非法将报错。说明：单个过滤条件的 Values 数量上限为 100，超出将返回 InvalidParameterValue.LimitExceeded。 */
   Filters?: FilterModel[];
   /** 偏移量，默认为0。关于Offset的更进一步介绍请参考 API 简介中的相关小节。 */
   Offset?: number;
@@ -2059,7 +2059,7 @@ declare interface DescribeDisasterRecoveryProtectGroupsRequest {
   ProtectGroupType: string;
   /** 要查询的容灾保护组ID列表。 */
   ProtectGroupIds?: string[];
-  /** 过滤条件（过滤项由 core handler 定义，如 disaster-recovery-protect-group-id 等）。 */
+  /** 过滤条件。disaster-recovery-protect-group-id - Array of String - 是否必填：否 - 按容灾保护组ID过滤，取值格式为 pg-xxxxxxxx，格式非法将报错。disaster-recovery-protect-group-name - Array of String - 是否必填：否 - 按容灾保护组名称过滤，模糊匹配，多个取值之间为“或”关系。disaster-recovery-site-pair-id - Array of String - 是否必填：否 - 按容灾站点对ID过滤，取值格式为 sitepair-xxxxxxxx，格式非法将报错。source-resource-id - Array of String - 是否必填：否 - 按保护组内复制对的源端资源ID过滤，取值形态由入参 ProtectGroupType 决定：DISK 为云硬盘ID、CFS 为文件系统ID、INSTANCE 为实例ID。后端自动兼容数据方向：正向复制按源端匹配，反向复制按目标端匹配。target-resource-id - Array of String - 是否必填：否 - 按保护组内复制对的目标端资源ID过滤，取值形态同 source-resource-id。后端自动兼容数据方向：正向复制按源端匹配，反向复制按目标端匹配。disaster-recovery-type - Array of String - 是否必填：否 - 按容灾类型过滤，取值：CROSS_ZONE（跨可用区容灾）、CROSS_REGION（跨地域容灾）、CROSS_CLOUD（跨云容灾）。取值非法将报错。source-zone - Array of String - 是否必填：否 - 按源端可用区过滤，取值为当前地域的可用区ID（如 ap-guangzhou-1），取值非法将报错。后端自动兼容数据方向：正向复制按源端匹配，反向复制按目标端匹配。target-zone - Array of String - 是否必填：否 - 按目标端可用区过滤，取值为可用区ID；因可能为其他地域的可用区，不做取值校验。后端自动兼容数据方向：正向复制按源端匹配，反向复制按目标端匹配。source-region - Array of String - 是否必填：否 - 按源端地域过滤，取值为地域ID（如 ap-guangzhou）；因可能为其他云的地域，不做取值校验。后端自动兼容数据方向：正向复制按源端匹配，反向复制按目标端匹配。target-region - Array of String - 是否必填：否 - 按目标端地域过滤，取值为地域ID；因可能为其他云的地域，不做取值校验。后端自动兼容数据方向：正向复制按源端匹配，反向复制按目标端匹配。说明：单个过滤条件的 Values 数量上限为 100，超出将返回 InvalidParameterValue.LimitExceeded。 */
   Filters?: FilterModel[];
   /** 偏移量，默认为0。关于Offset的更进一步介绍请参考 API 简介中的相关小节。 */
   Offset?: number;
@@ -2097,7 +2097,7 @@ declare interface DescribeDisasterRecoverySitePairsRequest {
   SitePairType: string;
   /** 要查询的容灾策略ID列表。 */
   SitePairIds?: string[];
-  /** 过滤条件，详见定期快照过滤条件表。 */
+  /** 过滤条件。disaster-recovery-site-pair-id - Array of String - 是否必填：否 - 按容灾站点对ID过滤，取值格式为 sitepair-xxxxxxxx，格式非法将报错。disaster-recovery-site-pair-name - Array of String - 是否必填：否 - 按容灾站点对名称过滤，模糊匹配，多个取值之间为“或”关系。disaster-recovery-site-pair-state - Array of String - 是否必填：否 - 按容灾站点对状态过滤，取值：NORMAL（可用）。已删除的站点对不会返回。disaster-recovery-type - Array of String - 是否必填：否 - 按容灾类型过滤，取值：CROSS_ZONE（跨可用区容灾）、CROSS_REGION（跨地域容灾）、CROSS_CLOUD（跨云容灾）。取值非法将报错。create-from - Array of String - 是否必填：否 - 按站点对创建端过滤，取值：LOCAL（本端创建）、PEER（对端创建）。source-zone - Array of String - 是否必填：否 - 按源端可用区过滤，取值为可用区ID（如 ap-guangzhou-1）；因可能为其他地域的可用区，不做取值校验。target-zone - Array of String - 是否必填：否 - 按目标端可用区过滤，取值为可用区ID；因可能为其他地域的可用区，不做取值校验。source-region - Array of String - 是否必填：否 - 按源端地域过滤，取值为地域ID（如 ap-guangzhou）；因可能为其他云的地域，不做取值校验。target-region - Array of String - 是否必填：否 - 按目标端地域过滤，取值为地域ID；因可能为其他云的地域，不做取值校验。source-cloud-name - Array of String - 是否必填：否 - 按源端云名称过滤，仅在入参 IsCrossCloud 为 true 时支持，其余场景传入将报错。target-cloud-name - Array of String - 是否必填：否 - 按目标端云名称过滤，仅在入参 IsCrossCloud 为 true 时支持，其余场景传入将报错。说明：单个过滤条件的 Values 数量上限为 100，超出将返回 InvalidParameterValue.LimitExceeded。 */
   Filters?: FilterModel[];
   /** 偏移量，默认为0。关于Offset的更进一步介绍请参考 API 简介中的相关小节。 */
   Offset?: number;
@@ -2167,7 +2167,7 @@ declare interface DescribeDrillPairsRequest {
   DrillPairType: string;
   /** 要查询演练对ID列表。 */
   DrillPairIds?: string[];
-  /** 过滤条件。 */
+  /** 过滤条件。drill-pair-id - Array of String - 是否必填：否 - 按演练对ID过滤，取值格式为 drillpair-xxxxxxxx，格式非法将报错。drill-pair-name - Array of String - 是否必填：否 - 按演练对名称过滤，模糊匹配，多个取值之间为“或”关系。drill-pair-state - Array of String - 是否必填：否 - 按演练对状态过滤，取值：CREATING（演练中）、NORMAL（演练成功）、FAILED（演练失败）。取值非法将报错。copy-pair-id - Array of String - 是否必填：否 - 按演练对所属复制对ID过滤，取值格式为 copypair-xxxxxxxx，格式非法将报错。drill-group-id - Array of String - 是否必填：否 - 按演练组ID过滤，取值格式为 dg-xxxxxxxx，格式非法将报错。protect-group-id - Array of String - 是否必填：否 - 按容灾保护组ID过滤，取值格式为 pg-xxxxxxxx，格式非法将报错。disaster-recovery-site-pair-id - Array of String - 是否必填：否 - 按容灾站点对ID过滤，取值格式为 sitepair-xxxxxxxx，格式非法将报错。source-resource-id - Array of String - 是否必填：否 - 按源端资源ID过滤，取值形态由入参 DrillPairType 决定：DISK 为云硬盘ID、CFS 为文件系统ID、INSTANCE 为实例ID。target-resource-id - Array of String - 是否必填：否 - 按演练产生的资源ID过滤，取值形态同 source-resource-id。disaster-recovery-type - Array of String - 是否必填：否 - 按容灾类型过滤，取值：CROSS_ZONE（跨可用区容灾）、CROSS_REGION（跨地域容灾）、CROSS_CLOUD（跨云容灾）。取值非法将报错。source-zone - Array of String - 是否必填：否 - 按源端可用区过滤，取值为当前地域的可用区ID（如 ap-guangzhou-1），取值非法将报错。target-zone - Array of String - 是否必填：否 - 按目标端可用区过滤，取值为可用区ID；因可能为其他地域的可用区，不做取值校验。target-region - Array of String - 是否必填：否 - 按目标端地域过滤，取值为当前配置支持的地域ID，取值非法将报错。说明：单个过滤条件的 Values 数量上限为 100，超出将返回 InvalidParameterValue.LimitExceeded。 */
   Filters?: FilterModel[];
   /** 偏移量，默认为0。关于Offset的更进一步介绍请参考 API 简介中的相关小节。 */
   Offset?: number;
@@ -2261,9 +2261,9 @@ declare interface DescribeFileBackupsRequest {
   OrderField?: string;
   /** 排序方式枚举值：DESC： 降序排序ASC： 升序排序默认值：DESC */
   Order?: string;
-  /** 过滤条件。支持: backup-id, plan-id, instance-id, status, backup-type, auto-backup-policy-id */
+  /** 过滤条件。backup-id - Array of String - 是否必填：否 - 按备份点ID过滤。plan-id - Array of String - 是否必填：否 - 按备份计划ID过滤。instance-id - Array of String - 是否必填：否 - 按备份点所属数据源过滤。支持两类取值：① 数据源ID（如 bs-xxx），按备份点创建时记录的数据源快照精确匹配，数据源移除后重新添加会生成新的数据源ID，新ID不会匹配到此前已创建的备份点；② 云资源ID，支持 CVM 实例ID（如 ins-xxx）、CFS 文件系统ID（如 cfs-xxx）、COS 存储桶名称，按资源匹配，同一资源多次添加为数据源所产生的备份点均会命中。多个取值之间为“或”关系。resource-id - Array of String - 是否必填：否 - 按备份点所属数据源过滤。支持两类取值：① 数据源ID（如 bs-xxx），按备份点创建时记录的数据源快照精确匹配，数据源移除后重新添加会生成新的数据源ID，新ID不会匹配到此前已创建的备份点；② 云资源ID，支持 CVM 实例ID（如 ins-xxx）、CFS 文件系统ID（如 cfs-xxx）、COS 存储桶名称，按资源匹配，同一资源多次添加为数据源所产生的备份点均会命中。多个取值之间为“或”关系。status - Array of String - 是否必填：否 - 按备份点状态过滤，支持状态码或状态名（不区分大小写），取值：0 或 NORMAL/SUCCESS（备份完成）、1 或 CREATING/RUNNING（备份中）、2 或 PARTIAL_SUCCESS（部分成功）、3 或 RESTORING（恢复中）、92 或 CANCELED/CANCELLED（已取消）、98 或 CREATE_FAILED/FAILED（创建失败）、101 或 TORECYCLE（待回收）。backup-type - Array of String - 是否必填：否 - 按备份类型过滤，取值：full（全量备份）、inc（增量备份）。resource-type - Array of String - 是否必填：否 - 按资源类型过滤，取值：CVM_AGENT（CVM 文件备份）、CFS_AGENT（文件系统备份）、COS_AGENT（COS 备份）。backup-storage-id - Array of String - 是否必填：否 - 按备份库ID过滤。auto-backup-policy-id - Array of String - 是否必填：否 - 按创建备份点的定期备份策略ID过滤。product-type - Array of String - 是否必填：否 - 按产品存储类型过滤，取值：SD、HP、TB、TP、THP（文件系统存储类型），CVM_AGENT、COS_AGENT（非文件系统资源）。说明：单个过滤条件的 Values 数量上限为 100，超出将返回 InvalidParameterValue.LimitExceeded。 */
   Filters?: FilterModel[];
-  /** 资源类型枚举值：CVM_AGENT： CVM文件备份CFS_AGENT： 文件系统备份COS_AGENT： COS备份默认值：CVM_AGENT */
+  /** 资源类型枚举值：CVM_AGENT： CVM文件备份CFS_AGENT： 文件系统备份COS_AGENT： COS备份LOCAL_CVM_AGENT： 云下本地虚拟机/物理机备份LOCAL_CFS_AGENT： 云下本地NAS备份LOCAL_COS_AGENT： 云下/第三方对象存储备份默认值：CVM_AGENT */
   ResourceType?: string;
 }
 
@@ -2277,7 +2277,7 @@ declare interface DescribeFileBackupsResponse {
 }
 
 declare interface DescribeFileRestoreTasksRequest {
-  /** 过滤条件。支持: backup-id, task-id, instance-id, " "target-instance-id, status */
+  /** 过滤条件。task-id - Array of String - 是否必填：否 - 按恢复任务ID过滤。backup-id - Array of String - 是否必填：否 - 按恢复所用的备份点ID过滤。instance-id - Array of String - 是否必填：否 - 按恢复任务的备份源所属数据源过滤。支持两类取值：① 数据源ID（如 bs-xxx），按恢复任务创建时记录的数据源快照精确匹配，数据源移除后重新添加会生成新的数据源ID，新ID不会匹配到此前已创建的恢复任务；② 云资源ID，支持 CVM 实例ID（如 ins-xxx）、CFS 文件系统ID（如 cfs-xxx）、COS 存储桶名称，按资源匹配，同一资源多次添加为数据源所产生的恢复任务均会命中。多个取值之间为“或”关系。未直接记录来源的存量恢复任务，通过其所使用的备份点反查命中。target-instance-id - Array of String - 是否必填：否 - 按恢复目标所属数据源过滤。支持两类取值：① 数据源ID（如 bs-xxx），按恢复任务创建时记录的目标数据源快照精确匹配，数据源移除后重新添加会生成新的数据源ID，新ID不会匹配到此前已创建的恢复任务；② 云资源ID，支持 CVM 实例ID（如 ins-xxx）、CFS 文件系统ID（如 cfs-xxx）、COS 存储桶名称，按资源匹配，同一资源多次作为恢复目标所产生的恢复任务均会命中。多个取值之间为“或”关系。status - Array of String - 是否必填：否 - 按恢复任务状态过滤，取值：creating（创建中）、running（恢复中）、success（成功）、failed（失败）、cancelled（已取消）、create_failed（创建失败）。resource-type - Array of String - 是否必填：否 - 按资源类型过滤，取值：CVM_AGENT（CVM 文件备份）、CFS_AGENT（文件系统备份）、COS_AGENT（COS 备份）。说明：单个过滤条件的 Values 数量上限为 100，超出将返回 InvalidParameterValue.LimitExceeded。 */
   Filters?: FilterModel[];
   /** 偏移量，默认0 */
   Offset?: number;
@@ -2287,7 +2287,7 @@ declare interface DescribeFileRestoreTasksRequest {
   Order?: string;
   /** 排序字段枚举值：CREATE_TIME： 创建时间CreatedTime： 创建时间默认值：CREATE_TIME */
   OrderField?: string;
-  /** 资源类型枚举值：CVM_AGENT： CVM 文件备份CFS_AGENT： 文件系统备份COS_AGENT： COS备份默认值：CVM_AGENT */
+  /** 资源类型枚举值：CVM_AGENT： CVM文件备份CFS_AGENT： 文件系统备份COS_AGENT： COS备份LOCAL_CVM_AGENT： 云下本地虚拟机/物理机备份LOCAL_CFS_AGENT： 云下本地NAS备份LOCAL_COS_AGENT： 云下/第三方对象存储备份默认值：CVM_AGENT */
   ResourceType?: string;
 }
 
@@ -2357,7 +2357,7 @@ declare interface DescribeProtectedInstancesResponse {
 declare interface DescribeSecurityGroupMappingsRequest {
   /** 安全组映射所属的站点对ID。 */
   SitePairId: string;
-  /** 过滤条件。支持的Name：src-security-group-id、target-security-group-id */
+  /** 过滤条件。src-security-group-id - Array of String - 是否必填：否 - 按源端安全组ID过滤，精确匹配，多个取值之间为“或”关系。target-security-group-id - Array of String - 是否必填：否 - 按目标端安全组ID过滤，精确匹配，多个取值之间为“或”关系。说明：单个过滤条件的 Values 数量上限为 100，超出将返回 InvalidParameterValue.LimitExceeded。 */
   Filters?: FilterModel[];
   /** 偏移量，默认为0。关于Offset的更进一步介绍请参考 API 简介中的相关小节 */
   Offset?: number;
@@ -2381,7 +2381,7 @@ declare interface DescribeSecurityGroupMappingsResponse {
 declare interface DescribeVpcMappingsRequest {
   /** 要查询的站点对id */
   SitePairId: string;
-  /** 过滤条件。支持: source-vpc-id, target-vpc-id, source-subnet-id, target-subnet-id */
+  /** 过滤条件。source-vpc-id - Array of String - 是否必填：否 - 按源端私有网络ID过滤，精确匹配，多个取值之间为“或”关系。target-vpc-id - Array of String - 是否必填：否 - 按目标端私有网络ID过滤，精确匹配，多个取值之间为“或”关系。source-subnet-id - Array of String - 是否必填：否 - 按源端子网ID过滤，精确匹配，多个取值之间为“或”关系。target-subnet-id - Array of String - 是否必填：否 - 按目标端子网ID过滤，精确匹配，多个取值之间为“或”关系。说明：单个过滤条件的 Values 数量上限为 100，超出将返回 InvalidParameterValue.LimitExceeded。 */
   Filters?: FilterModel[];
   /** 偏移量，默认为0。关于Offset的更进一步介绍请参考 API 简介中的相关小节。 */
   Offset?: number;
@@ -2447,7 +2447,7 @@ declare interface ModifyBackupAttributeRequest {
   BackupName?: string;
   /** 是否为永久保留的备份。 */
   IsPermanent?: boolean;
-  /** 备份到期时间。 */
+  /** 备份到期时间，ISO 8601 格式字符串，如 2026-01-01T00:00:00+08:00。注意：COS / CSP 类型备份不支持修改到期时间——传入该值后不会生效，备份仍按永久保留处理。 */
   Deadline?: string;
 }
 
@@ -2487,6 +2487,8 @@ declare interface ModifyCopyPairAttributeRequest {
   LoginSettings?: LoginSettings;
   /** 是否自动生成密码，与LoginSettings互斥，不能同时使用（仅容灾端CVM未创建时可修改） */
   UseDefaultPassword?: boolean;
+  /** 容灾端 CVM Host Name，传空字符串代表改为默认生成（仅容灾端CVM未创建时可修改） */
+  HostName?: string;
 }
 
 declare interface ModifyCopyPairAttributeResponse {
@@ -2521,11 +2523,11 @@ declare interface ModifyDrillPairAttributeResponse {
 declare interface ModifyFileBackupAttributeRequest {
   /** 备份ID */
   BackupId: string;
-  /** 备份的名称。 */
+  /** 备份的名称，最长128个字符 */
   BackupName?: string;
   /** 是否为永久保留的备份。 */
   IsPermanent?: boolean;
-  /** 备份到期时间。 */
+  /** 备份到期时间，ISO 8601 格式字符串，如 2026-01-01T00:00:00+08:00。 */
   Deadline?: string;
 }
 
@@ -2539,11 +2541,11 @@ declare interface ModifyFileBackupPlanRequest {
   PlanId?: string;
   /** 备份策略ID */
   PolicyId?: string;
-  /** 计划名称 */
+  /** 计划名称，最长128个字符 */
   PlanName?: string;
-  /** 备份路径列表，1~20 个 */
+  /** 备份路径列表，0~20 个。不传表示不修改；传空数组时 CVM/CFS 计划按 ["/"]（根目录）处理，COS 计划按整桶处理；COS 计划最多 1 个对象前缀。 */
   BackupPaths?: string[];
-  /** 包含文件类型，0~20 个 */
+  /** 包含文件类型，0~20 个。每项为点开头的扩展名（如 .log、.tar.gz），最长 64 字符，仅允许字母、数字与点，不支持通配符（如 *.log 非法）。示例值：[".log"] */
   IncludeFileTypes?: string[];
   /** 排除文件路径列表，0~20 个 */
   ExcludePatterns?: string[];
@@ -2647,6 +2649,8 @@ declare interface RunFailoverCopyPairsResponse {
 declare interface RunInstancesWithBackupGroupRequest {
   /** 备份组ID */
   BackupGroupId: string;
+  /** 公网带宽相关信息设置 */
+  InternetAccessible?: InternetAccessible;
 }
 
 declare interface RunInstancesWithBackupGroupResponse {

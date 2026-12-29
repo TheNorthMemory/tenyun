@@ -3240,6 +3240,52 @@ declare interface ClusterCustomParameters {
   ExactMatch?: boolean;
 }
 
+/** 集群防护额度分组。组内账号共用同一主机旗舰版授权池与同一容器防护核数池。 */
+declare interface ClusterDefendQuotaGroup {
+  /** 本组账号 AppID 列表，为请求账号中属于本组的账号。最多与请求账号数相同，不重复，顺序与请求一致。 */
+  AppIDList?: number[];
+  /** 主机旗舰版授权额度池。 */
+  HostLicense?: ClusterDefendQuotaPool;
+  /** 容器防护核数额度池。 */
+  ContainerCore?: ClusterDefendQuotaPool;
+}
+
+/** 集群防护额度池。额度由订单账号购买，订单账号与全部共享账号共用。 */
+declare interface ClusterDefendQuotaPool {
+  /** 是否存在有效订单。true 表示存在有效订单（含正常、隔离、试用中），false 表示无有效订单，此时其余数值字段为 0、SharedAppList 为空数组。 */
+  HasOrder?: boolean;
+  /** 额度是否来自试用订单。true 表示试用中，此类额度不可共享、不可直接扩容，到期后额度失效。 */
+  IsTrial?: boolean;
+  /** 额度池订单是否已开启弹性扩容，与计费方式无关。主机池取订单的自动扩容总开关（预付费自动加购与后付费弹性两种模式都为已开启），容器池取容器弹性扩容开关。true 表示订单已开启弹性扩容，false 表示未开启，无有效订单时也为 false。该字段仅回显订单开关，超额部分是否可继续使用及是否按量计费，还取决于订单状态、到期时间与后付费资源开通情况，由开启防护的额度校验与计费链路判定。 */
+  ElasticEnabled?: boolean;
+  /** 订单账号 AppID。无有效订单时为 0。 */
+  OwnerAppID?: number;
+  /** 订单账号 UIN。无有效订单时为空字符串。 */
+  OwnerUin?: string;
+  /** 订单账号昵称。无有效订单时为空字符串。 */
+  OwnerNickName?: string;
+  /** 是否可直接扩容。true 表示当前登录账号为订单账号且订单非试用订单；false 表示需前往订单账号扩容或试用订单需先购买转正。 */
+  CanExpand?: boolean;
+  /** 购买量。主机旗舰版授权单位为个，容器防护核数单位为核。 */
+  Total?: number;
+  /** 用量，为订单账号与全部共享账号的合计。主机旗舰版授权为已绑定授权数，单位为个；容器防护核数为已开启防护集群的计费核数之和（向上取整），单位为核。 */
+  Used?: number;
+  /** 剩余量，等于购买量减用量，最小为 0。 */
+  Remain?: number;
+  /** 共享账号列表，不含订单账号，不重复。无共享或无有效订单时为空数组。 */
+  SharedAppList?: ClusterDefendQuotaShareApp[];
+}
+
+/** 共享账号信息 */
+declare interface ClusterDefendQuotaShareApp {
+  /** 账号 AppID。 */
+  AppID?: number;
+  /** 账号 UIN。 */
+  Uin?: string;
+  /** 账号昵称。 */
+  NickName?: string;
+}
+
 /** 集群定位信息 */
 declare interface ClusterIDWithAppIdItem {
   /** 集群ID */
@@ -7566,6 +7612,26 @@ declare interface ImageAssociatedAssetCount {
   SuperNodeHostCount?: number;
 }
 
+/** 镜像关联集群信息 */
+declare interface ImageAssociatedCluster {
+  /** 集群id */
+  ClusterId?: string;
+  /** 集群名 */
+  ClusterName?: string;
+  /** pod所属账号名 */
+  OwnerAccountName?: string;
+  /** pod所属账号appid */
+  OwnerAppId?: number;
+  /** pod所属账号uin */
+  OwnerUin?: string;
+  /** 集群类型枚举值：TKE_MANAGED_CLUSTER： TKE标准集群TKE_INDEPENDENT_CLUSTER： TKE标准集群（Master 自维护）TKE_SERVERLESS_CLUSTER： TKE Serverless 集群SELF_BUILT： 腾讯云自建集群SELF_BUILT_OTHER： 非腾讯云集群 */
+  ClusterType?: string;
+  /** 集群唯一Id */
+  ClusterCaMd5?: string;
+  /** 集群状态枚举值：Running： 运行中Exception： 异常Unknown： 未知Creating： 创建中 */
+  ClusterStatus?: string;
+}
+
 /** 镜像关联容器资产 */
 declare interface ImageAssociatedContainer {
   /** 容器id */
@@ -7622,6 +7688,174 @@ declare interface ImageAssociatedHostAsset {
   InstanceID?: string;
   /** 主机状态 */
   InstanceState?: string;
+}
+
+/** 镜像关联超级节点 */
+declare interface ImageAssociatedSuperNode {
+  /** 实例Id */
+  InstanceId?: string;
+  /** 实例名 */
+  InstanceName?: string;
+  /** pod所属账号名 */
+  OwnerAccountName?: string;
+  /** pod所属账号appid */
+  OwnerAppId?: number;
+  /** pod所属账号uin */
+  OwnerUin?: string;
+  /** 客户端状态 */
+  ClientStatus?: string;
+  /** 节点Id */
+  NodeId?: string;
+  /** 节点名 */
+  NodeName?: string;
+  /** 节点状态 */
+  RunStatus?: string;
+  /** 集群id */
+  ClusterId?: string;
+  /** 集群唯一Id */
+  ClusterCaMd5?: string;
+  /** 节点唯一Id */
+  UniqueID?: string;
+  /** 节点所在网段 */
+  CidrBlock?: string;
+}
+
+/** 镜像构建指令风险 */
+declare interface ImageBuildRisk {
+  /** 镜像Id */
+  Id?: number;
+  /** 规则Id */
+  RuleId?: number;
+  /** 规则名 */
+  RuleName?: string;
+  /** 规则描述 */
+  Description?: string;
+  /** 指令内容 */
+  Instruction?: string;
+  /** 镜像id */
+  ImageId?: number;
+  /** 镜像层Id */
+  LayerId?: string;
+  /** 镜像层序号 */
+  LayerIndex?: number;
+  /** 风险级别枚举值：1： 低风险2： 中分线3： 高风险4： 严重风险 */
+  Level?: string;
+  /** 影响仓库镜像数 */
+  AffectedRegistryImageCount?: number;
+  /** 影响CICD镜像数 */
+  AffectedCICDImageCount?: number;
+  /** 首次发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  FirstFoundTime?: string;
+  /** 最近发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestFoundTime?: string;
+  /** 所属账号名 */
+  OwnerAccountName?: string;
+  /** 所属账号appid */
+  OwnerAppId?: number;
+  /** 所属账号uin */
+  OwnerUin?: string;
+}
+
+/** 镜像构建指令风险详情 */
+declare interface ImageBuildRiskDetail {
+  /** 镜像Id */
+  Id?: number;
+  /** 构建风险规则Id */
+  RuleId?: number;
+  /** 规则名 */
+  RuleName?: string;
+  /** 规则描述 */
+  Description?: string;
+  /** 指令内容 */
+  Instruction?: string;
+  /** 镜像id */
+  ImageId?: number;
+  /** 镜像层Id */
+  LayerId?: string;
+  /** 镜像层序号 */
+  LayerIndex?: number;
+  /** 风险级别枚举值：1： 低风险2： 中分线3： 高风险4： 严重风险 */
+  Level?: string;
+  /** 影响仓库镜像数 */
+  AffectedRegistryImageCount?: number;
+  /** 影响CICD镜像数 */
+  AffectedCICDImageCount?: number;
+  /** 首次发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  FirstFoundTime?: string;
+  /** 最近发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestFoundTime?: string;
+  /** 修复建议 */
+  FixSuggestion?: string;
+  /** 镜像名 */
+  ImageName?: string;
+  /** 镜像Tag */
+  ImageTag?: string;
+}
+
+/** 容器镜像构建指令风险白名单 */
+declare interface ImageBuildRiskWhitelist {
+  /** 敏感信息白名单id */
+  RuleId?: number;
+  /** 风险规则id */
+  BuildRuleId?: number;
+  /** 风险规则名 */
+  RuleName?: string;
+  /** 构建风险白名单名 */
+  Name?: string;
+  /** 白名单所属账号名 */
+  OwnerAccountName?: string;
+  /** 白名单所属账号uin */
+  OwnerUin?: string;
+  /** 白名单所属账号appid */
+  OwnerAppId?: number;
+  /** 备注 */
+  Remark?: string;
+  /** 白名单范围枚举值：0： 自选镜像1： 全部镜像 */
+  Scope?: number;
+  /** 生效状态枚举值：0： 白名单失效1： 白名单生效 */
+  Status?: number;
+  /** 更新时间参数格式：YYYY-MM-DD hh:mm:ss */
+  UpdateTime?: string;
+}
+
+/** 容器镜像cicd访问token */
+declare interface ImageCICDAccessToken {
+  /** CI/CD Token Id */
+  Id?: number;
+  /** CI/CD名称 */
+  Name?: string;
+  /** 脱敏后的CI/CD Token */
+  Token?: string;
+  /** 扫描结果存储时长单位：天 */
+  Period?: number;
+  /** 已扫描镜像数 */
+  ImageCnt?: number;
+  /** 已扫描文件数 */
+  IaCFileCnt?: number;
+  /** 所属账号名 */
+  OwnerAccountName?: string;
+  /** 所属账号uin */
+  OwnerUin?: string;
+  /** 所属账号appid */
+  OwnerAppId?: number;
+  /** 最近扫描状态枚举值：NOT_SCANNED： 未扫描SCANNING： 扫描中SCAN_EXCEPTION： 扫描异常FINISHED： 已扫描 */
+  LastScanStatus?: string;
+  /** CICD最后扫描状态 */
+  LastCICDScanStatus?: string;
+  /** CICD最后扫描时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LastCICDScanTime?: string;
+  /** CICD最后扫描失败原因 */
+  CICDScanFailReason?: string;
+  /** CICD最后扫描失败解决方案 */
+  CICDScanSolution?: string;
+  /** IaC最后扫描状态 */
+  LastIaCScanStatus?: string;
+  /** IaC最后扫描时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LastIaCScanTime?: string;
+  /** IaC最后扫描失败原因 */
+  IaCScanFailReason?: string;
+  /** IaC最后扫描失败解决方案 */
+  IaCScanSolution?: string;
 }
 
 /** 镜像组件信息 */
@@ -7958,6 +8192,120 @@ declare interface ImageScanScheduleConfig {
   StartTime?: string;
   /** 时区 */
   Timezone?: string;
+}
+
+/** 镜像敏感文件信息 */
+declare interface ImageSensitiveFile {
+  /** 镜像Id */
+  Id?: number;
+  /** 镜像层Id */
+  LayerId?: string;
+  /** 类别 */
+  Category?: string[];
+  /** 风险级别枚举值：1： 低风险2： 中分线3： 高风险4： 严重风险 */
+  Level?: string;
+  /** 首次发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  FirstFoundTime?: string;
+  /** 最近发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestFoundTime?: string;
+  /** 文件路径 */
+  FilePath?: string;
+  /** 文件名 */
+  FileName?: string;
+  /** 影响仓库镜像数 */
+  AffectedRegistryImageCount?: number;
+  /** 影响CICD镜像数 */
+  AffectedCICDImageCount?: number;
+  /** 风险文件md5 */
+  FileMd5?: string;
+  /** 风险文件聚合id */
+  SecretFileAggId?: string;
+}
+
+/** 镜像敏感文件分类信息 */
+declare interface ImageSensitiveFileCategoryItem {
+  /** 镜像敏感文件中文分类 */
+  Category?: string;
+  /** 镜像敏感文件英文分类 */
+  CategoryEn?: string;
+}
+
+/** 镜像敏感文件信息详情 */
+declare interface ImageSensitiveFileDetail {
+  /** 镜像Id */
+  Id?: number;
+  /** 敏感文件路径 */
+  FilePath?: string;
+  /** 敏感文件名 */
+  FileName?: string;
+  /** 敏感文件md5 */
+  FileMd5?: string;
+  /** 镜像层Id */
+  LayerId?: string;
+  /** 命中规则分类 */
+  Category?: string[];
+  /** 风险级别枚举值：1： 低风险2： 中分线3： 高风险4： 严重风险 */
+  Level?: string;
+  /** 首次发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  FirstFoundTime?: string;
+  /** 最近发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestFoundTime?: string;
+  /** 敏感文件命中详情 */
+  MatchDetails?: ImageSensitiveFileMatchDetail[];
+  /** 敏感文件聚合id */
+  SecretFileAggId?: string;
+  /** 影响仓库镜像数 */
+  AffectedRegistryImageCount?: number;
+  /** 影响CICD镜像数 */
+  AffectedCICDImageCount?: number;
+}
+
+/** 镜像敏感文件信息命中详情 */
+declare interface ImageSensitiveFileMatchDetail {
+  /** 风险起始所在行号 */
+  StartLine?: number;
+  /** 风险结束所在行号 */
+  EndLine?: number;
+  /** 脱敏后的风险信息 */
+  MatchData?: string;
+  /** 命中规则id */
+  RuleId?: string;
+  /** 命中规则名 */
+  RuleName?: string;
+  /** 命中规则分类 */
+  Category?: string;
+  /** 规则描述信息 */
+  Description?: string;
+  /** 风险修复建议 */
+  FixSuggestion?: string;
+  /** 风险级别枚举值：LOW： 低风险MEDIUM： 中分线HIGH： 高风险CRITICAL： 严重风险 */
+  Level?: string;
+}
+
+/** 容器镜像敏感文件白名单 */
+declare interface ImageSensitiveFileWhitelist {
+  /** 敏感信息白名单id */
+  RuleId?: number;
+  /** 白名单所属账号名 */
+  OwnerAccountName?: string;
+  /** 白名单所属账号uin */
+  OwnerUin?: string;
+  /** 白名单所属账号appid */
+  OwnerAppId?: number;
+  /** 白名单范围枚举值：0： 自选镜像1： 全部镜像 */
+  Scope?: number;
+  /** 白名单生效镜像id */
+  ImageIds?: number[];
+  /** 文件Md5 */
+  Md5?: string;
+  /** 备注 */
+  Remark?: string;
+  /** 生效状态枚举值：0： 白名单失效1： 白名单生效 */
+  Status?: number;
+  /** 敏感信息白名单名 */
+  Name?: string;
+  /** 更新时间参数格式：YYYY-MM-DD hh:mm:ss */
+  UpdateTime?: string;
 }
 
 /** 镜像敏感信息 */
@@ -8600,6 +8948,516 @@ declare interface LighthouseFirewallRule {
   Action?: string;
   /** 描述 */
   FirewallRuleDescription?: string;
+}
+
+/** 资产中组件信息 */
+declare interface LocalAssetComponent {
+  /** 组件名 */
+  Name?: string;
+  /** 组件版本 */
+  Version?: string;
+  /** 组件类型 */
+  Type?: string;
+  /** 首次发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  FirstFoundTime?: string;
+  /** 最后发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestFoundTime?: string;
+  /** 组件id */
+  Id?: string;
+  /** 组件所属账号名 */
+  OwnerAccountName?: string;
+  /** 组件所属账号appid */
+  OwnerAppId?: number;
+  /** 组件所属账号uin */
+  OwnerUin?: string;
+  /** 影响本地镜像数 */
+  AffectedLocalImageCount?: number;
+}
+
+/** 本地镜像资产详情 */
+declare interface LocalImageAssetDetail {
+  /** 镜像摘要 */
+  ImageDigest?: string;
+  /** 仓库地址 */
+  ImageRepoAddress?: string;
+  /** 镜像名 */
+  ImageName?: string;
+  /** 镜像tag */
+  ImageTag?: string;
+  /** 最后扫描时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestScanTime?: string;
+  /** 扫描状态枚举值：0： 初始状态1： 已下发2： 扫描中3： 扫描完成4： 扫描超时5： 扫描失败 */
+  ScanStatus?: number;
+  /** 漏洞数 */
+  VulCnt?: number;
+  /** 木马数 */
+  VirusCnt?: number;
+  /** 镜像大小 */
+  ImageSize?: number;
+  /** 镜像id */
+  ImageId?: string;
+  /** 镜像创建时间参数格式：YYYY-MM-DD hh:mm:ss */
+  ImageCreateTime?: string;
+  /** id */
+  Id?: string;
+  /** 镜像所属账号名 */
+  OwnerAccountName?: string;
+  /** 镜像所属账号uin */
+  OwnerUin?: string;
+  /** 镜像所属账号appid */
+  OwnerAppId?: number;
+  /** 低风险漏洞数 */
+  LowLevelVulCnt?: number;
+  /** 中风险漏洞数 */
+  MediumLevelVulCnt?: number;
+  /** 高风险漏洞数 */
+  HighLevelVulCnt?: number;
+  /** 严重风险漏洞数 */
+  CriticalLevelVulCnt?: number;
+  /** 低危木马数 */
+  LowLevelVirusCnt?: number;
+  /** 中危木马数 */
+  MediumLevelVirusCnt?: number;
+  /** 高危木马数 */
+  HighLevelVirusCnt?: number;
+  /** 严重木马数 */
+  CriticalLevelVirusCnt?: number;
+  /** 应急漏洞数 */
+  EmergencyVulCnt?: number;
+  /** 敏感文件数 */
+  SecretFileCnt?: number;
+  /** 构建风险数 */
+  BuildRiskCnt?: number;
+}
+
+/** 本地镜像资产信息 */
+declare interface LocalImageAssetInfo {
+  /** id */
+  Id?: string;
+  /** 所属账号appid */
+  OwnerAppId?: number;
+  /** 所属账号名 */
+  OwnerAccountName?: string;
+  /** 所属账号uin */
+  OwnerUin?: string;
+  /** 镜像id */
+  ImageId?: string;
+  /** 镜像名 */
+  ImageName?: string;
+  /** 镜像大小 */
+  ImageSize?: number;
+  /** 是否是最新镜像 */
+  IsLatestImage?: boolean;
+  /** 漏洞数 */
+  VulCnt?: number;
+  /** 木马数 */
+  VirusCnt?: number;
+  /** 镜像仓库地址 */
+  ImageRepoAddress?: string;
+  /** 镜像摘要 */
+  ImageDigest?: string;
+  /** 镜像tag */
+  ImageTag?: string;
+  /** 最后扫描时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestScanTime?: string;
+  /** 扫描状态枚举值：INIT： 未扫描SCANNING： 扫描中FINISH： 扫描成功TIMEOUT： 扫描超时FAILED： 扫描失败STOPPING： 终止中CANCELLED： 扫描已取消CREATING： 扫描任务创建中LICENSE_NOT_ENOUGH： 授权不足 */
+  ScanStatus?: string;
+  /** 镜像创建时间参数格式：YYYY-MM-DD hh:mm:ss */
+  ImageCreateTime?: string;
+  /** 低风险漏洞数 */
+  LowLevelVulCnt?: number;
+  /** 中风险漏洞数 */
+  MediumLevelVulCnt?: number;
+  /** 高风险漏洞数 */
+  HighLevelVulCnt?: number;
+  /** 严重风险漏洞数 */
+  CriticalLevelVulCnt?: number;
+  /** 低危木马数 */
+  LowLevelVirusCnt?: number;
+  /** 中危木马数 */
+  MediumLevelVirusCnt?: number;
+  /** 高危木马数 */
+  HighLevelVirusCnt?: number;
+  /** 严重木马数 */
+  CriticalLevelVirusCnt?: number;
+  /** 应急漏洞数 */
+  EmergencyVulCnt?: number;
+  /** 风险数 */
+  RiskCnt?: number;
+  /** 扫描失败原因 */
+  ScanFailReason?: string;
+  /** 扫描失败解决方案 */
+  ScanSolution?: string;
+  /** 最近扫描任务Id */
+  ScanTaskId?: number;
+  /** 敏感文件数 */
+  SecretFileCnt?: number;
+  /** 构建风险数 */
+  BuildRiskCnt?: number;
+  /** 高危敏感文件数 */
+  HighLevelSecretFileCnt?: number;
+  /** 严重敏感文件数 */
+  CriticalLevelSecretFileCnt?: number;
+  /** 高危构建风险数 */
+  HighLevelBuildRiskCnt?: number;
+  /** 严重构建风险数 */
+  CriticalLevelBuildRiskCnt?: number;
+}
+
+/** 本地镜像关联资产数 */
+declare interface LocalImageAssociatedAssetCount {
+  /** 镜像id */
+  Id?: number;
+  /** 镜像关联主机数 */
+  HostCount?: number;
+  /** 镜像关联容器数 */
+  ContainerCount?: number;
+  /** 镜像所属账号名 */
+  OwnerAccountName?: string;
+  /** 镜像所属账号appid */
+  OwnerAppId?: number;
+  /** 镜像所属账号uin */
+  OwnerUin?: string;
+  /** 镜像关联超级节点数 */
+  SuperNodeHostCount?: number;
+  /** 镜像关联集群数 */
+  ClusterCount?: number;
+}
+
+/** 本地镜像构建指令风险 */
+declare interface LocalImageBuildRisk {
+  /** 镜像Id */
+  Id?: number;
+  /** 规则Id */
+  RuleId?: number;
+  /** 规则名 */
+  RuleName?: string;
+  /** 规则描述 */
+  Description?: string;
+  /** 指令内容 */
+  Instruction?: string;
+  /** 镜像id */
+  ImageId?: number;
+  /** 风险级别枚举值：1： 低风险2： 中分线3： 高风险4： 严重风险 */
+  Level?: string;
+  /** 影响本地镜像数 */
+  AffectedLocalImageCount?: number;
+  /** 首次发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  FirstFoundTime?: string;
+  /** 最近发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestFoundTime?: string;
+  /** 所属账号名 */
+  OwnerAccountName?: string;
+  /** 所属账号appid */
+  OwnerAppId?: number;
+  /** 所属账号uin */
+  OwnerUin?: string;
+}
+
+/** 镜像层信息 */
+declare interface LocalImageLayer {
+  /** 镜像层序号 */
+  LayerIndex?: number;
+  /** 镜像层id */
+  LayerId?: string;
+  /** 镜像层命令行 */
+  LayerCmd?: string;
+  /** 镜像层大小 */
+  Size?: number;
+  /** 镜像层创建时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LayerCreateTime?: string;
+}
+
+/** 本地镜像列表项 */
+declare interface LocalImageListItem {
+  /** 所属账号 appid。 */
+  AppID?: number;
+  /** 镜像 ID。 */
+  ImageId?: string;
+  /** 镜像名。 */
+  ImageName?: string;
+  /** 镜像版本（tag），从 image_name 按 : 解析取最后一段。 */
+  ImageVersion?: string;
+  /** 关联容器数。 */
+  ContainerCount?: number;
+  /** 关联主机数。 */
+  HostCount?: number;
+  /** 最近同步时间 */
+  UpdateTime?: string;
+  /** 所属账号昵称。 */
+  NickName?: string;
+  /** 镜像大小单位：字节 */
+  ImageSize?: number;
+}
+
+/** 本地镜像扫描子任务信息 */
+declare interface LocalImageScanSubTaskInfo {
+  /** 任务子id */
+  SubTaskId?: number;
+  /** 镜像id */
+  ImageId?: string;
+  /** 镜像名 */
+  ImageName?: string;
+  /** 任务状态枚举值：FINISHED： 扫描完成SCANNING： 扫描中CANCELLED： 已取消SCAN_EXCEPTION： 扫描异常 */
+  ScanStatus?: string;
+  /** 失败原因 */
+  FailedReason?: string;
+  /** 解决方案 */
+  Solution?: string;
+  /** 定时任务所属账号名 */
+  OwnerAccountName?: string;
+  /** 定时任务所属账号uin */
+  OwnerUin?: string;
+  /** 定时任务所属账号appid */
+  OwnerAppId?: number;
+  /** 是否最新镜像 */
+  IsLatestImage?: boolean;
+  /** 镜像地址 */
+  ImageRepoAddress?: string;
+  /** 镜像tag */
+  ImageTag?: string;
+}
+
+/** 本地镜像扫描任务信息 */
+declare interface LocalImageScanTaskInfo {
+  /** 任务id */
+  Id?: number;
+  /** 定时扫描任务id */
+  TimedScanConfigId?: number;
+  /** 自动匹配模式枚举值：BY_CLUSTER： 按集群选择LATEST_VERSION： 仅扫描最新版本镜像LOCAL_IMAGE： 本地镜像 */
+  AutoMatchMode?: string[];
+  /** 扫描资产模式枚举值：ALL： 全部MANUAL： 手动选择AUTO_MATCH： 自动匹配 */
+  ScopeMode?: string;
+  /** 任务触发类型枚举值：TIMED： 定时任务MANUAL： 手动触发 */
+  TriggerType?: string;
+  /** 扫描类别枚举值：CVE： 漏洞RISK： 风险VIRUS： 木马 */
+  ScanType?: string[];
+  /** 扫描的镜像id */
+  ImageIds?: number[];
+  /** 任务状态枚举值：RUNNING： 执行中SUCCESS： 任务成功TIMEOUT： 任务超时FAILED： 任务失败CANCELLED： 已取消 */
+  Status?: string;
+  /** 定时任务所属账号名 */
+  OwnerAccountName?: string;
+  /** 定时任务所属账号appid */
+  OwnerAppId?: number;
+  /** 定时任务所属账号uin */
+  OwnerUin?: string;
+  /** 扫描镜像数 */
+  ScanImageCount?: number;
+  /** 扫描成功镜像数 */
+  SuccessImageCount?: number;
+  /** 扫描失败镜像数 */
+  FailureImageCount?: number;
+  /** 任务忽略的镜像数 */
+  IgnoredImageCount?: number;
+  /** 任务被取消镜像数 */
+  CancelledImageCount?: number;
+  /** 扫描启动时间参数格式：hh:mm */
+  ScanStartTime?: string;
+  /** 扫描停止时间参数格式：hh:mm */
+  ScanEndTime?: string;
+  /** 超时时间，单位秒 */
+  Timeout?: number;
+  /** 任务取消原因 */
+  CancelReason?: string;
+  /** 任务名 */
+  Name?: string;
+  /** 扫描任务调度配置 */
+  Schedule?: ImageScanScheduleConfig;
+  /** 扫描任务目标 */
+  Target?: ImageScanAssetTarget;
+  /** 扫描任务过滤配置 */
+  Filter?: ImageScanRegistryFilter;
+}
+
+/** 本地镜像敏感文件信息 */
+declare interface LocalImageSensitiveFile {
+  /** 镜像Id */
+  Id?: number;
+  /** 类别 */
+  Category?: string[];
+  /** 风险级别枚举值：1： 低风险2： 中分线3： 高风险4： 严重风险 */
+  Level?: string;
+  /** 首次发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  FirstFoundTime?: string;
+  /** 最近发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestFoundTime?: string;
+  /** 文件路径 */
+  FilePath?: string;
+  /** 文件名 */
+  FileName?: string;
+  /** 影响本地镜像数 */
+  AffectedLocalImageCount?: number;
+  /** 风险文件md5 */
+  FileMd5?: string;
+  /** 风险文件聚合id */
+  SecretFileAggId?: string;
+}
+
+/** 本地镜像敏感文件信息详情 */
+declare interface LocalImageSensitiveFileDetail {
+  /** 镜像Id */
+  Id?: number;
+  /** 敏感文件路径 */
+  FilePath?: string;
+  /** 敏感文件名 */
+  FileName?: string;
+  /** 敏感文件md5 */
+  FileMd5?: string;
+  /** 命中规则分类 */
+  Category?: string[];
+  /** 风险级别枚举值：1： 低风险2： 中分线3： 高风险4： 严重风险 */
+  Level?: string;
+  /** 首次发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  FirstFoundTime?: string;
+  /** 最近发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestFoundTime?: string;
+  /** 敏感文件命中详情 */
+  MatchDetails?: ImageSensitiveFileMatchDetail[];
+  /** 敏感文件聚合id */
+  SecretFileAggId?: string;
+  /** 影响本地镜像数 */
+  AffectedLocalImageCount?: number;
+}
+
+/** 本地镜像周期扫描任务信息 */
+declare interface LocalImageTimedScanTaskInfo {
+  /** 任务id */
+  Id?: number;
+  /** 任务名 */
+  Name?: string;
+  /** 是否启用 */
+  Enable?: boolean;
+  /** 扫描类别枚举值：CVE： 漏洞RISK： 风险VIRUS： 木马 */
+  ScanType?: string[];
+  /** 定时任务调度配置 */
+  Schedule?: ImageScanScheduleConfig;
+  /** 扫描目标镜像过滤配置 */
+  Target?: ImageScanAssetTarget;
+  /** 镜像过滤配置 */
+  Filter?: ImageScanRegistryFilter;
+  /** 超时时间，单位秒 */
+  Timeout?: number;
+  /** 最后扫描时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LastScanTime?: string;
+  /** 定时任务所属账号名 */
+  OwnerAccountName?: string;
+  /** 定时任务所属账号appid */
+  OwnerAppId?: number;
+  /** 定时任务所属账号uin */
+  OwnerUin?: string;
+  /** 配置创建时间参数格式：YYYY-MM-DD hh:mm:ss */
+  CreateTime?: string;
+  /** 配置更新时间参数格式：YYYY-MM-DD hh:mm:ss */
+  UpdateTime?: string;
+}
+
+/** 镜像病毒信息 */
+declare interface LocalImageVirus {
+  /** 木马路径 */
+  Path?: string;
+  /** 风险级别 */
+  RiskLevel?: string;
+  /** 类别 */
+  Category?: string;
+  /** 木马名 */
+  VirusName?: string;
+  /** 木马Tag */
+  Tags?: string;
+  /** 文件类型 */
+  FileType?: string;
+  /** 文件名 */
+  FileName?: string;
+  /** 文件md5 */
+  FileMd5?: string;
+  /** 文件大小 */
+  FileSize?: number;
+  /** 首次检测时间参数格式：YYYY-MM-DD hh:mm:ss */
+  FirstDetectedTime?: string;
+  /** 最后检测时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestDetectedTime?: string;
+  /** 镜像id */
+  ImageId?: string;
+  /** 所属账号名 */
+  OwnerAccountName?: string;
+  /** 所属账号uin */
+  OwnerUin?: string;
+  /** 所属账号appid */
+  OwnerAppId?: number;
+  /** 检出平台 */
+  CheckPlatform?: string;
+  /** 木马记录id */
+  Id?: number;
+  /** 木马处置建议 */
+  Suggestion?: string;
+  /** 木马描述 */
+  Description?: string;
+  /** 木马类型 */
+  VirusType?: string;
+  /** 影响本地镜像数 */
+  AffectedLocalImageCount?: number;
+}
+
+/** 本地镜像漏洞信息 */
+declare interface LocalImageVul {
+  /** 所有者账号名 */
+  OwnerAccountName?: string;
+  /** 所有者账号uin */
+  OwnerUin?: string;
+  /** 所有者账号appid */
+  OwnerAppId?: number;
+  /** 记录id */
+  ID?: number;
+  /** 首次发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  FirstFoundTime?: string;
+  /** 最后发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestFoundTime?: string;
+  /** 漏洞详情 */
+  VulInfo?: ImageVulBaseInfo;
+  /** 镜像id */
+  ImageId?: string;
+}
+
+/** 镜像漏洞信息 */
+declare interface LocalImageVulSummary {
+  /** 所有者账号名 */
+  OwnerAccountName?: string;
+  /** 所有者账号uin */
+  OwnerUin?: string;
+  /** 所有者账号appid */
+  OwnerAppId?: number;
+  /** 首次发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  FirstFoundTime?: string;
+  /** 最后发现时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LatestFoundTime?: string;
+  /** 漏洞信息 */
+  VulInfo?: ImageVulBaseInfo;
+  /** 记录id */
+  ID?: number;
+  /** 影响本地镜像数 */
+  AffectedLocalImageCount?: number;
+}
+
+/** 本地镜像定时任务预览镜像信息 */
+declare interface LocalTimedScanTaskPreviewInfo {
+  /** 预览数据id */
+  Id?: number;
+  /** 镜像id */
+  ImageId?: string;
+  /** 镜像名 */
+  ImageName?: string;
+  /** 定时任务所属账号名 */
+  OwnerAccountName?: string;
+  /** 定时任务所属账号uin */
+  OwnerUin?: string;
+  /** 定时任务所属账号appid */
+  OwnerAppId?: number;
+  /** 是否最新镜像 */
+  IsLatestImage?: boolean;
+  /** 镜像地址 */
+  ImageRepoAddress?: string;
+  /** 镜像tag */
+  ImageTag?: string;
 }
 
 /** 位置信息 */
@@ -9972,6 +10830,28 @@ declare interface ModifyRuleItem {
   DeductPerItem?: number;
 }
 
+/** 单模块共享账号编辑项 */
+declare interface ModifyShareQuotaModule {
+  /** 计费模块枚举值：AKSK：云API异常监测DNS：DNS威胁监测SDL：日志分析DSPM：数据安全态势管理CSPM：云安全态势管理CWP：主机安全IMAGE_SCAN：容器镜像扫描CONTAINER：容器安全NET_SCAN：网络漏洞扫描 */
+  Module: string;
+  /** 该模块最终的共享账号 AppID 列表（全量替换）。入参限制：需为组织内成员账号，最多为组织成员数，重复账号自动去重；不可管理账号以 NOT_MANAGED 剔除。账号可以不在本次 MemberId 所选列表内，但必须在订单账号的可管理范围内。传空数组（或省略该字段）表示关闭该模块共享。 */
+  SharedAppIDList?: number[];
+}
+
+/** 单模块处理结果 */
+declare interface ModifyShareQuotaModuleResult {
+  /** 计费模块枚举值：AKSK：云API异常监测DNS：DNS威胁监测SDL：日志分析DSPM：数据安全态势管理CSPM：云安全态势管理CWP：主机安全IMAGE_SCAN：容器镜像扫描CONTAINER：容器安全NET_SCAN：网络漏洞扫描 */
+  Module?: string;
+  /** 该模块是否写入成功。true 表示成功，false 表示失败，失败原因见 Msg。 */
+  Status?: boolean;
+  /** 模块级结果说明。写入成功为 success；传入账号被全部剔除时为 all shared appids skipped；失败时为失败原因（如 no active order）。 */
+  Msg?: string;
+  /** 该模块实际写入共享的账号 AppID 列表（已剔除冲突账号）。最多为组织成员数，不支持重复；模块失败时为空数组。 */
+  SuccessAppIDList?: number[];
+  /** 该模块被剔除的账号及原因列表。最多为组织成员数；无剔除时为空数组。 */
+  SkippedAppIDList?: SkippedAppInfo[];
+}
+
 /** 告警对应的多攻击阶段 */
 declare interface MultiAttackStageItem {
   /** 表id */
@@ -10492,6 +11372,20 @@ declare interface PortViewPortRisk {
   Uin?: string;
   /** 服务 */
   Service?: string;
+}
+
+/** 后付费资源信息 */
+declare interface PostPayResourceInfo {
+  /** 后付费模块枚举值：COS_AUDIT_POST：对象存储异常检测后付费SKILL_SCAN_POST：Skill 安全检测后付费CONTAINER_POST：容器安全弹性扩容后付费CWP_POST：主机安全弹性扩容后付费 */
+  Module?: string;
+  /** 后付费资源状态枚举值：NOT_OPENED：未开通NORMAL：正常ISOLATED：隔离 */
+  Status?: string;
+  /** 后付费资源 ID。未开通时为空字符串。 */
+  ResourceId?: string;
+  /** 资源开始时间。无资源或开始时间为空时返回 1970-01-01T00:00:00Z。参数格式：YYYY-MM-DDTHH:mm:ssZ（ISO8601格式） */
+  BeginTime?: string;
+  /** 该资源当前已开通的计费项，正常与隔离状态均返回；未开通时为空数组。后付费购买不限制计费项，是否生效取决于是否包含与预付费配置对应的预期项，可据此判断是否需要变配。 */
+  InquireKeys?: string[];
 }
 
 /** 某个产品的日志接入配置状态 */
@@ -11600,6 +12494,32 @@ declare interface SeverityItem {
   DeductScore?: number;
 }
 
+/** 账号信息 */
+declare interface ShareQuotaAppInfo {
+  /** 账号 AppID。 */
+  AppID?: number;
+  /** 账号 UIN。 */
+  Uin?: string;
+  /** 账号昵称。多云账号优先返回账号自填的标识名。 */
+  NickName?: string;
+  /** 账号所属云类型枚举值：0：腾讯云1：亚马逊云2：微软云3：谷歌云4：阿里云5：华为云 */
+  CloudType?: number;
+}
+
+/** 计费模块的共享配额信息 */
+declare interface ShareQuotaModuleInfo {
+  /** 计费模块枚举值：AKSK：云API异常监测DNS：DNS威胁监测SDL：日志分析DSPM：数据安全态势管理CSPM：云安全态势管理CWP：主机安全IMAGE_SCAN：容器镜像扫描CONTAINER：容器安全NET_SCAN：网络漏洞扫描 */
+  Module?: string;
+  /** 该模块是否有有效订单。true 表示有有效订单、可共享，false 表示无有效订单、不可共享。 */
+  HasOrder?: boolean;
+  /** 该模块当前已共享的账号 AppID 列表。最多为组织成员数，不支持重复；无有效订单时返回空数组。 */
+  SharedAppIDList?: number[];
+  /** 该模块可共享给目标账号集合的 AppID 列表。最多为组织成员数，已排除操作者自身、已自行购买该模块配额的账号、已被其他账号共享该模块配额的账号；操作者无有效订单时返回空数组。 */
+  ShareableAppIDList?: number[];
+  /** 不能共享原因。仅当目标账号为单个成员时返回，可共享时为空字符串；不可共享时取值与 ModifyShareQuota 接口的剔除原因一致：SELF：目标账号为操作者自身SELF_BOUGHT：目标账号已自行购买该模块配额SHARED_BY_OTHER：目标账号已被其他账号共享该模块配额NO_ORDER：操作者无该模块有效订单目标账号为多个成员时恒为空字符串，可共享账号请通过 ShareableAppIDList 判断。 */
+  NonShareableReason?: string;
+}
+
 /** Skill 能力标签 */
 declare interface SkillCapabilityTag {
   /** 能力标签标识 */
@@ -11752,6 +12672,14 @@ declare interface SkillState {
   SkillInstallTime?: string;
   /** SKILL安装/卸载结果描述信息 */
   SkillInstallResult?: string;
+}
+
+/** 被剔除的账号及剔除原因 */
+declare interface SkippedAppInfo {
+  /** 账号 AppID。 */
+  AppID?: number;
+  /** 剔除原因枚举值：SELF：共享账号包含操作者自身NOT_MANAGED：该账号不在当前订单账号的可管理范围内SELF_BOUGHT：该账号已自行购买本模块配额SHARED_BY_OTHER：该账号已被其他账号共享本模块配额 */
+  Reason?: string;
 }
 
 /** 访问密钥资产信息（源IP角度） */
@@ -12782,6 +13710,36 @@ declare interface UserDspmInfo {
   NodeName?: string;
 }
 
+/** 账号的容器镜像扫描配额信息 */
+declare interface UserImageScanInfo {
+  /** 账号 AppID。 */
+  AppID?: number;
+  /** 账号 UIN。账号不在集团成员中时为空字符串。 */
+  Uin?: string;
+  /** 账号昵称。账号不在集团成员中时为空字符串。 */
+  NickName?: string;
+  /** 所属订单的容器镜像扫描配额，单位：次。正式订单为购买量，试用订单为试用发放量。无配额时为 0。 */
+  ImageScanNum?: number;
+  /** 所属订单在当前计费周期内已使用的配额，单位：次。按计费周期重置。无配额时为 0。 */
+  UsedCount?: number;
+  /** 所属订单是否为试用订单枚举值：0：非试用（正式、隔离订单或无订单）1：试用中试用订单与正式订单的配额字段口径相同，前端据此区分试用中的账号。 */
+  TrialStatus?: number;
+  /** 是否被其他账号共享容器镜像扫描配额枚举值：1：被共享2：未被共享账号已自行购买时恒为 2。 */
+  IsShared?: number;
+  /** 是否自行购买容器镜像扫描配额（包含正式、隔离、试用中的订单）枚举值：1：自行购买2：未自行购买 */
+  IsSelfBuy?: number;
+  /** 配额所属订单的账号 AppID。自行购买时为账号自身，被共享时为共享来源账号，无配额时为 0。 */
+  ShareFromAppID?: number;
+  /** ShareFromAppID 对应账号的昵称。无配额或该账号不在集团成员中时为空字符串。 */
+  ShareFromNickName?: string;
+  /** 账号在集团中的角色枚举值：admin：管理员delegatedAdmin：委派管理员member：普通成员账号不在集团成员中时为空字符串。 */
+  Role?: string;
+  /** 账号所属部门名称。未设置部门时为空字符串。 */
+  Department?: string;
+  /** 账号所属云类型枚举值：0：腾讯云1：亚马逊云2：微软云3：谷歌云4：阿里云5：华为云6：腾讯私有云 */
+  CloudType?: number;
+}
+
 /** 用户信息 */
 declare interface UserItem {
   /** 登录用户appid */
@@ -12808,6 +13766,32 @@ declare interface UserItem {
   ShareFromUser?: string;
   /** 是否试用订单 */
   IsTrialOrder?: number;
+}
+
+/** 账号的网络风险扫描配额信息 */
+declare interface UserNetScanInfo {
+  /** 账号 AppID。 */
+  AppID?: number;
+  /** 账号 UIN。账号不在集团成员中时为空字符串。 */
+  Uin?: string;
+  /** 账号昵称。账号不在集团成员中时为空字符串。 */
+  NickName?: string;
+  /** 所属订单的网络风险扫描配额，单位：次。试用订单为试用配额。无配额时为 0。 */
+  NetScanNum?: number;
+  /** 所属订单在当前计费周期内已使用的配额，单位：次。按计费周期重置，包含共享账号的消耗。无配额时为 0。 */
+  UsedCount?: number;
+  /** 是否被其他账号共享网络风险扫描配额枚举值：1：被共享2：未被共享账号已自行购买时恒为 2。 */
+  IsShared?: number;
+  /** 是否自行购买网络风险扫描配额（包含正式、隔离、试用中的订单）枚举值：1：自行购买2：未自行购买 */
+  IsSelfBuy?: number;
+  /** 配额所属订单的账号 AppID。自行购买时为账号自身，被共享时为共享来源账号，无配额时为 0。 */
+  ShareFromAppID?: number;
+  /** 账号在集团中的角色枚举值：admin：管理员delegatedAdmin：委派管理员member：普通成员账号不在集团成员中时为空字符串。 */
+  Role?: string;
+  /** 账号所属部门名称。未设置部门时为空字符串。 */
+  Department?: string;
+  /** 账号所属云类型枚举值：0：腾讯云1：亚马逊云2：微软云3：谷歌云4：阿里云5：华为云6：腾讯私有云 */
+  CloudType?: number;
 }
 
 /** 账号安全湖数量信息 */
@@ -14125,6 +15109,20 @@ declare interface BatchModifyBaselinePolicyResponse {
   RequestId?: string;
 }
 
+declare interface BatchModifyImageBuildRiskWhitelistRequest {
+  /** 敏感信息白名单id */
+  RuleId: number[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 白名单状态 */
+  Status?: number;
+}
+
+declare interface BatchModifyImageBuildRiskWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface BatchModifyImageRegistryTimedScanTaskConfigRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -14141,6 +15139,20 @@ declare interface BatchModifyImageRegistryTimedScanTaskConfigRequest {
 }
 
 declare interface BatchModifyImageRegistryTimedScanTaskConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface BatchModifyImageSensitiveFileWhitelistRequest {
+  /** 敏感信息白名单id */
+  RuleId: number[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 白名单状态 */
+  Status?: number;
+}
+
+declare interface BatchModifyImageSensitiveFileWhitelistResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -14183,6 +15195,82 @@ declare interface BatchModifyImageVulWhitelistRequest {
 }
 
 declare interface BatchModifyImageVulWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface BatchModifyLocalImageBuildRiskWhitelistRequest {
+  /** 敏感信息白名单id */
+  RuleId: number[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 白名单状态 */
+  Status?: number;
+}
+
+declare interface BatchModifyLocalImageBuildRiskWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface BatchModifyLocalImageSensitiveFileWhitelistRequest {
+  /** 敏感信息白名单id */
+  RuleId: number[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 白名单状态 */
+  Status?: number;
+}
+
+declare interface BatchModifyLocalImageSensitiveFileWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface BatchModifyLocalImageTimedScanTaskConfigRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 任务id */
+  Id?: number[];
+  /** 是否启用 */
+  Enable?: boolean;
+  /** 扫描类别枚举值：CVE： 漏洞RISK： 风险VIRUS： 木马 */
+  ScanType?: string[];
+  /** 定时任务调度配置 */
+  Schedule?: ImageScanScheduleConfig;
+  /** 超时时间，单位秒 */
+  Timeout?: number;
+}
+
+declare interface BatchModifyLocalImageTimedScanTaskConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface BatchModifyLocalImageVirusWhitelistRequest {
+  /** 木马白名单id */
+  RuleId: number[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 是否启用枚举值：0： 禁用1： 启用 */
+  Status?: number;
+}
+
+declare interface BatchModifyLocalImageVirusWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface BatchModifyLocalImageVulWhitelistRequest {
+  /** 漏洞白名单id */
+  RuleId: number[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 白名单状态 */
+  Status?: number;
+}
+
+declare interface BatchModifyLocalImageVulWhitelistResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -15643,6 +16731,78 @@ declare interface CreateImageAssociatedHostListExportJobResponse {
   RequestId?: string;
 }
 
+declare interface CreateImageAssociatedSuperNodeListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像id */
+  Id?: number;
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateImageAssociatedSuperNodeListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateImageBuildRiskListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateImageBuildRiskListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateImageBuildRiskWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 构建风险规则id */
+  BuildRuleIds?: number[];
+  /** 白名单生效范围枚举值：0： 自选镜像1： 全部镜像 */
+  Scope?: number;
+  /** 备注 */
+  Remark?: string;
+  /** 生效状态枚举值：0： 失效1： 生效 */
+  Status?: number;
+}
+
+declare interface CreateImageBuildRiskWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateImageCICDAccessTokenRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** CI/CD名称 */
+  Name?: string;
+  /** 扫描结果存储时长(30/60/90/120/150/180天)单位：天 */
+  Period?: number;
+}
+
+declare interface CreateImageCICDAccessTokenResponse {
+  /** 接入Token */
+  Token?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateImageComponentListExportJobRequest {
   /** 镜像id */
   Id: string;
@@ -15773,6 +16933,42 @@ declare interface CreateImageRegistryTimedScanTaskConfigRequest {
 }
 
 declare interface CreateImageRegistryTimedScanTaskConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateImageSensitiveFileListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateImageSensitiveFileListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateImageSensitiveFileWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 敏感文件聚合Id */
+  SecretFileAggIds?: string[];
+  /** 白名单生效范围枚举值：0： 自选镜像1： 全部镜像 */
+  Scope?: number;
+  /** 备注 */
+  Remark?: string;
+  /** 生效状态枚举值：0： 失效1： 生效 */
+  Status?: number;
+}
+
+declare interface CreateImageSensitiveFileWhitelistResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -15909,6 +17105,394 @@ declare interface CreateImageVulWhitelistRequest {
 }
 
 declare interface CreateImageVulWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageAssetComponentListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 保存文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageAssetComponentListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageAssetComponentRelatedImageListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 组件id */
+  Id?: string;
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageAssetComponentRelatedImageListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageAssetListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageAssetListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageAssociatedClusterListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像id */
+  Id?: number;
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageAssociatedClusterListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageAssociatedContainerListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像id */
+  Id?: number;
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageAssociatedContainerListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageAssociatedHostListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像id */
+  Id?: number;
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageAssociatedHostListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageAssociatedSuperNodeListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像id */
+  Id?: number;
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageAssociatedSuperNodeListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageBuildRiskListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageBuildRiskListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageBuildRiskWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 构建风险规则id */
+  BuildRuleIds?: number[];
+  /** 白名单生效范围枚举值：0： 自选镜像1： 全部镜像 */
+  Scope?: number;
+  /** 备注 */
+  Remark?: string;
+  /** 生效状态枚举值：0： 失效1： 生效 */
+  Status?: number;
+}
+
+declare interface CreateLocalImageBuildRiskWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageComponentListExportJobRequest {
+  /** 镜像id */
+  Id: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageComponentListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageScanTaskRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 扫描类型枚举值：VUL： 漏洞VIRUS： 木马RISK： 敏感信息 */
+  ScanType?: string[];
+  /** 超时时间，单位秒 */
+  Timeout?: number;
+  /** 任务名 */
+  Name?: string;
+  /** 扫描目标镜像过滤配置 */
+  Target?: ImageScanAssetTarget;
+  /** 筛选项 */
+  Filter?: ImageScanRegistryFilter;
+}
+
+declare interface CreateLocalImageScanTaskResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageSensitiveFileListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageSensitiveFileListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageSensitiveFileWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 敏感文件聚合Id */
+  SecretFileAggIds?: string[];
+  /** 白名单生效范围枚举值：0： 自选镜像1： 全部镜像 */
+  Scope?: number;
+  /** 备注 */
+  Remark?: string;
+  /** 生效状态枚举值：0： 失效1： 生效 */
+  Status?: number;
+}
+
+declare interface CreateLocalImageSensitiveFileWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageSyncTaskRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 同步模式枚举值：CLUSTER： 按集群同步ALL： 全量同步 */
+  SyncMode?: string;
+  /** 需要同步的集群CaMd5 */
+  ClusterCaMd5?: string[];
+  /** 排除同步的集群CaMd5 */
+  ExcludeClusterCaMd5?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface CreateLocalImageSyncTaskResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageTimedScanTaskConfigRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 任务名 */
+  Name?: string;
+  /** 是否启用枚举值：true： 启用false： 不启用 */
+  Enable?: boolean;
+  /** 扫描类别枚举值：VUL： 漏洞VIRUS： 木马RISK： 敏感信息 */
+  ScanType?: string[];
+  /** 定时任务调度配置 */
+  Schedule?: ImageScanScheduleConfig;
+  /** 扫描目标镜像过滤配置 */
+  Target?: ImageScanAssetTarget;
+  /** 镜像过滤配置 */
+  Filter?: ImageScanRegistryFilter;
+  /** CreateImageRegistryTimedScanTaskConfig */
+  Timeout?: number;
+}
+
+declare interface CreateLocalImageTimedScanTaskConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageVirusListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageVirusListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageVirusWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 木马白名单md5 */
+  Md5List?: string[];
+  /** 白名单生效范围枚举值：0： 自选镜像1： 全部镜像 */
+  Scope?: number;
+  /** 镜像id */
+  ImageIds?: number[];
+  /** 备注 */
+  Remark?: string;
+  /** 木马id */
+  VirusId?: number[];
+  /** 木马白名单名 */
+  Name?: string;
+  /** 状态枚举值：0： 禁用1： 启用 */
+  Status?: number;
+}
+
+declare interface CreateLocalImageVirusWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageVulListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageVulListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageVulSummaryListExportJobRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 是否保存到导出任务中枚举值：0： 不保存1： 保存 */
+  Save?: number;
+  /** 导出文件名 */
+  ExportName?: string;
+}
+
+declare interface CreateLocalImageVulSummaryListExportJobResponse {
+  /** 导出任务ID */
+  JobID?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateLocalImageVulWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 漏洞id */
+  PocId?: string[];
+  /** 生效镜像id */
+  ImageIds?: string[];
+  /** 白名单生效范围枚举值：0： 自选镜像1： 全部镜像 */
+  Scope?: number;
+  /** 生效状态枚举值：0： 失效1： 生效 */
+  Status?: number;
+  /** 备注 */
+  Remark?: string;
+}
+
+declare interface CreateLocalImageVulWhitelistResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -16226,7 +17810,7 @@ declare interface CreateVulFixTaskRequest {
   SnapshotName?: string;
   /** 快照保存天数，CreateSnapshot为true时有效 */
   SaveDays?: number;
-  /** 不打快照的实例ID */
+  /** 不保留快照的实例ID */
   SkipSnapshotInstanceIds?: string[];
 }
 
@@ -16775,6 +18359,30 @@ declare interface DeleteIaCFileResponse {
   RequestId?: string;
 }
 
+declare interface DeleteImageBuildRiskWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 敏感信息白名单id */
+  RuleId?: number[];
+}
+
+declare interface DeleteImageBuildRiskWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteImageCICDAccessTokenRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 删除Token ID列表 */
+  Id?: number[];
+}
+
+declare interface DeleteImageCICDAccessTokenResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteImageRegistryRequest {
   /** 镜像仓库id */
   RegistryId: number[];
@@ -16811,6 +18419,18 @@ declare interface DeleteImageRegistryTimedScanTaskConfigResponse {
   RequestId?: string;
 }
 
+declare interface DeleteImageSensitiveFileWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 敏感信息白名单id */
+  RuleId?: number[];
+}
+
+declare interface DeleteImageSensitiveFileWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteImageSensitiveWhitelistRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -16843,6 +18463,78 @@ declare interface DeleteImageVulWhitelistRequest {
 }
 
 declare interface DeleteImageVulWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteLocalImageBuildRiskWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 敏感信息白名单id */
+  RuleId?: number[];
+}
+
+declare interface DeleteLocalImageBuildRiskWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteLocalImageScanTaskRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 扫描任务id */
+  TaskId?: number[];
+}
+
+declare interface DeleteLocalImageScanTaskResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteLocalImageSensitiveFileWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 敏感信息白名单id */
+  RuleId?: number[];
+}
+
+declare interface DeleteLocalImageSensitiveFileWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteLocalImageTimedScanTaskConfigRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 定时任务id */
+  Ids?: number[];
+}
+
+declare interface DeleteLocalImageTimedScanTaskConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteLocalImageVirusWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 木马白名单id */
+  RuleId?: number[];
+}
+
+declare interface DeleteLocalImageVirusWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteLocalImageVulWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 漏洞白名单id */
+  RuleId?: number[];
+}
+
+declare interface DeleteLocalImageVulWhitelistResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -19913,6 +21605,20 @@ declare interface DescribeClusterContainerWebServiceListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeClusterDefendQuotaInfoRequest {
+  /** 待开启防护集群所属账号 AppID 列表。最多为当前账号可访问的成员账号数，重复值自动去重，不能包含 0，必须在当前账号可访问的成员范围内；不传时取 MemberId 对应的成员账号（未传 MemberId 时为当前登录账号）。可通过 DescribeClusterListV2 接口返回项中的 AppID 字段获取。 */
+  AppIDList?: number[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeClusterDefendQuotaInfoResponse {
+  /** 集群防护额度分组列表，按请求账号首次出现的顺序返回，最多与请求账号数相同。 */
+  GroupList?: ClusterDefendQuotaGroup[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeClusterDetailRequest {
   /** 集群资产id */
   ClusterAssetId?: string;
@@ -22919,6 +24625,24 @@ declare interface DescribeHighBaseLineRiskListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeHostImageListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 集群 CA 证书 MD5（32 位十六进制）。为空表示查全量镜像（不富化风险信息）；不为空时按集群过滤并富化扫描状态+漏洞/木马/敏感信息计数+扫描时间。入参限制：长度必须等于 32 个字符 */
+  ClusterCaMD5?: string;
+  /** 通用 ListFilter 结构（含 Filters 数组 + ListFindOption 分页）。支持的过滤字段：Host / ImageId / ImageName / HasRunningContainer。排序字段：CreateTime / ContainerCount / HostCount / ImageName，默认 id */
+  Filter?: Filter;
+}
+
+declare interface DescribeHostImageListResponse {
+  /** 镜像总数（filter 后）。 */
+  TotalCount?: number;
+  /** 镜像列表。 */
+  List?: LocalImageListItem[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeHostKBRiskListRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -23183,6 +24907,86 @@ declare interface DescribeImageAssociatedHostListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeImageAssociatedSuperNodeListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像id */
+  Id?: number;
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeImageAssociatedSuperNodeListResponse {
+  /** 超级节点列表 */
+  NodeList?: ImageAssociatedSuperNode[];
+  /** 总数 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeImageBuildRiskDetailRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 风险id */
+  Id?: string;
+}
+
+declare interface DescribeImageBuildRiskDetailResponse {
+  /** 构建风险详情 */
+  Detail?: ImageBuildRiskDetail;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeImageBuildRiskListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeImageBuildRiskListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 构建风险列表 */
+  BuildRiskList?: ImageBuildRisk[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeImageBuildRiskWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeImageBuildRiskWhitelistResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 构建风险白名单列表 */
+  WhiteList?: ImageBuildRiskWhitelist[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeImageCICDAccessTokenListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeImageCICDAccessTokenListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** CI/CD Token列表 */
+  TokenList?: ImageCICDAccessToken[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeImageComponentListRequest {
   /** 镜像id */
   Id: string;
@@ -23413,6 +25217,64 @@ declare interface DescribeImageRegistryTimedScanTaskPreviewResponse {
   Images?: TimedScanTaskPreviewInfo[];
   /** 预览数据更新时间 */
   PreviewUpdatedAt?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeImageSensitiveFileCategoryListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeImageSensitiveFileCategoryListResponse {
+  /** 镜像敏感文件分类列表 */
+  List?: ImageSensitiveFileCategoryItem[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeImageSensitiveFileDetailRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 敏感文件id */
+  SecretFileAggId?: string;
+}
+
+declare interface DescribeImageSensitiveFileDetailResponse {
+  /** 敏感文件详情 */
+  Detail?: ImageSensitiveFileDetail;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeImageSensitiveFileListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeImageSensitiveFileListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 敏感文件列表 */
+  SensitiveFileList?: ImageSensitiveFile[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeImageSensitiveFileWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeImageSensitiveFileWhitelistResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 敏感信息白名单列表 */
+  WhiteList?: ImageSensitiveFileWhitelist[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -23711,6 +25573,474 @@ declare interface DescribeListenerListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeLocalImageAssetComponentListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageAssetComponentListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 资产组件信息列表 */
+  ComponentList?: LocalAssetComponent[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageAssetComponentRelatedImageListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 组件id */
+  Id?: string;
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageAssetComponentRelatedImageListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 包含组件的镜像信息 */
+  ImageList?: LocalImageAssetInfo[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageAssetDetailRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** id */
+  Id?: string;
+}
+
+declare interface DescribeLocalImageAssetDetailResponse {
+  /** 镜像详情 */
+  Detail?: LocalImageAssetDetail;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageAssetListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageAssetListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 镜像信息 */
+  ImageList?: LocalImageAssetInfo[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageAssetOverviewRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLocalImageAssetOverviewResponse {
+  /** 镜像总数 */
+  ImageCnt?: number;
+  /** 已扫描镜像数 */
+  ImageScannedCnt?: number;
+  /** 组件数 */
+  ComponentCnt?: number;
+  /** 漏洞数 */
+  VulCnt?: number;
+  /** 木马数 */
+  VirusCnt?: number;
+  /** 定时扫描配置数 */
+  TimedScanTaskConfigCnt?: number;
+  /** 总配额 */
+  TotalQuota?: number;
+  /** 已使用配额 */
+  UsedQuota?: number;
+  /** 剩余配额 */
+  RemainingQuota?: number;
+  /** 试用配额 */
+  TrialQuota?: number;
+  /** 有风险的镜像数 */
+  RiskImageCnt?: number;
+  /** 敏感文件数 */
+  SecretFileCnt?: number;
+  /** 构建风险数 */
+  BuildRiskCnt?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageAssociatedAssetCountRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像id */
+  Id?: number[];
+  /** 预览数据镜像Id */
+  PreviewId?: number[];
+}
+
+declare interface DescribeLocalImageAssociatedAssetCountResponse {
+  /** 镜像关联资产统计数 */
+  ImageCountList?: LocalImageAssociatedAssetCount[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageAssociatedClusterListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像id */
+  Id?: number;
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageAssociatedClusterListResponse {
+  /** 本地镜像关联集群信息 */
+  ClusterList?: ImageAssociatedCluster[];
+  /** 总数 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageAssociatedContainerListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像id */
+  Id?: number;
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageAssociatedContainerListResponse {
+  /** 镜像关联容器信息 */
+  ContainerList?: ImageAssociatedContainer[];
+  /** 总数 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageAssociatedHostListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像id */
+  Id?: number;
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageAssociatedHostListResponse {
+  /** 镜像关联主机信息列表 */
+  HostList?: ImageAssociatedHostAsset[];
+  /** 总数 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageAssociatedSuperNodeListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像id */
+  Id?: number;
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageAssociatedSuperNodeListResponse {
+  /** 超级节点列表 */
+  NodeList?: ImageAssociatedSuperNode[];
+  /** 总数 */
+  TotalCount?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageBuildRiskListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageBuildRiskListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 构建风险列表 */
+  BuildRiskList?: LocalImageBuildRisk[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageBuildRiskWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageBuildRiskWhitelistResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 构建风险白名单列表 */
+  WhiteList?: ImageBuildRiskWhitelist[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageComponentListRequest {
+  /** 镜像id */
+  Id: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageComponentListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 组件信息列表 */
+  ComponentList?: ImageComponent[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageLastSyncTimeRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeLocalImageLastSyncTimeResponse {
+  /** 最后同步时间参数格式：YYYY-MM-DD hh:mm:ss */
+  LastSyncTime?: string;
+  /** 是否同步中 */
+  IsSyncing?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageLayerListRequest {
+  /** 镜像id */
+  Id: string;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageLayerListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 镜像层信息 */
+  LayerList?: LocalImageLayer[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageScanSubTaskListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 扫描任务id */
+  TaskId?: number;
+}
+
+declare interface DescribeLocalImageScanSubTaskListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 扫描子任务列表 */
+  SubTaskList?: LocalImageScanSubTaskInfo[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageScanTaskListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageScanTaskListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 扫描任务列表 */
+  TaskList?: LocalImageScanTaskInfo[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageSensitiveFileDetailRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 敏感文件id */
+  SecretFileAggId?: string;
+}
+
+declare interface DescribeLocalImageSensitiveFileDetailResponse {
+  /** 敏感文件详情 */
+  Detail?: LocalImageSensitiveFileDetail;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageSensitiveFileListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageSensitiveFileListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 敏感文件列表 */
+  SensitiveFileList?: LocalImageSensitiveFile[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageSensitiveFileWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageSensitiveFileWhitelistResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 敏感信息白名单列表 */
+  WhiteList?: ImageSensitiveFileWhitelist[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageTimedScanTaskConfigRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageTimedScanTaskConfigResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 定时任务列表 */
+  TaskInfo?: LocalImageTimedScanTaskInfo[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageTimedScanTaskPreviewRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+  /** 定时任务配置Id */
+  TaskId?: number;
+  /** 预览类型 */
+  TargetType?: string;
+}
+
+declare interface DescribeLocalImageTimedScanTaskPreviewResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 预览镜像列表 */
+  Images?: LocalTimedScanTaskPreviewInfo[];
+  /** 预览数据更新时间 */
+  PreviewUpdatedAt?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageVirusListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageVirusListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 木马列表 */
+  VirusList?: LocalImageVirus[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageVirusWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageVirusWhitelistResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 木马白名单列表 */
+  WhiteList?: ImageVirusWhitelist[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageVulListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageVulListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 漏洞列表 */
+  ImageVulList?: LocalImageVul[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageVulSummaryListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageVulSummaryListResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 漏洞概览列表 */
+  ImageVulSummaryList?: LocalImageVulSummary[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLocalImageVulWhitelistRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 筛选项 */
+  Filter?: Filter;
+}
+
+declare interface DescribeLocalImageVulWhitelistResponse {
+  /** 总数 */
+  TotalCount?: number;
+  /** 漏洞白名单列表 */
+  WhiteList?: ImageVulWhitelist[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeLogAnalysisAccessAutoSyncConfigRequest {
 }
 
@@ -23927,6 +26257,66 @@ declare interface DescribeLogAnalysisPayInfoResponse {
   Items?: LogAnalysisPayItem[];
   /** 订单状态枚举值：2： 隔离1： 正常3： 销毁 */
   OrderStatus?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLogAnalysisSearchRequest {
+  /** 开始时间 */
+  From: number;
+  /** 结束时间 */
+  To: number;
+  /** 查询条件 */
+  Query: string;
+  /** 语法 */
+  SyntaxRule: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 主题 */
+  Topics?: LogContextInfo[];
+  /** 排序 */
+  Sort?: string;
+  /** limit */
+  Limit?: number;
+  /** offset */
+  Offset?: number;
+  /** 采样 */
+  SamplingRate?: number;
+  /** 是否高亮 */
+  HighLight?: boolean;
+  /** 是否采用新分析 */
+  UseNewAnalysis?: boolean;
+  /** 查询优化 */
+  QueryOptimize?: number;
+  /** 主题id */
+  TopicId?: string;
+  /** 上下文信息 */
+  Context?: string;
+  /** 查询类型 */
+  SubQueryTypes?: string[];
+}
+
+declare interface DescribeLogAnalysisSearchResponse {
+  /** 上下文 */
+  Context?: string;
+  /** listover */
+  ListOver?: boolean;
+  /** 是否采用分析 */
+  Analysis?: boolean;
+  /** 结果 */
+  Results?: LogSearchResult[];
+  /** 列名 */
+  ColNames?: string[];
+  /** 分析结果 */
+  AnalysisResults?: LogItems[];
+  /** 分析记录 */
+  AnalysisRecords?: string[];
+  /** 列名 */
+  Columns?: LogColumn[];
+  /** 采样 */
+  SamplingRate?: number;
+  /** 主题信息 */
+  Topics?: LogSearchTopics;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -24675,6 +27065,18 @@ declare interface DescribePortScanTaskCountResponse {
   RequestId?: string;
 }
 
+declare interface DescribePostPayStatusRequest {
+  /** 后付费模块列表。单次请求支持 1～100 项，重复项自动去重。枚举值：COS_AUDIT_POST：对象存储异常检测后付费SKILL_SCAN_POST：Skill 安全检测后付费CONTAINER_POST：容器安全弹性扩容后付费CWP_POST：主机安全弹性扩容后付费 */
+  ModuleList: string[];
+}
+
+declare interface DescribePostPayStatusResponse {
+  /** 后付费资源信息。每个去重后的请求模块返回一项，顺序与请求一致；未开通的模块也返回。 */
+  Data?: PostPayResourceInfo[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribePreventUninstallGlobalConfRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -25293,9 +27695,9 @@ declare interface DescribeRiskLoginDetectConfigEDRRequest {
 }
 
 declare interface DescribeRiskLoginDetectConfigEDRResponse {
-  /** 海外IP登录开关：0-关 1-开 */
+  /** 境外IP登录开关：0-关 1-开 */
   OverseasIPEnable?: number;
-  /** 海外IP登录告警等级：0高危，1提示，2中危，3低危枚举值：0： 高危1： 提示2： 中危3： 低危 */
+  /** 境外IP登录告警等级：0高危，1提示，2中危，3低危枚举值：0： 高危1： 提示2： 中危3： 低危 */
   OverseasIPLevel?: number;
   /** IP非常用登录地开关：0-关 1-开 */
   UnusualAreaEnable?: number;
@@ -25921,6 +28323,20 @@ declare interface DescribeSecurityScoreRuleResponse {
   RequestId?: string;
 }
 
+declare interface DescribeShareQuotaInfoRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeShareQuotaInfoResponse {
+  /** 统一共享计费模块的共享信息列表，按模块枚举值升序返回，共 8 个，不包含 COS 审计。COS 审计共享请通过 ModifyCosAuditMonitorAccount 接口维护。 */
+  List?: ShareQuotaModuleInfo[];
+  /** 目标账号集合的账号信息列表，顺序与 MemberId 转换后的 AppID 列表排序去重后的顺序一致，最多为组织成员数。 */
+  AppInfoList?: ShareQuotaAppInfo[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeSkillScanAlertDetailRequest {
   /** 告警记录 ID取值参考：通过 DescribeSkillScanAlertList 接口获取 */
   ID: number;
@@ -26095,6 +28511,24 @@ declare interface DescribeSkillScanTaskListResponse {
   TotalCount?: number;
   /** 扫描任务列表，按上传时间倒序排列 */
   TaskList?: SkillScanTaskItem[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeSkillScanUsageStatRequest {
+  /** 开始时间，统计上传时间不早于该时刻的任务参数格式：YYYY-MM-DD HH:mm:ss最大长度：128 字符建议与 EndTime 同时传入；未传入时默认统计本月数据 */
+  StartTime?: string;
+  /** 结束时间，统计上传时间不晚于该时刻的任务参数格式：YYYY-MM-DD HH:mm:ss最大长度：128 字符建议与 StartTime 同时传入；未传入时默认统计本月数据 */
+  EndTime?: string;
+}
+
+declare interface DescribeSkillScanUsageStatResponse {
+  /** 总消耗次数总和 */
+  DeductCount?: number;
+  /** 预付费消耗次数总和 */
+  PrepaidCount?: number;
+  /** 后付费消耗次数总和 */
+  PostpaidCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -26415,12 +28849,40 @@ declare interface DescribeUserDspmInfoListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeUserImageScanInfoListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeUserImageScanInfoListResponse {
+  /** 各账号的容器镜像扫描配额信息列表，按 AppID 升序返回，最多为组织成员数。 */
+  List?: UserImageScanInfo[];
+  /** 列表中的账号总数。 */
+  Count?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeUserInfoRequest {
 }
 
 declare interface DescribeUserInfoResponse {
   /** 用户配额信息 */
   UserInfo?: UserItem;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeUserNetScanInfoListRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface DescribeUserNetScanInfoListResponse {
+  /** 各账号的网络风险扫描配额信息列表，按 AppID 升序返回，最多为组织成员数。 */
+  List?: UserNetScanInfo[];
+  /** 列表中的账号总数。 */
+  Count?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -28739,6 +31201,40 @@ declare interface ModifyIaCTokenPeriodResponse {
   RequestId?: string;
 }
 
+declare interface ModifyImageBuildRiskWhitelistRequest {
+  /** 木马白名单id */
+  RuleId: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 白名单生效范围 */
+  Scope?: number;
+  /** 备注 */
+  Remark?: string;
+  /** 是否启用枚举值：0： 禁用1： 启用 */
+  Status?: number;
+  /** 白名单名称 */
+  Name?: string;
+}
+
+declare interface ModifyImageBuildRiskWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyImageCICDAccessTokenRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像仓库id */
+  Id?: number;
+  /** 扫描结果存储时长 */
+  Period?: number;
+}
+
+declare interface ModifyImageCICDAccessTokenResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyImageRegistryRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
@@ -28807,6 +31303,26 @@ declare interface ModifyImageRegistryTimedScanTaskConfigResponse {
   RequestId?: string;
 }
 
+declare interface ModifyImageSensitiveFileWhitelistRequest {
+  /** 木马白名单id */
+  RuleId: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 白名单生效范围 */
+  Scope?: number;
+  /** 备注 */
+  Remark?: string;
+  /** 是否启用枚举值：0： 禁用1： 启用 */
+  Status?: number;
+  /** 白名单名称 */
+  Name?: string;
+}
+
+declare interface ModifyImageSensitiveFileWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyImageSensitiveWhitelistRequest {
   /** 敏感信息白名单id */
   RuleId: number;
@@ -28871,6 +31387,118 @@ declare interface ModifyImageVulWhitelistRequest {
 }
 
 declare interface ModifyImageVulWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyLocalImageBuildRiskWhitelistRequest {
+  /** 木马白名单id */
+  RuleId: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 白名单生效范围 */
+  Scope?: number;
+  /** 备注 */
+  Remark?: string;
+  /** 是否启用枚举值：0： 禁用1： 启用 */
+  Status?: number;
+  /** 白名单名称 */
+  Name?: string;
+}
+
+declare interface ModifyLocalImageBuildRiskWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyLocalImageSensitiveFileWhitelistRequest {
+  /** 木马白名单id */
+  RuleId: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 白名单生效范围 */
+  Scope?: number;
+  /** 备注 */
+  Remark?: string;
+  /** 是否启用枚举值：0： 禁用1： 启用 */
+  Status?: number;
+  /** 白名单名称 */
+  Name?: string;
+}
+
+declare interface ModifyLocalImageSensitiveFileWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyLocalImageTimedScanTaskConfigRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 任务id */
+  Id?: number;
+  /** 任务名 */
+  Name?: string;
+  /** 是否启用 */
+  Enable?: boolean;
+  /** 扫描类别枚举值：CVE： 漏洞RISK： 风险VIRUS： 木马 */
+  ScanType?: string[];
+  /** 定时任务调度配置 */
+  Schedule?: ImageScanScheduleConfig;
+  /** 扫描目标镜像过滤配置 */
+  Target?: ImageScanAssetTarget;
+  /** 镜像过滤配置 */
+  Filter?: ImageScanRegistryFilter;
+  /** 超时时间，单位秒 */
+  Timeout?: number;
+}
+
+declare interface ModifyLocalImageTimedScanTaskConfigResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyLocalImageVirusWhitelistRequest {
+  /** 木马白名单id */
+  RuleId: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 木马白名单md5 */
+  Md5List?: string[];
+  /** 白名单生效范围 */
+  Scope?: number;
+  /** 生效白名单的镜像id列表 */
+  ImageIds?: string[];
+  /** 备注 */
+  Remark?: string;
+  /** 是否启用枚举值：0： 禁用1： 启用 */
+  Status?: number;
+  /** 白名单名称 */
+  Name?: string;
+}
+
+declare interface ModifyLocalImageVirusWhitelistResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyLocalImageVulWhitelistRequest {
+  /** 漏洞白名单id */
+  RuleId: number;
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 漏洞id */
+  PocId?: string;
+  /** 镜像id */
+  ImageIds?: string[];
+  /** 生效范围 */
+  Scope?: number;
+  /** 白名单状态 */
+  Status?: number;
+  /** 备注 */
+  Remark?: string;
+}
+
+declare interface ModifyLocalImageVulWhitelistResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -29566,9 +32194,9 @@ declare interface ModifyRiskCenterScanTaskResponse {
 }
 
 declare interface ModifyRiskLoginDetectConfigEDRRequest {
-  /** 海外IP登录开关：0-关 1-开 */
+  /** 境外IP登录开关：0-关 1-开 */
   OverseasIPEnable: number;
-  /** 海外IP登录告警等级：0高危，1提示，2中危，3低危 枚举值：0： 高危1： 提示2： 中危3： 低危 */
+  /** 境外IP登录告警等级：0高危，1提示，2中危，3低危 枚举值：0： 高危1： 提示2： 中危3： 低危 */
   OverseasIPLevel: number;
   /** IP非常用登录地开关：0-关 1-开 */
   UnusualAreaEnable: number;
@@ -29821,6 +32449,24 @@ declare interface ModifySecurityScoreRuleRequest {
 declare interface ModifySecurityScoreRuleResponse {
   /** 修改后的完整规则列表 */
   Rules?: ScoreRuleItem[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyShareQuotaRequest {
+  /** 各计费模块的共享账号编辑项。至少需传入一项，同一模块不可重复传入。 */
+  ModuleList: ModifyShareQuotaModule[];
+  /** 集团账号的成员id */
+  MemberId?: string[];
+}
+
+declare interface ModifyShareQuotaResponse {
+  /** 请求处理结果。取值：0（请求已被正常处理，含部分账号被剔除或部分模块写入失败），明细见 ModuleResults。 */
+  Result?: number;
+  /** 请求级结果说明。全部模块写入成功时为 success；任一模块失败时为 partial failure: <模块名列表>，模块级明细见 ModuleResults。 */
+  Msg?: string;
+  /** 各模块处理结果列表，顺序与请求 ModuleList 一致，最多 8 个。 */
+  ModuleResults?: ModifyShareQuotaModuleResult[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -30393,6 +33039,20 @@ declare interface StopImageRegistryScanTaskResponse {
   RequestId?: string;
 }
 
+declare interface StopLocalImageScanTaskRequest {
+  /** 集团账号的成员id */
+  MemberId?: string[];
+  /** 镜像id */
+  ImageId?: string[];
+  /** 扫描任务id */
+  TaskId?: number;
+}
+
+declare interface StopLocalImageScanTaskResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface StopPreventUninstallRequest {
   /** 是否关闭全局 0 否 1 是 */
   StopGlobal: number;
@@ -30656,14 +33316,28 @@ declare interface Csip {
   AddVulWhitelist(data?: AddVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<AddVulWhitelistResponse>;
   /** 批量更改基线策略 {@link BatchModifyBaselinePolicyRequest} {@link BatchModifyBaselinePolicyResponse} */
   BatchModifyBaselinePolicy(data: BatchModifyBaselinePolicyRequest, config?: AxiosRequestConfig): AxiosPromise<BatchModifyBaselinePolicyResponse>;
+  /** 批量修改容器镜像构建指令风险白名单 {@link BatchModifyImageBuildRiskWhitelistRequest} {@link BatchModifyImageBuildRiskWhitelistResponse} */
+  BatchModifyImageBuildRiskWhitelist(data: BatchModifyImageBuildRiskWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<BatchModifyImageBuildRiskWhitelistResponse>;
   /** 批量修改镜像仓库定时扫描任务配置 {@link BatchModifyImageRegistryTimedScanTaskConfigRequest} {@link BatchModifyImageRegistryTimedScanTaskConfigResponse} */
   BatchModifyImageRegistryTimedScanTaskConfig(data?: BatchModifyImageRegistryTimedScanTaskConfigRequest, config?: AxiosRequestConfig): AxiosPromise<BatchModifyImageRegistryTimedScanTaskConfigResponse>;
+  /** 批量修改容器镜像敏感文件白名单 {@link BatchModifyImageSensitiveFileWhitelistRequest} {@link BatchModifyImageSensitiveFileWhitelistResponse} */
+  BatchModifyImageSensitiveFileWhitelist(data: BatchModifyImageSensitiveFileWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<BatchModifyImageSensitiveFileWhitelistResponse>;
   /** 批量修改容器镜像敏感信息白名单 {@link BatchModifyImageSensitiveWhitelistRequest} {@link BatchModifyImageSensitiveWhitelistResponse} */
   BatchModifyImageSensitiveWhitelist(data: BatchModifyImageSensitiveWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<BatchModifyImageSensitiveWhitelistResponse>;
   /** 批量修改镜像木马白名单 {@link BatchModifyImageVirusWhitelistRequest} {@link BatchModifyImageVirusWhitelistResponse} */
   BatchModifyImageVirusWhitelist(data: BatchModifyImageVirusWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<BatchModifyImageVirusWhitelistResponse>;
   /** 批量修改容器镜像漏洞白名单 {@link BatchModifyImageVulWhitelistRequest} {@link BatchModifyImageVulWhitelistResponse} */
   BatchModifyImageVulWhitelist(data: BatchModifyImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<BatchModifyImageVulWhitelistResponse>;
+  /** 批量修改本地镜像构建指令风险白名单 {@link BatchModifyLocalImageBuildRiskWhitelistRequest} {@link BatchModifyLocalImageBuildRiskWhitelistResponse} */
+  BatchModifyLocalImageBuildRiskWhitelist(data: BatchModifyLocalImageBuildRiskWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<BatchModifyLocalImageBuildRiskWhitelistResponse>;
+  /** 批量修改本地镜像敏感文件白名单 {@link BatchModifyLocalImageSensitiveFileWhitelistRequest} {@link BatchModifyLocalImageSensitiveFileWhitelistResponse} */
+  BatchModifyLocalImageSensitiveFileWhitelist(data: BatchModifyLocalImageSensitiveFileWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<BatchModifyLocalImageSensitiveFileWhitelistResponse>;
+  /** 批量修改本地镜像定时扫描任务配置 {@link BatchModifyLocalImageTimedScanTaskConfigRequest} {@link BatchModifyLocalImageTimedScanTaskConfigResponse} */
+  BatchModifyLocalImageTimedScanTaskConfig(data?: BatchModifyLocalImageTimedScanTaskConfigRequest, config?: AxiosRequestConfig): AxiosPromise<BatchModifyLocalImageTimedScanTaskConfigResponse>;
+  /** 批量修改本地镜像木马白名单 {@link BatchModifyLocalImageVirusWhitelistRequest} {@link BatchModifyLocalImageVirusWhitelistResponse} */
+  BatchModifyLocalImageVirusWhitelist(data: BatchModifyLocalImageVirusWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<BatchModifyLocalImageVirusWhitelistResponse>;
+  /** 批量修改本地镜像漏洞白名单 {@link BatchModifyLocalImageVulWhitelistRequest} {@link BatchModifyLocalImageVulWhitelistResponse} */
+  BatchModifyLocalImageVulWhitelist(data: BatchModifyLocalImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<BatchModifyLocalImageVulWhitelistResponse>;
   /** 取消忽略EDR多行为告警 {@link CancelEdrAlertIgnoreRequest} {@link CancelEdrAlertIgnoreResponse} */
   CancelEdrAlertIgnore(data: CancelEdrAlertIgnoreRequest, config?: AxiosRequestConfig): AxiosPromise<CancelEdrAlertIgnoreResponse>;
   /** 判断用户是否购买旗舰版(适用于主机资产) {@link CheckCWPExposePathPermissionRequest} {@link CheckCWPExposePathPermissionResponse} */
@@ -30810,6 +33484,14 @@ declare interface Csip {
   CreateImageAssociatedContainerListExportJob(data?: CreateImageAssociatedContainerListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageAssociatedContainerListExportJobResponse>;
   /** 创建镜像关联主机资产列表导出任务 {@link CreateImageAssociatedHostListExportJobRequest} {@link CreateImageAssociatedHostListExportJobResponse} */
   CreateImageAssociatedHostListExportJob(data?: CreateImageAssociatedHostListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageAssociatedHostListExportJobResponse>;
+  /** 创建镜像关联超级节点导出任务 {@link CreateImageAssociatedSuperNodeListExportJobRequest} {@link CreateImageAssociatedSuperNodeListExportJobResponse} */
+  CreateImageAssociatedSuperNodeListExportJob(data?: CreateImageAssociatedSuperNodeListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageAssociatedSuperNodeListExportJobResponse>;
+  /** 创建镜像构建指令风险列表导出任务 {@link CreateImageBuildRiskListExportJobRequest} {@link CreateImageBuildRiskListExportJobResponse} */
+  CreateImageBuildRiskListExportJob(data?: CreateImageBuildRiskListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageBuildRiskListExportJobResponse>;
+  /** 创建容器镜像构建指令风险白名单 {@link CreateImageBuildRiskWhitelistRequest} {@link CreateImageBuildRiskWhitelistResponse} */
+  CreateImageBuildRiskWhitelist(data?: CreateImageBuildRiskWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageBuildRiskWhitelistResponse>;
+  /** 创建镜像扫描CICD访问Token {@link CreateImageCICDAccessTokenRequest} {@link CreateImageCICDAccessTokenResponse} */
+  CreateImageCICDAccessToken(data?: CreateImageCICDAccessTokenRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageCICDAccessTokenResponse>;
   /** 创建镜像组件列表导出任务 {@link CreateImageComponentListExportJobRequest} {@link CreateImageComponentListExportJobResponse} */
   CreateImageComponentListExportJob(data: CreateImageComponentListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageComponentListExportJobResponse>;
   /** 创建镜像层漏洞列表导出任务 {@link CreateImageLayerVulListExportJobRequest} {@link CreateImageLayerVulListExportJobResponse} */
@@ -30822,6 +33504,10 @@ declare interface Csip {
   CreateImageRegistryScanTask(data?: CreateImageRegistryScanTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageRegistryScanTaskResponse>;
   /** 创建镜像仓库镜像扫描任务配置 {@link CreateImageRegistryTimedScanTaskConfigRequest} {@link CreateImageRegistryTimedScanTaskConfigResponse} */
   CreateImageRegistryTimedScanTaskConfig(data?: CreateImageRegistryTimedScanTaskConfigRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageRegistryTimedScanTaskConfigResponse>;
+  /** 创建镜像敏感文件列表导出任务 {@link CreateImageSensitiveFileListExportJobRequest} {@link CreateImageSensitiveFileListExportJobResponse} */
+  CreateImageSensitiveFileListExportJob(data?: CreateImageSensitiveFileListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageSensitiveFileListExportJobResponse>;
+  /** 创建容器镜像敏感文件白名单 {@link CreateImageSensitiveFileWhitelistRequest} {@link CreateImageSensitiveFileWhitelistResponse} */
+  CreateImageSensitiveFileWhitelist(data?: CreateImageSensitiveFileWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageSensitiveFileWhitelistResponse>;
   /** 创建镜像敏感信息列表导出任务 {@link CreateImageSensitiveInfoListExportJobRequest} {@link CreateImageSensitiveInfoListExportJobResponse} */
   CreateImageSensitiveInfoListExportJob(data?: CreateImageSensitiveInfoListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageSensitiveInfoListExportJobResponse>;
   /** 创建容器镜像敏感信息白名单 {@link CreateImageSensitiveWhitelistRequest} {@link CreateImageSensitiveWhitelistResponse} */
@@ -30836,6 +33522,46 @@ declare interface Csip {
   CreateImageVulSummaryListExportJob(data?: CreateImageVulSummaryListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageVulSummaryListExportJobResponse>;
   /** 创建容器镜像漏洞白名单 {@link CreateImageVulWhitelistRequest} {@link CreateImageVulWhitelistResponse} */
   CreateImageVulWhitelist(data?: CreateImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<CreateImageVulWhitelistResponse>;
+  /** 创建本地镜像资产中组件列表导出任务 {@link CreateLocalImageAssetComponentListExportJobRequest} {@link CreateLocalImageAssetComponentListExportJobResponse} */
+  CreateLocalImageAssetComponentListExportJob(data?: CreateLocalImageAssetComponentListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageAssetComponentListExportJobResponse>;
+  /** 创建本地镜像组件关联镜像列表导出任务 {@link CreateLocalImageAssetComponentRelatedImageListExportJobRequest} {@link CreateLocalImageAssetComponentRelatedImageListExportJobResponse} */
+  CreateLocalImageAssetComponentRelatedImageListExportJob(data?: CreateLocalImageAssetComponentRelatedImageListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageAssetComponentRelatedImageListExportJobResponse>;
+  /** 创建本地镜像资产列表导出任务 {@link CreateLocalImageAssetListExportJobRequest} {@link CreateLocalImageAssetListExportJobResponse} */
+  CreateLocalImageAssetListExportJob(data?: CreateLocalImageAssetListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageAssetListExportJobResponse>;
+  /** 创建本地镜像关联集群信息导出任务 {@link CreateLocalImageAssociatedClusterListExportJobRequest} {@link CreateLocalImageAssociatedClusterListExportJobResponse} */
+  CreateLocalImageAssociatedClusterListExportJob(data?: CreateLocalImageAssociatedClusterListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageAssociatedClusterListExportJobResponse>;
+  /** 创建本地镜像关联容器资产导出任务 {@link CreateLocalImageAssociatedContainerListExportJobRequest} {@link CreateLocalImageAssociatedContainerListExportJobResponse} */
+  CreateLocalImageAssociatedContainerListExportJob(data?: CreateLocalImageAssociatedContainerListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageAssociatedContainerListExportJobResponse>;
+  /** 创建本地镜像关联主机资产列表导出任务 {@link CreateLocalImageAssociatedHostListExportJobRequest} {@link CreateLocalImageAssociatedHostListExportJobResponse} */
+  CreateLocalImageAssociatedHostListExportJob(data?: CreateLocalImageAssociatedHostListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageAssociatedHostListExportJobResponse>;
+  /** 创建本地镜像关联超级节点导出任务 {@link CreateLocalImageAssociatedSuperNodeListExportJobRequest} {@link CreateLocalImageAssociatedSuperNodeListExportJobResponse} */
+  CreateLocalImageAssociatedSuperNodeListExportJob(data?: CreateLocalImageAssociatedSuperNodeListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageAssociatedSuperNodeListExportJobResponse>;
+  /** 创建本地镜像构建指令风险列表导出任务 {@link CreateLocalImageBuildRiskListExportJobRequest} {@link CreateLocalImageBuildRiskListExportJobResponse} */
+  CreateLocalImageBuildRiskListExportJob(data?: CreateLocalImageBuildRiskListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageBuildRiskListExportJobResponse>;
+  /** 创建本地镜像构建指令风险白名单 {@link CreateLocalImageBuildRiskWhitelistRequest} {@link CreateLocalImageBuildRiskWhitelistResponse} */
+  CreateLocalImageBuildRiskWhitelist(data?: CreateLocalImageBuildRiskWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageBuildRiskWhitelistResponse>;
+  /** 创建本地镜像组件列表导出任务 {@link CreateLocalImageComponentListExportJobRequest} {@link CreateLocalImageComponentListExportJobResponse} */
+  CreateLocalImageComponentListExportJob(data: CreateLocalImageComponentListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageComponentListExportJobResponse>;
+  /** 创建本地镜像扫描任务 {@link CreateLocalImageScanTaskRequest} {@link CreateLocalImageScanTaskResponse} */
+  CreateLocalImageScanTask(data?: CreateLocalImageScanTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageScanTaskResponse>;
+  /** 创建本地镜像敏感文件列表导出任务 {@link CreateLocalImageSensitiveFileListExportJobRequest} {@link CreateLocalImageSensitiveFileListExportJobResponse} */
+  CreateLocalImageSensitiveFileListExportJob(data?: CreateLocalImageSensitiveFileListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageSensitiveFileListExportJobResponse>;
+  /** 创建本地镜像敏感文件白名单 {@link CreateLocalImageSensitiveFileWhitelistRequest} {@link CreateLocalImageSensitiveFileWhitelistResponse} */
+  CreateLocalImageSensitiveFileWhitelist(data?: CreateLocalImageSensitiveFileWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageSensitiveFileWhitelistResponse>;
+  /** 创建本地镜像同步任务 {@link CreateLocalImageSyncTaskRequest} {@link CreateLocalImageSyncTaskResponse} */
+  CreateLocalImageSyncTask(data?: CreateLocalImageSyncTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageSyncTaskResponse>;
+  /** 创建本地镜像扫描任务配置 {@link CreateLocalImageTimedScanTaskConfigRequest} {@link CreateLocalImageTimedScanTaskConfigResponse} */
+  CreateLocalImageTimedScanTaskConfig(data?: CreateLocalImageTimedScanTaskConfigRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageTimedScanTaskConfigResponse>;
+  /** 创建本地镜像木马病毒列表导出任务 {@link CreateLocalImageVirusListExportJobRequest} {@link CreateLocalImageVirusListExportJobResponse} */
+  CreateLocalImageVirusListExportJob(data?: CreateLocalImageVirusListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageVirusListExportJobResponse>;
+  /** 创建本地镜像木马白名单 {@link CreateLocalImageVirusWhitelistRequest} {@link CreateLocalImageVirusWhitelistResponse} */
+  CreateLocalImageVirusWhitelist(data?: CreateLocalImageVirusWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageVirusWhitelistResponse>;
+  /** 创建本地镜像漏洞列表导出任务 {@link CreateLocalImageVulListExportJobRequest} {@link CreateLocalImageVulListExportJobResponse} */
+  CreateLocalImageVulListExportJob(data?: CreateLocalImageVulListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageVulListExportJobResponse>;
+  /** 创建本地镜像漏洞概览列表导出任务 {@link CreateLocalImageVulSummaryListExportJobRequest} {@link CreateLocalImageVulSummaryListExportJobResponse} */
+  CreateLocalImageVulSummaryListExportJob(data?: CreateLocalImageVulSummaryListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageVulSummaryListExportJobResponse>;
+  /** 创建本地镜像漏洞白名单 {@link CreateLocalImageVulWhitelistRequest} {@link CreateLocalImageVulWhitelistResponse} */
+  CreateLocalImageVulWhitelist(data?: CreateLocalImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLocalImageVulWhitelistResponse>;
   /** 创建Pod关联容器列表导出任务 {@link CreatePodContainerListExportJobRequest} {@link CreatePodContainerListExportJobResponse} */
   CreatePodContainerListExportJob(data?: CreatePodContainerListExportJobRequest, config?: AxiosRequestConfig): AxiosPromise<CreatePodContainerListExportJobResponse>;
   /** 创建Pod关联服务列表导出任务 {@link CreatePodServiceListExportJobRequest} {@link CreatePodServiceListExportJobResponse} */
@@ -30940,18 +33666,36 @@ declare interface Csip {
   DeleteIaCAccessToken(data: DeleteIaCAccessTokenRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteIaCAccessTokenResponse>;
   /** 删除IaC检测文件 {@link DeleteIaCFileRequest} {@link DeleteIaCFileResponse} */
   DeleteIaCFile(data: DeleteIaCFileRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteIaCFileResponse>;
+  /** 删除容器镜像构建指令风险白名单 {@link DeleteImageBuildRiskWhitelistRequest} {@link DeleteImageBuildRiskWhitelistResponse} */
+  DeleteImageBuildRiskWhitelist(data?: DeleteImageBuildRiskWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteImageBuildRiskWhitelistResponse>;
+  /** 删除镜像扫描CICD访问token {@link DeleteImageCICDAccessTokenRequest} {@link DeleteImageCICDAccessTokenResponse} */
+  DeleteImageCICDAccessToken(data?: DeleteImageCICDAccessTokenRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteImageCICDAccessTokenResponse>;
   /** 删除镜像仓库信息 {@link DeleteImageRegistryRequest} {@link DeleteImageRegistryResponse} */
   DeleteImageRegistry(data: DeleteImageRegistryRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteImageRegistryResponse>;
   /** 删除镜像仓库扫描任务 {@link DeleteImageRegistryScanTaskRequest} {@link DeleteImageRegistryScanTaskResponse} */
   DeleteImageRegistryScanTask(data?: DeleteImageRegistryScanTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteImageRegistryScanTaskResponse>;
   /** 删除镜像仓库定时扫描任务配置 {@link DeleteImageRegistryTimedScanTaskConfigRequest} {@link DeleteImageRegistryTimedScanTaskConfigResponse} */
   DeleteImageRegistryTimedScanTaskConfig(data?: DeleteImageRegistryTimedScanTaskConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteImageRegistryTimedScanTaskConfigResponse>;
+  /** 删除容器镜像敏感文件白名单 {@link DeleteImageSensitiveFileWhitelistRequest} {@link DeleteImageSensitiveFileWhitelistResponse} */
+  DeleteImageSensitiveFileWhitelist(data?: DeleteImageSensitiveFileWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteImageSensitiveFileWhitelistResponse>;
   /** 删除容器镜像敏感信息白名单 {@link DeleteImageSensitiveWhitelistRequest} {@link DeleteImageSensitiveWhitelistResponse} */
   DeleteImageSensitiveWhitelist(data?: DeleteImageSensitiveWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteImageSensitiveWhitelistResponse>;
   /** 删除镜像木马白名单 {@link DeleteImageVirusWhitelistRequest} {@link DeleteImageVirusWhitelistResponse} */
   DeleteImageVirusWhitelist(data?: DeleteImageVirusWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteImageVirusWhitelistResponse>;
   /** 删除容器镜像漏洞白名单 {@link DeleteImageVulWhitelistRequest} {@link DeleteImageVulWhitelistResponse} */
   DeleteImageVulWhitelist(data?: DeleteImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteImageVulWhitelistResponse>;
+  /** 删除本地镜像构建指令风险白名单 {@link DeleteLocalImageBuildRiskWhitelistRequest} {@link DeleteLocalImageBuildRiskWhitelistResponse} */
+  DeleteLocalImageBuildRiskWhitelist(data?: DeleteLocalImageBuildRiskWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteLocalImageBuildRiskWhitelistResponse>;
+  /** 删除本地镜像扫描任务 {@link DeleteLocalImageScanTaskRequest} {@link DeleteLocalImageScanTaskResponse} */
+  DeleteLocalImageScanTask(data?: DeleteLocalImageScanTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteLocalImageScanTaskResponse>;
+  /** 删除本地镜像敏感文件白名单 {@link DeleteLocalImageSensitiveFileWhitelistRequest} {@link DeleteLocalImageSensitiveFileWhitelistResponse} */
+  DeleteLocalImageSensitiveFileWhitelist(data?: DeleteLocalImageSensitiveFileWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteLocalImageSensitiveFileWhitelistResponse>;
+  /** 删除本地镜像定时扫描任务配置 {@link DeleteLocalImageTimedScanTaskConfigRequest} {@link DeleteLocalImageTimedScanTaskConfigResponse} */
+  DeleteLocalImageTimedScanTaskConfig(data?: DeleteLocalImageTimedScanTaskConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteLocalImageTimedScanTaskConfigResponse>;
+  /** 删除本地镜像木马白名单 {@link DeleteLocalImageVirusWhitelistRequest} {@link DeleteLocalImageVirusWhitelistResponse} */
+  DeleteLocalImageVirusWhitelist(data?: DeleteLocalImageVirusWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteLocalImageVirusWhitelistResponse>;
+  /** 删除本地镜像漏洞白名单 {@link DeleteLocalImageVulWhitelistRequest} {@link DeleteLocalImageVulWhitelistResponse} */
+  DeleteLocalImageVulWhitelist(data?: DeleteLocalImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteLocalImageVulWhitelistResponse>;
   /** 删除异常登录自定义白名单 {@link DeleteLoginWhiteCustomEDRRequest} {@link DeleteLoginWhiteCustomEDRResponse} */
   DeleteLoginWhiteCustomEDR(data?: DeleteLoginWhiteCustomEDRRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteLoginWhiteCustomEDRResponse>;
   /** 删除异常登录自学习白名单 {@link DeleteLoginWhiteLearnEDRRequest} {@link DeleteLoginWhiteLearnEDRResponse} */
@@ -31252,6 +33996,8 @@ declare interface Csip {
   DescribeClusterContainerProcessList(data: DescribeClusterContainerProcessListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeClusterContainerProcessListResponse>;
   /** 查询容器关联Web服务列表 {@link DescribeClusterContainerWebServiceListRequest} {@link DescribeClusterContainerWebServiceListResponse} */
   DescribeClusterContainerWebServiceList(data: DescribeClusterContainerWebServiceListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeClusterContainerWebServiceListResponse>;
+  /** 查询集群防护额度信息 {@link DescribeClusterDefendQuotaInfoRequest} {@link DescribeClusterDefendQuotaInfoResponse} */
+  DescribeClusterDefendQuotaInfo(data?: DescribeClusterDefendQuotaInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeClusterDefendQuotaInfoResponse>;
   /** 查询集群详情 {@link DescribeClusterDetailRequest} {@link DescribeClusterDetailResponse} */
   DescribeClusterDetail(data?: DescribeClusterDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeClusterDetailResponse>;
   /** 查询集群安装命令 {@link DescribeClusterInstallCommandRequest} {@link DescribeClusterInstallCommandResponse} */
@@ -31538,6 +34284,8 @@ declare interface Csip {
   DescribeGatewayAssets(data?: DescribeGatewayAssetsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeGatewayAssetsResponse>;
   /** 查询云边界分析-暴露路径下主机节点的高危基线风险列表 {@link DescribeHighBaseLineRiskListRequest} {@link DescribeHighBaseLineRiskListResponse} */
   DescribeHighBaseLineRiskList(data?: DescribeHighBaseLineRiskListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeHighBaseLineRiskListResponse>;
+  /** 查询主机镜像列表 {@link DescribeHostImageListRequest} {@link DescribeHostImageListResponse} */
+  DescribeHostImageList(data?: DescribeHostImageListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeHostImageListResponse>;
   /** 获取主机KB风险列表 {@link DescribeHostKBRiskListRequest} {@link DescribeHostKBRiskListResponse} */
   DescribeHostKBRiskList(data?: DescribeHostKBRiskListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeHostKBRiskListResponse>;
   /** 获取主机漏洞VPR信息 {@link DescribeHostVulItemVPRInfoRequest} {@link DescribeHostVulItemVPRInfoResponse} */
@@ -31568,6 +34316,16 @@ declare interface Csip {
   DescribeImageAssociatedContainerList(data?: DescribeImageAssociatedContainerListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageAssociatedContainerListResponse>;
   /** 查询镜像关联主机资产列表 {@link DescribeImageAssociatedHostListRequest} {@link DescribeImageAssociatedHostListResponse} */
   DescribeImageAssociatedHostList(data?: DescribeImageAssociatedHostListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageAssociatedHostListResponse>;
+  /** 查询镜像关联超级节点 {@link DescribeImageAssociatedSuperNodeListRequest} {@link DescribeImageAssociatedSuperNodeListResponse} */
+  DescribeImageAssociatedSuperNodeList(data?: DescribeImageAssociatedSuperNodeListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageAssociatedSuperNodeListResponse>;
+  /** 查询镜像构建指令风险详情 {@link DescribeImageBuildRiskDetailRequest} {@link DescribeImageBuildRiskDetailResponse} */
+  DescribeImageBuildRiskDetail(data?: DescribeImageBuildRiskDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageBuildRiskDetailResponse>;
+  /** 查询镜像构建指令风险列表 {@link DescribeImageBuildRiskListRequest} {@link DescribeImageBuildRiskListResponse} */
+  DescribeImageBuildRiskList(data?: DescribeImageBuildRiskListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageBuildRiskListResponse>;
+  /** 查询容器镜像构建指令风险白名单 {@link DescribeImageBuildRiskWhitelistRequest} {@link DescribeImageBuildRiskWhitelistResponse} */
+  DescribeImageBuildRiskWhitelist(data?: DescribeImageBuildRiskWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageBuildRiskWhitelistResponse>;
+  /** 查询镜像扫描CICD访问token列表 {@link DescribeImageCICDAccessTokenListRequest} {@link DescribeImageCICDAccessTokenListResponse} */
+  DescribeImageCICDAccessTokenList(data?: DescribeImageCICDAccessTokenListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageCICDAccessTokenListResponse>;
   /** 查询镜像组件列表 {@link DescribeImageComponentListRequest} {@link DescribeImageComponentListResponse} */
   DescribeImageComponentList(data: DescribeImageComponentListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageComponentListResponse>;
   /** 查询镜像仓库导出任务列表 {@link DescribeImageExportJobListRequest} {@link DescribeImageExportJobListResponse} */
@@ -31592,6 +34350,14 @@ declare interface Csip {
   DescribeImageRegistryTimedScanTaskConfig(data?: DescribeImageRegistryTimedScanTaskConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageRegistryTimedScanTaskConfigResponse>;
   /** 查询镜像仓库定时扫描任务预览 {@link DescribeImageRegistryTimedScanTaskPreviewRequest} {@link DescribeImageRegistryTimedScanTaskPreviewResponse} */
   DescribeImageRegistryTimedScanTaskPreview(data?: DescribeImageRegistryTimedScanTaskPreviewRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageRegistryTimedScanTaskPreviewResponse>;
+  /** 查询镜像敏感文件分类列表 {@link DescribeImageSensitiveFileCategoryListRequest} {@link DescribeImageSensitiveFileCategoryListResponse} */
+  DescribeImageSensitiveFileCategoryList(data?: DescribeImageSensitiveFileCategoryListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageSensitiveFileCategoryListResponse>;
+  /** 查询镜像敏感文件详情 {@link DescribeImageSensitiveFileDetailRequest} {@link DescribeImageSensitiveFileDetailResponse} */
+  DescribeImageSensitiveFileDetail(data?: DescribeImageSensitiveFileDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageSensitiveFileDetailResponse>;
+  /** 查询镜像敏感文件列表 {@link DescribeImageSensitiveFileListRequest} {@link DescribeImageSensitiveFileListResponse} */
+  DescribeImageSensitiveFileList(data?: DescribeImageSensitiveFileListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageSensitiveFileListResponse>;
+  /** 查询容器镜像敏感文件白名单 {@link DescribeImageSensitiveFileWhitelistRequest} {@link DescribeImageSensitiveFileWhitelistResponse} */
+  DescribeImageSensitiveFileWhitelist(data?: DescribeImageSensitiveFileWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageSensitiveFileWhitelistResponse>;
   /** 查询镜像敏感信息列表 {@link DescribeImageSensitiveInfoListRequest} {@link DescribeImageSensitiveInfoListResponse} */
   DescribeImageSensitiveInfoList(data?: DescribeImageSensitiveInfoListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeImageSensitiveInfoListResponse>;
   /** 查询容器镜像敏感信息白名单 {@link DescribeImageSensitiveWhitelistRequest} {@link DescribeImageSensitiveWhitelistResponse} */
@@ -31628,6 +34394,60 @@ declare interface Csip {
   DescribeLighthouseFirewallRules(data: DescribeLighthouseFirewallRulesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLighthouseFirewallRulesResponse>;
   /** 查询clb监听器列表 {@link DescribeListenerListRequest} {@link DescribeListenerListResponse} */
   DescribeListenerList(data?: DescribeListenerListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeListenerListResponse>;
+  /** 查询本地镜像资产中组件列表 {@link DescribeLocalImageAssetComponentListRequest} {@link DescribeLocalImageAssetComponentListResponse} */
+  DescribeLocalImageAssetComponentList(data?: DescribeLocalImageAssetComponentListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageAssetComponentListResponse>;
+  /** 查询本地镜像组件关联镜像列表 {@link DescribeLocalImageAssetComponentRelatedImageListRequest} {@link DescribeLocalImageAssetComponentRelatedImageListResponse} */
+  DescribeLocalImageAssetComponentRelatedImageList(data?: DescribeLocalImageAssetComponentRelatedImageListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageAssetComponentRelatedImageListResponse>;
+  /** 查询本地镜像资产详情 {@link DescribeLocalImageAssetDetailRequest} {@link DescribeLocalImageAssetDetailResponse} */
+  DescribeLocalImageAssetDetail(data?: DescribeLocalImageAssetDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageAssetDetailResponse>;
+  /** 查询本地镜像资产列表 {@link DescribeLocalImageAssetListRequest} {@link DescribeLocalImageAssetListResponse} */
+  DescribeLocalImageAssetList(data?: DescribeLocalImageAssetListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageAssetListResponse>;
+  /** 查询本地镜像资产总览 {@link DescribeLocalImageAssetOverviewRequest} {@link DescribeLocalImageAssetOverviewResponse} */
+  DescribeLocalImageAssetOverview(data?: DescribeLocalImageAssetOverviewRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageAssetOverviewResponse>;
+  /** 查询本地镜像关联资产数 {@link DescribeLocalImageAssociatedAssetCountRequest} {@link DescribeLocalImageAssociatedAssetCountResponse} */
+  DescribeLocalImageAssociatedAssetCount(data?: DescribeLocalImageAssociatedAssetCountRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageAssociatedAssetCountResponse>;
+  /** 查询本地镜像关联集群信息 {@link DescribeLocalImageAssociatedClusterListRequest} {@link DescribeLocalImageAssociatedClusterListResponse} */
+  DescribeLocalImageAssociatedClusterList(data?: DescribeLocalImageAssociatedClusterListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageAssociatedClusterListResponse>;
+  /** 查询本地镜像关联容器资产 {@link DescribeLocalImageAssociatedContainerListRequest} {@link DescribeLocalImageAssociatedContainerListResponse} */
+  DescribeLocalImageAssociatedContainerList(data?: DescribeLocalImageAssociatedContainerListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageAssociatedContainerListResponse>;
+  /** 查询本地镜像关联主机资产列表 {@link DescribeLocalImageAssociatedHostListRequest} {@link DescribeLocalImageAssociatedHostListResponse} */
+  DescribeLocalImageAssociatedHostList(data?: DescribeLocalImageAssociatedHostListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageAssociatedHostListResponse>;
+  /** 查询本地镜像关联超级节点 {@link DescribeLocalImageAssociatedSuperNodeListRequest} {@link DescribeLocalImageAssociatedSuperNodeListResponse} */
+  DescribeLocalImageAssociatedSuperNodeList(data?: DescribeLocalImageAssociatedSuperNodeListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageAssociatedSuperNodeListResponse>;
+  /** 查询本地镜像构建指令风险列表 {@link DescribeLocalImageBuildRiskListRequest} {@link DescribeLocalImageBuildRiskListResponse} */
+  DescribeLocalImageBuildRiskList(data?: DescribeLocalImageBuildRiskListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageBuildRiskListResponse>;
+  /** 查询本地镜像构建指令风险白名单 {@link DescribeLocalImageBuildRiskWhitelistRequest} {@link DescribeLocalImageBuildRiskWhitelistResponse} */
+  DescribeLocalImageBuildRiskWhitelist(data?: DescribeLocalImageBuildRiskWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageBuildRiskWhitelistResponse>;
+  /** 查询本地镜像组件列表 {@link DescribeLocalImageComponentListRequest} {@link DescribeLocalImageComponentListResponse} */
+  DescribeLocalImageComponentList(data: DescribeLocalImageComponentListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageComponentListResponse>;
+  /** 查询本地镜像最后同步时间 {@link DescribeLocalImageLastSyncTimeRequest} {@link DescribeLocalImageLastSyncTimeResponse} */
+  DescribeLocalImageLastSyncTime(data?: DescribeLocalImageLastSyncTimeRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageLastSyncTimeResponse>;
+  /** 查询本地镜像层信息列表 {@link DescribeLocalImageLayerListRequest} {@link DescribeLocalImageLayerListResponse} */
+  DescribeLocalImageLayerList(data: DescribeLocalImageLayerListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageLayerListResponse>;
+  /** 查询本地镜像扫描子任务信息 {@link DescribeLocalImageScanSubTaskListRequest} {@link DescribeLocalImageScanSubTaskListResponse} */
+  DescribeLocalImageScanSubTaskList(data?: DescribeLocalImageScanSubTaskListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageScanSubTaskListResponse>;
+  /** 查询本地镜像扫描任务列表 {@link DescribeLocalImageScanTaskListRequest} {@link DescribeLocalImageScanTaskListResponse} */
+  DescribeLocalImageScanTaskList(data?: DescribeLocalImageScanTaskListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageScanTaskListResponse>;
+  /** 查询本地镜像敏感文件详情 {@link DescribeLocalImageSensitiveFileDetailRequest} {@link DescribeLocalImageSensitiveFileDetailResponse} */
+  DescribeLocalImageSensitiveFileDetail(data?: DescribeLocalImageSensitiveFileDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageSensitiveFileDetailResponse>;
+  /** 查询本地镜像敏感文件列表 {@link DescribeLocalImageSensitiveFileListRequest} {@link DescribeLocalImageSensitiveFileListResponse} */
+  DescribeLocalImageSensitiveFileList(data?: DescribeLocalImageSensitiveFileListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageSensitiveFileListResponse>;
+  /** 查询本地镜像敏感文件白名单 {@link DescribeLocalImageSensitiveFileWhitelistRequest} {@link DescribeLocalImageSensitiveFileWhitelistResponse} */
+  DescribeLocalImageSensitiveFileWhitelist(data?: DescribeLocalImageSensitiveFileWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageSensitiveFileWhitelistResponse>;
+  /** 查看本地镜像定时扫描任务配置 {@link DescribeLocalImageTimedScanTaskConfigRequest} {@link DescribeLocalImageTimedScanTaskConfigResponse} */
+  DescribeLocalImageTimedScanTaskConfig(data?: DescribeLocalImageTimedScanTaskConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageTimedScanTaskConfigResponse>;
+  /** 查询本地镜像定时扫描任务预览 {@link DescribeLocalImageTimedScanTaskPreviewRequest} {@link DescribeLocalImageTimedScanTaskPreviewResponse} */
+  DescribeLocalImageTimedScanTaskPreview(data?: DescribeLocalImageTimedScanTaskPreviewRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageTimedScanTaskPreviewResponse>;
+  /** 查询本地镜像木马病毒列表 {@link DescribeLocalImageVirusListRequest} {@link DescribeLocalImageVirusListResponse} */
+  DescribeLocalImageVirusList(data?: DescribeLocalImageVirusListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageVirusListResponse>;
+  /** 查询本地镜像木马白名单 {@link DescribeLocalImageVirusWhitelistRequest} {@link DescribeLocalImageVirusWhitelistResponse} */
+  DescribeLocalImageVirusWhitelist(data?: DescribeLocalImageVirusWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageVirusWhitelistResponse>;
+  /** 查询本地镜像漏洞列表 {@link DescribeLocalImageVulListRequest} {@link DescribeLocalImageVulListResponse} */
+  DescribeLocalImageVulList(data?: DescribeLocalImageVulListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageVulListResponse>;
+  /** 查询本地镜像漏洞概览列表 {@link DescribeLocalImageVulSummaryListRequest} {@link DescribeLocalImageVulSummaryListResponse} */
+  DescribeLocalImageVulSummaryList(data?: DescribeLocalImageVulSummaryListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageVulSummaryListResponse>;
+  /** 查询本地镜像漏洞白名单 {@link DescribeLocalImageVulWhitelistRequest} {@link DescribeLocalImageVulWhitelistResponse} */
+  DescribeLocalImageVulWhitelist(data?: DescribeLocalImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLocalImageVulWhitelistResponse>;
   /** 查询日志分析存储配置自动同步策略 {@link DescribeLogAnalysisAccessAutoSyncConfigRequest} {@link DescribeLogAnalysisAccessAutoSyncConfigResponse} */
   DescribeLogAnalysisAccessAutoSyncConfig(data?: DescribeLogAnalysisAccessAutoSyncConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisAccessAutoSyncConfigResponse>;
   /** 查询日志分析接入配置 {@link DescribeLogAnalysisAccessConfigRequest} {@link DescribeLogAnalysisAccessConfigResponse} */
@@ -31652,6 +34472,8 @@ declare interface Csip {
   DescribeLogAnalysisKafkaTopics(data: DescribeLogAnalysisKafkaTopicsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisKafkaTopicsResponse>;
   /** 查询日志分析权益信息 {@link DescribeLogAnalysisPayInfoRequest} {@link DescribeLogAnalysisPayInfoResponse} */
   DescribeLogAnalysisPayInfo(data?: DescribeLogAnalysisPayInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisPayInfoResponse>;
+  /** 检索日志分析日志 {@link DescribeLogAnalysisSearchRequest} {@link DescribeLogAnalysisSearchResponse} */
+  DescribeLogAnalysisSearch(data: DescribeLogAnalysisSearchRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisSearchResponse>;
   /** 查询日志分析 Splunk 投递配置 {@link DescribeLogAnalysisSplunkDeliveryRequest} {@link DescribeLogAnalysisSplunkDeliveryResponse} */
   DescribeLogAnalysisSplunkDelivery(data?: DescribeLogAnalysisSplunkDeliveryRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogAnalysisSplunkDeliveryResponse>;
   /** 查询日志分析存储语言配置 {@link DescribeLogAnalysisStorageLanguageRequest} {@link DescribeLogAnalysisStorageLanguageResponse} */
@@ -31724,6 +34546,8 @@ declare interface Csip {
   DescribePortDetectList(data: DescribePortDetectListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePortDetectListResponse>;
   /** 查询当前账号下端口扫描次数 {@link DescribePortScanTaskCountRequest} {@link DescribePortScanTaskCountResponse} */
   DescribePortScanTaskCount(data?: DescribePortScanTaskCountRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePortScanTaskCountResponse>;
+  /** 查询后付费资源状态 {@link DescribePostPayStatusRequest} {@link DescribePostPayStatusResponse} */
+  DescribePostPayStatus(data: DescribePostPayStatusRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePostPayStatusResponse>;
   /** 获取防卸载全局配置 {@link DescribePreventUninstallGlobalConfRequest} {@link DescribePreventUninstallGlobalConfResponse} */
   DescribePreventUninstallGlobalConf(data?: DescribePreventUninstallGlobalConfRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePreventUninstallGlobalConfResponse>;
   /** 获取防卸载机器列表 {@link DescribePreventUninstallHostRequest} {@link DescribePreventUninstallHostResponse} */
@@ -31840,6 +34664,8 @@ declare interface Csip {
   DescribeSecurityScoreOverview(data?: DescribeSecurityScoreOverviewRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSecurityScoreOverviewResponse>;
   /** 获取安全评分规则 {@link DescribeSecurityScoreRuleRequest} {@link DescribeSecurityScoreRuleResponse} */
   DescribeSecurityScoreRule(data?: DescribeSecurityScoreRuleRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSecurityScoreRuleResponse>;
+  /** 查询共享配额信息 {@link DescribeShareQuotaInfoRequest} {@link DescribeShareQuotaInfoResponse} */
+  DescribeShareQuotaInfo(data?: DescribeShareQuotaInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeShareQuotaInfoResponse>;
   /** 查询Skill安全检测告警详情 {@link DescribeSkillScanAlertDetailRequest} {@link DescribeSkillScanAlertDetailResponse} */
   DescribeSkillScanAlertDetail(data: DescribeSkillScanAlertDetailRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSkillScanAlertDetailResponse>;
   /** 查询Skill安全检测告警列表 {@link DescribeSkillScanAlertListRequest} {@link DescribeSkillScanAlertListResponse} */
@@ -31850,6 +34676,8 @@ declare interface Csip {
   DescribeSkillScanResult(data: DescribeSkillScanResultRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSkillScanResultResponse>;
   /** 查询 Skill 扫描任务列表 {@link DescribeSkillScanTaskListRequest} {@link DescribeSkillScanTaskListResponse} */
   DescribeSkillScanTaskList(data?: DescribeSkillScanTaskListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSkillScanTaskListResponse>;
+  /** 统计 Skill 扫描用量 {@link DescribeSkillScanUsageStatRequest} {@link DescribeSkillScanUsageStatResponse} */
+  DescribeSkillScanUsageStat(data?: DescribeSkillScanUsageStatRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSkillScanUsageStatResponse>;
   /** 获取访问密钥资产（源IP视角） {@link DescribeSourceIPAssetRequest} {@link DescribeSourceIPAssetResponse} */
   DescribeSourceIPAsset(data?: DescribeSourceIPAssetRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeSourceIPAssetResponse>;
   /** 获取访问密钥资产详情（源IP视角） {@link DescribeSourceIPDetailRequest} {@link DescribeSourceIPDetailResponse} */
@@ -31884,8 +34712,12 @@ declare interface Csip {
   DescribeUserCallRecord(data: DescribeUserCallRecordRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUserCallRecordResponse>;
   /** 获取用户Dspm信息列表 {@link DescribeUserDspmInfoListRequest} {@link DescribeUserDspmInfoListResponse} */
   DescribeUserDspmInfoList(data?: DescribeUserDspmInfoListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUserDspmInfoListResponse>;
+  /** 查询多账号容器镜像扫描配额信息 {@link DescribeUserImageScanInfoListRequest} {@link DescribeUserImageScanInfoListResponse} */
+  DescribeUserImageScanInfoList(data?: DescribeUserImageScanInfoListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUserImageScanInfoListResponse>;
   /** 获取用户信息 {@link DescribeUserInfoRequest} {@link DescribeUserInfoResponse} */
   DescribeUserInfo(data?: DescribeUserInfoRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUserInfoResponse>;
+  /** 查询多账号网络风险扫描配额信息 {@link DescribeUserNetScanInfoListRequest} {@link DescribeUserNetScanInfoListResponse} */
+  DescribeUserNetScanInfoList(data?: DescribeUserNetScanInfoListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUserNetScanInfoListResponse>;
   /** 获取用户日志分析信息列表 {@link DescribeUserSecurityLakeInfoListRequest} {@link DescribeUserSecurityLakeInfoListResponse} */
   DescribeUserSecurityLakeInfoList(data?: DescribeUserSecurityLakeInfoListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeUserSecurityLakeInfoListResponse>;
   /** 风险中心-漏洞列表 {@link DescribeVULListRequest} {@link DescribeVULListResponse} */
@@ -32120,16 +34952,32 @@ declare interface Csip {
   ModifyExposureTag(data: ModifyExposureTagRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyExposureTagResponse>;
   /** 修改IaC检测接入Token存储周期 {@link ModifyIaCTokenPeriodRequest} {@link ModifyIaCTokenPeriodResponse} */
   ModifyIaCTokenPeriod(data: ModifyIaCTokenPeriodRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyIaCTokenPeriodResponse>;
+  /** 修改容器镜像构建指令风险白名单 {@link ModifyImageBuildRiskWhitelistRequest} {@link ModifyImageBuildRiskWhitelistResponse} */
+  ModifyImageBuildRiskWhitelist(data: ModifyImageBuildRiskWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageBuildRiskWhitelistResponse>;
+  /** 修改镜像扫描CICD访问Token {@link ModifyImageCICDAccessTokenRequest} {@link ModifyImageCICDAccessTokenResponse} */
+  ModifyImageCICDAccessToken(data?: ModifyImageCICDAccessTokenRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageCICDAccessTokenResponse>;
   /** 修改镜像仓库信息 {@link ModifyImageRegistryRequest} {@link ModifyImageRegistryResponse} */
   ModifyImageRegistry(data?: ModifyImageRegistryRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageRegistryResponse>;
   /** 修改镜像仓库定时扫描任务配置 {@link ModifyImageRegistryTimedScanTaskConfigRequest} {@link ModifyImageRegistryTimedScanTaskConfigResponse} */
   ModifyImageRegistryTimedScanTaskConfig(data?: ModifyImageRegistryTimedScanTaskConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageRegistryTimedScanTaskConfigResponse>;
+  /** 修改容器镜像敏感文件白名单 {@link ModifyImageSensitiveFileWhitelistRequest} {@link ModifyImageSensitiveFileWhitelistResponse} */
+  ModifyImageSensitiveFileWhitelist(data: ModifyImageSensitiveFileWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageSensitiveFileWhitelistResponse>;
   /** 修改容器镜像敏感信息白名单 {@link ModifyImageSensitiveWhitelistRequest} {@link ModifyImageSensitiveWhitelistResponse} */
   ModifyImageSensitiveWhitelist(data: ModifyImageSensitiveWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageSensitiveWhitelistResponse>;
   /** 修改镜像木马白名单 {@link ModifyImageVirusWhitelistRequest} {@link ModifyImageVirusWhitelistResponse} */
   ModifyImageVirusWhitelist(data: ModifyImageVirusWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageVirusWhitelistResponse>;
   /** 修改容器镜像漏洞白名单 {@link ModifyImageVulWhitelistRequest} {@link ModifyImageVulWhitelistResponse} */
   ModifyImageVulWhitelist(data: ModifyImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyImageVulWhitelistResponse>;
+  /** 修改本地镜像构建指令风险白名单 {@link ModifyLocalImageBuildRiskWhitelistRequest} {@link ModifyLocalImageBuildRiskWhitelistResponse} */
+  ModifyLocalImageBuildRiskWhitelist(data: ModifyLocalImageBuildRiskWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLocalImageBuildRiskWhitelistResponse>;
+  /** 修改本地镜像敏感文件白名单 {@link ModifyLocalImageSensitiveFileWhitelistRequest} {@link ModifyLocalImageSensitiveFileWhitelistResponse} */
+  ModifyLocalImageSensitiveFileWhitelist(data: ModifyLocalImageSensitiveFileWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLocalImageSensitiveFileWhitelistResponse>;
+  /** 修改本地镜像定时扫描任务配置 {@link ModifyLocalImageTimedScanTaskConfigRequest} {@link ModifyLocalImageTimedScanTaskConfigResponse} */
+  ModifyLocalImageTimedScanTaskConfig(data?: ModifyLocalImageTimedScanTaskConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLocalImageTimedScanTaskConfigResponse>;
+  /** 修改本地镜像木马白名单 {@link ModifyLocalImageVirusWhitelistRequest} {@link ModifyLocalImageVirusWhitelistResponse} */
+  ModifyLocalImageVirusWhitelist(data: ModifyLocalImageVirusWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLocalImageVirusWhitelistResponse>;
+  /** 修改本地镜像漏洞白名单 {@link ModifyLocalImageVulWhitelistRequest} {@link ModifyLocalImageVulWhitelistResponse} */
+  ModifyLocalImageVulWhitelist(data: ModifyLocalImageVulWhitelistRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLocalImageVulWhitelistResponse>;
   /** 修改日志分析存储配置自动同步策略 {@link ModifyLogAnalysisAccessAutoSyncConfigRequest} {@link ModifyLogAnalysisAccessAutoSyncConfigResponse} */
   ModifyLogAnalysisAccessAutoSyncConfig(data: ModifyLogAnalysisAccessAutoSyncConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogAnalysisAccessAutoSyncConfigResponse>;
   /** 修改日志分析接入配置 {@link ModifyLogAnalysisAccessConfigRequest} {@link ModifyLogAnalysisAccessConfigResponse} */
@@ -32228,6 +35076,8 @@ declare interface Csip {
   ModifySandboxLLMAuditRuleStatus(data: ModifySandboxLLMAuditRuleStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySandboxLLMAuditRuleStatusResponse>;
   /** 修改安全评分规则 {@link ModifySecurityScoreRuleRequest} {@link ModifySecurityScoreRuleResponse} */
   ModifySecurityScoreRule(data: ModifySecurityScoreRuleRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySecurityScoreRuleResponse>;
+  /** 修改共享配额 {@link ModifyShareQuotaRequest} {@link ModifyShareQuotaResponse} */
+  ModifyShareQuota(data: ModifyShareQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyShareQuotaResponse>;
   /** 修改ak监测账号 {@link ModifyShareUserAKRequest} {@link ModifyShareUserAKResponse} */
   ModifyShareUserAK(data?: ModifyShareUserAKRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyShareUserAKResponse>;
   /** 更新CSPM共享配额 {@link ModifyShareUserCSPMRequest} {@link ModifyShareUserCSPMResponse} */
@@ -32288,6 +35138,8 @@ declare interface Csip {
   StopEDRScanTask(data: StopEDRScanTaskRequest, config?: AxiosRequestConfig): AxiosPromise<StopEDRScanTaskResponse>;
   /** 停止镜像仓库镜像扫描任务 {@link StopImageRegistryScanTaskRequest} {@link StopImageRegistryScanTaskResponse} */
   StopImageRegistryScanTask(data?: StopImageRegistryScanTaskRequest, config?: AxiosRequestConfig): AxiosPromise<StopImageRegistryScanTaskResponse>;
+  /** 停止本地镜像扫描任务 {@link StopLocalImageScanTaskRequest} {@link StopLocalImageScanTaskResponse} */
+  StopLocalImageScanTask(data?: StopLocalImageScanTaskRequest, config?: AxiosRequestConfig): AxiosPromise<StopLocalImageScanTaskResponse>;
   /** 关闭防卸载功能 {@link StopPreventUninstallRequest} {@link StopPreventUninstallResponse} */
   StopPreventUninstall(data: StopPreventUninstallRequest, config?: AxiosRequestConfig): AxiosPromise<StopPreventUninstallResponse>;
   /** 关闭进程防护功能 {@link StopProcessDaemonRequest} {@link StopProcessDaemonResponse} */

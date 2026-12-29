@@ -912,6 +912,78 @@ declare interface LogResult {
   EventName?: string | null;
 }
 
+/** 账号登录事件整体概览（通常 1 行，不受分页影响） */
+declare interface LoginEventOverall {
+  /** 账号名，ALL 表示全部账号聚合 */
+  LoginName?: string;
+  /** 登录失败次数（LGIF） */
+  LoginFailedCount?: number;
+  /** 登录成功次数（LGIS） */
+  LoginSuccessCount?: number;
+  /** 登录总次数（LGIF + LGIS） */
+  LoginCount?: number;
+  /** 登出次数（LGO） */
+  LogoutCount?: number;
+  /** 登录失败率（固定 2 位小数，如 12.34） */
+  LoginFailedPercentage?: number;
+  /** 登录成功率（固定 2 位小数，如 87.66） */
+  LoginSuccessPercentage?: number;
+  /** 独立来源 IP 数 */
+  DistinctIpCount?: number;
+  /** 独立主机名数 */
+  DistinctHostCount?: number;
+}
+
+/** 账号登录事件按账号聚合（分页后 ≤ PageSize 行） */
+declare interface LoginEventPerLogin {
+  /** 账号名 */
+  LoginName?: string;
+  /** 登录失败次数 */
+  LoginFailedCount?: number;
+  /** 登录成功次数 */
+  LoginSuccessCount?: number;
+  /** 登录总次数 */
+  LoginCount?: number;
+  /** 登出次数 */
+  LogoutCount?: number;
+  /** 独立来源 IP 数 */
+  DistinctIpCount?: number;
+  /** 独立主机名数 */
+  DistinctHostCount?: number;
+  /** 登录失败率（固定 2 位小数） */
+  LoginFailedPercentage?: number;
+  /** 登录成功率（固定 2 位小数） */
+  LoginSuccessPercentage?: number;
+  /** 最后一次登录成功时间（UTC，YYYY-MM-DD HH:mm:ss.fff），无成功登录返回空字符串 */
+  LastLoginSuccessTimeUtc?: string;
+  /** 最后一次登录成功时间（北京时间，YYYY-MM-DD HH:mm:ss.fff），无成功登录返回空字符串 */
+  LastLoginSuccessTimeLocal?: string;
+}
+
+/** 账号登录事件单条明细 */
+declare interface LoginEventRecord {
+  /** 账号名 */
+  LoginName?: string;
+  /** 事件代码：LGIS-登录成功 / LGIF-登录失败 / LGO-登出 */
+  ActionId?: string;
+  /** 事件代码的可读描述，如 LOGIN SUCCEEDED / LOGIN FAILED / LOGOUT */
+  ActionIdDesc?: string;
+  /** 事件发生时间（UTC，格式 YYYY-MM-DD HH:mm:ss.fff） */
+  EventTimeUtc?: string;
+  /** 事件发生时间（北京时间，格式 YYYY-MM-DD HH:mm:ss.fff） */
+  EventTimeLocal?: string;
+  /** SQL Server 会话 ID */
+  SessionId?: number;
+  /** 客户端主机名（SQL Server 2014 版本可能为空） */
+  HostName?: string;
+  /** 客户端来源 IP */
+  ClientIp?: string;
+  /** 客户端应用名（SQL Server 2014 版本可能为空） */
+  ApplicationName?: string;
+  /** 是否成功：1-成功，0-失败 */
+  Succeeded?: number;
+}
+
 /** 需要迁移的DB列表 */
 declare interface MigrateDB {
   /** 迁移数据库的名称 */
@@ -3330,6 +3402,70 @@ declare interface DescribeLogInstanceListResponse {
   RequestId?: string;
 }
 
+declare interface DescribeLoginEventHistoryRequest {
+  /** 实例ID，形如 mssql-xxxxxxxx */
+  InstanceId: string;
+  /** 账号名精确匹配；空=全部账号 */
+  LoginName?: string;
+  /** 事件代码过滤：LGIS-登录成功 / LGIF-登录失败 / LGO-登出；空=全部 */
+  ActionId?: string;
+  /** 开始时间（北京时间，格式 YYYY-MM-DD HH:mm:ss） */
+  StartTime?: string;
+  /** 结束时间（北京时间，格式 YYYY-MM-DD HH:mm:ss），与 StartTime 跨度需 < 14 天 */
+  EndTime?: string;
+  /** 页码，取值 [1, 100]，默认 1 */
+  PageIndex?: number;
+  /** 每页大小，取值 [1, 200]，默认 20 */
+  PageSize?: number;
+  /** 排序列，当前仅支持 EventTimeLocal，默认 EventTimeLocal */
+  SortColumn?: string;
+  /** 排序方向（asc-升序，desc-降序），默认 desc */
+  SortDirection?: string;
+}
+
+declare interface DescribeLoginEventHistoryResponse {
+  /** 实例ID */
+  InstanceId?: string;
+  /** 查询窗口内符合条件的总记录数（用于前端分页） */
+  TotalCount?: number;
+  /** 当前页明细列表（≤ PageSize 行） */
+  EventHistorySet?: LoginEventRecord[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeLoginEventStatisticsRequest {
+  /** 实例ID，形如 mssql-xxxxxxxx */
+  InstanceId: string;
+  /** 账号名精确匹配；空=全部账号 */
+  LoginName?: string;
+  /** 开始时间（北京时间，格式 YYYY-MM-DD HH:mm:ss）；空=最近 7 天 */
+  StartTime?: string;
+  /** 结束时间（北京时间，格式 YYYY-MM-DD HH:mm:ss）；空=当前时间 */
+  EndTime?: string;
+  /** PerLoginEventSet 分页页码，取值 [1, 100]，默认 1 */
+  PageIndex?: number;
+  /** PerLoginEventSet 每页大小，取值 [1, 200]，默认 20 */
+  PageSize?: number;
+  /** PerLoginEventSet 排序列，当前仅支持 LoginName，默认 LoginName */
+  SortColumn?: string;
+  /** PerLoginEventSet 排序方向（asc-升序，desc-降序），默认 asc */
+  SortDirection?: string;
+}
+
+declare interface DescribeLoginEventStatisticsResponse {
+  /** 实例ID */
+  InstanceId?: string;
+  /** PerLoginEventSet 符合条件的总行数（用于前端分页） */
+  TotalCount?: number;
+  /** 整体概览结果集（通常 1 行，不受分页影响） */
+  OverallEventSet?: LoginEventOverall[];
+  /** 账号维度聚合结果集（当前页 ≤ PageSize 行） */
+  PerLoginEventSet?: LoginEventPerLogin[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeLogsRequest {
   /** 实例ID */
   InstanceId: string;
@@ -4236,6 +4372,16 @@ declare interface ModifyDBInstanceNoteResponse {
   RequestId?: string;
 }
 
+declare interface ModifyDBInstancePasswordPolicyRequest {
+}
+
+declare interface ModifyDBInstancePasswordPolicyResponse {
+  /** 流程id */
+  FlowId?: number;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyDBInstanceProjectRequest {
   /** 实例ID数组，形如mssql-j8kv137v */
   InstanceIdSet: string[];
@@ -4488,6 +4634,20 @@ declare interface ModifyLogRequest {
 }
 
 declare interface ModifyLogResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyLoginStatusRequest {
+  /** 实例ID */
+  InstanceId: string;
+  /** 账号名列表，批量操作 */
+  AccountSet: string[];
+  /** 操作类型：disable / enable枚举值：禁用： disable 启用： enable */
+  LoginStatus: string;
+}
+
+declare interface ModifyLoginStatusResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5103,6 +5263,10 @@ declare interface Sqlserver {
   DescribeInstanceTradeParameter(data: DescribeInstanceTradeParameterRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeInstanceTradeParameterResponse>;
   /** 查询日志实例列表 {@link DescribeLogInstanceListRequest} {@link DescribeLogInstanceListResponse} */
   DescribeLogInstanceList(data: DescribeLogInstanceListRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogInstanceListResponse>;
+  /** 查询账号登录登出事件历史明细 {@link DescribeLoginEventHistoryRequest} {@link DescribeLoginEventHistoryResponse} */
+  DescribeLoginEventHistory(data: DescribeLoginEventHistoryRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLoginEventHistoryResponse>;
+  /** 查询账号登录登出事件统计 {@link DescribeLoginEventStatisticsRequest} {@link DescribeLoginEventStatisticsResponse} */
+  DescribeLoginEventStatistics(data: DescribeLoginEventStatisticsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLoginEventStatisticsResponse>;
   /** 查询日志 {@link DescribeLogsRequest} {@link DescribeLogsResponse} */
   DescribeLogs(data: DescribeLogsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeLogsResponse>;
   /** 查询该实例的可维护时间窗 {@link DescribeMaintenanceSpanRequest} {@link DescribeMaintenanceSpanResponse} */
@@ -5185,6 +5349,8 @@ declare interface Sqlserver {
   ModifyDBInstanceNetwork(data: ModifyDBInstanceNetworkRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDBInstanceNetworkResponse>;
   /** 修改实例备注信息 {@link ModifyDBInstanceNoteRequest} {@link ModifyDBInstanceNoteResponse} */
   ModifyDBInstanceNote(data: ModifyDBInstanceNoteRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDBInstanceNoteResponse>;
+  /** 修改实例密码策略 {@link ModifyDBInstancePasswordPolicyRequest} {@link ModifyDBInstancePasswordPolicyResponse} */
+  ModifyDBInstancePasswordPolicy(data?: ModifyDBInstancePasswordPolicyRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDBInstancePasswordPolicyResponse>;
   /** 修改数据库实例所属项目 {@link ModifyDBInstanceProjectRequest} {@link ModifyDBInstanceProjectResponse} */
   ModifyDBInstanceProject(data: ModifyDBInstanceProjectRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDBInstanceProjectResponse>;
   /** 修改实例续费标记 {@link ModifyDBInstanceRenewFlagRequest} {@link ModifyDBInstanceRenewFlagResponse} */
@@ -5217,6 +5383,8 @@ declare interface Sqlserver {
   ModifyInstanceParam(data: ModifyInstanceParamRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyInstanceParamResponse>;
   /** 修改日志 {@link ModifyLogRequest} {@link ModifyLogResponse} */
   ModifyLog(data: ModifyLogRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLogResponse>;
+  /** 修改账号锁定状态 {@link ModifyLoginStatusRequest} {@link ModifyLoginStatusResponse} */
+  ModifyLoginStatus(data: ModifyLoginStatusRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyLoginStatusResponse>;
   /** 修改可维护时间窗 {@link ModifyMaintenanceSpanRequest} {@link ModifyMaintenanceSpanResponse} */
   ModifyMaintenanceSpan(data: ModifyMaintenanceSpanRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyMaintenanceSpanResponse>;
   /** 修改迁移任务 {@link ModifyMigrationRequest} {@link ModifyMigrationResponse} */

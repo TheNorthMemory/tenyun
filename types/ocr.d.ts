@@ -1774,7 +1774,7 @@ declare interface QuestionInfo {
   ClassName?: string;
   /** 文档所在页 */
   PageIndex?: number;
-  /** 单张试卷维度的个人信息，json结构返回 */
+  /** 【批改 API 专属特性】单张试卷维度的个人信息，json结构字符串返回当AssistMarkType=3时，会返回 "{"nameIndex": "待批改学生文件序号1"}" 作为多个学生答题卡批改的文件序号标识当AssistMarkType!=3时，会根据开关PaperStudentInfo抽取学生相关信息返回 */
   ExamineeInfo?: string;
 }
 
@@ -5625,7 +5625,7 @@ declare interface SubmitQuestionMarkAgentJobRequest {
   ImageBase64List?: string[];
   /** 批量ImageUrl图片入口，每个ImageUrl参考单独ImageUrl参数规则。当AssistMarkType为2时，用于提供题目相关的辅助批改图片信息.ImageBase64List.N/ImageUrlList.N 来输入含正确解析试卷，最多1张当AssistMarkType为1时，ImageBase64List.N/ImageUrlList.N图片会执行多图同时批改逻辑（解决单题跨页场景） */
   ImageUrlList?: string[];
-  /** 辅助批改类型，默认0枚举值：0： 无辅助批改，直接模型批改1： 单题文本辅助批改，配合AnswerAssistMap使用2： 整页辅助批改，待批改试卷使用ImageUrl/ImageBase64，答案部分使用ImageBase64List.N/ImageUrlList.N3： 答题卡批改模式支持「答题卡+参考试卷（含答案/不含答案）」与「待批改试卷+标准答案试卷」两种组合：ImageUrl/ImageBase64 用于传入待批改答题卡（支持多页），ImageBase64List.N/ImageUrlList.N 用于传入参考试卷，且每一项仅支持单份参考试卷文件（支持多页）。 */
+  /** 辅助批改类型，默认0枚举值：0： 无辅助批改，直接模型批改1： 单题文本辅助批改，配合AnswerAssistMap使用2： 整页辅助批改，待批改试卷使用ImageUrl/ImageBase64，答案部分使用ImageBase64List.N/ImageUrlList.N3： 答题卡批改模式。支持「答题卡 + 参考试卷（含答案/不含答案）」与「待批改试卷 + 标准答案试卷」多种组合。其中 ImageUrl / ImageBase64 传入参考试卷（支持多页），ImageBase64List.N / ImageUrlList.N 传入答题卡（最多 50 份，每份支持多页）。该模式当前仅支持按题计费，后续将支持按页计费（按答题卡与参考试卷总页数结算）。 */
   AssistMarkType?: number;
   /** 单题辅助批改文本内容列表，当AssistMarkType为1时生效，用于提供题目相关的辅助文本信息。当key为ReferenceAnswer，value可以输入单题的辅助答案文本。当key为QuestionAuxStem，value可以输入单题的辅助题干。 */
   AnswerAssistMap?: string;
