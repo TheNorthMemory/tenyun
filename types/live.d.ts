@@ -1138,6 +1138,22 @@ declare interface LiveAvatarMaterials {
   UserText?: string;
 }
 
+/** 实时数字人RTC信息 */
+declare interface LiveAvatarRtcInfo {
+  /** RTC供应商trtc / artc / agora / volcengine */
+  Provider?: string;
+  /** RTC 应用 ID */
+  AppId?: string;
+  /** RTC 频道 ID（房间号） */
+  ChannelId?: string;
+  /** 结果流用户 ID */
+  UserId?: string;
+  /** 与 user_id 匹配的鉴权凭证 */
+  Token?: string;
+  /** 秒级 Unix 过期时间 */
+  TokenExpireAt?: string;
+}
+
 /** 用作批量绑定域名和证书。 */
 declare interface LiveCertDomainInfo {
   /** 域名。 */
@@ -3566,6 +3582,72 @@ declare interface CreateLiveWatermarkRuleResponse {
   RequestId?: string;
 }
 
+declare interface CreateManagedEditingLiveRequest {
+  /** 通道ID，这里是待编辑的直播流的源ID */
+  ChannelId: string;
+  /** 各种编辑场景的参考图 */
+  ImageUrl?: string;
+  /** 支持的编辑类型枚举值：style_transfer： 整体风格迁移virtual_tryon： 虚拟试穿subject_replacement： 主体替换background_replacement： 背景替换默认值：style_transfer */
+  EditingType?: string;
+  /** 编辑后的结果转推的目的地址可以为空，最多支持五个 */
+  RtmpUrls?: string[];
+  /** 实时编辑模型枚举值：V-avatar-s2： avatar-s2V-avatar-s3： avatar-s3默认值：V-avatar-s2 */
+  Model?: string;
+  /** 待编辑的内容提示词仅V-avatar-s3支持 */
+  Prompt?: string;
+  /** 编辑所需要的源图片仅V-avatar-s3使用 */
+  Images?: string[];
+  /** 表示开启提示词增强，平台先增强提示词，再开始编辑。枚举值：true： 开启提示词增强false： 关闭提示词增强直接使用传入的 prompt。 省略或 null 时默认为 true； 已使用增强接口返回的 prompt 时，传 false，避免重复增强 */
+  Enhance?: boolean;
+  /** 生成编辑视频的分辨率枚举值：540p： 仅V-avatar-s2支持720p： V-avatar-s2/s3均支持1080p： V-avatar-s2/s3均支持 */
+  Resolution?: string;
+}
+
+declare interface CreateManagedEditingLiveResponse {
+  /** 实时编辑会话ID */
+  LiveId?: string;
+  /** 实时编辑会话的状态枚举值：waiting： 等待中on_live： 直播中ending： 结束中ended： 已结束prepared： 准备中 */
+  Status?: string;
+  /** 通道ID，这里是待编辑的直播流的源ID */
+  ChannelId?: string;
+  /** 当前使用的模型 */
+  Model?: string;
+  /** 返回的托管rtc房间信息 */
+  Rtc?: LiveAvatarRtcInfo;
+  /** 渲染端进入RTC 房间时用的用户 ID编辑好的视频就是用这个身份发布出来的。要看编辑结果，订阅这个用户的流就行。 */
+  RenderUid?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateManagedRealtimeSessionRequest {
+  /** 通道ID，这里是待编辑的直播流的源ID */
+  ChannelId: string;
+  /** 各种编辑场景的参考图 */
+  ImageUrl: string;
+  /** 数字人的人设只指导数字人表现，最多 5 万字 */
+  Persona?: string;
+  /** 待机动作：不传则沿用平台默认枚举值：true： 开启false： 关闭默认值：true */
+  IdleMotionEnabled?: string;
+  /** 输出的分辨率枚举值：720p： 默认1080p： 1080p */
+  Resolution?: string;
+  /** 实时会话视频转推的目的地址可以为空，最多支持五个 */
+  RtmpUrls?: string[];
+}
+
+declare interface CreateManagedRealtimeSessionResponse {
+  /** 实时会话ID */
+  LiveId?: string;
+  /** 实时会话的状态枚举值：waiting： 等待中on_live： 直播中ending： 结束中ended： 已结束prepared： 准备中 */
+  Status?: string;
+  /** 频道ID，这里是实时会话的频道ID */
+  ChannelId?: string;
+  /** 返回的托管rtc房间信息 */
+  Rtc?: LiveAvatarRtcInfo;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreatePullStreamConfigRequest {
   /** 源 Url ，用于拉流的地址。目前可支持直播流及点播文件。注意：1. 多个点播url之间使用空格拼接。2. 目前上限支持10个url。3. 目前不支持https协议。4. 支持拉流文件格式：flv，rtmp，hls，mp4。 */
   FromUrl: string;
@@ -4362,6 +4444,38 @@ declare interface DescribeAvatarEditingLiveResponse {
   EndTime?: string;
   /** 跟踪ID，用于查日志 */
   TraceId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAvatarEditingSwitchResultRequest {
+  /** 通道ID，通常是待编辑的直播流的源ID */
+  ChannelId: string;
+  /** 编辑ID调用SwitchAvatarEditingScene接口返回的ID */
+  SwitchId?: string;
+}
+
+declare interface DescribeAvatarEditingSwitchResultResponse {
+  /** 通道ID，通常是待编辑的直播流的源ID */
+  ChannelId?: string;
+  /** 实时编辑会话ID */
+  LiveId?: string;
+  /** 实时会话流的状态枚举值：pending： 已受理success： 成功failed： 失败timeout： 超时not_found： 无该 SwitchId */
+  Status?: string;
+  /** 业务失败码为空，表示成功 */
+  Code?: string;
+  /** 失败原因成功时为空 */
+  Message?: string;
+  /** 该连接上发出的信令ID */
+  SeqId?: string;
+  /** 该连接版本号 */
+  ConnId?: string;
+  /** 提交时间 */
+  SubmitTime?: string;
+  /** 任务完成的时间 */
+  FinishTime?: string;
+  /** 生成的编辑 ID */
+  SwitchId?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6518,6 +6632,22 @@ declare interface EnableOptimalSwitchingResponse {
   RequestId?: string;
 }
 
+declare interface EnhanceAvatarEditingPromptRequest {
+  /** 通道ID，这里是待编辑的直播流的源ID */
+  ChannelId: string;
+  /** 用户写的原始、口语化的编辑要求（自然语言），不是增强后的结果 */
+  Prompt: string;
+  /** 需要提示词增强的图片最大只能支持两张 */
+  ImageUrls?: string[];
+}
+
+declare interface EnhanceAvatarEditingPromptResponse {
+  /** 平台做一次同步「改写/扩写」，产出一段可直接用于实时编辑的完整指令。使用该提示词，创建以及切换都不再需要提示词增强，Enhance可以置为false */
+  Prompt?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ForbidLiveDomainRequest {
   /** 待停用的直播域名。 */
   DomainName: string;
@@ -7919,6 +8049,10 @@ declare interface Live {
   CreateLiveTranscodeTemplate(data: CreateLiveTranscodeTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLiveTranscodeTemplateResponse>;
   /** 创建水印规则 {@link CreateLiveWatermarkRuleRequest} {@link CreateLiveWatermarkRuleResponse} */
   CreateLiveWatermarkRule(data: CreateLiveWatermarkRuleRequest, config?: AxiosRequestConfig): AxiosPromise<CreateLiveWatermarkRuleResponse>;
+  /** 创建托管实时编辑 {@link CreateManagedEditingLiveRequest} {@link CreateManagedEditingLiveResponse} */
+  CreateManagedEditingLive(data: CreateManagedEditingLiveRequest, config?: AxiosRequestConfig): AxiosPromise<CreateManagedEditingLiveResponse>;
+  /** 创建托管实时会话 {@link CreateManagedRealtimeSessionRequest} {@link CreateManagedRealtimeSessionResponse} */
+  CreateManagedRealtimeSession(data: CreateManagedRealtimeSessionRequest, config?: AxiosRequestConfig): AxiosPromise<CreateManagedRealtimeSessionResponse>;
   /** 添加拉流配置(该接口已下线,请使用新接口 CreateLivePullStreamTask) {@link CreatePullStreamConfigRequest} {@link CreatePullStreamConfigResponse} */
   CreatePullStreamConfig(data: CreatePullStreamConfigRequest, config?: AxiosRequestConfig): AxiosPromise<CreatePullStreamConfigResponse>;
   /** 创建录制任务（新） {@link CreateRecordTaskRequest} {@link CreateRecordTaskResponse} */
@@ -8031,6 +8165,8 @@ declare interface Live {
   DescribeAuditTemplates(data?: DescribeAuditTemplatesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAuditTemplatesResponse>;
   /** 查询实时编辑视频流状态 {@link DescribeAvatarEditingLiveRequest} {@link DescribeAvatarEditingLiveResponse} */
   DescribeAvatarEditingLive(data: DescribeAvatarEditingLiveRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAvatarEditingLiveResponse>;
+  /** 查询切换实时编辑场景后结果 {@link DescribeAvatarEditingSwitchResultRequest} {@link DescribeAvatarEditingSwitchResultResponse} */
+  DescribeAvatarEditingSwitchResult(data: DescribeAvatarEditingSwitchResultRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAvatarEditingSwitchResultResponse>;
   /** 查询数字人实时会话状态 {@link DescribeAvatarRealtimeSessionRequest} {@link DescribeAvatarRealtimeSessionResponse} */
   DescribeAvatarRealtimeSession(data: DescribeAvatarRealtimeSessionRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAvatarRealtimeSessionResponse>;
   /** 查询直播中的主备流 {@link DescribeBackupStreamListRequest} {@link DescribeBackupStreamListResponse} */
@@ -8265,6 +8401,8 @@ declare interface Live {
   EnableLiveDomain(data: EnableLiveDomainRequest, config?: AxiosRequestConfig): AxiosPromise<EnableLiveDomainResponse>;
   /** 启用择优调度 {@link EnableOptimalSwitchingRequest} {@link EnableOptimalSwitchingResponse} */
   EnableOptimalSwitching(data: EnableOptimalSwitchingRequest, config?: AxiosRequestConfig): AxiosPromise<EnableOptimalSwitchingResponse>;
+  /** 增强实时编辑提示词 {@link EnhanceAvatarEditingPromptRequest} {@link EnhanceAvatarEditingPromptResponse} */
+  EnhanceAvatarEditingPrompt(data: EnhanceAvatarEditingPromptRequest, config?: AxiosRequestConfig): AxiosPromise<EnhanceAvatarEditingPromptResponse>;
   /** 禁用域名 {@link ForbidLiveDomainRequest} {@link ForbidLiveDomainResponse} */
   ForbidLiveDomain(data: ForbidLiveDomainRequest, config?: AxiosRequestConfig): AxiosPromise<ForbidLiveDomainResponse>;
   /** 禁推直播流 {@link ForbidLiveStreamRequest} {@link ForbidLiveStreamResponse} */

@@ -1544,6 +1544,16 @@ declare interface Staff {
   QuiteJob?: number;
 }
 
+/** 员工基本信息 */
+declare interface StaffInfo {
+  /** 指定员工姓名。 */
+  Name?: string;
+  /** 指定员工手机号。 */
+  Mobile?: string;
+  /** 指定员工证件号。证件号码，应符合以下规则中国大陆居民身份证号码应为18位字符串，由数字和大写字母X组成(如存在X，请大写)。 */
+  IdCardNumber?: string;
+}
+
 /** 第三方应用集成员工角色信息 */
 declare interface StaffRole {
   /** 角色id */
@@ -2964,6 +2974,28 @@ declare interface CreateBatchOrganizationRegistrationTasksResponse {
   TaskId?: string;
   /** 批量生成企业认证链接的详细错误信息，顺序与输入参数子企业列表顺序一致。如果所有企业认证链接都成功生成，将不返回错误信息如果存在任何错误，将返回具体的错误描述。（没有错误的企业返回空字符串） */
   ErrorMessages?: string[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateBatchSignPinsUrlRequest {
+  /** 关于渠道应用的相关信息，包括渠道应用标识、第三方平台子客企业标识及第三方平台子客企业中的员工标识等内容，您可以参阅开发者中心所提供的 Agent 结构体以获取详细定义。此接口下面信息必填。渠道应用标识: Agent.AppId第三方平台子客企业标识: Agent.ProxyOrganizationOpenId第三方平台子客企业中的员工标识: Agent.ProxyOperator.OpenId第三方平台子客企业和员工必须已经过实名认证 */
+  Agent: Agent;
+  /** 执行本接口操作的员工信息。注: 在调用此接口时，请确保指定的员工已获得所需的接口调用权限，并具备接口传入的相应资源的数据权限。 */
+  Operator?: UserInfo;
+  /** 员工信息。 */
+  UserInfo?: StaffInfo;
+  /** 企业OpenId列表。入参限制：企业OpenId数量范围: 1-50 */
+  OrganizationOpenIds?: string[];
+}
+
+declare interface CreateBatchSignPinsUrlResponse {
+  /** 链接到期时间，在此时间前该设置密码链接都有效。单位：秒级时间戳。 */
+  ExpireTime?: number;
+  /** 跳转至腾讯电子签小程序批量设置pin码的长链接地址，格式类似于https://res.ess.tencent.cn/xxx。打开此链接将会展示H5中间页面，随后唤起腾讯电子签小程序以进行批量设置pin码。注意：该链接不支持小程序嵌入，仅支持移动端浏览器打开。生成的链路后面不能再增加参数（会出现覆盖链接中已有参数导致错误）。链接默认有效时长为7天。 */
+  OperateLongUrl?: string;
+  /** 跳转至腾讯电子签小程序批量设置pin码的短链接地址，格式类似于 https://essurl.cn/xxx 打开此链接将会展示H5中间页面，随后唤起腾讯电子签小程序以进行批量设置pin码。注意：该链接不支持小程序嵌入，仅支持移动端浏览器打开。生成的链路后面不能再增加参数（会出现覆盖链接中已有参数导致错误）。链接默认有效时长为7天。 */
+  OperateShortUrl?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -5709,6 +5741,8 @@ declare interface Essbasic {
   CreateBatchOrganizationAuthorizationUrl(data: CreateBatchOrganizationAuthorizationUrlRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBatchOrganizationAuthorizationUrlResponse>;
   /** 创建企业批量认证链接任务 {@link CreateBatchOrganizationRegistrationTasksRequest} {@link CreateBatchOrganizationRegistrationTasksResponse} */
   CreateBatchOrganizationRegistrationTasks(data: CreateBatchOrganizationRegistrationTasksRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBatchOrganizationRegistrationTasksResponse>;
+  /** 获取跳转至腾讯电子签小程序的批量设置员工授权pin码链接 {@link CreateBatchSignPinsUrlRequest} {@link CreateBatchSignPinsUrlResponse} */
+  CreateBatchSignPinsUrl(data: CreateBatchSignPinsUrlRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBatchSignPinsUrlResponse>;
   /** 提交申请出证报告任务 {@link CreateChannelFlowEvidenceReportRequest} {@link CreateChannelFlowEvidenceReportResponse} */
   CreateChannelFlowEvidenceReport(data: CreateChannelFlowEvidenceReportRequest, config?: AxiosRequestConfig): AxiosPromise<CreateChannelFlowEvidenceReportResponse>;
   /** 获取变更企业信息电子签小程序链接 {@link CreateChannelOrganizationInfoChangeUrlRequest} {@link CreateChannelOrganizationInfoChangeUrlResponse} */

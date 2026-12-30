@@ -146,6 +146,8 @@ declare interface HbaConfig {
 declare interface InstanceInfo {
   /** ID值 */
   ID?: number;
+  /** Id */
+  Id?: number;
   /** 内核版本类型 */
   InstanceType?: string;
   /** 集群名字 */
@@ -276,6 +278,8 @@ declare interface InstanceOperation {
 declare interface InstanceSimpleInfoNew {
   /** ID */
   ID?: number;
+  /** Id */
+  Id?: number;
   /** 集群Id */
   InstanceId?: string;
   /** 集群名字 */
@@ -486,6 +490,8 @@ declare interface SearchTags {
 declare interface SimpleInstanceInfo {
   /** ID */
   ID?: number;
+  /** Id */
+  Id?: number;
   /** 集群Id */
   InstanceId?: string;
   /** 集群名字 */
@@ -498,8 +504,12 @@ declare interface SimpleInstanceInfo {
   Zone?: string;
   /** 私有网络 */
   UserVPCID?: string;
+  /** 私有网络 */
+  UserVPCId?: string;
   /** 子网 */
   UserSubnetID?: string;
+  /** 子网 */
+  UserSubnetId?: string;
   /** 开始时间 */
   CreateTime?: string;
   /** 到期时间 */

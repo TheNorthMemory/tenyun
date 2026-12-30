@@ -59,7 +59,9 @@ declare interface AIModelStatus {
 /** 域名访问来源配置 */
 declare interface AccessSourceSetting {
   /** 来源类型枚举值：PUBLIC： 公网请求VPC： VPC 请求 */
-  SourceType: string;
+  SourceType?: string;
+  /** 来源网络类型枚举值：PUBLIC： 公网请求VPC： VPC请求 */
+  SourceNetworkType?: string;
   /** 来源请求状态枚举值：OPEN： 放通CLOSE： 拦截 */
   Action?: string;
   /** 是否开启 WOA 鉴权枚举值：FORCE_AUTH： 强制鉴权NO_AUTH： 不鉴权默认值：NO_AUTH仅 SourceType = WOA 且 Action= OPEN 时生效 */
@@ -5229,8 +5231,10 @@ declare interface ModifyDatabaseACLResponse {
 declare interface ModifyEnvAccessControlRequest {
   /** 环境id */
   EnvId: string;
-  /** 本次要设置的来源集合入参限制：SourceType = PUBLIC 时，标识操作公网开关SourceType = VPC 时，通过配置 VPCWhiteList，开启/关闭 VPC 白名单 */
-  Sources: AccessSourceSetting[];
+  /** 本次要设置的来源集合入参限制：SourceType = PUBLIC 时，开启/关闭公网访问；SourceType = VPC 时，通过配置 VPCWhiteList，开启/关闭 VPC 白名单 */
+  Sources?: AccessSourceSetting[];
+  /** 本次要设置的来源网络集合入参限制：SourceNetworkType = PUBLIC 时，开启/关闭公网访问；SourceNetworkType = VPC 时，通过配置 VPCWhiteList，开启/关闭 VPC 白名单 */
+  SourceNetworks?: AccessSourceSetting[];
 }
 
 declare interface ModifyEnvAccessControlResponse {

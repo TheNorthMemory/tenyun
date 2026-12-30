@@ -8,6 +8,8 @@ declare interface Admin {
   Name?: string;
   /** 超管手机号，打码显示示例值：138****1569 */
   Mobile?: string;
+  /** 超管UserId */
+  UserId?: string;
 }
 
 /** 企业变更超管信息。 */
@@ -2184,6 +2186,16 @@ declare interface Staff {
   WeworkOpenId?: string;
 }
 
+/** 员工基本信息 */
+declare interface StaffInfo {
+  /** 指定员工姓名。 */
+  Name?: string;
+  /** 指定员工手机号。 */
+  Mobile?: string;
+  /** 指定员工证件号。证件号码，应符合以下规则中国大陆居民身份证号码应为18位字符串，由数字和大写字母X组成(如存在X，请大写)。 */
+  IdCardNumber?: string;
+}
+
 /** 集成版企业角色信息。 */
 declare interface StaffRole {
   /** 角色ID。 */
@@ -2760,6 +2772,26 @@ declare interface CreateBatchQuickSignUrlRequest {
 declare interface CreateBatchQuickSignUrlResponse {
   /** 签署人签署链接信息 */
   FlowApproverUrlInfo?: FlowApproverUrlInfo;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface CreateBatchSignPinsUrlRequest {
+  /** 执行本接口操作的员工信息。注: 在调用此接口时，请确保指定的员工已获得所需的接口调用权限，并具备接口传入的相应资源的数据权限。 */
+  Operator: UserInfo;
+  /** 员工信息。 */
+  UserInfo: StaffInfo;
+  /** 企业ID列表。入参限制：企业ID数量范围: 1-50 */
+  OrganizationIds: string[];
+}
+
+declare interface CreateBatchSignPinsUrlResponse {
+  /** 跳转至腾讯电子签小程序批量设置pin码的长链接地址，格式类似于https://res.ess.tencent.cn/xxx。打开此链接将会展示H5中间页面，随后唤起腾讯电子签小程序以进行批量设置pin码。注意：该链接不支持小程序嵌入，仅支持移动端浏览器打开。生成的链路后面不能再增加参数（会出现覆盖链接中已有参数导致错误）。链接默认有效时长为7天。 */
+  OperateLongUrl?: string;
+  /** 跳转至腾讯电子签小程序批量设置pin码的短链接地址，格式类似于 https://essurl.cn/xxx 打开此链接将会展示H5中间页面，随后唤起腾讯电子签小程序以进行批量设置pin码。注意：该链接不支持小程序嵌入，仅支持移动端浏览器打开。生成的链路后面不能再增加参数（会出现覆盖链接中已有参数导致错误）。链接默认有效时长为7天。 */
+  OperateShortUrl?: string;
+  /** 链接到期时间，在此时间前该设置密码链接都有效。单位：秒级时间戳 */
+  ExpireTime?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -6225,6 +6257,8 @@ declare interface Ess {
   CreateBatchOrganizationRegistrationTasks(data: CreateBatchOrganizationRegistrationTasksRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBatchOrganizationRegistrationTasksResponse>;
   /** 获取H5批量签署或查看链接 {@link CreateBatchQuickSignUrlRequest} {@link CreateBatchQuickSignUrlResponse} */
   CreateBatchQuickSignUrl(data: CreateBatchQuickSignUrlRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBatchQuickSignUrlResponse>;
+  /** 获取跳转至腾讯电子签小程序的批量设置员工授权pin码链接 {@link CreateBatchSignPinsUrlRequest} {@link CreateBatchSignPinsUrlResponse} */
+  CreateBatchSignPinsUrl(data: CreateBatchSignPinsUrlRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBatchSignPinsUrlResponse>;
   /** 获取跳转至腾讯电子签小程序的批量签署链接 {@link CreateBatchSignUrlRequest} {@link CreateBatchSignUrlResponse} */
   CreateBatchSignUrl(data: CreateBatchSignUrlRequest, config?: AxiosRequestConfig): AxiosPromise<CreateBatchSignUrlResponse>;
   /** 创建合同对比任务 {@link CreateContractComparisonTaskRequest} {@link CreateContractComparisonTaskResponse} */

@@ -419,7 +419,7 @@ declare namespace V20180717 {
     SubtitleInfoSet?: SubtitleInfoInput[];
     /** 第三方DRM加密信息。暂不支持任务流的方式使用第三方DRM信息发起任务。 */
     DrmInfo?: ThirdPartyDrmInfo;
-    /** 输出文件的保存路径。需要设置OutputAsIndependentMedia=ON需要与 FileID + Path 模式的应用配合使用 */
+    /** 输出文件的保存路径。可以使用以下变量名：{inputName}: 源对象文件名，不含扩展名{inputFormat}: 源对象文件扩展名，不含 .{format}: 产物扩展名，不含 .{definition}:此子任务使用的处理模板 ID{inputFileId}: 源媒资的 FileId需要设置OutputAsIndependentMedia=ON需要与 FileID + Path 模式的应用配合使用 */
     OutputObjectPath?: string;
   }
 
@@ -2029,6 +2029,8 @@ declare namespace V20180717 {
 
   /** AIGC 混元 3D 任务的输入。 */
   interface AigcHunyuan3DTaskInput {
+    /** 指定模型版本。枚举值：3.1： 混元 v3.1 系列。3.6： 混元 v3.6 旗舰版，支持 1000 至 2000000 面，纹理支持 2k/4k/8k（默认 4k）。3.6-flash： 混元 v3.6 极速版，支持 1000 至 2000000 面，纹理支持 2k/4k（默认 2k），生成速度约为旗舰版 1/3。默认值：3.1 */
+    ModelVersion?: string;
     /** 生成 3D 的参考图片信息。 */
     ImageInfos?: AigcHunyuan3DReferenceImageInfo[];
     /** 用于生成 3D 模型的多视角图片信息。数组长度必须在2-8之间，且必须包含 front 视角。 */
@@ -2053,6 +2055,22 @@ declare namespace V20180717 {
     Style?: string;
     /** 任务的输出媒体文件配置。 */
     OutputConfig?: AigcHunyuan3DOutputConfig;
+    /** 是否按 FaceCount 强制生成面数。枚举值：Enabled： 强制。Disabled： 不强制。默认值：Disabled支持范围：3.6 / 3.6-flash 的 Normal（text2gen / image2gen / views2gen）与 Geometry（text2geometry / image2geometry / views2geometry）场景；3.1 与 Texture 场景不生效。 */
+    FaceStrictMode?: string;
+    /** 纹理贴图偏好，是否优先减少接缝。枚举值：Enabled： 优先减少接缝。Disabled： 优先保留细节。默认值：Disabled支持范围：3.6 / 3.6-flash 的 Normal（text2gen / image2gen / views2gen）与 Texture（image2texture / views2texture）场景；Geometry 场景不生效。 */
+    SeamLess?: string;
+    /** 纹理贴图分辨率，可选值：2k、4k、8k。支持范围：3.6 支持 2k/4k/8k，默认 4k；3.6-flash 支持 2k/4k，默认 2k，不支持 8k。仅 3.6 / 3.6-flash 的 Normal 与 Texture 场景支持；Geometry 场景不生效。 */
+    TexRes?: string;
+    /** 纹理贴图格式，可选值：png、jpeg、jpg、webp，默认 jpeg。支持范围：仅 3.6 / 3.6-flash 的 Normal 与 Texture 场景支持；Geometry 场景不生效。 */
+    TexFmt?: string;
+    /** 是否将输入图中的光照效果烘焙到贴图。枚举值：Enabled： 保留原图光影。Disabled： 去除光照生成固有色贴图。默认值：Disabled支持范围：仅 3.6 / 3.6-flash 的 Normal 与 Texture 场景支持；Geometry 场景不生效。 */
+    BakeLighting?: string;
+    /** AO（环境光遮蔽）强度。取值范围：[0, 1]默认值：0支持范围：3.6 为 views2gen（Normal）与 views2texture；3.6-flash 为 text2gen / image2gen / views2gen（Normal）与 image2texture / views2texture。Geometry 及其他模型不生效。 */
+    AoStrength?: number;
+    /** 是否额外输出 RMA 贴图。枚举值：Enabled： 输出。Disabled： 不输出。默认值：Disabled支持范围：仅 3.6 / 3.6-flash 的 image2texture / views2texture 支持；其他模型不生效。 */
+    AddRma?: string;
+    /** 业务自定义水印内容，生成在图片右下角。去除换行和空格后最多 16 个字符。支持范围：3.6 / 3.6-flash 的 gen（Normal：text2gen / image2gen / views2gen）、text2geometry 及 image2texture / views2texture；image2geometry / views2geometry 不支持。 */
+    Footnote?: string;
   }
 
   /** AIGC 混元 3D 任务的输出信息。 */
@@ -8941,7 +8959,7 @@ declare namespace V20180717 {
     OverrideParameter?: OverrideTranscodeParameter;
     /** 字幕压制信息列表。最大可支持 2 个。 */
     SubtitleInfoSet?: SubtitleInfoInput[];
-    /** 输出文件的保存路径。需要设置OutputAsIndependentMedia=ON需要与 FileID + Path 模式的应用配合使用 */
+    /** 输出文件的保存路径。可以使用以下变量名：{inputName}: 源对象文件名，不含扩展名{inputFormat}: 源对象文件扩展名，不含 .{format}: 产物扩展名，不含 .{definition}:此子任务使用的处理模板 ID{inputFileId}: 源媒资的 FileId需要设置OutputAsIndependentMedia=ON需要与 FileID + Path 模式的应用配合使用 */
     OutputObjectPath?: string;
   }
 
@@ -10220,6 +10238,8 @@ declare namespace V20180717 {
   interface CreateAigcHunyuan3DTaskRequest {
     /** 点播应用 ID。从2023年12月25日起开通点播的客户，如访问点播应用中的资源（无论是默认应用还是新创建的应用），必须将该字段填写为应用 ID。 */
     SubAppId?: number;
+    /** 指定模型版本。枚举值：3.1： 混元 v3.1 系列3.6： 混元 v3.6 旗舰版，支持 1000 至 2000000 面，纹理支持 2k/4k/8k（默认 4k）3.6-flash： 混元 v3.6 极速版，支持 1000 至 2000000 面，纹理支持 2k/4k（默认 2k），生成速度约为旗舰版 1/3。默认值：3.1 */
+    ModelVersion?: string;
     /** 生成 3D 模型的参考图片信息。入参限制：数组长度最大为1。ImageInfos、MultiViewImageInfos、Prompt 三个入参各自互斥，有且只能填写一个。 */
     ImageInfos?: AigcHunyuan3DReferenceImageInfo[];
     /** 用于生成 3D 模型的多视角图片信息。入参限制：数组长度必须在2-8之间，且必须包含 front 视角。ImageInfos、MultiViewImageInfos、Prompt 三个入参各自互斥，有且只能填写一个。 */
@@ -10242,6 +10262,22 @@ declare namespace V20180717 {
     Seed?: number;
     /** 风格控制词。 */
     Style?: string;
+    /** 是否按 FaceCount 强制生成面数。枚举值：Enabled： 强制。Disabled： 不强制。默认值：Disabled支持范围：3.6 / 3.6-flash 的 Normal（text2gen / image2gen / views2gen）与 Geometry（text2geometry / image2geometry / views2geometry）场景；3.1 与 Texture 场景不生效。 */
+    FaceStrictMode?: string;
+    /** 纹理贴图偏好，是否优先减少接缝。枚举值：Enabled： 优先减少接缝。Disabled： 优先保留细节。默认值：Disabled支持范围：3.6 / 3.6-flash 的 Normal（text2gen / image2gen / views2gen）与 Texture（image2texture / views2texture）场景；Geometry 场景不生效。 */
+    SeamLess?: string;
+    /** 纹理贴图分辨率，可选值：2k、4k、8k。支持范围：3.6 支持 2k/4k/8k，默认 4k；3.6-flash 支持 2k/4k，默认 2k，不支持 8k。仅 3.6 / 3.6-flash 的 Normal 与 Texture 场景支持；Geometry 场景不生效。 */
+    TexRes?: string;
+    /** 纹理贴图格式，可选值：png、jpeg、jpg、webp，默认 jpeg。支持范围：仅 3.6 / 3.6-flash 的 Normal 与 Texture 场景支持；Geometry 场景不生效。 */
+    TexFmt?: string;
+    /** 是否将输入图中的光照效果烘焙到贴图。枚举值：Enabled： 保留原图光影。Disabled： 去除光照生成固有色贴图。默认值：Disabled支持范围：仅 3.6 / 3.6-flash 的 Normal 与 Texture 场景支持；Geometry 场景不生效。 */
+    BakeLighting?: string;
+    /** AO（环境光遮蔽）强度。取值范围：[0, 1]默认值：0支持范围：3.6 为 views2gen（Normal）与 views2texture；3.6-flash 为 text2gen / image2gen / views2gen（Normal）与 image2texture / views2texture。Geometry 及其他模型不生效。 */
+    AoStrength?: number;
+    /** 是否额外输出 RMA 贴图。枚举值：Enabled： 输出。Disabled： 不输出。默认值：Disabled支持范围：仅 3.6 / 3.6-flash 的 image2texture / views2texture 支持；其他模型不生效。 */
+    AddRma?: string;
+    /** 业务自定义水印内容，生成在图片右下角。去除换行和空格后最多 16 个字符。支持范围：3.6 / 3.6-flash 的 gen（Normal：text2gen / image2gen / views2gen）、text2geometry 及 image2texture / views2texture；image2geometry / views2geometry 不支持。 */
+    Footnote?: string;
     /** 任务的输出媒体文件配置。 */
     OutputConfig?: AigcHunyuan3DOutputConfig;
     /** 用于去重的识别码，如果三天内曾有过相同的识别码的请求，则本次的请求会返回错误。最长 50 个字符，不带或者带空字符串表示不做去重。 */
@@ -11926,11 +11962,11 @@ declare namespace V20180717 {
   interface DescribeCDNStatDetailsRequest {
     /** 查询指标，取值有：Traffic：流量，单位为 Byte。Bandwidth：带宽，单位为 Bps。Requests：请求数。QUICRequests：QUIC 请求数。IpVisit：IP 访问数。 */
     Metric: string;
-    /** 起始时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/266/11732)。 */
+    /** 起始时间，使用 ISO 日期格式。 */
     StartTime: string;
-    /** 结束时间，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/266/11732)。 */
+    /** 结束时间，使用 ISO 日期格式。 */
     EndTime: string;
-    /** 点播[应用](/document/product/266/14574) ID。从2023年12月25日起开通点播的客户，如访问点播应用中的资源（无论是默认应用还是新创建的应用），必须将该字段填写为应用 ID。 */
+    /** 点播应用 ID。从2023年12月25日起开通点播的客户，如访问点播应用中的资源（无论是默认应用还是新创建的应用），必须将该字段填写为应用 ID。 */
     SubAppId?: number;
     /** 域名列表。一次最多查询20个域名的数据。默认返回所有域名叠加的用量数据。 */
     DomainNames?: string[];
@@ -11942,6 +11978,8 @@ declare namespace V20180717 {
     Isps?: string[];
     /** 每条数据的时间粒度，单位：分钟，取值有：5：5 分钟粒度，返回指定查询时间内5分钟粒度的明细数据。1440：天粒度，返回指定查询时间内1天粒度的数据。起始时间和结束时间跨度大于24小时，只支持天粒度的数据。当 StartTime 和 EndTime 时间跨度大于24小时时，DataInterval 默认为 1440。 */
     DataInterval?: number;
+    /** 点播子应用ID列表。 */
+    SubAppIds?: number[];
   }
 
   interface DescribeCDNStatDetailsResponse {
@@ -11954,18 +11992,20 @@ declare namespace V20180717 {
   }
 
   interface DescribeCDNUsageDataRequest {
-    /** 起始日期，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/266/11732)。 */
+    /** 起始日期，使用 ISO 日期格式。 */
     StartTime: string;
-    /** 结束日期，需大于开始日期，使用 [ISO 日期格式](https://cloud.tencent.com/document/product/266/11732)。 */
+    /** 结束日期，需大于开始日期，使用 ISO 日期格式。 */
     EndTime: string;
     /** CDN 统计数据类型，有效值：Flux：流量，单位为 byte。Bandwidth：带宽，单位为 bps。 */
     DataType: string;
-    /** 点播[应用](/document/product/266/14574) ID。从2023年12月25日起开通点播的客户，如访问点播应用中的资源（无论是默认应用还是新创建的应用），必须将该字段填写为应用 ID。 */
+    /** 点播应用 ID。从2023年12月25日起开通点播的客户，如访问点播应用中的资源（无论是默认应用还是新创建的应用），必须将该字段填写为应用 ID。 */
     SubAppId?: number;
     /** 用量数据的时间粒度，单位：分钟，取值有：5：5 分钟粒度，返回指定查询时间内5分钟粒度的明细数据。60：小时粒度，返回指定查询时间内1小时粒度的数据。1440：天粒度，返回指定查询时间内1天粒度的数据。默认值为1440，返回天粒度的数据。 */
     DataInterval?: number;
     /** 域名列表。一次最多查询20个域名的用量数据。可以指定多个域名，查询这些域名叠加的用量数据。默认返回所有域名叠加的用量数据。 */
     DomainNames?: string[];
+    /** 点播子应用ID列表。 */
+    SubAppIds?: number[];
   }
 
   interface DescribeCDNUsageDataResponse {

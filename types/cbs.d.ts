@@ -834,6 +834,18 @@ declare interface DeleteDiskBackupsResponse {
   RequestId?: string;
 }
 
+declare interface DeleteDiskSecurityConfigurationsRequest {
+  /** 是否删除BindAutoSnapshotPolicy项配置， 为true时，删除 */
+  BindAutoSnapshotPolicy?: boolean;
+  /** 是否删除BackupDeleteDisk项配置， 为true时，删除 */
+  BackupDeleteDisk?: boolean;
+}
+
+declare interface DeleteDiskSecurityConfigurationsResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteSnapshotGroupRequest {
   /** 快照组ID。 */
   SnapshotGroupId?: string;
@@ -958,6 +970,18 @@ declare interface DescribeDiskConfigQuotaRequest {
 declare interface DescribeDiskConfigQuotaResponse {
   /** 云盘配置列表。 */
   DiskConfigSet?: DiskConfig[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeDiskSecurityConfigurationsRequest {
+}
+
+declare interface DescribeDiskSecurityConfigurationsResponse {
+  /** 默认绑定定期快照策略的可用区集合 */
+  BindAutoSnapshotPolicy?: string[];
+  /** 默认执行被动销毁时快照备份的可用区集合 */
+  BackupDeleteDisk?: string[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1364,6 +1388,18 @@ declare interface ModifyDiskExtraPerformanceResponse {
   RequestId?: string;
 }
 
+declare interface ModifyDiskSecurityConfigurationsRequest {
+  /** 默认绑定定期快照策略的可用区集合 */
+  BindAutoSnapshotPolicy?: string[];
+  /** 默认执行被动销毁时快照备份的可用区集合 */
+  BackupDeleteDisk?: string[];
+}
+
+declare interface ModifyDiskSecurityConfigurationsResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyDisksChargeTypeRequest {
   /** 一个或多个待操作的云硬盘ID,可以通过[DescribeDisks](/document/product/362/16315)接口查询。每次请求批量云硬盘上限为100。 */
   DiskIds: string[];
@@ -1563,6 +1599,8 @@ declare interface Cbs {
   DeleteAutoSnapshotPolicies(data: DeleteAutoSnapshotPoliciesRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAutoSnapshotPoliciesResponse>;
   /** 删除云硬盘备份点 {@link DeleteDiskBackupsRequest} {@link DeleteDiskBackupsResponse} */
   DeleteDiskBackups(data: DeleteDiskBackupsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDiskBackupsResponse>;
+  /** 删除用户云盘安全配置 {@link DeleteDiskSecurityConfigurationsRequest} {@link DeleteDiskSecurityConfigurationsResponse} */
+  DeleteDiskSecurityConfigurations(data?: DeleteDiskSecurityConfigurationsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDiskSecurityConfigurationsResponse>;
   /** 删除快照组 {@link DeleteSnapshotGroupRequest} {@link DeleteSnapshotGroupResponse} */
   DeleteSnapshotGroup(data?: DeleteSnapshotGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteSnapshotGroupResponse>;
   /** 删除快照 {@link DeleteSnapshotsRequest} {@link DeleteSnapshotsResponse} */
@@ -1577,6 +1615,8 @@ declare interface Cbs {
   DescribeDiskBackups(data?: DescribeDiskBackupsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDiskBackupsResponse>;
   /** 查询云硬盘配额 {@link DescribeDiskConfigQuotaRequest} {@link DescribeDiskConfigQuotaResponse} */
   DescribeDiskConfigQuota(data: DescribeDiskConfigQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDiskConfigQuotaResponse>;
+  /** 查询用户云硬盘安全配置 {@link DescribeDiskSecurityConfigurationsRequest} {@link DescribeDiskSecurityConfigurationsResponse} */
+  DescribeDiskSecurityConfigurations(data?: DescribeDiskSecurityConfigurationsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDiskSecurityConfigurationsResponse>;
   /** 查询云硬盘独享集群列表 {@link DescribeDiskStoragePoolRequest} {@link DescribeDiskStoragePoolResponse} */
   DescribeDiskStoragePool(data?: DescribeDiskStoragePoolRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeDiskStoragePoolResponse>;
   /** 查询云硬盘列表 {@link DescribeDisksRequest} {@link DescribeDisksResponse} */
@@ -1627,6 +1667,8 @@ declare interface Cbs {
   ModifyDiskBackupQuota(data: ModifyDiskBackupQuotaRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDiskBackupQuotaResponse>;
   /** 调整云硬盘额外性能 {@link ModifyDiskExtraPerformanceRequest} {@link ModifyDiskExtraPerformanceResponse} */
   ModifyDiskExtraPerformance(data: ModifyDiskExtraPerformanceRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDiskExtraPerformanceResponse>;
+  /** 修改云硬盘安全配置 {@link ModifyDiskSecurityConfigurationsRequest} {@link ModifyDiskSecurityConfigurationsResponse} */
+  ModifyDiskSecurityConfigurations(data?: ModifyDiskSecurityConfigurationsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDiskSecurityConfigurationsResponse>;
   /** 修改弹性云硬盘计费模式 {@link ModifyDisksChargeTypeRequest} {@link ModifyDisksChargeTypeResponse} */
   ModifyDisksChargeType(data: ModifyDisksChargeTypeRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyDisksChargeTypeResponse>;
   /** 修改云硬盘续费标识 {@link ModifyDisksRenewFlagRequest} {@link ModifyDisksRenewFlagResponse} */

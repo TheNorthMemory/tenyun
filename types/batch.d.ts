@@ -650,20 +650,22 @@ declare interface OutputMappingOption {
 
 /** 描述了实例的抽象位置，包括其所在的可用区，所属的项目，宿主机（仅专用宿主机产品可用），母机IP，专有预扣资源等 */
 declare interface Placement {
-  /** 实例所属的可用区名称。该参数可以通过调用 [DescribeZones](https://cloud.tencent.com/document/product/213/15707) 的返回值中的Zone字段来获取。 */
+  /** 实例所属的可用区名称。该参数可以通过调用 DescribeZones 的返回值中的Zone字段来获取。 */
   Zone: string;
-  /** 实例所属项目ID。该参数可以通过调用 [DescribeProject](https://cloud.tencent.com/document/api/651/78725) 的返回值中的 `ProjectId` 字段来获取。默认取值0，表示默认项目。 */
+  /** 实例所属项目ID。该参数可以通过调用 DescribeProject 的返回值中的 ProjectId 字段来获取。默认取值0，表示默认项目。 */
   ProjectId?: number;
-  /** 实例所属的专用宿主机ID列表，仅用于入参。如果您有购买专用宿主机并且指定了该参数，则您购买的实例就会随机的部署在这些专用宿主机上。该参数可以通过调用 [DescribeHosts](https://cloud.tencent.com/document/api/213/16474) 的返回值中的 `HostId` 字段来获取。 */
+  /** 实例所属的专用宿主机ID列表，仅用于入参。如果您有购买专用宿主机并且指定了该参数，则您购买的实例就会随机的部署在这些专用宿主机上。该参数可以通过调用 DescribeHosts 的返回值中的 HostId 字段来获取。 */
   HostIds?: string[];
   /** 实例所属的专用宿主机ID，仅用于出参。 */
   HostId?: string;
-  /** 专有资源预扣策略。取值范围：ResourcePool：使用实例资源池进行资源预扣 */
+  /** 专有资源预扣策略。枚举值：ResourcePool： 实例资源池PreparedInstance： 预扣包 */
   DedicatedResourcePackTenancy?: string;
   /** 专有预扣资源ID列表。形如：rpp-7eumgm3l。通过指定专有预扣资源创建实例时，必须同时指定匹配的DedicatedResourcePackTenancy。 */
   DedicatedResourcePackIds?: string[];
   /** 实例所属的实例资源池机架ID，仅用于出参。 */
   RackId?: string;
+  /** 专有预扣资源池实例所在的物理机ID列表。参数格式：形如：pm-6prezzv7。入参限制：通过指定专有预扣资源池创建实例时，必须同时指定匹配的DedicatedResourcePackTenancy。 */
+  PhysicalMachineIds?: string[];
 }
 
 /** 重定向信息 */

@@ -113,7 +113,7 @@ TenYun {
 
 ## 支持的产品及服务
 
-<details><summary>共计 265+ 款产品，17095+ 服务数</summary>
+<details><summary>共计 266+ 款产品，17103+ 服务数</summary>
 
 产品标识 | 产品说明 | 最新版本(数) | 历史版本(数)
 --- | --- | --- | ---
@@ -162,7 +162,7 @@ cam | [访问管理](https://cloud.tencent.com/document/product/598) | 2019-01-1
 captcha | [验证码](https://cloud.tencent.com/document/product/1110) | 2019-07-22(18) |
 car | [应用云渲染](https://cloud.tencent.com/document/product/1547) | 2022-01-10(10) |
 cat | [云拨测](https://cloud.tencent.com/document/product/280) | 2018-04-09(14) |
-cbs | [云硬盘](https://cloud.tencent.com/document/product/362) | 2017-03-12(61) |
+cbs | [云硬盘](https://cloud.tencent.com/document/product/362) | 2017-03-12(64) |
 ccc | [云联络中心](https://cloud.tencent.com/document/product/679) | 2020-02-10(84) |
 cdb | [云数据库 MySQL](https://cloud.tencent.com/document/product/236) | 2017-03-20(182) |
 cdc | [本地专用集群](https://cloud.tencent.com/document/product/1346) | 2020-12-14(24) |
@@ -192,6 +192,7 @@ cloudstudio | [Cloud Studio（云端 IDE）](https://cloud.tencent.com/document/
 cls | [日志服务](https://cloud.tencent.com/document/product/614) | 2020-10-16(236) |
 cme | [多媒体创作引擎](https://cloud.tencent.com/document/product/1156) | 2019-10-29(52) |
 cmq | [消息队列 CMQ](https://cloud.tencent.com/document/product/406) | 2019-03-04(2) |
+cmr | [模型路由](https://cloud.tencent.com/document/product/1829) | 2018-03-17(1) |
 cms | 内容安全 | 2019-03-21(6) |
 cngw | [云原生智能网关](https://cloud.tencent.com/document/product/1826) | 2023-04-18(137) |
 config | [配置审计](https://cloud.tencent.com/document/product/1579) | 2022-08-02(67) |
@@ -230,8 +231,8 @@ eiam | [数字身份管控平台（员工版）](https://cloud.tencent.com/docum
 eis | [数据连接器](https://cloud.tencent.com/document/product/1270) | 2021-06-01(5) | 2020-07-15(3) |
 emr | [弹性 MapReduce](https://cloud.tencent.com/document/product/589) | 2019-01-03(107) |
 es | [Elasticsearch Service](https://cloud.tencent.com/document/product/845) | 2025-01-01(10) | 2018-04-16(93) |
-ess | [腾讯电子签企业版](https://cloud.tencent.com/document/product/1323) | 2020-11-11(158) |
-essbasic | [腾讯电子签（基础版）](https://cloud.tencent.com/document/product/1420) | 2021-05-26(100) | 2020-12-22(53) |
+ess | [腾讯电子签企业版](https://cloud.tencent.com/document/product/1323) | 2020-11-11(159) |
+essbasic | [腾讯电子签（基础版）](https://cloud.tencent.com/document/product/1420) | 2021-05-26(101) | 2020-12-22(53) |
 evt | [事件中心](https://cloud.tencent.com/document/product/1808) | 2025-02-17(5) |
 facefusion | [人脸融合](https://cloud.tencent.com/document/product/670) | 2022-09-27(3) | 2018-12-01(3) |
 faceid | [人脸核身](https://cloud.tencent.com/document/product/1007) | 2018-03-01(38) |
@@ -240,7 +241,7 @@ ft | [人像变换](https://cloud.tencent.com/document/product/1202) | 2020-03-0
 fwm | [防火墙管理](https://cloud.tencent.com/document/product/1812) | 2025-06-11(53) |
 ga2 | [全球加速](https://cloud.tencent.com/document/product/1817) | 2025-01-15(44) |
 gaap | [全球应用加速](https://cloud.tencent.com/document/product/608) | 2018-05-29(102) |
-gme | [游戏多媒体引擎](https://cloud.tencent.com/document/product/607) | 2018-07-11(39) |
+gme | [游戏多媒体引擎](https://cloud.tencent.com/document/product/607) | 2018-07-11(37) |
 goosefs | [数据加速器 GooseFS](https://cloud.tencent.com/document/product/1424) | 2022-05-19(50) |
 gs | [云游戏](https://cloud.tencent.com/document/product/1162) | 2019-11-18(87) |
 gwlb | [网关负载均衡](https://cloud.tencent.com/document/product/1782) | 2024-09-06(19) |
@@ -270,7 +271,7 @@ keewidb | [云数据库 KeeWiDB](https://cloud.tencent.com/document/product/1520
 kms | [密钥管理系统](https://cloud.tencent.com/document/product/573) | 2019-01-18(70) |
 lcic | [实时互动-教育版](https://cloud.tencent.com/document/product/1639) | 2022-08-17(85) |
 lighthouse | [轻量应用服务器](https://cloud.tencent.com/document/product/1207) | 2020-03-24(120) |
-live | [云直播CSS](https://cloud.tencent.com/document/product/267) | 2018-08-01(285) |
+live | [云直播CSS](https://cloud.tencent.com/document/product/267) | 2018-08-01(289) |
 lke | [腾讯云智能体开发平台](https://cloud.tencent.com/document/product/1759) | 2023-11-30(106) |
 lkeap | [知识引擎原子能力](https://cloud.tencent.com/document/product/1772) | 2024-05-22(11) |
 lowcode | [云开发低码](https://cloud.tencent.com/document/product/1301) | 2021-01-08(17) |

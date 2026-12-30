@@ -2955,6 +2955,10 @@ declare namespace V20180724 {
     InstanceDesc?: string;
     /** dashboard 的 URL */
     GrafanaDashboardURL?: string;
+    /** Target名 */
+    MonitorName?: string | null;
+    /** 监控类型。值包括 PodMonitor、ServiceMonitor、Probe、RawJob */
+    MonitorType?: string | null;
   }
 
   /** prometheus集成指标详情 */
@@ -5217,10 +5221,12 @@ declare namespace V20180724 {
   }
 
   interface DeleteGrafanaNotificationChannelRequest {
-    /** 通道 ID 数组。例如：nchannel-abcd1234，通过 DescribeGrafanaChannels 获取 */
-    ChannelIDs: string[];
     /** Grafana 实例 ID，例如：grafana-abcdefgh */
     InstanceId: string;
+    /** 通道 ID 数组通过 DescribeGrafanaChannels 获取 */
+    ChannelIDs?: string[];
+    /** 通道 ID 数组通过 DescribeGrafanaChannels 获取 */
+    ChannelIds?: string[];
   }
 
   interface DeleteGrafanaNotificationChannelResponse {
@@ -6101,6 +6107,8 @@ declare namespace V20180724 {
     ChannelName?: string;
     /** 告警通道 ID，例如：nchannel-abcd1234 */
     ChannelIDs?: string[];
+    /** 告警通道 ID */
+    ChannelIds?: string[];
     /** 告警通道状态 */
     ChannelState?: number;
   }

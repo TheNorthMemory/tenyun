@@ -918,6 +918,12 @@ declare interface CosPathInfo {
   Paths: string[] | null;
   /** COSFS 自定义挂载参数，用于覆盖 cosfs2 默认配置。 */
   MountParams?: string;
+  /** COS 高性能桶（Rapid Bucket）所在可用区 */
+  Zone?: string;
+  /** COS 高性能桶所在私有网络 ID */
+  VpcId?: string;
+  /** COS 高性能桶所在子网 ID */
+  SubnetId?: string;
 }
 
 /** 定时扩缩任务 */
@@ -2884,6 +2890,8 @@ declare interface NotebookDetail {
   SSHConfig?: SSHConfig | null;
   /** GooseFS存储配置 */
   VolumeSourceGooseFS?: GooseFS | null;
+  /** 告警信息 */
+  Warnings?: Warning[] | null;
   /** 子用户ID */
   SubUin?: string;
   /** 调度节点ID */
@@ -2894,10 +2902,58 @@ declare interface NotebookDetail {
   JobCreateTime?: string;
   /** Appid */
   AppId?: string | null;
+  /** 自定义环境变量 */
+  Envs?: EnvVar[] | null;
+  /** 自定义端口暴露 */
+  ExposePortConfig?: ExposePortConfig;
+  /** 系统盘信息 */
+  SystemDiskConfig?: SystemDiskConfig;
+  /** 项目ID */
+  TiProjectId?: string;
   /** 描述 */
   Description?: string | null;
+  /** Isaac Sim GUI 配置 */
+  IsaacSimConfig?: IsaacSimConfig;
+  /** 运行记录列表 */
+  RunRecords?: NotebookRunRecord[];
   /** 最后操作者信息 */
   LatestOperatorInfo?: OperatorInfo;
+  /** Worker配置 */
+  WorkerConfig?: WorkerConfig;
+  /** 是否有 worker 实例 */
+  HasWorkerInstance?: boolean;
+  /** 错误标题说明 */
+  FailureTitle?: string;
+  /** 发生错误的实例 ID */
+  FailureInstanceIds?: string[];
+  /** 开发机调度策略 */
+  SchedulePolicy?: NotebookSchedulePolicy;
+  /** 开始排队时间 */
+  StartScheduleTime?: string;
+  /** 资源供应属性 */
+  ResourceSupplyAttribute?: ResourceSupplyAttribute;
+}
+
+/** 开发机单次运行记录 */
+declare interface NotebookRunRecord {
+  /** 执行ID (Job 实例ID) */
+  InstanceId?: string;
+  /** 运行开始时间 */
+  StartTime?: string | null;
+  /** 结束时间 */
+  EndTime?: string | null;
+  /** 停止原因 */
+  StopReason?: string | null;
+  /** Job 状态 */
+  Status?: string | null;
+}
+
+/** 开发机调度策略 */
+declare interface NotebookSchedulePolicy {
+  /** 优先级，取值 p0~p9，p0 最高。只在 EnableQueue=true 时生效；不传就用资源组的默认优先级 */
+  PriorityClass?: string;
+  /** 资源组资源不足时是否排队。true：进入排队中（Pending）等待调度；false：直接失败。只支持包年包月，默认 false */
+  EnableQueue?: boolean;
 }
 
 /** Notebook列表元素 */
@@ -4104,6 +4160,12 @@ declare interface SSHConfig {
   IsAddressChanged?: boolean | null;
   /** POD访问信息 */
   PodSSHInfo?: PodSSHInfo | null;
+  /** VPC内访问信息 */
+  VpcSSHInfoList?: VpcSSHInfo[] | null;
+  /** SSH登陆时系统用户名称 */
+  SSHUserName?: string;
+  /** 共享网关SSH登陆IP */
+  IP?: string;
   /** SSH凭证列表 */
   UserCredentialIdList?: string[];
   /** 是否关闭 SSH 共享公网访问。仅在 SSHConfig.Enable=true 时生效。false 或未传表示使用共享公网入口；true 表示只开启任务 SSH，不申请共享公网入口。默认值：false */
@@ -5364,6 +5426,22 @@ declare interface VolumeMount {
   PublicDataSource?: PublicDataSourceFS;
 }
 
+/** Notebook SSH配置私有连接详细信息 */
+declare interface VpcSSHInfo {
+  /** vpc id */
+  VpcId?: string;
+  /** 子网Id */
+  SubnetId?: string;
+  /** 用户自定义映射域名 */
+  MappingDomain?: string;
+  /** 终端节点VIP */
+  PrivateLinkVip?: string;
+  /** SSH端口 */
+  Port?: number;
+  /** ssh访问命令 */
+  LoginCommand?: string;
+}
+
 /** 模型评测预热配置 */
 declare interface WarmupConfig {
   /** 预热时长（秒） */
@@ -5382,6 +5460,14 @@ declare interface WarmupDataset {
   Dataset?: SimpleCFSConfig;
   /** 预热使用的评测项，Source 为 `EVALUATION_SET` 时填写 */
   EvaluationSet?: EvaluationSet;
+}
+
+/** 任务生命周期中的非致命错误信息 */
+declare interface Warning {
+  /** warning原因 */
+  Reason?: string | null;
+  /** warning详细信息 */
+  Message?: string | null;
 }
 
 /** 服务的权重 */
@@ -9385,8 +9471,22 @@ declare interface ModifyNotebookRequest {
   SSHConfig?: SSHConfig;
   /** 自定义环境变量 */
   Envs?: EnvVar[];
+  /** 暴露容器端口配置 */
+  ExposePortConfig?: ExposePortConfig;
+  /** 系统盘信息 */
+  SystemDiskConfig?: SystemDiskConfig;
   /** 描述 */
   Description?: string;
+  /** Isaac Sim GUI 配置 */
+  IsaacSimConfig?: IsaacSimConfig;
+  /** 开发机 worker 配置 */
+  WorkerConfig?: WorkerConfig;
+  /** 资源供应属性 */
+  ResourceSupplyAttribute?: ResourceSupplyAttribute;
+  /** 队列ID */
+  Queues?: string[];
+  /** 开发机调度策略 */
+  SchedulePolicy?: NotebookSchedulePolicy;
 }
 
 declare interface ModifyNotebookResponse {

@@ -1518,6 +1518,36 @@ declare interface Voice {
   Emotion?: string;
 }
 
+/** 腾讯云智能体开发平台（ADP）对话端专用配置。详见 https://cloud.tencent.com/document/product/1759/129202 。 */
+declare interface VoiceConversationADPConfig {
+  /** ADP 应用密钥 AppKey。 */
+  AppKey: string;
+  /** ADP 对话端请求地址。 */
+  Url: string;
+  /** 支持在对话的过程中传入指定模型， 同一个 ConversationId 下传入不同的模型名称可以保持上下文之间的关联。空=跟随应用配置。 */
+  ModelName?: string;
+  /** 角色指令（提示词）, 为空时使用应用配置默认设定，填写时取当前值。 */
+  SystemRole?: string;
+  /** 用户 ID（外部输入，建议唯一，标识当前接入会话的用户，在应用中作为 API 参数 VisitorBizId 的值，可以在应用中被引用）。 */
+  UserId?: string;
+  /** 用户名（外部输入，在应用中作为 API 参数 VisitorUserAccount 的值，可以在应用中被引用）。 */
+  UserName?: string;
+  /** 会话 ID，用于标识一个会话（外部系统提供，建议不同的用户端会话传入不同的ConversationId，否则同一个应用下的不同用户的消息记录会串掉）。 */
+  ConversationId?: string;
+  /** 是否开启联网搜索。取值范围：空字符串：跟随应用配置enable：打开联网搜索disable：关闭联网搜索 */
+  SearchNetwork?: string;
+  /** 是否开启工作流。取值范围：空字符串：跟随应用配置（页面无配置工作流开关的入口，默认是开启）enable：开启工作流disable：关闭工作流 */
+  WorkflowStatus?: string;
+  /** 是否开启流式传输。取值范围：空字符串：跟随应用配置enable：流式传输disable：非流式传输 */
+  Stream?: string;
+  /** 流式回复频率控制：控制应用回包频率。该值表示应用每积攒多少字符向调用方回包一次，值越小回包越频繁（体验上越流畅，但流量开销也越大）。当不传值或者为 0 时以系统配置为准。业务限制最大值1000，建议最大值100。注意：该设置项也不会加快大模型输出的时间，只是改变了向调用方回包的频率。因此如果设置很大，则会出现很长时间没有回包的现象。 */
+  StreamingThrottle?: number;
+  /** 是否开启多意图。默认false。 */
+  EnableMultiIntent?: boolean;
+  /** 自定义变量信息。注意：自定义变量对应的是应用配置中的 API 参数，如果应用配置中的参数名称是 API.xxx，在请求中的格式就是："xxx":"value"。 */
+  CustomVariables?: KeyValueItem[];
+}
+
 /** AI对话的任务参数。 */
 declare interface VoiceConversationConfig {
   /** 对话服务在TRTC房间使用的UserId，注意这个userId不能与其他TRTC或者对话服务等已经使用的UserId重复，建议可以把房间ID作为userId的标识的一部分。 */
@@ -2205,8 +2235,10 @@ declare interface CreateVoiceConversationRequest {
   S2SConfig?: VoiceConversationS2SConfig;
   /** 语音识别配置。仅 Cascade 模式必填；S2S 模式忽略。 */
   STTConfig?: VoiceConversationSTTConfig;
-  /** 大模型配置。仅 Cascade 模式必填；S2S 模式忽略。 */
+  /** 大模型配置。仅 Cascade 模式需要填写；S2S 模式忽略。该参数和ADPConfig互斥，只能填写一个。 */
   LLMConfig?: VoiceConversationLLMConfig;
+  /** 腾讯云智能体开发平台（ADP）对话端专用配置。仅 Cascade 模式需要填写；S2S 模式忽略。该参数和LLMConfig互斥，只能填写一个。 */
+  ADPConfig?: VoiceConversationADPConfig;
   /** 语音合成配置。仅 Cascade 模式必填；S2S 模式忽略。 */
   TTSConfig?: VoiceConversationTTSConfig;
   /** 对话控制配置，S2S 模式不支持填写该参数。 */
@@ -3227,8 +3259,10 @@ declare interface ModifyVoiceConversationRequest {
   TaskId: string;
   /** 需要保证同一个任务，每次更新请求中的SequenceNumber递增，防止请求乱序。 */
   SequenceNumber: number;
-  /** 大模型配置。仅 Cascade 模式生效；S2S 模式报错。 */
+  /** 大模型配置。仅 Cascade 模式生效；S2S 模式报错。该参数和ADPConfig互斥，只能填写一个。 */
   LLMConfig?: VoiceConversationLLMConfig;
+  /** 腾讯云智能体开发平台（ADP）对话端专用配置。仅 Cascade 模式需要填写；S2S 模式报错。该参数和LLMConfig互斥，只能填写一个。 */
+  ADPConfig?: VoiceConversationADPConfig;
   /** 端到端语音大模型配置。仅 S2S 模式生效；Cascade 报错。 */
   S2SConfig?: VoiceConversationS2SConfig;
   /** 对话控制配置。仅 Cascade 模式生效。 */

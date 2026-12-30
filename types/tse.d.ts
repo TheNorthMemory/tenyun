@@ -1036,6 +1036,20 @@ declare interface CloudNativeAPIGatewayConfig {
   IPV6FullChain?: boolean;
   /** 负载均衡个性化配置内容 */
   CustomizedConfigContent?: string;
+  /** 是否开启了HTTPS强制跳转 */
+  ForceHTTPSRedirect?: boolean;
+  /** HTTPS强制跳转任务的状态枚举值：Finished： 任务完成Updating： 任务更新中Failed： 任务失败 */
+  ForceHTTPSRedirectTaskStatus?: string;
+  /** 能否配置HTTPS强制跳转 */
+  ForceHTTPSRedirectConfigurable?: boolean;
+  /** 云防火墙终端节点 ID，空表示未绑定。只在公网 IPv4 上回显 ACL，不查询 CLB。 */
+  CloudFirewallEndPointId?: string | null;
+  /** 云防火墙终端节点服务 ID，空表示未绑定。只在公网 IPv4 上回显 ACL，不查询 CLB。 */
+  CloudFirewallEndPointServiceId?: string | null;
+  /** 内网 CLB 类型：L4 / L7（ResolveAclLoadBalancerType 权威口径） */
+  LoadBalancerType?: string | null;
+  /** 是否可切换类型（云梯=false、状态非 Open=false） */
+  LoadBalancerTypeEditable?: boolean | null;
 }
 
 /** LLM 模型 API */
@@ -3092,6 +3106,18 @@ declare interface GovernanceServiceInput {
   ExtendedMetadata?: ExtendedMetadata[];
 }
 
+/** 路由 Host 维度证书状态 */
+declare interface HostCertStatus {
+  /** 域名 */
+  Host?: string;
+  /** 证书状态 */
+  Status?: string;
+  /** 证书 ID */
+  CertId?: string | null;
+  /** 证书来源：ssl=可跳 / native=不可跳 */
+  CertSource?: string;
+}
+
 /** 实例监听端口信息 */
 declare interface InstancePort {
   /** 监听的 http 端口范围。 */
@@ -3230,21 +3256,21 @@ declare interface KongRoutePreview {
   ID: string;
   /** 服务名字 */
   Name?: string;
-  /** 无 */
+  /** HTTP 方法列表。 */
   Methods?: string[] | null;
-  /** 无 */
+  /** 路径列表。 */
   Paths?: string[] | null;
-  /** 无 */
+  /** 域名列表。 */
   Hosts?: string[] | null;
-  /** 无 */
+  /** 协议列表。 */
   Protocols?: string[];
-  /** 无 */
+  /** 是否保留 Host 头。 */
   PreserveHost?: boolean;
-  /** 无 */
+  /** HTTPS 重定向状态码。 */
   HttpsRedirectStatusCode?: number;
-  /** 无 */
+  /** 是否去除匹配的路径前缀。 */
   StripPath?: boolean;
-  /** 无 */
+  /** 创建时间。 */
   CreatedTime?: string;
   /** 是否开启了强制HTTPS */
   ForceHttps?: boolean | null;
@@ -3254,7 +3280,7 @@ declare interface KongRoutePreview {
   ServiceID?: string;
   /** 目的端口 */
   DestinationPorts?: number[];
-  /** 路由的Headers */
+  /** 路由匹配的 Headers 键值列表 */
   Headers?: KVMapping[];
   /** 是否缓存请求body，默认true */
   RequestBuffering?: boolean;
@@ -3272,6 +3298,10 @@ declare interface KongRoutePreview {
   Timeout?: number | null;
   /** 路由超时配置的来源。 */
   TimeoutSource?: string;
+  /** 路由各 Host 的证书状态列表 */
+  HostCerts?: HostCertStatus[];
+  /** 熔断标识：路由 route/inherited，服务 service；空串/缺失=无标识 */
+  BreakerBadge?: string | null;
 }
 
 /** 云原生网关服务详细信息 */
@@ -3340,6 +3370,10 @@ declare interface KongServicePreview {
   Editable?: boolean;
   /** 请求路径 */
   Path?: string | null;
+  /** 该服务是否有服务级熔断策略。service=有，前端显示 [熔断]；空字符串=无，不显示 */
+  BreakerBadge?: string | null;
+  /** 该服务是否被别的熔断策略当作降级目标。referenced=被至少一个策略引用，前端显示 [降级目标]；空字符串=没有被引用，不显示 */
+  FallbackTargetBadge?: string | null;
 }
 
 /** kong实例的服务和路由列表 */
@@ -3388,7 +3422,7 @@ declare interface KongTarget {
   Weight: number;
   /** 创建时间 */
   CreatedTime?: string;
-  /** CVM实例ID */
+  /** Target 对应的 CVM 实例 ID。查询时由网关按 Target IP 在当前 VPC 反查得到；非 CVM 后端为空。 */
   CvmInstanceId?: string;
   /** CVM实例名称 */
   CvmInstanceName?: string;
@@ -3408,7 +3442,7 @@ declare interface KongUpstreamInfo {
   Host?: string;
   /** 端口 */
   Port?: number;
-  /** 服务来源ID */
+  /** 服务来源 ID。可通过 DescribeNativeGatewayServiceSources（查询网关服务来源实例列表）获取，或在控制台查看。 */
   SourceID?: string;
   /** 命名空间 */
   Namespace?: string;
@@ -3428,9 +3462,19 @@ declare interface KongUpstreamInfo {
   ScfLambdaQualifier?: string;
   /** 冷启动时间，单位秒 */
   SlowStart?: number;
-  /** 负载均衡算法，默认为 round-robin，还支持 least-connections，consisten_hashing */
+  /** 负载均衡算法，默认为 round-robin，还支持 least-connections、consistent-hashing */
   Algorithm?: string;
-  /** CVM弹性伸缩组ID */
+  /** 一致性哈希依据。取值 ip、header、cookie。仅 Algorithm 为 consistent-hashing 时有效 */
+  HashOn?: string;
+  /** HashOn 为 header 时的请求 Header 名称，字符为数字、大小写字母、下划线和连字符 */
+  HashOnHeader?: string;
+  /** HashOn 为 cookie 时的 Cookie 名称，字符为数字、大小写字母、下划线和连字符 */
+  HashOnCookie?: string;
+  /** HashOn 为 cookie 时的 Cookie 路径。不传时为 /，必须以 / 开头 */
+  HashOnCookiePath?: string;
+  /** 一致性哈希的槽位数，范围 10 到 2147483647。仅 Algorithm 为 consistent-hashing 时有效 */
+  Slots?: number;
+  /** CVM 弹性伸缩组 ID，仅 UpstreamType 为 IPList 时有效。可通过弹性伸缩控制台或 DescribeAutoScalingGroups 获取，且伸缩组 VPC 须与网关 VPC 一致。 */
   AutoScalingGroupID?: string;
   /** CVM弹性伸缩组端口 */
   AutoScalingCvmPort?: number;

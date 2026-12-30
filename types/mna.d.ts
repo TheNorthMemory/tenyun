@@ -308,9 +308,9 @@ declare interface HardwareInfo {
   CreateTime?: string;
   /** 硬件序列号 */
   SN?: string;
-  /** license授权有效期 0：月度授权 1：永久授权 */
+  /** license授权有效期0：月度授权1：永久授权 */
   LicensePayMode?: number;
-  /** 付费方 0：客户付费 1：厂商付费 */
+  /** 付费方0：客户付费1：厂商付费 */
   Payer?: number;
   /** 设备分组ID */
   GroupId?: string;
@@ -318,6 +318,16 @@ declare interface HardwareInfo {
   GroupName?: string;
   /** 设备无流量包处理方式，0: 按量付费，1: 截断加速 */
   FlowTrunc?: number;
+  /** 厂商设备ID */
+  HardwareId?: string;
+  /** 接入环境枚举值：0： 公有云网关1： 自有网关 */
+  AccessScope?: number;
+  /** 生效的可接入自有网关集群 ID 列表 */
+  AllowedClusterIds?: string[];
+  /** 可接入集群配置来源 */
+  AccessClustersSource?: string;
+  /** 可接入网关地域 */
+  AllowedRegions?: string[];
 }
 
 /** 三层互通规则信息 */

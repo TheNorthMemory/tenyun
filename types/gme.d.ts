@@ -2,26 +2,6 @@
 
 import { AxiosPromise, AxiosRequestConfig } from "axios";
 
-/** 年龄语音识别子任务 */
-declare interface AgeDetectTask {
-  /** 数据唯一ID */
-  DataId: string;
-  /** 数据文件的url，为 urlencode 编码,音频文件格式支持的类型：.wav、.m4a、.amr、.mp3、.aac、.wma、.ogg */
-  Url: string;
-}
-
-/** 年龄语音任务结果 */
-declare interface AgeDetectTaskResult {
-  /** 数据唯一ID */
-  DataId: string;
-  /** 数据文件的url */
-  Url: string;
-  /** 任务状态，0: 已创建，1:运行中，2:正常结束，3:异常结束，4:运行超时 */
-  Status: number;
-  /** 任务结果：0: 成年，1:未成年，100:未知 */
-  Age: number;
-}
-
 /** 机器人参数 */
 declare interface AgentConfig {
   /** 机器人的UserId，用于进房发起任务。【注意】这个UserId不能与当前房间内的主播观众UserId重复。如果一个房间发起多个任务时，机器人的UserId也不能相互重复，否则会中断前一个任务。需要保证机器人UserId在房间内唯一。 */
@@ -634,22 +614,6 @@ declare interface ControlAIConversationResponse {
   RequestId?: string;
 }
 
-declare interface CreateAgeDetectTaskRequest {
-  /** 应用id */
-  BizId: number;
-  /** 语音检测子任务列表，列表最多支持100个检测子任务。结构体中包含：DataId：数据的唯一IDUrl：数据文件的url，为 urlencode 编码，流式则为拉流地址 */
-  Tasks: AgeDetectTask[];
-  /** 任务结束时gme后台会自动触发回调 */
-  Callback?: string;
-}
-
-declare interface CreateAgeDetectTaskResponse {
-  /** 本次任务提交后唯一id，用于获取任务运行结果 */
-  TaskId?: string;
-  /** 唯一请求 ID，每次请求都会返回。 */
-  RequestId?: string;
-}
-
 declare interface CreateAppRequest {
   /** 应用名称 */
   AppName: string;
@@ -834,22 +798,6 @@ declare interface DescribeAIConversationResponse {
   TaskId?: string;
   /** 开启对话任务时填写的SessionId，如果没写则不返回。 */
   SessionId?: string;
-  /** 唯一请求 ID，每次请求都会返回。 */
-  RequestId?: string;
-}
-
-declare interface DescribeAgeDetectTaskRequest {
-  /** 应用id */
-  BizId: number;
-  /** [创建年龄语音识别任务](https://cloud.tencent.com/document/product/607/60620)时返回的taskid */
-  TaskId: string;
-}
-
-declare interface DescribeAgeDetectTaskResponse {
-  /** 任务ID */
-  TaskId?: string;
-  /** 语音检测返回。Results 字段是 JSON 数组，每一个元素包含：DataId： 请求中对应的 DataId。Url ：该请求中对应的 Url。Status ：子任务状态，0:已创建，1:运行中，2:已完成，3:任务异常，4:任务超时。Age ：子任务完成后的结果，0:成年人，1:未成年人，100:未知结果。 */
-  Results?: AgeDetectTaskResult[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1361,8 +1309,6 @@ declare interface Gme {
   (): Versions;
   /** 操作AI对话机器人 {@link ControlAIConversationRequest} {@link ControlAIConversationResponse} */
   ControlAIConversation(data: ControlAIConversationRequest, config?: AxiosRequestConfig): AxiosPromise<ControlAIConversationResponse>;
-  /** @deprecated 提交年龄语音识别任务 {@link CreateAgeDetectTaskRequest} {@link CreateAgeDetectTaskResponse} */
-  CreateAgeDetectTask(data: CreateAgeDetectTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAgeDetectTaskResponse>;
   /** 创建GME应用 {@link CreateAppRequest} {@link CreateAppResponse} */
   CreateApp(data: CreateAppRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAppResponse>;
   /** 短音频内容理解同步 {@link CreateAudioModerationSyncRequest} {@link CreateAudioModerationSyncResponse} */
@@ -1381,8 +1327,6 @@ declare interface Gme {
   DeleteVoicePrint(data: DeleteVoicePrintRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteVoicePrintResponse>;
   /** 查询AI对话任务状态 {@link DescribeAIConversationRequest} {@link DescribeAIConversationResponse} */
   DescribeAIConversation(data?: DescribeAIConversationRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAIConversationResponse>;
-  /** @deprecated 查询年龄语音识别任务结果 {@link DescribeAgeDetectTaskRequest} {@link DescribeAgeDetectTaskResponse} */
-  DescribeAgeDetectTask(data: DescribeAgeDetectTaskRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAgeDetectTaskResponse>;
   /** 获取应用用量统计数据 {@link DescribeAppStatisticsRequest} {@link DescribeAppStatisticsResponse} */
   DescribeAppStatistics(data: DescribeAppStatisticsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAppStatisticsResponse>;
   /** 获取数据详情 {@link DescribeApplicationDataRequest} {@link DescribeApplicationDataResponse} */

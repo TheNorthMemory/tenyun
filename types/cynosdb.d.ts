@@ -1764,7 +1764,7 @@ declare interface InstanceAuditLogFilter {
   Type: string;
   /** 过滤条件。支持以下条件：WINC-包含（分词维度），WEXC-不包含（分词维度）,INC - 包含,EXC - 不包含,EQS - 等于,NEQ - 不等于,RA - 范围。 */
   Compare: string;
-  /** 过滤的值。反向查询时，多个值之前是且的关系，正向查询多个值是或的关系。 */
+  /** 过滤的值。反向查询时，多个值之间是且的关系；正向查询时，多个值之间是或的关系。 */
   Value: string[];
 }
 
@@ -2314,7 +2314,7 @@ declare interface LogFilter {
   Type?: string;
   /** 过滤条件。支持以下条件： WINC-包含（分词维度）， WEXC-不包含（分词维度）, INC - 包含, EXC - 不包含, EQS - 等于, NEQ - 不等于, RA - 范围。 */
   Compare?: string;
-  /** 过滤的值。反向查询时，多个值之前是且的关系，正向查询多个值是或的关系 */
+  /** 过滤的值。反向查询时，多个值之间是且的关系；正向查询时，多个值之间是或的关系。 */
   Value?: string[];
 }
 
@@ -5085,7 +5085,7 @@ declare interface DescribeAuditLogsRequest {
   Limit?: number;
   /** 分页偏移量。说明：Limit 和 Offset 的取值之和需小于等于65536。 */
   Offset?: number;
-  /** 过滤条件。多个值之前是且的关系。 */
+  /** 过滤条件。多个值之间是且的关系。 */
   LogFilter?: InstanceAuditLogFilter[];
 }
 

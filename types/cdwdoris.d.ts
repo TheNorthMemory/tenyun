@@ -560,6 +560,16 @@ declare interface InstanceInfo {
   TimeZone?: string;
   /** 缓存盘介质：任一计算组为单副本SSD即ELASTIC_REMOTE_SSD（不支持变配多可用区部署等），否则为默认计算组介质；非存算分离为空 */
   CacheDiskType?: string;
+  /** SSL指纹 */
+  SslFingerprint?: string;
+  /** SSL过期时间 */
+  SslExpireTime?: string;
+  /** SSL证书来源 */
+  SslCertSource?: string;
+  /** 内核升级信息 */
+  KernelUpgradeInfo?: KernelUpgradeInfo;
+  /** 集群是否开启内表 Ranger 鉴权 */
+  RangerDorisEnabled?: boolean;
 }
 
 /** 实例节点描述信息 */
@@ -622,6 +632,22 @@ declare interface InstanceOperation {
   OperationDetail?: string;
   /** 计算组id */
   ComputerGroupId?: string;
+}
+
+/** 实例可升级的内核版本信息及预约升级信息。 */
+declare interface KernelUpgradeInfo {
+  /** 目标内核版本号 */
+  TargetVersion?: string;
+  /** 目标内核完整构建版本号 */
+  TargetBuildVersion?: string;
+  /** 内核版本升级内容说明 */
+  UpgradeContent?: string;
+  /** 升级风险提示 */
+  RiskNotice?: string;
+  /** 待执行的预约升级任务 ID */
+  TaskId?: number;
+  /** 预约升级时间，格式为 YYYY-MM-DD HH:mm:ss */
+  ExecuteTime?: string;
 }
 
 /** 网络信息 */
@@ -2329,6 +2355,8 @@ declare interface RestartClusterForConfigsRequest {
   ConfigName: string;
   /** grace_restart为优雅滚动重启 不填默认立刻重启 */
   OperationType?: string;
+  /** 滚动重启摘流等待时间，支持60、120、180秒，默认60秒 */
+  GracefulWaitingTime?: number;
 }
 
 declare interface RestartClusterForConfigsResponse {
@@ -2351,6 +2379,8 @@ declare interface RestartClusterForNodeRequest {
   NodeList?: string[];
   /** false表示非滚动重启，true表示滚动重启 */
   RollingRestart?: boolean;
+  /** 滚动重启摘流等待时间，支持60、120、180秒，默认60秒 */
+  GracefulWaitingTime?: number;
 }
 
 declare interface RestartClusterForNodeResponse {

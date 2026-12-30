@@ -78,6 +78,7 @@ import Cloudstudio, { Versions as CloudstudioVersions } from "./cloudstudio";
 import Cls, { Versions as ClsVersions } from "./cls";
 import Cme, { Versions as CmeVersions } from "./cme";
 import Cmq, { Versions as CmqVersions } from "./cmq";
+import Cmr, { Versions as CmrVersions } from "./cmr";
 import Cms, { Versions as CmsVersions } from "./cms";
 import Cngw, { Versions as CngwVersions } from "./cngw";
 import Config, { Versions as ConfigVersions } from "./config";
@@ -347,6 +348,7 @@ export declare type SERVICE_VERSIONS = {
   cls: ClsVersions,
   cme: CmeVersions,
   cmq: CmqVersions,
+  cmr: CmrVersions,
   cms: CmsVersions,
   cngw: CngwVersions,
   config: ConfigVersions,
@@ -707,6 +709,8 @@ declare type TenYun = CloudInstance & CloudServices & {
   cme: Cme,
   /** {@link Cmq 消息队列 CMQ} */
   cmq: Cmq,
+  /** {@link Cmr 模型路由} */
+  cmr: Cmr,
   /** {@link Cms 内容安全} */
   cms: Cms,
   /** {@link Cngw 云原生智能网关} */

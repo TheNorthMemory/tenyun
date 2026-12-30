@@ -6465,6 +6465,8 @@ declare interface CreateApiKeyRequest {
   WorkloadId?: string;
   /** lab 公钥 */
   PublicKey?: string;
+  /** Key 用途。可选值 serve、ssh、dashboard、proxy。不传时按 serve 处理，但不能显式传 null 或空串 */
+  Scope?: string;
 }
 
 declare interface CreateApiKeyResponse {
@@ -6502,6 +6504,8 @@ declare interface CreateApiKeyResponse {
   User?: string;
   /** 访问地址 */
   DashboardUrl?: string;
+  /** Key 用途。可选值 serve、ssh、dashboard、proxy。不传时按 serve 处理，但不能显式传 null 或空串 */
+  Scope?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

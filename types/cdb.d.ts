@@ -4701,6 +4701,10 @@ declare interface IsolateDBInstanceResponse {
 }
 
 declare interface LockAccountRequest {
+  /** 实例ID，格式如：cdb-c1nl9rpv */
+  InstanceId: string;
+  /** 待锁定的账号列表，支持批量操作 */
+  Accounts: Account[];
 }
 
 declare interface LockAccountResponse {
@@ -5673,6 +5677,10 @@ declare interface SwitchForUpgradeResponse {
 }
 
 declare interface UnlockAccountRequest {
+  /** 实例ID，格式如：cdb-c1nl9rpv */
+  InstanceId: string;
+  /** 待解锁的账号列表，支持批量操作 */
+  Accounts: Account[];
 }
 
 declare interface UnlockAccountResponse {
@@ -6048,7 +6056,7 @@ declare interface Cdb {
   /** 隔离云数据库实例 {@link IsolateDBInstanceRequest} {@link IsolateDBInstanceResponse} */
   IsolateDBInstance(data: IsolateDBInstanceRequest, config?: AxiosRequestConfig): AxiosPromise<IsolateDBInstanceResponse>;
   /** 锁定云数据库账号 {@link LockAccountRequest} {@link LockAccountResponse} */
-  LockAccount(data?: LockAccountRequest, config?: AxiosRequestConfig): AxiosPromise<LockAccountResponse>;
+  LockAccount(data: LockAccountRequest, config?: AxiosRequestConfig): AxiosPromise<LockAccountResponse>;
   /** 修改云数据库实例账号的备注信息 {@link ModifyAccountDescriptionRequest} {@link ModifyAccountDescriptionResponse} */
   ModifyAccountDescription(data: ModifyAccountDescriptionRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAccountDescriptionResponse>;
   /** 修改云数据库实例账号的主机 {@link ModifyAccountHostRequest} {@link ModifyAccountHostResponse} */
@@ -6170,7 +6178,7 @@ declare interface Cdb {
   /** 切换访问新实例 {@link SwitchForUpgradeRequest} {@link SwitchForUpgradeResponse} */
   SwitchForUpgrade(data: SwitchForUpgradeRequest, config?: AxiosRequestConfig): AxiosPromise<SwitchForUpgradeResponse>;
   /** 解锁云数据库账号 {@link UnlockAccountRequest} {@link UnlockAccountResponse} */
-  UnlockAccount(data?: UnlockAccountRequest, config?: AxiosRequestConfig): AxiosPromise<UnlockAccountResponse>;
+  UnlockAccount(data: UnlockAccountRequest, config?: AxiosRequestConfig): AxiosPromise<UnlockAccountResponse>;
   /** 升级数据库代理版本 {@link UpgradeCDBProxyVersionRequest} {@link UpgradeCDBProxyVersionResponse} */
   UpgradeCDBProxyVersion(data: UpgradeCDBProxyVersionRequest, config?: AxiosRequestConfig): AxiosPromise<UpgradeCDBProxyVersionResponse>;
   /** 调整云数据库实例的配置 {@link UpgradeDBInstanceRequest} {@link UpgradeDBInstanceResponse} */

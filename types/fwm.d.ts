@@ -20,6 +20,8 @@ declare interface Account {
   TotalQuota?: number;
   /** 成员Id */
   MemberId?: string;
+  /** 成员信息 */
+  Member?: MemberInfo;
 }
 
 /** 账户组信息 */
@@ -464,6 +466,18 @@ declare interface OrganMemberItem {
   IsCfwPostPay?: number;
   /** 企业安全组免费额度领取态：0-未领用，1-已领用（永久领取态） */
   SgFreeClaimed?: number;
+  /** waf 购买状态枚举值：1： 已购买0： 未购买 */
+  WafPayStatus?: number;
+  /** waf 角色 */
+  WafShareRole?: string;
+  /** 共享者信息 */
+  WafSharer?: MemberInfo;
+  /** 作为共享者时使用者列表 */
+  WafSharedUsers?: MemberInfo[];
+  /** 该成员是否有进行中的 WAF 共享任务：0-无，1-有。为 1 时前端显示处理中并在变 0 后停止轮询枚举值：0： 无1： 有 */
+  WafShareTaskPending?: number;
+  /** 设置waf共享使用者中的用户列表 */
+  WafPendingUsers?: MemberInfo[];
 }
 
 /** 集团概览 */
@@ -544,6 +558,8 @@ declare interface ReceiveAccount {
   ReceiverType?: number;
   /** 只有ReceiverType 是 1 时 才返回账号列表 */
   Members?: MemberInfo[];
+  /** 用户Id */
+  AppId?: string;
 }
 
 /** 风险分类统计项 */
@@ -1250,6 +1266,8 @@ declare interface DescribeEdgeAclRulesResponse {
   Rules?: EdgeAclRuleResp[];
   /** 不过滤的总数 */
   AllTotalCount?: number;
+  /** 已占用优先级位图，Base64 编码。解码后第 N 位（bit 0 起）为 1 表示优先级 N+1 已被占用：第 1 字节的 bit0 对应优先级 1，bit7 对应优先级 8，第 2 字节的 bit0 对应优先级 9，依此类推。长度 = ceil(最大优先级 / 8) 字节，超出位图长度的优先级视为空闲；空串表示该作用域下没有规则。该字段供前端在用户输入优先级时即时提示冲突。系统自动分配模式下同样返回，前端可忽略。作用域：互联网边界/NAT 边界按「规则组+方向」，VPC 边界/企业安全组按「规则组」。 */
+  OccupiedBitmap?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1278,6 +1296,8 @@ declare interface DescribeNatAclRulesResponse {
   TotalCount?: number;
   /** 不过滤的总数 */
   AllTotalCount?: number;
+  /** 已占用优先级位图，Base64 编码。解码后第 N 位（bit 0 起）为 1 表示优先级 N+1 已被占用：第 1 字节的 bit0 对应优先级 1，bit7 对应优先级 8，第 2 字节的 bit0 对应优先级 9，依此类推。长度 = ceil(最大优先级 / 8) 字节，超出位图长度的优先级视为空闲；空串表示该作用域下没有规则。该字段供前端在用户输入优先级时即时提示冲突。系统自动分配模式下同样返回，前端可忽略。作用域：互联网边界/NAT 边界按「规则组+方向」，VPC 边界/企业安全组按「规则组」。 */
+  OccupiedBitmap?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1300,6 +1320,8 @@ declare interface DescribeOrganMembersResponse {
   TotalCount?: number;
   /** 集团成员列表 */
   Members?: OrganMemberItem[];
+  /** 共享者列表 */
+  WafSharerCandidates?: MemberInfo[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1466,6 +1488,8 @@ declare interface DescribeSecurityGroupRulesResponse {
   TotalCount?: number;
   /** 不过滤的规则总数 */
   AllTotalCount?: number;
+  /** 已占用优先级位图，Base64 编码。解码后第 N 位（bit 0 起）为 1 表示优先级 N+1 已被占用：第 1 字节的 bit0 对应优先级 1，bit7 对应优先级 8，第 2 字节的 bit0 对应优先级 9，依此类推。长度 = ceil(最大优先级 / 8) 字节，超出位图长度的优先级视为空闲；空串表示该作用域下没有规则。该字段供前端在用户输入优先级时即时提示冲突。系统自动分配模式下同样返回，前端可忽略。作用域：互联网边界/NAT 边界按「规则组+方向」，VPC 边界/企业安全组按「规则组」。 */
+  OccupiedBitmap?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1562,6 +1586,8 @@ declare interface DescribeVpcAclRulesResponse {
   TotalCount?: number;
   /** 不过滤的总数 */
   AllTotalCount?: number;
+  /** 已占用优先级位图，Base64 编码。解码后第 N 位（bit 0 起）为 1 表示优先级 N+1 已被占用：第 1 字节的 bit0 对应优先级 1，bit7 对应优先级 8，第 2 字节的 bit0 对应优先级 9，依此类推。长度 = ceil(最大优先级 / 8) 字节，超出位图长度的优先级视为空闲；空串表示该作用域下没有规则。该字段供前端在用户输入优先级时即时提示冲突。系统自动分配模式下同样返回，前端可忽略。作用域：互联网边界/NAT 边界按「规则组+方向」，VPC 边界/企业安全组按「规则组」。 */
+  OccupiedBitmap?: string;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

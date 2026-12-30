@@ -3324,7 +3324,7 @@ declare interface ClusterListItem {
   RiskEventLowCount?: number;
   /** 节点总数 */
   NodeCount?: number;
-  /** 离线节点总数 */
+  /** Agent状态为离线的节点总数 */
   OfflineNodeCount?: number;
   /** 未安装节点总数 */
   UninstallNodeCount?: number;
@@ -21354,7 +21354,7 @@ declare interface DescribeCloudFunctionListResponse {
 declare interface DescribeClusterAssetListRequest {
   /** 集团账号的成员id */
   MemberId?: string[];
-  /** 通用过滤条件列表。支持的过滤字段：ClusterId：集群ID，精确匹配。ClusterName：集群名称，模糊匹配。ClusterType：集群类型，精确匹配。取值：TKE_MANAGED_CLUSTER（腾讯云标准集群）、TKE_INDEPENDENT_CLUSTER（标准集群Master自维护）、TKE_SERVERLESS_CLUSTER（Serverless集群）、TKE_EDGE_CLUSTER（边缘集群）、SELF_BUILT（腾讯云内自建）、SELF_BUILT_OTHER（非腾讯云自建/混合云）。RunStatus：集群运行状态，精确匹配。取值：Running（运行中）、Exception（异常）、Unknown（未知）。AccessedStatus：接入状态，精确匹配。取值：AccessedNone（未接入）、AccessedInstalling（接入中）、AccessedException（接入异常）、AccessedInstalled（已接入）。DefendStatus：防护状态，精确匹配。取值：Enabled（已防护）、Partial（部分防护）、Disabled（未防护）。RiskStatus：风险检查状态，精确匹配。RiskLevel：风险等级，精确匹配。取值：CRITICAL、HIGH、MEDIUM、LOW、NONE（无风险）。HasHighRisk：仅筛选含高危及以上风险的集群，无需填入 value，传入 HasHighRisk 即生效。Region：地域，精确匹配。OwnerName：负责人，模糊匹配。ClusterAssetIds：集群资产ID，精确匹配。ExcludeClusterAssetIds：排除的集群资产ID，精确排除。 */
+  /** 通用过滤条件列表。支持的过滤字段：ClusterId：集群ID，精确匹配。ClusterName：集群名称，模糊匹配。ClusterType：集群类型，精确匹配。取值：TKE_MANAGED_CLUSTER（腾讯云标准集群）、TKE_INDEPENDENT_CLUSTER（标准集群Master自维护）、TKE_SERVERLESS_CLUSTER（Serverless集群）、TKE_EDGE_CLUSTER（边缘集群）、SELF_BUILT（腾讯云内自建）、SELF_BUILT_OTHER（非腾讯云自建/混合云）。RunStatus：集群运行状态，精确匹配。取值：Running（运行中）、Exception（异常）、Unknown（未知）。AccessedStatus：接入状态，精确匹配。取值：AccessedNone（未接入）、AccessedInstalling（接入中）、AccessedException（接入异常）、AccessedInstalled（已接入）。DefendStatus：防护状态，精确匹配。取值：Enabled（已防护）、Partial（部分防护）、Disabled（未防护）。ClusterAssetIds：集群资产ID，精确匹配。ExcludeClusterAssetIds：排除的集群资产ID，精确排除。 */
   Filter?: Filter;
 }
 

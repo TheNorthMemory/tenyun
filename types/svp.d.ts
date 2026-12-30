@@ -16,13 +16,13 @@ declare interface SavingPlanCoverageDetail {
   StartDate?: string;
   /** 费用结束日期，格式yyyy-MM-dd，目前与StartDate相等 */
   EndDate?: string;
-  /** 节省计划覆盖金额（即节省计划支付金额） */
+  /** 节省计划覆盖金额（即节省计划支付金额）单位：元 */
   SpCoveredAmount?: number;
-  /** 节省计划未覆盖金额（即优惠后总价） */
+  /** 节省计划未覆盖金额（即优惠后总价）单位：元 */
   SpUncoveredAmount?: number;
-  /** 总支出（即节省计划未覆盖金额 + 节省计划覆盖金额） */
+  /** 总支出（即节省计划未覆盖金额 + 节省计划覆盖金额）单位：元 */
   TotalRealAmount?: number;
-  /** 按量计费预期金额（即折前价 * 折扣） */
+  /** 按量计费预期金额（即折前价 * 折扣）单位：元 */
   ExpectedAmount?: number;
   /** 覆盖率结果，取值为百分比值，取值范围[0,100] */
   SpCoverage?: number;
@@ -140,7 +140,7 @@ declare interface SavingPlanUsageDetail {
   PromiseAmount?: string;
   /** 累计净节省金额（单位：元） */
   NetSavings?: string;
-  /** 使用率 */
+  /** 使用率单位：%取值范围为[0, 100]，保留两位小数 */
   UtilizationRate?: number;
   /** 累计流失金额（单位：元） */
   LossAmount?: string;
@@ -157,7 +157,7 @@ declare interface CreateSavingPlanOrderRequest {
   RegionId: number;
   /** 区域编码 */
   ZoneId: number;
-  /** 预付费类型枚举值：1： 全预费2： 部分预付3： 不预付 */
+  /** 预付费类型枚举值：1： 全预付2： 部分预付3： 不预付 */
   PrePayType: string;
   /** 时长 */
   TimeSpan: number;
@@ -171,7 +171,7 @@ declare interface CreateSavingPlanOrderRequest {
   SpecifyEffectTime?: string;
   /** 可重入ID */
   ClientToken?: string;
-  /** 节省计划结算类型枚举值：1： 小时结算包2： 日结算包3： 月结算包默认值：1不填写是默认是小时结算包 */
+  /** 节省计划结算类型枚举值：1： 小时结算包2： 日结算包3： 月结算包默认值：1不填写时默认为小时结算包 */
   CommitmentPeriod?: number;
 }
 

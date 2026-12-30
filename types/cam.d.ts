@@ -182,6 +182,18 @@ declare interface GroupMemberInfo {
   IsReceiverOwner?: number;
   /** 昵称 */
   Remark?: string | null;
+  /** 用户组员添加时间。 */
+  JoinTime?: string;
+}
+
+/** SAML身份提供商的 X.509 证书概要信息 */
+declare interface IdPMetadataCertificate {
+  /** 证书的 SHA-256 指纹。 */
+  Fingerprint?: string;
+  /** 证书生效时间，格式为 YYYY-MM-DD HH:mm:ss。 */
+  NotBefore?: string;
+  /** 证书过期时间，格式为 YYYY-MM-DD HH:mm:ss。 */
+  NotAfter?: string;
 }
 
 /** IP限制策略 */
@@ -1164,6 +1176,8 @@ declare interface DescribeUserSAMLConfigResponse {
   Status?: number;
   /** 辅助域名 */
   AuxiliaryDomain?: string;
+  /** SAML身份提供商的 X.509 证书概要信息 */
+  Certificates?: IdPMetadataCertificate[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1369,15 +1383,17 @@ declare interface GetSAMLProviderRequest {
 
 declare interface GetSAMLProviderResponse {
   /** SAML身份提供商名称 */
-  Name: string;
+  Name?: string;
   /** SAML身份提供商描述 */
-  Description: string;
+  Description?: string;
   /** SAML身份提供商创建时间 */
-  CreateTime: string;
+  CreateTime?: string;
   /** SAML身份提供商上次修改时间 */
-  ModifyTime: string;
+  ModifyTime?: string;
   /** SAML身份提供商元数据文档 */
-  SAMLMetadata: string;
+  SAMLMetadata?: string;
+  /** SAML身份提供商的 X.509 证书概要信息 */
+  Certificates?: IdPMetadataCertificate[];
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }

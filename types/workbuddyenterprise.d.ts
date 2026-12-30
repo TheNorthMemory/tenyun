@@ -108,6 +108,8 @@ declare interface AgentVersionItem {
   ModifiedTime?: string | null;
   /** 版本发布说明；未填写时不下发该字段 */
   Description?: string | null;
+  /** 版本发布人标识 */
+  Operator?: string | null;
 }
 
 /** 内置模型信息 */

@@ -4257,6 +4257,8 @@ declare interface CreateCloudInstanceRequest {
   ProductId?: number;
   /** 客户端token，唯一随机标识，时效5分钟，需要调用者指定 防止客户端重新创建资源，小于等于64个字符，例如 a9a90aa6fae36063280示例值：a9a90aa6fae36063280 */
   ClientToken?: string;
+  /** 访问TCLake所使用的角色 */
+  TCLakeApplicationRole?: string;
   /** 私有网络相关信息配置。通过该参数可以指定私有网络的ID，子网ID等信息。 */
   VPCSettings?: VPCSettings;
   /** 所有组件角色及其对应的Pod资源请求信息 */
@@ -4297,6 +4299,12 @@ declare interface CreateCloudInstanceRequest {
   AirflowGitCredential?: AirflowGitCredentialInput;
   /** 多安全组绑定 */
   SgIds?: string[];
+  /** Prometheus实例ID */
+  PrometheusInstanceId?: string;
+  /** 开启指标采集的服务 */
+  MetricsCollectionServices?: string[];
+  /** 开启日志采集的服务 */
+  LogCollectionServices?: string[];
 }
 
 declare interface CreateCloudInstanceResponse {
