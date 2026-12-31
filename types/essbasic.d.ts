@@ -922,7 +922,7 @@ declare interface FlowGroupOptions {
   PreviewAfterStart?: boolean;
   /** 在调用获取发起合同组嵌入链接创建合同时,可通过此参数限制在界面上拖拽签署控件后，可选那几种印章类型或签名类型。注：仅在嵌入式文件发起场景下生效。 */
   SignComponentLimits?: EmbedSignComponentLimit[];
-  /** 隐藏操作步骤: 具体的控件类型如下2 : 补充文件内容4 : 发起前合同信息与设置确认注：仅对新版页面生效 */
+  /** 隐藏操作步骤: 具体的枚举类型如下2 : 补充文件内容4 : 发起前合同信息与设置确认注：仅对新版页面生效 */
   HideOperationSteps?: number[];
 }
 
@@ -2059,13 +2059,13 @@ declare interface ChannelCreateFlowByFilesResponse {
 }
 
 declare interface ChannelCreateFlowGroupByFilesRequest {
-  /** 合同组中每个合同签署流程的信息，合同组中最少包含2个合同，不能超过50个合同。 */
+  /** 合同组中每个合同签署流程的信息，合同组中最少包含2个合同，不能超过20个合同。 */
   FlowFileInfos: FlowFileInfo[];
   /** 合同组的名称（可自定义此名称），长度不能超过200，只能由中文、字母、数字和下划线组成。 */
   FlowGroupName: string;
   /** 合同的发起企业和发起人信息，点击查看合同发起企业和人展示的位置此接口下面信息必填。渠道应用标识: Agent.AppId第三方平台子客企业标识: Agent.ProxyOrganizationOpenId（合同的发起企业）第三方平台子客企业中的员工标识: Agent.ProxyOperator.OpenId （合同的发起人）合同的发起企业和发起人必需已经完成实名，并加入企业 */
   Agent?: Agent;
-  /** 合同组中签署人校验和认证的方式：**VerifyCheck**：人脸识别（默认）**MobileCheck**：手机号验证注意：`1. MobileCheck 方式，未实名的个人/自然人签署方无需进行人脸识别实名认证即可查看合同（但签署合同时仍然需要人脸实名），企业签署方需经过人脸认证。``2. 合同组的校验和认证的方式会优先使用，会覆盖合同组中单个合同和合同签署方认证方式的限制配置。` */
+  /** 合同组中签署人校验和认证的方式：**VerifyCheck**：人脸识别（默认）**MobileCheck**：手机号验证注意：1. MobileCheck 方式，未实名的个人/自然人签署方无需进行人脸识别实名认证即可查看合同（但签署合同时仍然需要人脸实名），企业签署方需经过人脸认证。2. 合同组的校验和认证的方式会优先使用，会覆盖合同组中单个合同和合同签署方认证方式的限制配置。 */
   ApproverVerifyType?: string;
   /** 合同组的签署配置项信息，例如在合同组签署过程中，是否需要对每个子合同进行独立的意愿确认。 */
   FlowGroupOptions?: FlowGroupOptions;
@@ -2076,7 +2076,7 @@ declare interface ChannelCreateFlowGroupByFilesRequest {
 declare interface ChannelCreateFlowGroupByFilesResponse {
   /** 合同组ID，为32位字符串。建议开发者妥善保存此合同组ID，以便于顺利进行后续操作。 */
   FlowGroupId?: string;
-  /** 合同组中每个合同流程ID，每个ID均为32位字符串。注:`此数组的顺序和入参中的FlowGroupInfos顺序一致` */
+  /** 合同组中每个合同流程ID，每个ID均为32位字符串。注:此数组的顺序和入参中的FlowGroupInfos顺序一致 */
   FlowIds?: string[];
   /** 合同组签署方信息。 */
   Approvers?: FlowGroupApprovers[];
@@ -2087,7 +2087,7 @@ declare interface ChannelCreateFlowGroupByFilesResponse {
 declare interface ChannelCreateFlowGroupByTemplatesRequest {
   /** 合同的发起企业和发起人信息，点击查看合同发起企业和人展示的位置此接口下面信息必填。渠道应用标识: Agent.AppId第三方平台子客企业标识: Agent.ProxyOrganizationOpenId（合同的发起企业）第三方平台子客企业中的员工标识: Agent.ProxyOperator.OpenId （合同的发起人）合同的发起企业和发起人必需已经完成实名，并加入企业 */
   Agent: Agent;
-  /** 合同组中每个合同签署流程的信息，合同组中最少包含2个合同，不能超过50个合同。 */
+  /** 合同组中每个合同签署流程的信息，合同组中最少包含2个合同，不能超过20个合同。 */
   FlowInfos: FlowInfo[];
   /** 合同组的名称（可自定义此名称），长度不能超过200，只能由中文、字母、数字和下划线组成。 */
   FlowGroupName: string;
@@ -2257,7 +2257,7 @@ declare interface ChannelCreateOrganizationModifyQrCodeResponse {
 }
 
 declare interface ChannelCreatePrepareFlowGroupRequest {
-  /** 合同组中每个合同签署流程的信息，合同组中最少包含2个合同，不能超过50个合同。 */
+  /** 合同组中每个合同签署流程的信息，合同组中最少包含2个合同，不能超过20个合同。 */
   BaseFlowInfos: BaseFlowInfo[];
   /** 合同组的名称（可自定义此名称），长度不能超过200，只能由中文、字母、数字和下划线组成。 */
   FlowGroupName: string;

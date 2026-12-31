@@ -1462,7 +1462,7 @@ declare interface TerminateRunGroupResponse {
   RequestId?: string;
 }
 
-/** {@link Omics 腾讯健康组学平台} */
+/** {@link Omics 腾讯健康生科智算平台} */
 declare interface Omics {
   (): Versions;
   /** 创建环境 {@link CreateEnvironmentRequest} {@link CreateEnvironmentResponse} */

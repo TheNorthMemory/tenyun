@@ -2227,7 +2227,7 @@ declare interface DescribeResourcePoolPacksRequest {
   MaxResults?: number;
   /** 分页标记，用于获取下一页数据。 */
   NextToken?: string;
-  /** dedicated-resource-pack-id按照【实例资源池ID】进行过滤。形如：rpp-rn99mzt2。类型：String必选：否zone按照【可用区】进行过滤。形如：ap-guangzhou-6。类型：String必选：否可选项：可用区列表instance-family按照【实例类型】进行过滤。形如：SA9。类型：String必选：否instance-type按照【实例规格】进行过滤。形如：SA9.96XLARGE1152。类型：String必选：否status按照【实例资源池状态】进行过滤。类型：String必选：否可选项：CREATING (创建中) | ACTIVE (运行中) | RETIRED (已过期)每次请求的`Filters`的上限为10。 */
+  /** dedicated-resource-pack-id按照【实例资源池ID】进行过滤。形如：rpp-rn99mzt2。类型：String必选：否physical-machine-id按照【物理机ID】进行过滤。形如：pm-zo7lhn8j。类型：String必选：否zone按照【可用区】进行过滤。形如：ap-guangzhou-6。类型：String必选：否可选项：可用区列表instance-family按照【实例类型】进行过滤。形如：SA9。类型：String必选：否instance-type按照【实例规格】进行过滤。形如：SA9.96XLARGE1152。类型：String必选：否status按照【实例资源池状态】进行过滤。类型：String必选：否可选项：CREATING (创建中) | ACTIVE (运行中) | RETIRED (已过期)owner-type按照【实例资源池所有者类型】进行过滤。类型：String必选：否可选项：SELF (本账号) | GROUP_SHARED (同集团组织内其他账号) 每次请求的Filters的上限为10。 */
   Filters?: Filter[];
 }
 

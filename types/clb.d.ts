@@ -5591,15 +5591,15 @@ declare interface ReplaceCertForLoadBalancersResponse {
 }
 
 declare interface SetCustomizedConfigForLoadBalancerRequest {
-  /** 操作类型。- ADD：创建- DELETE：删除- UPDATE：修改- BIND：绑定- UNBIND：解绑 */
+  /** 操作类型枚举值：ADD： 创建DELETE： 删除UPDATE： 修改BIND： 绑定UNBIND： 解绑REPLACE： 替换 */
   OperationType: string;
   /** 个性化配置ID。除了创建个性化配置外，必传此字段，如：pz-1234abcd */
   UconfigId?: string;
-  /** 个性化配置内容。创建个性化配置或修改个性化配置的内容时，必传此字段。具体限制查看 [七层个性化配置](https://cloud.tencent.com/document/product/214/15171) */
+  /** 个性化配置内容。创建个性化配置或修改个性化配置的内容时，必传此字段。具体限制查看 七层个性化配置 */
   ConfigContent?: string;
   /** 个性化配置名称。创建个性化配置或修改个性化配置的名字时，必传此字段。 */
   ConfigName?: string;
-  /** 负载均衡实例ID。绑定解绑时，必传此字段。可以通过 [DescribeLoadBalancers](https://cloud.tencent.com/document/product/1108/48459) 接口查询。 */
+  /** 负载均衡实例ID。绑定解绑时，必传此字段。可以通过 DescribeLoadBalancers 接口查询。 */
   LoadBalancerIds?: string[];
   /** 标签 */
   Tags?: TagInfo[];

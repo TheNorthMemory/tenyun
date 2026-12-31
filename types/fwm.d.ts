@@ -108,6 +108,72 @@ declare interface AccountStatsGroup {
   RectifyRate?: string;
 }
 
+/** 引用了某共享模板的规则组信息 */
+declare interface AclRuleGroupRef {
+  /** 规则组Id */
+  GroupId?: string;
+  /** 规则组名称 */
+  GroupName?: string;
+  /** 所属产品 */
+  Product?: string;
+}
+
+/** 引用了某共享模板的单条规则信息 */
+declare interface AclRuleRef {
+  /** 规则Id */
+  RuleId?: string;
+  /** 规则组Id */
+  GroupId?: string;
+  /** 规则组名称 */
+  GroupName?: string;
+  /** 所属产品 */
+  Product?: string;
+  /** 规则描述 */
+  Description?: string;
+}
+
+/** 共享地址模板信息，用于列表页返回单条模板 */
+declare interface AclTemplateInfo {
+  /** 模板Id */
+  TemplateId?: string;
+  /** 模板类型枚举值：1： IP模板5： 域名模板6： 端口模板 */
+  TemplateType?: number;
+  /** 可使用范围: 1-边界防火墙, 2-企业安全组 */
+  Scope?: number;
+  /** 模板名称 */
+  TemplateName?: string;
+  /** 模板内容 */
+  TemplateContent?: string;
+  /** 模板副本列表 */
+  Replicas?: AclTemplateReplica[];
+  /** 协议类型(端口模板专用): TCP/UDP/ANY */
+  ProtocolType?: string;
+  /** IP版本(IP模板专用): 0-IPv4, 1-IPv6 */
+  IpVersion?: number;
+  /** 模板描述 */
+  TemplateDesc?: string;
+  /** 模板条目数量 */
+  ItemCount?: number;
+  /** 关联规则 */
+  RelatedRules?: AclRuleRef[];
+  /** 关联规则组 */
+  RelatedRuleGroups?: AclRuleGroupRef[];
+  /** 创建时间 */
+  CreateTime?: string;
+  /** 更新时间 */
+  UpdateTime?: string;
+}
+
+/** 共享地址模板副本 */
+declare interface AclTemplateReplica {
+  /** 成员信息 */
+  Member?: MemberInfo;
+  /** 模板副本CFW侧uuid */
+  CfwUuid?: string;
+  /** 模板副本CFW侧tmplId */
+  CfwTmplId?: string;
+}
+
 /** 安全组地址模板 */
 declare interface AddressTemplateSpecification {
   /** IP地址ID，例如：ipm-2uw6ujo6。 */
@@ -974,6 +1040,30 @@ declare interface CreateAccountGroupResponse {
   RequestId?: string;
 }
 
+declare interface CreateAclTemplateRequest {
+  /** 可使用范围: 1-边界防火墙(互联网/VPC/NAT), 2-企业安全组。不传默认1 */
+  Scope?: number;
+  /** 模板类型 1-IP, 5-域名, 6-端口枚举值：1： IP5： 域名6： 端口 */
+  TemplateType?: number;
+  /** 模板名称 */
+  TemplateName?: string;
+  /** 模板描述 */
+  TemplateDesc?: string;
+  /** 模板内容 */
+  TemplateContent?: string;
+  /** 协议类型(端口模板专用): TCP/UDP/ANY。非端口模板留空 */
+  ProtocolType?: string;
+  /** IP版本(IP模板专用): 0-IPv4, 1-IPv6。非IP模板留0 */
+  IpVersion?: number;
+}
+
+declare interface CreateAclTemplateResponse {
+  /** 模板Id */
+  TemplateId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateAnalyzePolicyTaskRequest {
   /** 产品类型 */
   Products: string[];
@@ -1152,6 +1242,16 @@ declare interface DeleteAccountGroupResponse {
   RequestId?: string;
 }
 
+declare interface DeleteAclTemplateRequest {
+  /** 模板Id */
+  TemplateId?: string;
+}
+
+declare interface DeleteAclTemplateResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteEdgeAclRuleRequest {
   /** 规则组ID */
   GroupId?: string;
@@ -1238,6 +1338,48 @@ declare interface DescribeAccountGroupsResponse {
   TotalCount?: number;
   /** 账户组列表 */
   AccountGroups?: AccountGroup[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAclPriorityConfigRequest {
+}
+
+declare interface DescribeAclPriorityConfigResponse {
+  /** 优先级生成方式。auto=系统自动分配，序号始终保持 1..N 连续，插入冲突时自动让位、删除时自动收敛；manual=手动指定，序号由用户自行填写，仅要求同一规则组内唯一，可不连续 */
+  Mode?: string;
+  /** 是否为系统默认值。true 表示该账号从未配置过，当前返回的是默认的 auto */
+  IsDefault?: boolean;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeAclTemplatesRequest {
+  /** Filters 统一筛选条件，支持以下 Name： "Scope" Values=["1"] 可使用范围: 1-边界防火墙, 2-企业安全组（不传=全部） "TemplateType" Values=["1"] 模板类型: 1-IP, 5-域名, 6-端口（不传=全部） "TemplateId" Values=["fwmipt-xxx"] 模板ID（OperatorType=9 模糊 / 1,7 精确） "TemplateName" Values=["xxx"] 模板名称（OperatorType=9 模糊 / 1,7 精确） "TemplateDesc" Values=["xxx"] 模板描述（同上） "Common" Values=["关键词"] 名称/ID/描述 全局模糊 OperatorType: 1=等于, 7=in, 9=模糊匹配。不传或空数组时返回该 admin 名下全部模板。 */
+  Filters?: CommonFilter[];
+  /** 分页偏移，默认0 */
+  Offset?: number;
+  /** 分页大小，默认20，最大100 */
+  Limit?: number;
+  /** 排序顺序 ASC DESC */
+  Order?: string;
+  /** 排序字段 CreateTime/UpadteTime/ReplicaCount */
+  By?: string;
+}
+
+declare interface DescribeAclTemplatesResponse {
+  /** 总记录数 */
+  TotalCount?: number;
+  /** 共享地址模板列表 */
+  AclTemplates?: AclTemplateInfo[];
+  /** 模板名称列表 */
+  NameList?: string[];
+  /** ip模板个数 */
+  IpTemplateCount?: number;
+  /** 域名模板个数 */
+  DomainTemplateCount?: number;
+  /** 端口模板个数 */
+  PortTemplateCount?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1630,6 +1772,38 @@ declare interface ModifyAccountGroupResponse {
   RequestId?: string;
 }
 
+declare interface ModifyAclPriorityConfigRequest {
+  /** 优先级生成方式，必填。auto=系统自动分配；manual=手动指定。从 manual 切换为 auto 时，系统会异步将该账号下全部规则组的存量序号重排为 1..N */
+  Mode: string;
+}
+
+declare interface ModifyAclPriorityConfigResponse {
+  /** 修改后实际生效的优先级生成方式 */
+  Mode?: string;
+  /** 重刷相关错误信息。为空串表示无错误；非空时可能为「任务已创建但入队失败，将自动重试」或具体错误原因。仅用于排查与提示，不影响配置本身是否生效 */
+  RenumberError?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyAclTemplateRequest {
+  /** 模板Id */
+  TemplateId?: string;
+  /** 模板名称 */
+  TemplateName?: string;
+  /** 模板描述 */
+  TemplateDesc?: string;
+  /** 模板内容 */
+  TemplateContent?: string;
+  /** 协议类型(端口模板专用): TCP/UDP/ANY。非端口模板留空 */
+  ProtocolType?: string;
+}
+
+declare interface ModifyAclTemplateResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyCfwManagedRequest {
   /** 目标成员 Id */
   MemberId: string;
@@ -1744,6 +1918,18 @@ declare interface ModifySecurityGroupRuleResponse {
   RequestId?: string;
 }
 
+declare interface ModifySecurityGroupRuleSequenceRequest {
+  /** 优先级列表 */
+  Sequences?: SequenceIndex[];
+  /** 规则组Id */
+  GroupId?: string;
+}
+
+declare interface ModifySecurityGroupRuleSequenceResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyStrategyRequest {
   /** 策略Id */
   StrategyId?: string;
@@ -1807,6 +1993,8 @@ declare interface Fwm {
   CancelIgnorePolicyRisk(data: CancelIgnorePolicyRiskRequest, config?: AxiosRequestConfig): AxiosPromise<CancelIgnorePolicyRiskResponse>;
   /** 创建账户组 {@link CreateAccountGroupRequest} {@link CreateAccountGroupResponse} */
   CreateAccountGroup(data: CreateAccountGroupRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAccountGroupResponse>;
+  /** 创建共享模板 {@link CreateAclTemplateRequest} {@link CreateAclTemplateResponse} */
+  CreateAclTemplate(data?: CreateAclTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAclTemplateResponse>;
   /** 创建风险分析任务 {@link CreateAnalyzePolicyTaskRequest} {@link CreateAnalyzePolicyTaskResponse} */
   CreateAnalyzePolicyTask(data: CreateAnalyzePolicyTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateAnalyzePolicyTaskResponse>;
   /** 创建互联网边界规则 {@link CreateEdgeAclRuleRequest} {@link CreateEdgeAclRuleResponse} */
@@ -1831,6 +2019,8 @@ declare interface Fwm {
   CreateVpcAclRuleGroup(data: CreateVpcAclRuleGroupRequest, config?: AxiosRequestConfig): AxiosPromise<CreateVpcAclRuleGroupResponse>;
   /** 删除账户组 {@link DeleteAccountGroupRequest} {@link DeleteAccountGroupResponse} */
   DeleteAccountGroup(data: DeleteAccountGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAccountGroupResponse>;
+  /** 删除共享模板 {@link DeleteAclTemplateRequest} {@link DeleteAclTemplateResponse} */
+  DeleteAclTemplate(data?: DeleteAclTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAclTemplateResponse>;
   /** 删除互联网边界规则 {@link DeleteEdgeAclRuleRequest} {@link DeleteEdgeAclRuleResponse} */
   DeleteEdgeAclRule(data?: DeleteEdgeAclRuleRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteEdgeAclRuleResponse>;
   /** 删除NAT边界规则 {@link DeleteNatAclRuleRequest} {@link DeleteNatAclRuleResponse} */
@@ -1845,6 +2035,10 @@ declare interface Fwm {
   DeleteVpcAclRule(data: DeleteVpcAclRuleRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteVpcAclRuleResponse>;
   /** 获取账户组列表 {@link DescribeAccountGroupsRequest} {@link DescribeAccountGroupsResponse} */
   DescribeAccountGroups(data?: DescribeAccountGroupsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAccountGroupsResponse>;
+  /** 查询规则优先级配置 {@link DescribeAclPriorityConfigRequest} {@link DescribeAclPriorityConfigResponse} */
+  DescribeAclPriorityConfig(data?: DescribeAclPriorityConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAclPriorityConfigResponse>;
+  /** 查询共享地址模板列表 {@link DescribeAclTemplatesRequest} {@link DescribeAclTemplatesResponse} */
+  DescribeAclTemplates(data?: DescribeAclTemplatesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeAclTemplatesResponse>;
   /** 查询互联网边界规则列表 {@link DescribeEdgeAclRulesRequest} {@link DescribeEdgeAclRulesResponse} */
   DescribeEdgeAclRules(data: DescribeEdgeAclRulesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeEdgeAclRulesResponse>;
   /** 查询NAT边界规则列表 {@link DescribeNatAclRulesRequest} {@link DescribeNatAclRulesResponse} */
@@ -1883,6 +2077,10 @@ declare interface Fwm {
   IgnorePolicyRisk(data: IgnorePolicyRiskRequest, config?: AxiosRequestConfig): AxiosPromise<IgnorePolicyRiskResponse>;
   /** 修改账户组名称 {@link ModifyAccountGroupRequest} {@link ModifyAccountGroupResponse} */
   ModifyAccountGroup(data: ModifyAccountGroupRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAccountGroupResponse>;
+  /** 修改规则优先级配置 {@link ModifyAclPriorityConfigRequest} {@link ModifyAclPriorityConfigResponse} */
+  ModifyAclPriorityConfig(data: ModifyAclPriorityConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAclPriorityConfigResponse>;
+  /** 修改共享模板 {@link ModifyAclTemplateRequest} {@link ModifyAclTemplateResponse} */
+  ModifyAclTemplate(data?: ModifyAclTemplateRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyAclTemplateResponse>;
   /** 设置云防火墙纳管 {@link ModifyCfwManagedRequest} {@link ModifyCfwManagedResponse} */
   ModifyCfwManaged(data: ModifyCfwManagedRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyCfwManagedResponse>;
   /** 设置云防火墙共享角色 {@link ModifyCfwShareRoleRequest} {@link ModifyCfwShareRoleResponse} */
@@ -1901,6 +2099,8 @@ declare interface Fwm {
   ModifyRuleGroup(data?: ModifyRuleGroupRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyRuleGroupResponse>;
   /** 修改企业安全组规则 {@link ModifySecurityGroupRuleRequest} {@link ModifySecurityGroupRuleResponse} */
   ModifySecurityGroupRule(data?: ModifySecurityGroupRuleRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySecurityGroupRuleResponse>;
+  /** 企业安全组规则组内规则快速排序 {@link ModifySecurityGroupRuleSequenceRequest} {@link ModifySecurityGroupRuleSequenceResponse} */
+  ModifySecurityGroupRuleSequence(data?: ModifySecurityGroupRuleSequenceRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySecurityGroupRuleSequenceResponse>;
   /** 编辑下发规则 {@link ModifyStrategyRequest} {@link ModifyStrategyResponse} */
   ModifyStrategy(data?: ModifyStrategyRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyStrategyResponse>;
   /** 下发规则快速排序 {@link ModifyStrategySequenceRequest} {@link ModifyStrategySequenceResponse} */

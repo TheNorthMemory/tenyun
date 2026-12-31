@@ -69,6 +69,8 @@ declare interface CreateTtsTaskRequest {
   EmotionCategory?: string;
   /** 控制合成音频情感程度，取值范围为[50,200],默认为100；只有EmotionCategory不为空时生效。 */
   EmotionIntensity?: number;
+  /** 是否开启LaTeX文本朗读功能，默认为false。注：该参数适用于K12教育场景，启用后，会增加一定的时延仅支持中文文本中使用LaTeX公式仅支持部分超自然大模型2.0音色，详情见音色列表公式使用需添加定界符，支持 $...$、$$...$$，且公式文本长度不超过300字符(含两端定界符)例：同学们看这道题，$1 + 2 = 3$，这是最基础的加法。 */
+  EnableLatex?: boolean;
 }
 
 declare interface CreateTtsTaskResponse {

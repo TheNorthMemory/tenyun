@@ -14,8 +14,10 @@ declare interface AIOptimizerStatus {
 
 /** AI 优化器任务数据 */
 declare interface AIOptimizerTaskData {
-  /** 模板ID */
+  /** 模板id */
   TemplateID?: string;
+  /** 模板id */
+  TemplateId?: string;
 }
 
 /** 集群支持的功能 */
@@ -222,7 +224,7 @@ declare interface AuditRuleTemplateInfo {
   AlarmPolicy?: number;
   /** 模板状态。0-无任务 ，1-修改中。 */
   Status?: number;
-  /** 规则模板应用在哪些在实例。 */
+  /** 规则模板应用在哪些实例。 */
   AffectedInstances?: string[];
 }
 
@@ -266,7 +268,7 @@ declare interface BackupConfigInfo {
   BackupIntervalTime?: number;
   /** 表示保留备份时长, 单位秒，超过该时间将被清理, 七天表示为3600247=604800，最大为158112000 */
   ReserveDuration?: number;
-  /** 跨地域备份开启yes-开启no-关闭 */
+  /** 跨地域备份开启情况。枚举值：ON： 开启OFF： 关闭 */
   CrossRegionsEnable?: string;
   /** 跨地域备份地域 */
   CrossRegions?: string[] | null;
@@ -1236,6 +1238,8 @@ declare interface CynosdbInstance {
   RealZone?: string;
   /** 实例Serverless弹性信息 */
   ServerlessQuotaInfo?: InstanceServerlessQuotaInfo;
+  /** 横弹组ID */
+  ServerlessGroupId?: string;
 }
 
 /** 实例详情 */
@@ -1320,6 +1324,8 @@ declare interface CynosdbInstanceDetail {
   StorageVersion?: string;
   /** 实例Serverless弹性信息 */
   ServerlessQuotaInfo?: InstanceServerlessQuotaInfo;
+  /** 横弹组ID */
+  ServerlessGroupId?: string;
 }
 
 /** 实例组信息 */
@@ -2004,7 +2010,7 @@ declare interface IntegrateInstanceInfo {
   InstanceType: string;
   /** 实例个数,范围[1,15] */
   InstanceCount: number;
-  /** 实例机器类型 common-公通用型,exclusive-独享型 */
+  /** 实例机器类型。枚举值：common： 通用型exclusive： 独享型 */
   DeviceType?: string;
 }
 
@@ -2656,7 +2662,7 @@ declare interface ParamInfo {
   Min?: string;
   /** 参数名称 */
   ParamName?: string;
-  /** 是否需要重启生效 */
+  /** 修改参数后，是否需要重启数据库以使参数生效。枚举值：0： 不需要重启1： 需要重启 */
   NeedReboot?: number;
   /** 参数类型：integer/float/string/enum/bool */
   ParamType?: string;
@@ -2760,7 +2766,7 @@ declare interface PolicyRule {
   IpProtocol?: string;
   /** 协议端口ID或者协议端口组ID。 */
   ServiceModule?: string;
-  /** IP地址ID或者ID地址组ID。 */
+  /** IP地址ID或者IP地址组ID。 */
   AddressModule?: string;
   /** id */
   Id?: string;
@@ -2864,9 +2870,9 @@ declare interface ProxyEndPointItem {
   LoadBalanceMode?: string;
   /** 是否开启连接池枚举值：yes： 打开no： 不打开 */
   OpenConnectionPool?: string;
-  /** 连接池类型枚举值：SessionConnectionPool： 会话级连接池TransactionConnectionPool： 事物级连接池 */
+  /** 连接池类型枚举值：SessionConnectionPool： 会话级连接池TransactionConnectionPool： 事务级连接池 */
   ConnectionPoolType?: string;
-  /** 连接池阀值 */
+  /** 连接池阈值 */
   ConnectionPoolTimeOut?: number;
 }
 
@@ -2890,6 +2896,8 @@ declare interface ProxyGroup {
   AppId?: number;
   /** 读写节点开通数据库代理 */
   OpenRw?: string;
+  /** 横弹组ID */
+  ServerlessGroupId?: string;
   /** 创建时间 */
   CreateTime?: string;
   /** 更新时间 */
@@ -2926,7 +2934,7 @@ declare interface ProxyGroupRwInfo {
   AutoAddRo?: string;
   /** 实例权重数组 */
   InstanceWeights?: ProxyInstanceWeight[];
-  /** 是否开通读写节点，yse-是，no-否 */
+  /** 是否开通读写节点枚举值：yes： 是no： 否 */
   OpenRw?: string;
   /** 读写属性，可选值：READWRITE,READONLY */
   RwType?: string;
@@ -3644,7 +3652,7 @@ declare interface TradePrice {
   TotalPriceDiscount?: number;
   /** 后付费模式下的单位资源价格，不包含优惠，单位:分 */
   UnitPrice?: number;
-  /** 优惠后后付费模式下的单位资源价格, 单位: 分,例如用户享有折扣=UnitPricet × Discount */
+  /** 优惠后，后付费模式下的单位资源价格, 单位: 分,例如用户享有折扣=UnitPrice × Discount */
   UnitPriceDiscount?: number;
   /** 计费价格单位 */
   ChargeUnit?: string;

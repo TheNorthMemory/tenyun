@@ -570,6 +570,44 @@ declare interface OwnershipVerification {
   NsVerification?: NsVerification | null;
 }
 
+/** 平台请求中间件环境变量的保存项 */
+declare interface PlatformMiddlewareEnvItem {
+  /** 变量名，1–63 位字母、数字、下划线，且不能以数字开头。 */
+  Key?: string;
+  /** 变量值。明文必填且非空；加密变量新建时必填，更新时可省略或留空以沿用原密文。单个值最多 5 KB（UTF-8 字节）。 */
+  Value?: string;
+  /** 是否加密存储。创建后不可修改，需删除后按新类型重建。 */
+  IsSecret?: boolean;
+  /** 加密变量改名时填原来的变量名，用于沿用原密文。 */
+  SourceKey?: string;
+}
+
+/** 平台请求中间件的 KV 命名空间绑定 */
+declare interface PlatformMiddlewareKvBind {
+  /** 绑定记录 ID。 */
+  Id?: string;
+  /** 所属站点 ID。 */
+  ZoneId?: string;
+  /** 命名空间 ID，与其它 KV 接口里的 OeKvNsId 相同。 */
+  NamespaceId?: string;
+  /** 脚本里使用的全局变量名。 */
+  VarName?: string;
+  /** 命名空间名称。 */
+  Namespace?: string;
+  /** 创建时间。 */
+  CreatedOn?: string;
+  /** 最近修改时间。 */
+  ModifiedOn?: string;
+}
+
+/** 平台请求中间件 KV 绑定的保存项 */
+declare interface PlatformMiddlewareKvBindItem {
+  /** 本站点 KV 命名空间 ID，用于指定请求中间件 KV 绑定关联的命名空间。 */
+  NamespaceId?: string;
+  /** 脚本里使用的全局变量名，不能为 MAKERS_KV_CACHE。 */
+  VarName?: string;
+}
+
 /** 项目。字段与 DescribeProjects 的实际返回一致 */
 declare interface Project {
   /** 项目 ID */
@@ -1640,6 +1678,26 @@ declare interface DescribeKVRecordResponse {
   RequestId?: string;
 }
 
+declare interface DescribePlatformMiddlewareEnvsRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符。 */
+  ZoneId: string;
+}
+
+declare interface DescribePlatformMiddlewareEnvsResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribePlatformMiddlewareKvBindsRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符。 */
+  ZoneId: string;
+}
+
+declare interface DescribePlatformMiddlewareKvBindsResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribePlatformMiddlewareRequest {
   /** 工作空间ID。 */
   ZoneId: string;
@@ -1988,6 +2046,32 @@ declare interface ModifyEventSubscriptionsResponse {
   RequestId?: string;
 }
 
+declare interface ModifyPlatformMiddlewareEnvsRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符。 */
+  ZoneId: string;
+  /** 完整目标环境变量列表，最多 64 项；传空数组清空全部变量。 */
+  Envs: PlatformMiddlewareEnvItem[];
+}
+
+declare interface ModifyPlatformMiddlewareEnvsResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface ModifyPlatformMiddlewareKvBindsRequest {
+  /** 站点 ID，须显式指定，至少包含一个非空白字符。 */
+  ZoneId: string;
+  /** 完整目标绑定列表；传空数组清空全部绑定。 */
+  Binds: PlatformMiddlewareKvBindItem[];
+}
+
+declare interface ModifyPlatformMiddlewareKvBindsResponse {
+  /** 完整绑定列表。 */
+  Binds?: PlatformMiddlewareKvBind[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyPlatformMiddlewareRequest {
   /** 工作空间ID。 */
   ZoneId: string;
@@ -2271,6 +2355,10 @@ declare interface Makers {
   DescribeKVRecord(data: DescribeKVRecordRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeKVRecordResponse>;
   /** 查询平台请求中间件 {@link DescribePlatformMiddlewareRequest} {@link DescribePlatformMiddlewareResponse} */
   DescribePlatformMiddleware(data: DescribePlatformMiddlewareRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePlatformMiddlewareResponse>;
+  /** 查询平台中间件环境变量 {@link DescribePlatformMiddlewareEnvsRequest} {@link DescribePlatformMiddlewareEnvsResponse} */
+  DescribePlatformMiddlewareEnvs(data: DescribePlatformMiddlewareEnvsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePlatformMiddlewareEnvsResponse>;
+  /** 查询平台中间件 KV 绑定 {@link DescribePlatformMiddlewareKvBindsRequest} {@link DescribePlatformMiddlewareKvBindsResponse} */
+  DescribePlatformMiddlewareKvBinds(data: DescribePlatformMiddlewareKvBindsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePlatformMiddlewareKvBindsResponse>;
   /** 获取平台请求中间件上传Token {@link DescribePlatformMiddlewareTokenRequest} {@link DescribePlatformMiddlewareTokenResponse} */
   DescribePlatformMiddlewareToken(data: DescribePlatformMiddlewareTokenRequest, config?: AxiosRequestConfig): AxiosPromise<DescribePlatformMiddlewareTokenResponse>;
   /** 查询项目绑定的数据库 {@link DescribeProjectDatabasesRequest} {@link DescribeProjectDatabasesResponse} */
@@ -2301,6 +2389,10 @@ declare interface Makers {
   ModifyEventSubscriptions(data: ModifyEventSubscriptionsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyEventSubscriptionsResponse>;
   /** 修改平台请求中间件 {@link ModifyPlatformMiddlewareRequest} {@link ModifyPlatformMiddlewareResponse} */
   ModifyPlatformMiddleware(data: ModifyPlatformMiddlewareRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPlatformMiddlewareResponse>;
+  /** 保存平台中间件环境变量 {@link ModifyPlatformMiddlewareEnvsRequest} {@link ModifyPlatformMiddlewareEnvsResponse} */
+  ModifyPlatformMiddlewareEnvs(data: ModifyPlatformMiddlewareEnvsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPlatformMiddlewareEnvsResponse>;
+  /** 保存平台中间件 KV 绑定 {@link ModifyPlatformMiddlewareKvBindsRequest} {@link ModifyPlatformMiddlewareKvBindsResponse} */
+  ModifyPlatformMiddlewareKvBinds(data: ModifyPlatformMiddlewareKvBindsRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyPlatformMiddlewareKvBindsResponse>;
   /** 编辑项目基本信息 {@link ModifyProjectRequest} {@link ModifyProjectResponse} */
   ModifyProject(data: ModifyProjectRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyProjectResponse>;
   /** 编辑项目环境变量 {@link ModifyProjectEnvsRequest} {@link ModifyProjectEnvsResponse} */

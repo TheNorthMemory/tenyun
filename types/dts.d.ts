@@ -3058,6 +3058,18 @@ declare interface ModifySyncCompareTaskResponse {
   RequestId?: string;
 }
 
+declare interface ModifySyncEndpointInfosRequest {
+  /** 任务id */
+  JobId: string;
+  /** 修改后的源库分片信息。只有SetId、Ip、Port支持修改，其余字段保持不变 */
+  EndpointInfo: SyncDBEndpointInfos;
+}
+
+declare interface ModifySyncEndpointInfosResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifySyncJobConfigRequest {
   /** 同步任务ID，可通过[DescribeSyncJobs](https://cloud.tencent.com/document/product/571/82103)接口获取。 */
   JobId: string;
@@ -4155,6 +4167,8 @@ declare interface Dts {
   ModifySyncCompareTask(data: ModifySyncCompareTaskRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySyncCompareTaskResponse>;
   /** 修改同步一致性校验任务名称 {@link ModifySyncCompareTaskNameRequest} {@link ModifySyncCompareTaskNameResponse} */
   ModifySyncCompareTaskName(data: ModifySyncCompareTaskNameRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySyncCompareTaskNameResponse>;
+  /** 修改同步任务源库或者目标库的连接信息 {@link ModifySyncEndpointInfosRequest} {@link ModifySyncEndpointInfosResponse} */
+  ModifySyncEndpointInfos(data: ModifySyncEndpointInfosRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySyncEndpointInfosResponse>;
   /** 修改同步任务配置 {@link ModifySyncJobConfigRequest} {@link ModifySyncJobConfigResponse} */
   ModifySyncJobConfig(data: ModifySyncJobConfigRequest, config?: AxiosRequestConfig): AxiosPromise<ModifySyncJobConfigResponse>;
   /** 修改同步任务的传输速率 {@link ModifySyncRateLimitRequest} {@link ModifySyncRateLimitResponse} */

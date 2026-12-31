@@ -1220,7 +1220,7 @@ declare interface FlowGroupOptions {
   PreviewAfterStart?: boolean;
   /** 在调用获取发起合同组嵌入链接创建合同时,可通过此参数限制在界面上拖拽签署控件后，可选那几种印章类型或签名类型。注：仅在嵌入式文件发起场景下生效。 */
   SignComponentLimits?: EmbedSignComponentLimit[];
-  /** 隐藏操作步骤: 具体的控件类型如下2 : 补充文件内容4 : 发起前合同信息与设置确认注：仅对新版页面生效 */
+  /** 隐藏操作步骤: 具体的枚举类型如下2 : 补充文件内容4 : 发起前合同信息与设置确认注：仅对新版页面生效 */
   HideOperationSteps?: number[];
 }
 
@@ -3329,7 +3329,7 @@ declare interface CreateFlowGroupByFilesRequest {
   Operator: UserInfo;
   /** 合同（流程）组名称（可自定义此名称），长度不能超过200，只能由中文、字母、数字和下划线组成。 */
   FlowGroupName: string;
-  /** 合同（流程）组的子合同信息，支持2-50个子合同 */
+  /** 合同（流程）组的子合同信息，支持2-20个子合同 */
   FlowGroupInfos: FlowGroupInfo[];
   /** 代理企业和员工的信息。在集团企业代理子企业操作的场景中，需设置此参数。在此情境下，ProxyOrganizationId（子企业的组织ID）为必填项。 */
   Agent?: Agent;
@@ -3357,7 +3357,7 @@ declare interface CreateFlowGroupByTemplatesRequest {
   Operator: UserInfo;
   /** 合同（流程）组名称（可自定义此名称），长度不能超过200，只能由中文、字母、数字和下划线组成。 */
   FlowGroupName: string;
-  /** 合同（流程）组的子合同信息，支持2-50个子合同 */
+  /** 合同（流程）组的子合同信息，支持2-20个子合同 */
   FlowGroupInfos: FlowGroupInfo[];
   /** 代理企业和员工的信息。在集团企业代理子企业操作的场景中，需设置此参数。在此情境下，ProxyOrganizationId（子企业的组织ID）为必填项。 */
   Agent?: Agent;

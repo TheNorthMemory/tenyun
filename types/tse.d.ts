@@ -3390,7 +3390,7 @@ declare interface KongServiceRoute {
 
 /** kong服务路由列表 */
 declare interface KongServiceRouteList {
-  /** 无 */
+  /** 路由列表。 */
   RouteList?: KongRoutePreview[];
   /** 总数 */
   TotalCount?: number;
@@ -5963,10 +5963,12 @@ declare interface DescribeCloudNativeAPIGatewayRoutesRequest {
   TagIds?: number[];
   /** 按标签 K:V 过滤路由（AND 语义，前端下拉直传场景），最多 10 个。与 TagIds 同时传时取交集 */
   TagFilters?: TagKVFilter[];
+  /** 按路由名称或路由 ID 模糊查询。 */
+  RouteNameOrID?: string;
 }
 
 declare interface DescribeCloudNativeAPIGatewayRoutesResponse {
-  /** 无 */
+  /** 云原生网关路由列表。 */
   Result?: KongServiceRouteList;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;

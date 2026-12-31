@@ -326,6 +326,14 @@ declare interface BackupResourceInfo {
   ResourceIds?: string[];
 }
 
+/** 数据源操作掩码 */
+declare interface BackupSourceDeniedAction {
+  /** 数据源ID */
+  BackupSourceId?: string;
+  /** 操作掩码列表 */
+  DeniedActions?: DeniedAction[];
+}
+
 /** 备份库信息 */
 declare interface BackupVault {
   /** 备份库ID */
@@ -836,6 +844,30 @@ declare interface FileBackupOverview {
   BackupResourceCount?: number;
 }
 
+/** 备份源/恢复目标详情 */
+declare interface FileBackupSource {
+  /** 数据源ID */
+  BackupSourceId?: string;
+  /** 数据源名称 */
+  BackupSourceName?: string;
+  /** 数据源类型枚举值：CFS_AGENT： 腾讯云文件存储LOCAL_CVM_AGENT： 本地服务器文件（云下虚拟机/物理机）LOCAL_CFS_AGENT： 非腾讯云文件存储（云下本地 NAS）LOCAL_COS_AGENT： 云下/第三方对象存储 */
+  ResourceType?: string;
+  /** 备份客户端状态。仅本地服务器文件（LOCAL_CVM_AGENT）场景有值，其余资源类型为空串。枚举值：online： 已安装在线offline： 已安装离线uninstalled： 未安装installing： 安装中unknown： 未知（agent_status 缺失时兜底） */
+  AgentStatus?: string;
+  /** 备份点数量 */
+  BackupCount?: number;
+  /** 最近备份时间 */
+  LatestBackupTime?: string;
+  /** 数据源注册信息 */
+  MediaConfig?: MediaConfig;
+  /** 数据源对应的腾讯云资源ID */
+  CloudResourceId?: string;
+  /** 创建时间 */
+  CreatedTime?: string;
+  /** 数据源对应的产品类型。CFS 资源返回文件系统存储类型；非 CFS 资源无存储类型，返回资源类型标识（resourceType）。枚举值：SD： CFS标准型HP： CFS性能型TB： CFS Turbo标准型TP： CFS Turbo性能型THP： CFS Turbo吞吐型CFS_AGENT： 腾讯云文件存储（非 CFS 存储类型时返回）LOCAL_CVM_AGENT： 本地服务器（非 CFS 时返回）LOCAL_CFS_AGENT： 非腾讯云文件存储（非 CFS 时返回）LOCAL_COS_AGENT： 云下/第三方对象存储（非 CFS 时返回） */
+  ProductType?: string;
+}
+
 /** 文件信息 */
 declare interface FileInfo {
   /** 完整路径：浏览路径 + "/" + 名称（浏览根目录时为 "/名称"） */
@@ -848,6 +880,12 @@ declare interface FileInfo {
   ChangeTime?: number;
   /** 文件类型。取值包含"dir"、"file"、"symlink" */
   Type?: string;
+}
+
+/** 云下NAS存储备份连接配置 */
+declare interface FileStorageConfig {
+  /** 挂载云下 NAS 的自定义命令（敏感信息，加密存储；LOCAL_CFS_AGENT 的资源定位键） */
+  MountCommand: string;
 }
 
 /** 过滤条件 */
@@ -916,6 +954,26 @@ declare interface LoginSettings {
   KeyIds?: string[];
   /** 保持镜像的原始设置。该参数与 Password 或 KeyIds.N 不能同时指定。只有使用自定义镜像、共享镜像或外部导入镜像创建实例时才能指定该参数为 TRUE。取值范围：TRUE（表示保持镜像的登录设置）/FALSE（表示不保持镜像的登录设置）。默认取值：FALSE。 */
   KeepImageLogin?: string;
+}
+
+/** 数据源配置信息 */
+declare interface MediaConfig {
+  /** 所属 VPC ID。云上 CFS 介质为注册期解析的挂载点网络归属，云下介质为注册时落库值。 */
+  VpcId?: string;
+  /** 所属子网 ID。云上 CFS 介质为注册期解析的挂载点网络归属，云下介质为注册时落库值。 */
+  SubnetId?: string;
+  /** 挂载命令。仅云下 NAS（LOCAL_CFS_AGENT）类型回显完整挂载命令，其余类型为空串。默认值："" */
+  MountCommand?: string;
+  /** 可用区。 */
+  Zone?: string;
+  /** 该子网已被占用的 IP 列表（由 VpcId、SubnetId 反查得到的跨租户 ENI 占用 IP）。 */
+  OccupiedSubnetIps?: string[];
+  /** CFS 文件系统场景；AgentSandbox 标识 AgentCFS，其余值或空串表示普通 TurboFS。参数格式：AgentSandbox */
+  Scenario?: string | null;
+  /** 挂载点网络形态；CCN 标识挂载点位于 CFS 大账号网络，VPC 或空串表示租户网络。 */
+  NetworkInterface?: string | null;
+  /** CCN 挂载点关联的云联网 ID */
+  CcnId?: string | null;
 }
 
 /** 描述了实例的抽象位置，包括其所在的可用区，所属的项目，宿主机等（仅CDH产品可用） */
@@ -1566,6 +1624,28 @@ declare interface CreateFileBackupResponse {
   RequestId?: string;
 }
 
+declare interface CreateFileBackupSourceRequest {
+  /** 资源类型（值域=BrcProductType）：云上仅 CFS_AGENT；云下 LOCAL_CVM_AGENT / LOCAL_CFS_AGENT / LOCAL_COS_AGENT。本接口不支持 CVM_AGENT/COS_AGENT。枚举值：CFS_AGENT： 文件系统备份LOCAL_CVM_AGENT： 云下本地虚拟机/物理机备份LOCAL_CFS_AGENT： 云下本地NAS备份LOCAL_COS_AGENT： 云下/第三方对象存储备份 */
+  ResourceType: string;
+  /** 云上资源 ID：ResourceType=CFS_AGENT 时必填，为 CFS 文件系统 ID（cfs-xxx）；云下资源（LOCAL_*_AGENT）无需传入 */
+  ResourceId?: string;
+  /** 备份源名称，最长128个字符 */
+  BackupSourceName?: string;
+  /** 备份代理与资源网络打通所用 VPC ID：云上 CFS_AGENT 作为网络锚点（可选，缺省经挂载点解析）；云下为代理部署 VPC */
+  VpcId?: string;
+  /** 备份代理与资源网络打通所用子网 ID：云上 CFS_AGENT 作为网络锚点（可选，缺省经挂载点解析）；云下为代理部署子网 */
+  SubnetId?: string;
+  /** 云下 NAS 连接配置，ResourceType=LOCAL_CFS_AGENT 时必填；云上 CFS_AGENT 可选，不传则后端自动解析挂载，传入则以自定义挂载命令覆盖挂载段 */
+  FileStorageConfig?: FileStorageConfig;
+}
+
+declare interface CreateFileBackupSourceResponse {
+  /** 备份源 ID（bs-xxx） */
+  BackupSourceId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface CreateFileRestoreTaskRequest {
   /** 待恢复的备份ID */
   BackupId: string;
@@ -1742,6 +1822,16 @@ declare interface DeleteFileBackupPlansRequest {
 }
 
 declare interface DeleteFileBackupPlansResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DeleteFileBackupSourcesRequest {
+  /** 备份源 ID 列表（bs-xxx/cfs-xxx/ins-xxx），单次最多 100 个 */
+  BackupSourceIds: string[];
+}
+
+declare interface DeleteFileBackupSourcesResponse {
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -2240,6 +2330,40 @@ declare interface DescribeFileBackupPlansResponse {
   RequestId?: string;
 }
 
+declare interface DescribeFileBackupSourcesDeniedActionsRequest {
+  /** 数据源ID */
+  BackupSourceIds?: string[];
+}
+
+declare interface DescribeFileBackupSourcesDeniedActionsResponse {
+  /** 数据源操作掩码 */
+  BackupSourceDeniedActionSet?: BackupSourceDeniedAction[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
+declare interface DescribeFileBackupSourcesRequest {
+  /** 过滤条件容器。支持 Name：backup-source-id（bs-xxx 视图ID 单查详情模式，非 bs- 前缀 PARAM_ERROR，凭证字段一律为空）/ cloud-resource-id（腾讯云资源 ID 精确过滤，如cfs-xxx，命中注册行 cloudResourceId 列）/ resource-type（CFS_AGENT / LOCAL_CVM_AGENT / LOCAL_CFS_AGENT / LOCAL_COS_AGENT，非法值 PARAM_ERROR）/backup-type（备份类型大类综合过滤，CVM/CFS/COS，映 resource-type 组合：CFS→CFS_AGENT+LOCAL_CFS_AGENT与 resource-type 同传取交集，非法值 PARAM_ERROR）/backup-source-name（资源名称模糊匹配，与出 BackupSourceName 对齐；多关键词 OR，每个关键词 LIK 模糊匹配）；非法 Name 一律 PARAM_ERROR。说明：单个过滤条件的 Values 数量上限为 100，超出将返回 InvalidParameterValue.LimitExceeded。 */
+  Filters?: FilterModel[];
+  /** 偏移量，默认0 */
+  Offset?: number;
+  /** 返回数量，默认20，最大100 */
+  Limit?: number;
+  /** 排序方式枚举值：ASC： 升序排序DESC： 降序排序默认值：DESC */
+  Order?: string;
+  /** 排序字段枚举值：CREATE_TIME： 创建时间默认值：CREATE_TIME */
+  OrderField?: string;
+}
+
+declare interface DescribeFileBackupSourcesResponse {
+  /** 符合条件的总数量。 */
+  TotalCount?: number;
+  /** 数据源详情 */
+  BackupSourceSet?: FileBackupSource[];
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DescribeFileBackupsDeniedActionsRequest {
   /** 要查询的文件备份ID列表 */
   BackupIds: string[];
@@ -2566,6 +2690,20 @@ declare interface ModifyFileBackupPlanResponse {
   RequestId?: string;
 }
 
+declare interface ModifyFileBackupSourceRequest {
+  /** 备份源 ID（bs-xxx/cfs-xxx/ins-xxx） */
+  BackupSourceId: string;
+  /** 备份源新名称，最长128个字符；与 FileStorageConfig 至少传入其一 */
+  BackupSourceName?: string;
+  /** 新的云下 NAS 连接配置（结构体，覆盖式更新）；对 LOCAL_CFS_AGENT 与云上 CFS_AGENT 均生效 */
+  FileStorageConfig?: FileStorageConfig;
+}
+
+declare interface ModifyFileBackupSourceResponse {
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface ModifyProtectGroupAttributeRequest {
   /** 要修改属性的保护组id */
   ProtectGroupId: string;
@@ -2703,6 +2841,8 @@ declare interface Bdrc {
   CreateFileBackup(data: CreateFileBackupRequest, config?: AxiosRequestConfig): AxiosPromise<CreateFileBackupResponse>;
   /** 创建备份计划 {@link CreateFileBackupPlanRequest} {@link CreateFileBackupPlanResponse} */
   CreateFileBackupPlan(data: CreateFileBackupPlanRequest, config?: AxiosRequestConfig): AxiosPromise<CreateFileBackupPlanResponse>;
+  /** 创建数据源 {@link CreateFileBackupSourceRequest} {@link CreateFileBackupSourceResponse} */
+  CreateFileBackupSource(data: CreateFileBackupSourceRequest, config?: AxiosRequestConfig): AxiosPromise<CreateFileBackupSourceResponse>;
   /** 创建文件备份恢复任务 {@link CreateFileRestoreTaskRequest} {@link CreateFileRestoreTaskResponse} */
   CreateFileRestoreTask(data: CreateFileRestoreTaskRequest, config?: AxiosRequestConfig): AxiosPromise<CreateFileRestoreTaskResponse>;
   /** 创建CVM复制对 {@link CreateInstanceCopyPairRequest} {@link CreateInstanceCopyPairResponse} */
@@ -2729,6 +2869,8 @@ declare interface Bdrc {
   DeleteDrillPairs(data: DeleteDrillPairsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDrillPairsResponse>;
   /** 删除备份计划 {@link DeleteFileBackupPlansRequest} {@link DeleteFileBackupPlansResponse} */
   DeleteFileBackupPlans(data: DeleteFileBackupPlansRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteFileBackupPlansResponse>;
+  /** 批量删除数据源 {@link DeleteFileBackupSourcesRequest} {@link DeleteFileBackupSourcesResponse} */
+  DeleteFileBackupSources(data: DeleteFileBackupSourcesRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteFileBackupSourcesResponse>;
   /** 删除文件备份点 {@link DeleteFileBackupsRequest} {@link DeleteFileBackupsResponse} */
   DeleteFileBackups(data?: DeleteFileBackupsRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteFileBackupsResponse>;
   /** 删除安全组映射 {@link DeleteSecurityGroupMappingRequest} {@link DeleteSecurityGroupMappingResponse} */
@@ -2779,6 +2921,10 @@ declare interface Bdrc {
   DescribeFileBackupObjects(data: DescribeFileBackupObjectsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeFileBackupObjectsResponse>;
   /** 查询备份计划 {@link DescribeFileBackupPlansRequest} {@link DescribeFileBackupPlansResponse} */
   DescribeFileBackupPlans(data?: DescribeFileBackupPlansRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeFileBackupPlansResponse>;
+  /** 查询数据源列表 {@link DescribeFileBackupSourcesRequest} {@link DescribeFileBackupSourcesResponse} */
+  DescribeFileBackupSources(data?: DescribeFileBackupSourcesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeFileBackupSourcesResponse>;
+  /** 查询数据源操作限制列表接口 {@link DescribeFileBackupSourcesDeniedActionsRequest} {@link DescribeFileBackupSourcesDeniedActionsResponse} */
+  DescribeFileBackupSourcesDeniedActions(data?: DescribeFileBackupSourcesDeniedActionsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeFileBackupSourcesDeniedActionsResponse>;
   /** 查询文件备份点 {@link DescribeFileBackupsRequest} {@link DescribeFileBackupsResponse} */
   DescribeFileBackups(data?: DescribeFileBackupsRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeFileBackupsResponse>;
   /** 查询文件备份点操作限制列表接口 {@link DescribeFileBackupsDeniedActionsRequest} {@link DescribeFileBackupsDeniedActionsResponse} */
@@ -2815,6 +2961,8 @@ declare interface Bdrc {
   ModifyFileBackupAttribute(data: ModifyFileBackupAttributeRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyFileBackupAttributeResponse>;
   /** 修改备份计划 {@link ModifyFileBackupPlanRequest} {@link ModifyFileBackupPlanResponse} */
   ModifyFileBackupPlan(data?: ModifyFileBackupPlanRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyFileBackupPlanResponse>;
+  /** 修改数据源 {@link ModifyFileBackupSourceRequest} {@link ModifyFileBackupSourceResponse} */
+  ModifyFileBackupSource(data: ModifyFileBackupSourceRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyFileBackupSourceResponse>;
   /** 修改容灾保护组 {@link ModifyProtectGroupAttributeRequest} {@link ModifyProtectGroupAttributeResponse} */
   ModifyProtectGroupAttribute(data: ModifyProtectGroupAttributeRequest, config?: AxiosRequestConfig): AxiosPromise<ModifyProtectGroupAttributeResponse>;
   /** 修改容灾站点对 {@link ModifySitePairAttributeRequest} {@link ModifySitePairAttributeResponse} */

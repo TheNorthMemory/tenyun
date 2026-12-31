@@ -1842,6 +1842,14 @@ declare interface ExternalNode {
   EnableHugePages?: boolean;
 }
 
+/** 错误资源信息 */
+declare interface FailResource {
+  /** 资源组节点id */
+  ResourceId?: string | null;
+  /** 失败原因 */
+  FailMsg?: string | null;
+}
+
 /** 按量计费纳管失败的节点信息 */
 declare interface FailedPostpaidSWInstance {
   /** CVM节点ID */
@@ -6492,6 +6500,20 @@ declare interface DeleteBaselineResponse {
   RequestId?: string;
 }
 
+declare interface DeleteBillingResourceGroupRequest {
+  /** 资源组id */
+  ResourceGroupId: string;
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+}
+
+declare interface DeleteBillingResourceGroupResponse {
+  /** 资源组id */
+  ResourceGroupId?: string;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface DeleteDataSourceRequest {
   /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
   TiProjectId?: string;
@@ -9090,6 +9112,22 @@ declare interface DescribeWorkspacesResponse {
   RequestId?: string;
 }
 
+declare interface DestroyBillingResourceRequest {
+  /** 资源组节点id列表注意: 单次最多100个 */
+  ResourceIds: string[];
+  /** 资源组id */
+  ResourceGroupId: string;
+  /** TI工作空间ID使用非默认空间必须填写工作空间ID，使用默认空间无需填写工作空间ID。 */
+  TiProjectId?: string;
+}
+
+declare interface DestroyBillingResourceResponse {
+  /** 节点失败详情 */
+  FailResources?: FailResource[] | null;
+  /** 唯一请求 ID，每次请求都会返回。 */
+  RequestId?: string;
+}
+
 declare interface EnableTrainingTaskClsConfigRequest {
   /** 训练任务ID */
   TaskId: string;
@@ -10779,6 +10817,8 @@ declare interface Tione {
   DeleteAggregatedMetricConfig(data?: DeleteAggregatedMetricConfigRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteAggregatedMetricConfigResponse>;
   /** 删除基线标准 {@link DeleteBaselineRequest} {@link DeleteBaselineResponse} */
   DeleteBaseline(data?: DeleteBaselineRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteBaselineResponse>;
+  /** 删除资源组 {@link DeleteBillingResourceGroupRequest} {@link DeleteBillingResourceGroupResponse} */
+  DeleteBillingResourceGroup(data: DeleteBillingResourceGroupRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteBillingResourceGroupResponse>;
   /** 删除数据源 {@link DeleteDataSourceRequest} {@link DeleteDataSourceResponse} */
   DeleteDataSource(data?: DeleteDataSourceRequest, config?: AxiosRequestConfig): AxiosPromise<DeleteDataSourceResponse>;
   /** 删除数据集 {@link DeleteDatasetRequest} {@link DeleteDatasetResponse} */
@@ -11039,6 +11079,8 @@ declare interface Tione {
   DescribeWorkspaceQuotas(data?: DescribeWorkspaceQuotasRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeWorkspaceQuotasResponse>;
   /** 查询工作空间列表 {@link DescribeWorkspacesRequest} {@link DescribeWorkspacesResponse} */
   DescribeWorkspaces(data?: DescribeWorkspacesRequest, config?: AxiosRequestConfig): AxiosPromise<DescribeWorkspacesResponse>;
+  /** 释放资源组节点 {@link DestroyBillingResourceRequest} {@link DestroyBillingResourceResponse} */
+  DestroyBillingResource(data: DestroyBillingResourceRequest, config?: AxiosRequestConfig): AxiosPromise<DestroyBillingResourceResponse>;
   /** 开启CLS日志投递 {@link EnableTrainingTaskClsConfigRequest} {@link EnableTrainingTaskClsConfigResponse} */
   EnableTrainingTaskClsConfig(data: EnableTrainingTaskClsConfigRequest, config?: AxiosRequestConfig): AxiosPromise<EnableTrainingTaskClsConfigResponse>;
   /** 编辑基线标准 {@link ModifyBaselineRequest} {@link ModifyBaselineResponse} */

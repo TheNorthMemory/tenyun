@@ -11514,6 +11514,8 @@ declare interface PublicAssetInfo {
   CustomTags?: CustomTag[];
   /** 资产类型图标 */
   AssetTypeIconURL?: string;
+  /** DNS验证状态枚举值：0： 不适用1： 验证成功2： 验证失败 */
+  DNSCheckStatus?: number;
 }
 
 /** 公网IP和域名资产列表key */
@@ -13766,6 +13768,12 @@ declare interface UserItem {
   ShareFromUser?: string;
   /** 是否试用订单 */
   IsTrialOrder?: number;
+  /** 是否到期30天内 */
+  IsExpireWithinOneMonth?: number;
+  /** 多账号场景下管理者是否购买 */
+  ManagerHasOrder?: boolean;
+  /** 自购订单是否过期 */
+  IsSelfBoughtExpired?: boolean;
 }
 
 /** 账号的网络风险扫描配额信息 */

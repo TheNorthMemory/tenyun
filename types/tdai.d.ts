@@ -124,6 +124,8 @@ declare interface Attachments {
   CosKey?: string;
   /** 图片类型 */
   MimeType?: string;
+  /** 原始文件名 */
+  FileName?: string;
 }
 
 /** 会话信息 */

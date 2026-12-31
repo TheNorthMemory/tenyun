@@ -912,7 +912,7 @@ declare type TenYun = CloudInstance & CloudServices & {
   oceanus: Oceanus,
   /** {@link Ocr 文字识别} */
   ocr: Ocr,
-  /** {@link Omics 腾讯健康组学平台} */
+  /** {@link Omics 腾讯健康生科智算平台} */
   omics: Omics,
   /** {@link Open 腾讯云 OAuth} */
   open: Open,

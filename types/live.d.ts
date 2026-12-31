@@ -3323,8 +3323,6 @@ declare interface CreateLiveSmartEraseTemplateRequest {
   AudioBizType?: string;
   /** 天御音频文本审核策略BizType ShortAudio 。取值为DescribeAuditTemplates返回的SceneInfos下BizInfos里面的对应的StrategyType为"Text"的BizType值 */
   AudioTextBizType?: string;
-  /** 展示模式，取值 1:延时稳态展示; 3.实时动态展示。默认1 。 */
-  DisplayMode?: number;
   /** 字幕延迟展示时间,单位毫秒。默认10000。 */
   DisplayDelayTime?: number;
   /** 隐私保护可选的类型名，包括人脸模糊、车牌模糊枚举值：blur face： 人脸模糊blur license plate： 车牌模糊blur face|blur license plate： 复选 */
@@ -7169,8 +7167,6 @@ declare interface ModifyLiveSmartEraseTemplateRequest {
   AudioBizType?: string;
   /** 天御音频文本审核策略BizType ShortAudio取值为DescribeAuditTemplates返回的SceneInfos下BizInfos里面的对应的StrategyType为"Text"的BizType值 */
   AudioTextBizType?: string;
-  /** 展示模式，取值 1:延时稳态展示; 3.实时动态展示。默认1 。 */
-  DisplayMode?: number;
   /** 字幕延迟展示时间,单位毫秒。默认10000。 */
   DisplayDelayTime?: number;
   /** 擦除类型选择“隐私保护”后，该项可见枚举值：blur face： 人脸模糊license plate： 车牌模糊 */
