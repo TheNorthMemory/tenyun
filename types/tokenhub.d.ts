@@ -172,7 +172,7 @@ declare interface Model {
   Description?: string;
   /** 模型概要。 */
   Summary?: string;
-  /** 模型类型。取值：Text（文本）、Vision（视觉）、Multimodal（多模态）、Speech（语音）、Embedding（向量）。枚举值：Text： 语言模型Vision： 视觉模型Multimodal： 多模态模型 */
+  /** 模型类型。取值：Text（文本）、Vision（视觉）、Multimodal（多模态）、Speech（语音）、Embedding（向量）、Tool（多媒体工具）。枚举值：Text： 语言模型Vision： 视觉模型Multimodal： 多模态模型Speech： 语音模型Embedding： 向量模型Tool： 多媒体工具 */
   ModelType?: string;
   /** 模型品牌。 */
   Brand?: string;
@@ -182,7 +182,7 @@ declare interface Model {
   Provider?: string;
   /** markdown 原生内容的模型提供方详情 */
   ProviderIntroduction?: string;
-  /** 模型状态。取值：online（上线）、offline（下线）。枚举值：online ： 上线pre-offline： 预下线discontinued： 停止新购maintenance： 维护中 */
+  /** 模型状态。取值：online（上线）、pre-offline（预下线）、discontinued（停止新购）、maintenance（维护中）、offline（已下线）枚举值：online ： 上线pre-offline： 预下线discontinued： 停止新购maintenance： 维护中offline： 下线 */
   Status?: string;
   /** 标签列表。 */
   Tags?: string[];
@@ -1296,11 +1296,11 @@ declare interface DescribeTokenPlanPersonalPackageResponse {
   PackageStatus?: string;
   /** 计费资源ID */
   ResourceId?: string;
-  /** 总额度。 */
+  /** 总额度，计量单位：积分（Credits）。 */
   TotalCredits?: string;
-  /** 已使用额度。 */
+  /** 已使用额度，计量单位：积分（Credits）。 */
   TotalUsed?: string;
-  /** 单周期额度。 */
+  /** 单周期额度，计量单位：积分（Credits）。 */
   CycleCredits?: string;
   /** 总周期数。 */
   TotalCycles?: number;
@@ -1322,6 +1322,10 @@ declare interface DescribeTokenPlanPersonalPackageResponse {
   InputToken?: number;
   /** 缓存命中token数单位：token */
   CacheToken?: number;
+  /** 写缓存（5 分钟 TTL）Token 用量 */
+  CacheWrite5mToken?: number;
+  /** 写缓存（1 小时 TTL）Token 用量 */
+  CacheWrite1hToken?: number;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1342,7 +1346,7 @@ declare interface DescribeTokenPlanResponse {
   Uin?: string;
   /** 状态。取值：enable（启用）、disable（停用）。 */
   Status?: string;
-  /** 关停原因。取值：取值：NORMAL（套餐正常）、ISOLATED（隔离/欠费）、FROZEN（冻结）、EXHAUSTED（额度耗尽）、DESTROYED（已销毁）。 */
+  /** 关停原因。取值：NORMAL（套餐正常）、ISOLATED（隔离/欠费）、FROZEN（冻结）、EXHAUSTED（额度耗尽）、DESTROYED（已销毁）。 */
   StopReason?: string;
   /** 可创建APIKey 上限。 */
   ApiKeyMax?: number;

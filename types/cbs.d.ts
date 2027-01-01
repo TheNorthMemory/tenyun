@@ -126,6 +126,20 @@ declare interface DedicatedClusterDiskStatistic {
   AvailableDiskSize?: number;
 }
 
+/** 本次请求地域（公共参数 Region）的默认加密配置。 */
+declare interface DefaultEncryption {
+  /** 该地域保存的一段式密钥 ID，不代表密钥当前可用；关闭或云产品默认密钥时为空。 */
+  KmsKeyId?: string;
+  /** 已保存默认加密为 ENABLED，未保存为 DISABLED。 */
+  State?: string;
+}
+
+/** 开启或更换当前地域的默认加密密钥。空串或空对象表示云产品默认密钥，非空为自定义密钥。 */
+declare interface DefaultEncryptionInput {
+  /** 为空表示云产品默认密钥，非空为当前地域的自定义密钥 ID； */
+  KmsKeyId?: string;
+}
+
 /** 描述购买云硬盘时的费用明细。 */
 declare interface DetailPrice {
   /** 后付费云硬盘的计价单元，取值范围：HOUR：表示后付费云硬盘的计价单元是按小时计算。 */
@@ -839,6 +853,8 @@ declare interface DeleteDiskSecurityConfigurationsRequest {
   BindAutoSnapshotPolicy?: boolean;
   /** 是否删除BackupDeleteDisk项配置， 为true时，删除 */
   BackupDeleteDisk?: boolean;
+  /** 需要额外关闭的配置类型列表。枚举值：DEFAULT_ENCRYPTION： 关闭当前地域的默认加密配置不传或传空数组表示不关闭默认加密。包含 DEFAULT_ENCRYPTION 时不能同时传入 BindAutoSnapshotPolicy 或 BackupDeleteDisk，否则返回 InvalidParameter。 */
+  ConfigurationTypes?: string[];
 }
 
 declare interface DeleteDiskSecurityConfigurationsResponse {
@@ -975,6 +991,8 @@ declare interface DescribeDiskConfigQuotaResponse {
 }
 
 declare interface DescribeDiskSecurityConfigurationsRequest {
+  /** 额外返回的配置类型列表；当前唯一合法值为 DEFAULT_ENCRYPTION。只选择额外返回的配置，不过滤两个旧列表。 */
+  ConfigurationTypes?: string[];
 }
 
 declare interface DescribeDiskSecurityConfigurationsResponse {
@@ -982,6 +1000,8 @@ declare interface DescribeDiskSecurityConfigurationsResponse {
   BindAutoSnapshotPolicy?: string[];
   /** 默认执行被动销毁时快照备份的可用区集合 */
   BackupDeleteDisk?: string[];
+  /** 当前请求地域的默认加密配置。ConfigurationTypes 包含 DEFAULT_ENCRYPTION、主账号命中白名单且成功读取地域配置时返回。未请求该配置、主账号未命中白名单或读取地域配置失败时，响应省略此字段，两个原有配置列表照常返回。只有明确返回 State=DISABLED 才表示本地域已关闭默认加密。已关闭时的返回示例：{"State":"DISABLED","KmsKeyId":""}。 */
+  DefaultEncryption?: DefaultEncryption;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
@@ -1393,9 +1413,13 @@ declare interface ModifyDiskSecurityConfigurationsRequest {
   BindAutoSnapshotPolicy?: string[];
   /** 默认执行被动销毁时快照备份的可用区集合 */
   BackupDeleteDisk?: string[];
+  /** 开启或更换当前地域的默认加密配置。省略 DefaultEncryption 时保留现有默认加密配置。传入空对象 {} 或将 KmsKeyId 设为空字符串时，使用云产品默认密钥。修改默认加密须单独请求：同时传入 BindAutoSnapshotPolicy 或 BackupDeleteDisk（即使为空数组）会返回 InvalidParameter，两类配置均不写入。当前地域未开放此功能或主账号未命中白名单时，返回 ResourceUnavailable.NotSupported。 */
+  DefaultEncryption?: DefaultEncryptionInput;
 }
 
 declare interface ModifyDiskSecurityConfigurationsResponse {
+  /** 仅修改默认加密时返回当前地域保存的配置。 */
+  DefaultEncryption?: DefaultEncryption;
   /** 唯一请求 ID，每次请求都会返回。 */
   RequestId?: string;
 }
